@@ -44,7 +44,7 @@ outras disposições; propriedade ausente = Horizontal. [verificado]
 | `title.text` ligado a medida | Título dinâmico | `{ expr:{ Measure } }` | verificado |
 | projeção `displayName` + `nativeQueryRef` | Campo renomeado no visual | strings | verificado |
 | `visualContainerObjects.general[0].properties.altText` | Texto alternativo | literal | verificado |
-| `position.tabOrder` (ordem de foco) | Ordem de tabulação | maior = primeiro (doc da ferramenta) | **a confirmar no Desktop** |
+| `position.tabOrder` (ordem de foco) | Ordem de tabulação | maior = número 1; o Desktop pode renumerar ao salvar | verificado (Desktop 2.160) |
 | `segmentação.general.selfFilterEnabled` | Pesquisar ligado (texto, suspenso) | `true` | verificado |
 | `segmentação.dropdown.accentBarShow` | Barra de destaque desligada | `false` | verificado |
 | segmentação de data relativa | "Este ano a partir da última data" | `data.mode 'RelativeDatePicker'` + filtro `DateSpan` sobre `ScopedEval ( Max ( Data ) )`, `TimeUnit 3` | verificado |

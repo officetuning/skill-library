@@ -17,8 +17,12 @@ Complementa a regra 7.11 `ENSURE_ALTTEXT` de `powerbi-boas-praticas`
 - Nunca sobrescrever um texto que o autor já escreveu.
 - Cartão de cabeçalho de detalhe: "exibe o item em análise", sem citar valores
   que mudam.
-- Visual decorativo (imagem): `altText` vazio e `tabOrder = -9999000`.
-  [doc; texto vazio a confirmar no Desktop]
+- Visual decorativo (imagem): `altText` vazio e `tabOrder = -9999000`. O Desktop
+  mantém o texto vazio depois de editar e salvar. [verificado no Desktop 2.160]
+  Na mesma gravação ele trocou o `-9999000` por `-1`, e a imagem aparece sem
+  número no painel de ordem de tabulação: ao conferir um relatório salvo pelo
+  Desktop, aceite qualquer valor negativo. [verificado no Desktop 2.160; a
+  navegação pelo teclado não foi testada]
 
 ## Texto em português e o `pbip_a11y.py`
 **[relato do autor]**
@@ -28,17 +32,18 @@ Complementa a regra 7.11 `ENSURE_ALTTEXT` de `powerbi-boas-praticas`
   "Texto alternativo por tipo de visual"). A ordem de tabulação dele pode ser
   aproveitada, depois de conferida.
 - **Ordem de leitura:** cabeçalho → filtros → KPIs → corpo, em **múltiplos de
-  1000** e **sem tocar em `z`**. Confira em Exibição › Painel de seleção › Ordem
-  de tabulação qual extremo recebe o foco primeiro (ver abaixo).
+  1000** e **sem tocar em `z`**. O maior valor vem primeiro (ver abaixo).
 - **Visual personalizado e mapa ficam para texto alternativo manual:** o script
   não sabe quais campos o visual mostra. Liste-os para o autor revisar.
 
 ## Ordem de tabulação
 - Por página, de cima para baixo e da esquerda para a direita: menu →
   atualização → botão → indicadores → segmentações → gráficos.
-- Múltiplos de 1000. Pela documentação da ferramenta, **o maior valor recebe o
-  foco primeiro**. [doc: confirmar em Exibição › Painel de seleção › Ordem de
-  tabulação]
+- Múltiplos de 1000. **O maior valor recebe o número 1** em Exibição › Seleção ›
+  Ordem de tabulação, qualquer que seja a posição na página. [verificado no
+  Desktop 2.160]
+- O Desktop pode renumerar ao salvar (um `500` virou `0`, com a ordem mantida):
+  confira a ordem relativa, não o número exato.
 - **Nunca alterar `z`** (empilhamento visual).
 - Se o Desktop ignorar a ordem gravada, confira o `$schema` do `visual.json`:
   já houve versão (2.147.x) que descartou `tabOrder` com schema incompatível.

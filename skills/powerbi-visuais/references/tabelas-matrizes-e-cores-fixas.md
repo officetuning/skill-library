@@ -1,8 +1,8 @@
 # Tabelas, matrizes e cores fixas por valor
 
-Padrões sugeridos pelo autor (convenção, não regra universal). **[a confirmar no
-Desktop]** = copie a propriedade de um visual configurado e salvo pelo Desktop
-antes de escrever em lote; não deduza o nome nem o valor.
+Padrões sugeridos pelo autor (convenção, não regra universal). Propriedade sem
+**[verificado]**: copie de um visual configurado e salvo pelo Desktop antes de
+escrever em lote; não deduza o nome nem o valor.
 
 ## Tabela e matriz
 - **Estilo:** `visualContainerObjects.stylePreset = 'BoldHeader'` ("Cabeçalho em
@@ -42,7 +42,19 @@ séries muda.
 - **Atenção ao vermelho:** ele costuma sinalizar alerta; aqui o par azul/vermelho
   é escolha do autor, então evite usar o mesmo vermelho para "pior" na mesma página.
 - **Como gravar:** um `dataPoint` por valor da categoria (o seletor é o valor, não
-  a posição). **[a confirmar no Desktop]**: copie a estrutura de um gráfico em que
-  o autor já fixou a cor de um valor.
+  a posição). **[verificado no Desktop 2.160, coluna agrupada com a coluna no
+  eixo; com legenda não foi testado]** Em `visual.objects`:
+
+```json
+"dataPoint": [{
+  "properties": { "fill": { "solid": { "color": {
+    "expr": { "Literal": { "Value": "'#1E88E5'" } } } } } },
+  "selector": { "data": [{ "scopeId": { "Comparison": {
+    "ComparisonKind": 0,
+    "Left": { "Column": { "Expression": { "SourceRef": { "Entity": "Vendas" } },
+                          "Property": "Sexo" } },
+    "Right": { "Literal": { "Value": "'Masculino'" } } } } }] }
+}]
+```
 
 Ver também `references/exibir-unidades-nenhum.md` e `references/segmentacoes-padrao.md`.
