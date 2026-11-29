@@ -3,7 +3,8 @@
 Uso:
     python check_visual_bindings.py <Projeto>.SemanticModel/definition <Projeto>.Report/definition
 
-Sai com código 1 se houver referência quebrada (quebra o pipeline).
+Sai com código 1 se houver referência quebrada (quebra o pipeline) e com 2 se o
+relatório não puder ser lido (sem `pages`, ou pasta de visual sem `visual.json`).
 Percorre o JSON inteiro de cada visual.json atrás de dois tipos de nó:
 {"Expression": {"SourceRef": {"Entity": <tabela>}}, "Property": <campo>}
 (colunas, medidas e agregações) e
@@ -18,7 +19,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from tmdl_parser import model_fields, parse_model  # noqa: E402
+from tmdl_parser import caminho_longo, model_fields, parse_model, visuais_ilegiveis  # noqa: E402
 
 
 def field_refs(node, found: list[tuple[str, str]]):
@@ -74,9 +75,12 @@ def model_levels(model) -> set[tuple[str, str, str | None]]:
 def main(model_dir: str, report_dir: str) -> int:
     modelo = parse_model(model_dir)
     campos, niveis = model_fields(modelo), model_levels(modelo)
-    pages = pathlib.Path(report_dir) / "pages"
+    pages = caminho_longo(report_dir) / "pages"
     if not pages.is_dir():
         print(f"Pasta 'pages' não encontrada em {report_dir}. O relatório está em PBIR?", file=sys.stderr)
+        return 2
+    if ilegiveis := visuais_ilegiveis(pages):
+        print(f"Pasta de visual sem visual.json em {report_dir}: {', '.join(ilegiveis)}", file=sys.stderr)
         return 2
 
     quebrados = []

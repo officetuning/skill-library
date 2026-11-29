@@ -141,10 +141,11 @@ Para quem usa o relatório e não é de BI (fontes, filtros, páginas, Dica e De
 | Script | Faz | Requer |
 |---|---|---|
 | `scripts/tmdl_parser.py` | Lê tabelas, colunas, medidas multilinha e relacionamentos do TMDL | Python 3.9+ |
-| `scripts/check_visual_bindings.py` | Camada 3; exit 1 se houver campo quebrado | Python 3.9+ |
-| `scripts/auditar_visuais.py` | Audita segmentações, tabelas, cartões, eixo de tempo, grade de 8 px, tema registrado e formatação com seletor órfão; exit 1 se houver pendência fixa | Python 3.9+ |
+| `scripts/check_visual_bindings.py` | Camada 3; exit 1 se houver campo quebrado, 2 se o relatório não puder ser lido | Python 3.9+ |
+| `scripts/auditar_visuais.py` | Audita segmentações, tabelas, cartões, eixo de tempo, grade de 8 px, tema registrado e formatação com seletor órfão; exit 1 se houver pendência fixa, 2 se o relatório não puder ser lido | Python 3.9+ |
 | `scripts/extrair_modelo.py` | JSON intermediário para a documentação | Python 3.9+ |
 | `scripts/gerar_docx.js` | `.docx` a partir do JSON | Node + `npm install docx` |
+| `scripts/autoteste_qa.py` | Confere os scripts Python de leitura e de mudança do PBIP com projetos mínimos inventados | Python 3.9+, Power BI Desktop fechado |
 | `scripts/testar_medidas.ps1` | Compara cada consulta DAX, via XMLA, com o valor esperado (casos em JSON) | PowerShell + módulo `SqlServer` |
 | `scripts/testar_medidas.autoteste.ps1` | Confere o script acima com `Invoke-ASCmd` simulado, sem servidor | PowerShell |
 | `scripts/criar_modelo_sintetico.ps1` | **Grava** o modelo sintético de teste em um relatório em branco do Desktop local | PowerShell + módulo `SqlServer` |

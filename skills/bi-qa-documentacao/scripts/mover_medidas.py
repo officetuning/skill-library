@@ -12,7 +12,8 @@ Uso:
     }
 
 O nome tem prioridade sobre a pasta; a pasta vale também para as subpastas. O que não
-está no mapa fica onde está. Sem `--aplicar` só ensaia.
+está no mapa fica onde está. Sem `--aplicar` só ensaia. Não grava nada se o modelo
+ou o relatório não puder ser lido (sem `tables` ou `pages`, ou pasta de visual sem `visual.json`).
 
 O que muda: o bloco TMDL da medida (com a descrição `///` e o mesmo lineageTag) passa
 para a tabela de destino; no DAX, referência qualificada a medida movida vira `[Medida]`;
@@ -28,6 +29,9 @@ import pathlib
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from tmdl_parser import caminho_longo, visuais_ilegiveis  # noqa: E402
 
 for _fluxo in (sys.stdout, sys.stderr):
     try:
@@ -216,8 +220,15 @@ def main():
     a = ap.parse_args()
     if a.aplicar and sys.platform == "win32" and b"PBIDesktop" in subprocess.run(["tasklist"], capture_output=True).stdout:
         sys.exit("Power BI Desktop aberto: feche sem salvar antes de aplicar")
-    mapa = json.load(open(a.mapa, encoding="utf-8-sig"))
-    raiz = pathlib.Path(a.modelo)
+    mapa = json.loads(caminho_longo(a.mapa).read_text(encoding="utf-8-sig"))
+    raiz = caminho_longo(a.modelo)
+    relatorio = caminho_longo(a.relatorio)
+    if not (raiz / "tables").is_dir():
+        sys.exit(f"Pasta 'tables' não encontrada em {a.modelo}. Aponte para <Projeto>.SemanticModel/definition.")
+    if not (relatorio / "pages").is_dir():
+        sys.exit(f"Pasta 'pages' não encontrada em {a.relatorio}. Aponte para <Projeto>.Report/definition.")
+    if ilegiveis := visuais_ilegiveis(relatorio / "pages"):
+        sys.exit(f"Pasta de visual sem visual.json em {a.relatorio}: {', '.join(ilegiveis)}. Nada foi gravado.")
     tabelas = {}
     for p in sorted((raiz / "tables").glob("*.tmdl")):
         texto, eol = ler(p)
@@ -264,7 +275,7 @@ def main():
             qualificadas += q
 
     visuais, trocas = [], 0
-    for p in pathlib.Path(a.relatorio).rglob("*.json"):
+    for p in relatorio.rglob("*.json"):
         texto, eol = ler(p)
         dados = json.loads(texto)
         n = reescrever_json(dados, mudou)

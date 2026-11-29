@@ -14,7 +14,8 @@ datas e campos de "tempo decorrido" (ex.: Tempo de Casa) que também contam como
 
 Lê todos os `visual.json` e `page.json` e imprime, por regra, o que está fora do
 padrão. Sai com código 1 se houver pendência "fixa" (as marcadas com [decidir] são
-perguntas ao autor, não erros). Regras cobertas:
+perguntas ao autor, não erros) e com 2 se o relatório não puder ser lido (sem `pages`,
+ou pasta de visual sem `visual.json`). Regras cobertas:
 
   alt text ausente · unidade de exibição ≠ Nenhum · rosca sem `value` · segmentação
   (cabeçalho, fundo, borda, Pesquisar, barra de destaque, data relativa com DateSpan
@@ -28,6 +29,7 @@ perguntas ao autor, não erros). Regras cobertas:
   formatação com seletor órfão (`selector.metadata` que não é nenhum campo do visual) ·
   tabela/matriz sem título e/ou subtítulo [decidir], com sugestão de subtítulo ·
   gráfico com título ou subtítulo próprio [decidir] (exceto título por medida em Dica) ·
+  segmentação ou cartão largo sem campo ·
   Dica sem cartão com título por medida, ou com mais de um cartão · Dica estreita com
   eixo de tempo [decidir] · botão Voltar com tela de fundo ou fronteira visual.
 
@@ -35,11 +37,13 @@ Texto alternativo aceita texto fixo ou medida (formatação condicional).
 """
 import argparse
 import collections
-import glob
 import json
-import os
+import pathlib
 import re
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from tmdl_parser import caminho_longo, visuais_ilegiveis  # noqa: E402
 
 
 # Saída em UTF-8 mesmo em console cp1252 (Windows) ou com `python -I`.
@@ -68,6 +72,10 @@ GRAFICOS = {
     "lineClusteredColumnComboChart", "lineStackedColumnComboChart", "ribbonChart", "waterfallChart", "funnel",
     "scatterChart", "donutChart", "pieChart", "treemap", "map", "filledMap", "azureMap", "shapeMap",
 }
+
+
+def ler_json(caminho):
+    return json.loads(caminho.read_text(encoding="utf-8-sig"))
 
 
 def texto_ligado(valor):
@@ -103,7 +111,7 @@ def _campo(fl):
 def campos(vv):
     out = []
     for papel, r in vv.get("query", {}).get("queryState", {}).items():
-        for p in r["projections"]:
+        for p in r.get("projections", []):
             k, ent, prop = _campo(p["field"])
             out.append((papel, k, ent, prop))
     return out
@@ -115,7 +123,7 @@ def seletores_orfaos(vv):
     A propriedade vale para um campo que não está mais ali (sobra de um campo trocado ou
     removido, ou de um visual copiado de outro modelo): não faz nada e confunde a leitura.
     """
-    refs = {p.get("queryRef") for r in vv.get("query", {}).get("queryState", {}).values() for p in r["projections"]}
+    refs = {p.get("queryRef") for r in vv.get("query", {}).get("queryState", {}).values() for p in r.get("projections", [])}
     out = []
     for secao in ("objects", "visualContainerObjects"):
         for nome, itens in (vv.get(secao) or {}).items():
@@ -149,21 +157,26 @@ def main():
     ap.add_argument("--entidade-calendario", default="Calend", help="trecho do nome da tabela de datas")
     ap.add_argument("--campo-tempo", default="Tempo de Casa", help="campos de tempo decorrido, separados por vírgula")
     a = ap.parse_args()
-    R = a.definicao.rstrip("/\\") + "/"
+    R = caminho_longo(a.definicao)
+    pages = R / "pages"
+    if not pages.is_dir():
+        print(f"Pasta 'pages' não encontrada em {a.definicao}. Aponte para <Projeto>.Report/definition.", file=sys.stderr)
+        sys.exit(2)
+    if ilegiveis := visuais_ilegiveis(pages):
+        print(f"Pasta de visual sem visual.json em {a.definicao}: {', '.join(ilegiveis)}", file=sys.stderr)
+        sys.exit(2)
     col_data = {x.strip() for x in a.coluna_data.split(",")}
     campos_tempo = {x.strip() for x in a.campo_tempo.split(",")}
     paginas = {}
-    for pf in glob.glob(R + "pages/*/page.json"):
-        paginas[os.path.basename(os.path.dirname(pf))] = json.load(open(pf, encoding="utf-8"))
+    for pf in sorted(pages.glob("*/page.json")):
+        paginas[pf.parent.name] = ler_json(pf)
     achados = collections.defaultdict(list)
     decidir = collections.defaultdict(list)
 
     for pid, pj in paginas.items():
-        pn = pj["displayName"]
+        pn = pj.get("displayName", pid)
         dica = pj.get("type") == "Tooltip"
-        vs = []
-        for vf in glob.glob(R + f"pages/{pid}/visuals/*/visual.json"):
-            vs.append(json.load(open(vf, encoding="utf-8")))
+        vs = [ler_json(vf) for vf in sorted((pages / pid).glob("visuals/*/visual.json"))]
         slic_data = [j["name"] for j in vs if j.get("visual", {}).get("visualType") == "slicer"
                      and any(c[3] in col_data for c in campos(j["visual"]))]
         nofilter = {(i["source"], i["target"]) for i in pj.get("visualInteractions", []) if i.get("type") == "NoFilter"}
@@ -213,7 +226,9 @@ def main():
             for nome, m in seletores_orfaos(vv):
                 achados["formatação com seletor órfão (campo que não está no visual)"].append(f"{tag} {nome} → {m}")
             # segmentações
-            if t == "slicer":
+            if t == "slicer" and not campos(vv):
+                achados["segmentação sem campo"].append(tag)
+            elif t == "slicer":
                 prop = campos(vv)[0][3]
                 modo = L(obj(o, "data").get("mode", {}))
                 if L(obj(o, "header").get("show", {})) != "false":
@@ -258,12 +273,14 @@ def main():
                 if t == "pivotTable" and "backColor" not in obj(o, "rowHeaders"):
                     achados["cabeçalho de linha da matriz sem cor do tema"].append(tag)
             # cartões largos
-            if t == "cardVisual" and pos["width"] >= 1500:
+            if t == "cardVisual" and pos["width"] >= 1500 and not campos(vv):
+                achados["cartão largo sem campo"].append(tag)
+            elif t == "cardVisual" and pos["width"] >= 1500:
                 tem_ref = bool(o.get("referenceLabel"))
                 esperado = 240 if tem_ref else 168
                 if pos["height"] != esperado:
                     achados["cartão largo com altura fora do padrão (168 sem / 240 com referência)"].append(f"{tag} h={int(pos['height'])} esperado {esperado}")
-                n = len(vv["query"]["queryState"]["Data"]["projections"])
+                n = len(vv["query"]["queryState"].get("Data", {}).get("projections", [])) or 1
                 bloco = (pos["width"] - 32) / n
                 imgs = o.get("image", [])
                 if not imgs:
@@ -300,12 +317,12 @@ def main():
 
     # tema
     if a.tema:
-        rep = json.load(open(R + "report.json", encoding="utf-8"))
+        rep = ler_json(R / "report.json")
         nome = rep.get("themeCollection", {}).get("customTheme", {}).get("name")
-        reg = glob.glob(os.path.dirname(R.rstrip("/\\")) + "/StaticResources/RegisteredResources/" + (nome or "-"))
-        if reg:
-            tr = json.load(open(reg[0], encoding="utf-8"))
-            tf = json.load(open(a.tema, encoding="utf-8"))
+        reg = R.parent / "StaticResources/RegisteredResources" / (nome or "-")
+        if reg.is_file():
+            tr = ler_json(reg)
+            tf = ler_json(caminho_longo(a.tema))
             if tr.get("dataColors", [])[:8] != tf.get("dataColors", [])[:8]:
                 achados["tema registrado no relatório ≠ Tema.json da Ficha"].append(f"{nome}: {tr.get('dataColors', [])[:3]} × {tf.get('dataColors', [])[:3]}")
 
