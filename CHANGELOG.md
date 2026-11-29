@@ -2,6 +2,21 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.12.3 (28/11/2026)
+
+`mover_medidas.py` deixa de gerar um projeto que o Desktop não abre.
+
+- `bi-qa-documentacao`: no ensaio e na aplicação, o script lista cada medida cujo destino
+  tem uma coluna com o mesmo nome (sem diferenciar maiúsculas), sai com código 1 e não
+  grava nada. Antes movia, as conferências de arquivo passavam e o Desktop recusava o
+  modelo.
+- **Verificação:** o erro foi visto em um Power BI Desktop 2.160, em cópia de um relatório
+  real; `autoteste_qa.py` no Windows com Python 3.14, com o caso novo no ensaio e na
+  aplicação; com os destinos ajustados, a cópia movida abriu no mesmo Desktop e as 93
+  medidas foram avaliadas sem erro, sem filtro. **Não testados:** salvar e reabrir,
+  comparação de valores com o original e conflito de nome entre medida e
+  hierarquia, que o script não confere.
+
 ## 2.12.2 (28/11/2026)
 
 Registro do que foi executado depois da 2.12.1. Nenhum script nem exemplo mudou.
