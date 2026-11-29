@@ -67,6 +67,32 @@ function carregarPlaywright() {
   }
 }
 
+const TENTATIVAS = 4;
+const ESPERA_H1_MS = 10000;
+
+/**
+ * Entrega a ficha ao campo de "Abrir Ficha Técnica" até o H1 aparecer. Em carga lenta o
+ * campo já está na página antes de o site ligar o tratamento dele, e o arquivo entregue
+ * nessa hora se perde sem erro: por isso limpa o campo e tenta de novo.
+ */
+async function carregarFicha(page, arquivo, h1) {
+  // Campo exato da ficha. O outro campo (".json,.md,...") é o importador de projeto de
+  // outro endereço e abre uma janela diferente.
+  const campo = page.locator('input[type=file][accept=".md,text/markdown"]');
+  await campo.waitFor({ state: "attached", timeout: 30000 });
+  for (let i = 0; i < TENTATIVAS; i++) {
+    await campo.setInputFiles([]);
+    await campo.setInputFiles(arquivo);
+    const aplicou = await page.waitForFunction(
+      (esperado) => [...document.querySelectorAll("input")].some((e) => e.value === esperado),
+      h1,
+      { timeout: ESPERA_H1_MS },
+    ).then(() => true, () => false);
+    if (aplicou) return;
+  }
+  throw new Error(`O Builder não aplicou a ficha (H1 não apareceu em ${TENTATIVAS} tentativas). Rode de novo; se repetir, confira a conexão e a ficha: a interface pode ter mudado.`);
+}
+
 async function main() {
   const o = args();
   const { chromium } = carregarPlaywright();
@@ -85,29 +111,13 @@ async function main() {
     const page = await ctx.newPage();
     const alertas = [];
     page.on("dialog", (d) => { alertas.push(d.message()); d.dismiss().catch(() => {}); });
-    // O site mantém conexões abertas (métricas): em algumas redes "networkidle" nunca
-    // chega e estoura o tempo. Tenta a espera completa por pouco tempo e, se falhar,
-    // segue com o carregamento do documento; o campo de arquivo abaixo já espera a
-    // interface ficar pronta.
-    try {
-      await page.goto(o.url, { waitUntil: "networkidle", timeout: 30000 });
-    } catch {
-      await page.goto(o.url, { waitUntil: "domcontentloaded", timeout: 90000 });
-    }
+    // Uma só navegação: o site mantém conexões abertas (métricas) e em algumas redes
+    // "networkidle" nunca chega; espera por ele sem recarregar a página.
+    await page.goto(o.url, { waitUntil: "domcontentloaded", timeout: 90000 });
+    await page.waitForLoadState("networkidle", { timeout: 30000 }).catch(() => {});
 
-    // Campo exato de "Abrir Ficha Técnica". O outro campo (".json,.md,...") é o
-    // importador de projeto de outro endereço e abre uma janela diferente.
-    const campo = page.locator('input[type=file][accept=".md,text/markdown"]');
-    await campo.waitFor({ state: "attached", timeout: 30000 });
-    await campo.setInputFiles(tmp);
-
-    // Confere se o H1 chegou ao formulário.
     const h1 = limpo.h1.trim();
-    await page.waitForFunction(
-      (esperado) => [...document.querySelectorAll("input")].some((i) => i.value === esperado),
-      h1,
-      { timeout: 15000 },
-    ).catch(() => { throw new Error("O Builder não aplicou a ficha (H1 não apareceu no formulário). A interface pode ter mudado."); });
+    await carregarFicha(page, tmp, h1);
 
     // Modo sem marca (white label): a assinatura vertical do rodapé sai dos PNGs
     if (o.semMarca) { await page.keyboard.press("Control+Alt+8"); await page.waitForTimeout(1500); }

@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Autoteste dos dois exportadores contra uma página local que imita o Background Builder.
+
+Uso:
+    python autoteste_exportadores.py [--navegador msedge|chrome|chromium]
+
+A página falsa tem só o campo da ficha, um campo para o H1 e o botão de exportar, e liga
+o campo depois de um atraso, como o site faz em carga lenta. Nada sai da máquina.
+Requisitos: "playwright" do Python para o .py e Node com o Playwright do npm para o .cjs;
+o exportador sem requisito é pulado e informado. Não prova que a interface do site real
+continua igual.
+"""
+import argparse
+import http.server
+import importlib.util
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import urllib.parse
+
+SCRIPTS = pathlib.Path(__file__).resolve().parent
+
+PAGINA = """<!doctype html><meta charset="utf-8"><title>Builder falso</title>
+<input type="file" accept=".md,text/markdown">
+<input id="h1">
+<div role="toolbar"><button class="bg-accent">Exportar coleção</button></div>
+<script>
+const q = new URLSearchParams(location.search);
+const atraso = Number(q.get("atraso"));          // ms até ligar o campo; -1 = nunca
+if (q.has("ocupada")) fetch("/pendura");          // a rede nunca fica ociosa
+if (atraso >= 0) setTimeout(() => {
+  document.querySelector("input[type=file]").addEventListener("change", async (e) => {
+    const arquivo = e.target.files[0];
+    if (!arquivo) return;
+    const bloco = (await arquivo.text()).match(/```json\\s*([\\s\\S]*?)```/);
+    document.getElementById("h1").value = JSON.parse(bloco[1]).h1;
+    fetch("/aplicada");
+  });
+}, atraso);
+document.querySelector("button").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["zip falso"]));
+  a.download = "colecao.zip";
+  a.click();
+});
+</script>
+"""
+
+contagem = {"pagina": 0, "aplicada": 0}
+solta = threading.Event()
+
+
+class Servidor(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        caminho = urllib.parse.urlparse(self.path).path
+        if caminho == "/pendura":
+            solta.wait(120)
+            return
+        if caminho == "/aplicada":
+            contagem["aplicada"] += 1
+        elif caminho == "/":
+            contagem["pagina"] += 1
+        corpo = PAGINA.encode("utf-8") if caminho == "/" else b""
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(corpo)))
+        self.end_headers()
+        self.wfile.write(corpo)
+
+    def log_message(self, *args):
+        pass
+
+
+def disponiveis():
+    runners, pulados = {}, []
+    if importlib.util.find_spec("playwright"):
+        runners[".py"] = [sys.executable, str(SCRIPTS / "exportar-colecao.py")]
+    else:
+        pulados.append(".py (sem o pacote playwright neste Python)")
+    node = shutil.which("node")
+    pacote = pathlib.Path.home() / ".bb-automacao" / "node_modules" / "playwright"
+    tem = node and (pacote.is_dir() or subprocess.run(
+        [node, "-e", "require.resolve('playwright')"], capture_output=True, cwd=SCRIPTS).returncode == 0)
+    if tem:
+        runners[".cjs"] = [node, str(SCRIPTS / "exportar-colecao.cjs")]
+    else:
+        pulados.append(".cjs (sem Node ou sem o pacote playwright do npm)")
+    return runners, pulados
+
+
+def main():
+    for fluxo in (sys.stdout, sys.stderr):
+        try:
+            fluxo.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+    a = argparse.ArgumentParser(description="Autoteste dos exportadores do Background Builder.")
+    a.add_argument("--navegador", default="msedge", choices=["msedge", "chrome", "chromium"])
+    o = a.parse_args()
+    runners, pulados = disponiveis()
+    for p in pulados:
+        print("PULADO " + p)
+    if not runners:
+        sys.exit(2)
+
+    servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Servidor)
+    servidor.daemon_threads = True
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{servidor.server_address[1]}/"
+    ambiente = {k: v for k, v in os.environ.items() if k != "PYTHONIOENCODING"}
+    ambiente["PYTHONDONTWRITEBYTECODE"] = "1"
+    falhas, total = [], 0
+    casos = [  # nome, consulta, deve exportar
+        ("campo já ligado", "atraso=0", True),
+        ("campo ligado só depois de 17 s", "atraso=17000", True),
+        ("rede nunca ociosa: uma só navegação", "atraso=2000&ocupada=1", True),
+        ("campo nunca ligado: erro claro", "atraso=-1", False),
+    ]
+    try:
+        with tempfile.TemporaryDirectory() as pasta:
+            ficha = pathlib.Path(pasta) / "ficha.json"
+            ficha.write_text(json.dumps({"h1": "Teste Ação"}), encoding="utf-8")
+            for extensao, comando in runners.items():
+                for nome, consulta, deve in casos:
+                    contagem.update(pagina=0, aplicada=0)
+                    saida = pathlib.Path(pasta) / f"saida{total}"
+                    r = subprocess.run(
+                        [*comando, "--ficha", str(ficha), "--saida", str(saida), "--url", f"{base}?{consulta}",
+                         "--navegador", o.navegador],
+                        capture_output=True, text=True, encoding="utf-8", errors="replace", env=ambiente, timeout=300)
+                    try:
+                        resposta = json.loads(r.stdout.strip().splitlines()[-1])
+                    except (ValueError, IndexError):
+                        resposta = {}
+                    if deve:
+                        certo = (r.returncode == 0 and resposta.get("ok") is True and any(saida.glob("*.zip"))
+                                 and contagem["pagina"] == 1 and contagem["aplicada"] == 1)
+                    else:
+                        certo = (r.returncode == 1 and resposta.get("ok") is False
+                                 and "não aplicou a ficha" in resposta.get("erro", "") and not any(saida.glob("*.zip")))
+                    total += 1
+                    print(f"{'OK    ' if certo else 'FALHA '} {extensao}: {nome}", flush=True)
+                    if not certo:
+                        falhas.append(nome)
+                        print(f"       saída {r.returncode}; {contagem}; {(r.stdout + r.stderr).strip()[-400:]}")
+    finally:
+        solta.set()
+        servidor.shutdown()
+    if falhas:
+        print(f"\n{len(falhas)} falha(s) em {total} casos")
+        sys.exit(1)
+    print(f"\nAutoteste aprovado: {total} casos")
+
+
+if __name__ == "__main__":
+    main()
