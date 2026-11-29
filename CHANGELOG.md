@@ -2,6 +2,28 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.13.0 (29/11/2026)
+
+Nova skill `guiado`: examinar uma planilha Excel ou um arquivo CSV e conferir totais.
+
+- Só começa por comando (`disable-model-invocation`); as outras 15 skills não mudam.
+- Aponta o que atrapalha os números (linha de total, número escrito como texto, data
+  ambígua, linhas repetidas, grafias diferentes, ocultos, mescladas e outros), aplica só
+  o que a pessoa decidir e responde "bateu", "não bateu" ou "não conferido" contra o
+  total que ela informar. Grava `conferencia.md` e `registro.json`, para repetir no mês
+  seguinte. O arquivo original não é alterado.
+- Windows PowerShell 5.1, sem Excel e sem instalação; as partes pesadas são C# compilado
+  na hora. Computador que restringe o PowerShell recebe uma mensagem e o programa para.
+- Nova verificação no GitHub: autoteste do modo guiado em `windows-latest`.
+- **Verificação:** Windows 11; autoteste com 456 casos e arquivos inventados; versões de
+  antes e depois da otimização comparadas em 300 arquivos sorteados, sem diferença.
+  Tempos em arquivos de 15 colunas, com variação de cerca de 2 vezes entre rodadas: 10 mil
+  linhas, 6 a 21 s; 50 mil, 24 a 89 s; 100 mil, 86 a 233 s. **Não testados:** o comando em
+  uma conversa depois da instalação; planilhas reais salvas pelo Excel; uso por pessoa
+  leiga; computador com a política de execução padrão ou com restrições de empresa
+  (o modo restrito foi só simulado); a nova verificação no GitHub, que roda no primeiro
+  envio; uso de memória; claude.ai.
+
 ## 2.12.7 (29/11/2026)
 
 A skill `data-storytelling` volta a carregar com nome e descrição no Claude Code.

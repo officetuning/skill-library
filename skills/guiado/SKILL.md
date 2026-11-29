@@ -53,6 +53,9 @@ powershell -NoProfile -File "<pasta desta skill>\scripts\planilha.ps1" -Acao aba
 A resposta é um JSON. Código de saída: `0` ok, `1` algum total não bateu, `2` não deu para
 ler (mostre a frase do campo `erro`).
 
+Arquivo grande demora: com mais de 5 MB, avise a pessoa que pode levar alguns minutos e
+rode o comando com tempo limite de 10 minutos.
+
 **Se o Windows bloquear a execução de scripts:** explique que o computador está impedindo
 o programa de rodar e peça permissão para liberar **só esta execução** com
 `-ExecutionPolicy RemoteSigned`. Só use depois do sim. Se o bloqueio vier da empresa
@@ -146,3 +149,6 @@ necessárias e a conferência, sem as explicações de iniciante.
 - Trata uma tabela de um arquivo por vez.
 - Fórmulas são lidas pelo resultado gravado no arquivo; o programa não recalcula.
 - Número com mais de 15 dígitos já pode ter sido arredondado pelo Excel.
+- Testado até 100 mil linhas de 15 colunas: até 10 mil, cada etapa leva segundos; com
+  100 mil, alguns minutos. Acima disso não foi testado.
+- Precisa de Windows com o Windows PowerShell que já vem instalado.

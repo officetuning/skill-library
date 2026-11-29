@@ -26,6 +26,7 @@ de conhecimento `conhecimento-01` a `09` (v3.0, 2026-09-07).
 | [`dashboard-html-ia`](skills/dashboard-html-ia/SKILL.md) | Dashboard HTML fora do Power BI com IA a partir de CSV, Excel no OneDrive/SharePoint ou Google Sheets; qual IA usar (Copilot, Gemini, Claude, ChatGPT) | — | 1.4.0 |
 | [`background-builder-automacao`](skills/background-builder-automacao/SKILL.md) | Agente preenche o Background Builder a partir do PBIP e baixa o ZIP sozinho (ficha JSON + script Playwright) | — | 2.1.0 |
 | [`calendario-inteligencia-tempo`](skills/calendario-inteligencia-tempo/SKILL.md) | Comparativo com ano anterior, YTD/MTD/WTD, 12M; calendário da prévia (TMDL) ou tabela de data clássica, escolhidos sozinhos | — | 2.2.0 |
+| [`guiado`](skills/guiado/SKILL.md) | Só por comando: examinar uma planilha Excel ou CSV e conferir os totais que a pessoa conhece (Windows) | — | 2.13.0 |
 
 **Origem:** número do arquivo da base `conhecimento-01` a `09` de que a skill foi
 convertida (— quando nasceu depois). **Versão:** versão do pacote em que a skill
@@ -48,7 +49,7 @@ skill-library/
     └── <nome-da-skill>/
         ├── SKILL.md         # frontmatter (name, description) + instruções
         ├── references/      # conteúdo longo, lido só quando preciso
-        ├── scripts/         # código testado (bi-qa-documentacao, background-builder-automacao)
+        ├── scripts/         # código testado (bi-qa-documentacao, background-builder-automacao, guiado)
         └── assets/          # modelos prontos (template HTML em dashboard-html-ia)
 ```
 
@@ -94,6 +95,13 @@ Conferidas na documentação oficial em 2026-09-23:
   predicado direto não são equivalentes.
 
 ## Novidades
+
+### 2.13.0 (29/11/2026)
+
+Modo guiado: o comando `/data-analyst-advisor:guiado` examina uma planilha Excel ou CSV,
+explica o que atrapalha os números e confere os totais que você conhece. Windows; veja o
+[guia](docs/como-usar-skills.md#modo-guiado-conferir-uma-planilha) e o
+[CHANGELOG](CHANGELOG.md).
 
 ### 2.12.7 (29/11/2026)
 

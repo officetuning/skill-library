@@ -28,3 +28,12 @@ jobs:
 
       - name: Conferir o cabeçalho de cada SKILL.md
         run: python3 .github/scripts/checar_cabecalhos.py .
+
+  guiado:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Autoteste do modo guiado (Windows PowerShell 5.1)
+        shell: powershell
+        run: powershell -NoProfile -File skills/guiado/scripts/autoteste_guiado.ps1

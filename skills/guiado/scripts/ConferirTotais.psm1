@@ -97,7 +97,7 @@ function Invoke-Decisoes {
                 if ($c.Tipo -eq 'numero' -or $c.Tipo -eq 'vazio') { continue }
                 $v = $null
                 if ($c.Tipo -eq 'texto' -and $converte -and $decimal) { $v = ConvertTo-Numero $c.Valor $decimal }
-                if ($null -ne $v) { $linha.Celulas[$k] = [pscustomobject]@{ Tipo = 'numero'; Valor = $v; Bruto = $c.Bruto } }
+                if ($null -ne $v) { $linha.Celulas[$k] = [Guiado.Celula]::new('numero', $v, $c.Bruto) }
                 else {
                     $texto = if ($c.Tipo -eq 'sem-valor') { 'fórmula sem valor' } else { [string]$c.Valor }
                     [void]$naoLidas.Add([pscustomobject]@{ Numero = $linha.Numero; Coluna = $nome; Texto = $texto })
@@ -112,7 +112,7 @@ function Invoke-Decisoes {
                 if ($c.Tipo -eq 'data' -or $c.Tipo -eq 'vazio') { continue }
                 $v = $null
                 if ($c.Tipo -eq 'texto' -and $escolha -ne 'manter') { $v = ConvertTo-Data $c.Valor $formato }
-                if ($null -ne $v) { $linha.Celulas[$k] = [pscustomobject]@{ Tipo = 'data'; Valor = $v; Bruto = $c.Bruto } }
+                if ($null -ne $v) { $linha.Celulas[$k] = [Guiado.Celula]::new('data', $v, $c.Bruto) }
                 else { [void]$naoLidas.Add([pscustomobject]@{ Numero = $linha.Numero; Coluna = $nome; Texto = [string]$c.Valor }) }
             }
         }
@@ -138,7 +138,7 @@ function Invoke-Decisoes {
                 $c = $linha.Celulas[$k]
                 if ($c.Tipo -ne 'texto') { continue }
                 $chave = Get-ChaveGrafia $c.Valor
-                if ($destino.ContainsKey($chave)) { $linha.Celulas[$k] = [pscustomobject]@{ Tipo = 'texto'; Valor = $destino[$chave]; Bruto = $c.Bruto } }
+                if ($destino.ContainsKey($chave)) { $linha.Celulas[$k] = [Guiado.Celula]::new('texto', $destino[$chave], $c.Bruto) }
             }
         }
     }
