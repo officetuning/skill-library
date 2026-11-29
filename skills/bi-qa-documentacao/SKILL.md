@@ -119,7 +119,7 @@ proveniência das ferramentas: `references/qa-pipeline.md`.
 Gere a partir do repositório, a cada publicação. Nunca digite à mão.
 
 ```bash
-python scripts/extrair_modelo.py VendasAurora.SemanticModel/definition VendasAurora.Report/definition > modelo.json
+python scripts/extrair_modelo.py VendasAurora.SemanticModel/definition VendasAurora.Report/definition --saida modelo.json
 node scripts/gerar_docx.js modelo.json documentacao-modelo.docx "Vendas Aurora" 2B579A
 ```
 

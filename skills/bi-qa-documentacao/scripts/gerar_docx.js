@@ -74,7 +74,7 @@ filhos.push(m.relacionamentos.length
 filhos.push(new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: true, children: [new TextRun("Medidas")] }));
 for (const t of m.tabelas) for (const med of t.medidas) {
   filhos.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(`${med.nome}`)] }));
-  filhos.push(new Paragraph({ children: [new TextRun({ text: `Tabela: ${t.nome} · Pasta: ${med.props.displayFolder ?? "—"} · Formato: ${med.props.formatString ?? "❗ sem formato"}`, color: "6B7280", size: 18 })] }));
+  filhos.push(new Paragraph({ keepNext: true, children: [new TextRun({ text: `Tabela: ${t.nome} · Pasta: ${med.props.displayFolder ?? "—"} · Formato: ${med.props.formatString ?? "❗ sem formato"}`, color: "6B7280", size: 18 })] }));
   filhos.push(new Paragraph(med.descricao ?? "❗ Sem descrição (///)."));
   filhos.push(...codigo(med.expressao ?? ""));
 }
@@ -92,8 +92,8 @@ const doc = new Document({
     default: { document: { run: { font: "Segoe UI", size: 20 } } },
     paragraphStyles: [
       { id: "Title", name: "Title", basedOn: "Normal", run: { size: 48, bold: true, color: cor }, paragraph: { spacing: { after: 200 } } },
-      { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true, run: { size: 32, bold: true, color: cor }, paragraph: { spacing: { before: 240, after: 120 }, outlineLevel: 0 } },
-      { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true, run: { size: 24, bold: true }, paragraph: { spacing: { before: 200, after: 80 }, outlineLevel: 1 } },
+      { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true, run: { size: 32, bold: true, color: cor }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true, outlineLevel: 0 } },
+      { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true, run: { size: 24, bold: true }, paragraph: { spacing: { before: 200, after: 80 }, keepNext: true, outlineLevel: 1 } },
     ],
   },
   features: { updateFields: true },

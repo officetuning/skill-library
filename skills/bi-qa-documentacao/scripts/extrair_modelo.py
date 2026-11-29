@@ -2,10 +2,14 @@
 intermediário que alimenta a geração da documentação .docx.
 
 Uso:
-    python extrair_modelo.py <Projeto>.SemanticModel/definition [<Projeto>.Report/definition] > modelo.json
+    python extrair_modelo.py <Projeto>.SemanticModel/definition [<Projeto>.Report/definition] --saida modelo.json
+
+Prefira `--saida` a redirecionar com `>`: no Windows PowerShell 5.1 o redirecionamento
+regrava o texto em UTF-16, que o `gerar_docx.js` não lê.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import pathlib
 import subprocess
@@ -64,14 +68,20 @@ def paginas(report_dir: str) -> list[dict]:
 
 
 def main() -> None:
-    if len(sys.argv) not in (2, 3):
-        print(__doc__)
-        sys.exit(2)
-    modelo = parse_model(sys.argv[1])
-    modelo["origem"] = git_info(sys.argv[1])
-    if len(sys.argv) == 3:
-        modelo["paginas"] = paginas(sys.argv[2])
-    json.dump(modelo, sys.stdout, ensure_ascii=False, indent=2)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("modelo")
+    ap.add_argument("relatorio", nargs="?")
+    ap.add_argument("--saida", help="arquivo JSON, gravado em UTF-8 (sem isto, vai para a saída padrão)")
+    a = ap.parse_args()
+    modelo = parse_model(a.modelo)
+    modelo["origem"] = git_info(a.modelo)
+    if a.relatorio:
+        modelo["paginas"] = paginas(a.relatorio)
+    texto = json.dumps(modelo, ensure_ascii=False, indent=2)
+    if a.saida:
+        caminho_longo(a.saida).write_text(texto, encoding="utf-8")
+    else:
+        sys.stdout.write(texto)
 
 
 if __name__ == "__main__":

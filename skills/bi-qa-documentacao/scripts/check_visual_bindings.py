@@ -21,6 +21,13 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from tmdl_parser import caminho_longo, model_fields, parse_model, visuais_ilegiveis  # noqa: E402
 
+# Saída em UTF-8 mesmo redirecionada no Windows (cp1252), onde ✔️ e ❗ derrubavam o script.
+for _fluxo in (sys.stdout, sys.stderr):
+    try:
+        _fluxo.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 
 def field_refs(node, found: list[tuple[str, str]]):
     if isinstance(node, dict):
