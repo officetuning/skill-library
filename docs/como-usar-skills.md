@@ -117,6 +117,8 @@ Instala as 16 de uma vez, como plugin:
 Para usar só algumas, copie as pastas para `~/.claude/skills/` (todas as
 conversas) ou `.claude/skills/` dentro do projeto.
 
+📎 [Usar skills no Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+
 ### Modo guiado: conferir uma planilha
 
 Para quem está começando. Examina um arquivo Excel ou CSV, explica em linguagem comum
@@ -132,12 +134,10 @@ PowerShell que já vem instalado; não precisa de Excel nem instalar outro progr
 Computador de empresa que restringe scripts pode impedir o uso.
 
 **Limites:** lê `.xlsx`, `.xlsm` e `.csv`, uma tabela de um arquivo por vez, testado até
-100 mil linhas de 15 colunas (até 10 mil, segundos; 100 mil, alguns minutos). Não lê `.xls` antigo, arquivo com senha, PDF, Google Sheets nem banco de
-dados; não executa macros nem recalcula fórmulas. O arquivo original não é alterado. O
-que o Claude lê é processado fora do seu computador: use dados de empresa ou de pessoas
-só com autorização.
-
-📎 [Usar skills no Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+100 mil linhas de 15 colunas (até 10 mil, segundos; 100 mil, alguns minutos). Não lê
+`.xls` antigo, arquivo com senha, PDF, Google Sheets nem banco de dados; não executa
+macros nem recalcula fórmulas. O arquivo original não é alterado. O que o Claude lê é
+processado fora do seu computador: use dados de empresa ou de pessoas só com autorização.
 
 ---
 
