@@ -1,6 +1,6 @@
 ---
 name: data-storytelling
-description: Storytelling com dados aplicado a relatórios Power BI, a partir dos frameworks de Cole Nussbaumer Knaflic — contexto e audiência, escolha do gráfico eficaz, limpeza de poluição visual, atributos pré-atentivos, Big Idea, título-conclusão e arco narrativo entre páginas. Use quando o usuário pedir a mensagem principal de uma página, reduzir poluição visual, preparar apresentação para diretoria, decidir qual gráfico comunica melhor, ou citar storytelling, Big Idea, gráfico de espaguete ou "então o quê?". Para a configuração técnica do visual use powerbi-visuais. Também: imagem de storytelling por analogia escolhida para os dados (visual thinking, design-by-analogy), sempre verdadeira com qualquer filtro.
+description: "Storytelling com dados aplicado a relatórios Power BI, a partir dos frameworks de Cole Nussbaumer Knaflic — contexto e audiência, escolha do gráfico eficaz, limpeza de poluição visual, atributos pré-atentivos, Big Idea, título-conclusão e arco narrativo entre páginas. Use quando o usuário pedir a mensagem principal de uma página, reduzir poluição visual, preparar apresentação para diretoria, decidir qual gráfico comunica melhor, ou citar storytelling, Big Idea, gráfico de espaguete ou \"então o quê?\". Para a configuração técnica do visual use powerbi-visuais. Também: imagem de storytelling por analogia escolhida para os dados (visual thinking, design-by-analogy), sempre verdadeira com qualquer filtro."
 ---
 
 # Storytelling com dados no Power BI
