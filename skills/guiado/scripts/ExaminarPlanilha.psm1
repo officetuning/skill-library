@@ -384,7 +384,7 @@ function Find-Achados {
     Add-Achado @($porColuna['vazio-somavel'])
     Add-Achado @($porColuna['numero-longo'])
 
-    if ($Registro -and $Registro.colunas) {
+    if ($Registro -and $Registro.PSObject.Properties['colunas'] -and $Registro.colunas) {
         $antes = @($Registro.colunas)
         $mudou = @($antes | Where-Object { $Tabela.Colunas -cnotcontains $_ } | ForEach-Object { "saiu: $_" })
         $mudou += @($Tabela.Colunas | Where-Object { $antes -cnotcontains $_ } | ForEach-Object { "entrou: $_" })
