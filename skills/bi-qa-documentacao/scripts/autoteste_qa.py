@@ -42,9 +42,9 @@ def ler(p):
         return f.read()
 
 
-def rodar(script, *args):
+def rodar(script, *args, env=ENV):
     r = subprocess.run([sys.executable, str(SCRIPTS / script), *map(str, args)], capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", env=ENV)
+                       encoding="utf-8", errors="replace", env=env)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -208,6 +208,30 @@ def testar(T):
         conferir(f"mover: medida com nome de coluna do destino é recusada {nome}",
                  codigo == 1 and "Vendas[Total]" in texto and foto(base) == antes and "Traceback" not in texto,
                  f"saída {codigo}\n{texto}")
+
+    # ---------- saída redirecionada no Windows (cp1252) ----------
+    cp1252 = dict(ENV, PYTHONIOENCODING="cp1252")  # reproduz o console redirecionado em qualquer sistema
+    base = T / "codificacao"
+    m = modelo(base, {"Vendas": VENDAS + "\n\tmeasure 'Δ Faturado ✔️' = 0\n"})
+    r = relatorio(base, [visual("tableEx", {"Values": {"projections": [campo("Vendas", "Data")]}})])
+    ruim = relatorio(base, [visual("tableEx", {"Values": {"projections": [campo("Vendas", "Δ sumiu")]}})], pasta="Q")
+    for nome, alvo, saida, texto in (("passa", r, 0, "1 referência"), ("reprova", ruim, 1, "Δ sumiu")):
+        codigo, obtido = rodar("check_visual_bindings.py", m, alvo, env=cp1252)
+        conferir(f"cp1252: vínculos {nome} sem erro de codificação",
+                 codigo == saida and texto in obtido and "Traceback" not in obtido, f"saída {codigo}\n{obtido}")
+    codigo, obtido = rodar("extrair_modelo.py", m, r, env=cp1252)
+    conferir("cp1252: extração para a saída padrão grava UTF-8",
+             codigo == 0 and "Δ Faturado ✔️" in obtido and "Traceback" not in obtido, f"saída {codigo}\n{obtido}")
+    destino = base / "modelo.json"
+    codigo, obtido = rodar("extrair_modelo.py", m, r, "--saida", destino, env=cp1252)
+    medidas = ([x["nome"] for t in json.loads(ler(destino))["tabelas"] for x in t["medidas"]]
+               if destino.is_file() and destino.read_bytes()[:1] == b"{" else [])
+    conferir("extração: --saida grava o arquivo em UTF-8", codigo == 0 and "Δ Faturado ✔️" in medidas,
+             f"saída {codigo}\n{obtido}")
+    destino = base / "nao-criar.json"
+    codigo, obtido = rodar("extrair_modelo.py", m, inexistente, "--saida", destino)
+    conferir("extração: --saida não cria arquivo quando reprova", codigo == 2 and not destino.exists(),
+             f"saída {codigo}\n{obtido}")
 
     # ---------- caminho com 260 caracteres ou mais ----------
     fundo = T / "fundo"
