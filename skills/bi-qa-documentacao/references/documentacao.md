@@ -68,10 +68,13 @@ O cruzamento de campos é o mesmo da camada 3 do QA, usado para gerar texto.
 ## Execução
 
 ```bash
-python scripts/extrair_modelo.py VendasAurora.SemanticModel/definition VendasAurora.Report/definition > modelo.json
+python scripts/extrair_modelo.py VendasAurora.SemanticModel/definition VendasAurora.Report/definition --saida modelo.json
 npm install docx
 node scripts/gerar_docx.js modelo.json documentacao-modelo.docx "Vendas Aurora" 2B579A
 ```
+
+Use `--saida` em vez de `>`: o Windows PowerShell 5.1 regrava o texto redirecionado em
+UTF-16, que o `gerar_docx.js` não lê.
 
 Antes de entregar, converta para PDF e confira o layout página a página.
 

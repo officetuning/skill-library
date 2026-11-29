@@ -2,6 +2,23 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.12.4 (29/11/2026)
+
+Correções de codificação no Windows e de paginação no `.docx`.
+
+- `extrair_modelo.py`: o passo documentado (`> modelo.json`) parava com
+  `UnicodeEncodeError`. O script ganha `--saida`, que grava em UTF-8 e substitui o
+  redirecionamento na documentação; a saída padrão também passa a ser UTF-8.
+- `check_visual_bindings.py`: com a saída redirecionada (pipeline, arquivo), o script
+  parava no `✔️` e saía com código 1 mesmo sem referência quebrada.
+- `gerar_docx.js`: título e linha de identificação da medida ficam junto do parágrafo
+  seguinte.
+- **Verificação:** Windows, Python 3.14; `autoteste_qa.py` com a saída forçada em cp1252;
+  `.docx` de oito relatórios reais gerado no Windows PowerShell 5.1 com `docx` 9.15.4, sem
+  variável de codificação; um deles convertido em PDF pelo Word. O autoteste
+  anterior forçava UTF-8 e por isso não via o erro. **Não testados:** Linux e macOS,
+  PowerShell 7, LibreOffice e versões mais novas do pacote `docx`.
+
 ## 2.12.3 (28/11/2026)
 
 `mover_medidas.py` deixa de gerar um projeto que o Desktop não abre.
