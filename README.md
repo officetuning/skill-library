@@ -95,6 +95,12 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.12.4 (29/11/2026)
+
+No Windows, a extração para o `.docx` e a conferência de vínculos em pipeline deixam de
+parar por codificação; títulos do documento não ficam sozinhos no pé da página. Detalhe no
+[CHANGELOG](CHANGELOG.md).
+
 ### 2.12.3 (28/11/2026)
 
 `mover_medidas.py` recusa mover uma medida para uma tabela que tem coluna com o mesmo
