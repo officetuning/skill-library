@@ -2,6 +2,20 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.12.2 (28/11/2026)
+
+Registro do que foi executado depois da 2.12.1. Nenhum script nem exemplo mudou.
+
+- `power-query-m`: a referência de pasta com vários arquivos deixa de dizer que o trecho
+  não foi executado.
+- **Verificação:** em um Power BI Desktop 2.160, relatório em branco, cultura pt-BR, com
+  dados inventados: filtros e fins de período em M de pasta com vários arquivos e de
+  janela de histórico (10 casos, com datas fixas no lugar do relógio); `DATESYTD` com fim
+  de ano fiscal, escrito `"9/30"` e `"30/9"`, contando dias; modelo sintético com 42 de 42
+  nas medidas, 17 de 17 nas UDFs e 15 de 15 nos casos de regra, no PowerShell 5.1, com
+  três erros colocados de propósito reprovados. **Não testados:** M com SharePoint, web
+  ou banco como fonte, `DateTime.LocalNow()` e o Service.
+
 ## 2.12.1 (28/11/2026)
 
 Correções nos scripts de QA: nenhum deles deve aprovar o que não leu.
