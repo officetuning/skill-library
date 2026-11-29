@@ -10,6 +10,11 @@ param(
 )
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
+# no modo restrito do PowerShell quase nada roda: avisa antes de qualquer outra coisa (texto sem acento direto)
+if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
+    '{ "ok": false, "erro": "Este computador restringe o PowerShell e o programa n\u00e3o consegue rodar. N\u00e3o contorne a prote\u00e7\u00e3o: fale com o suporte." }'
+    exit 2
+}
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
 $utf8 = New-Object Text.UTF8Encoding $false
 $maximoDeLinhas = 20
