@@ -2,6 +2,21 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.12.6 (29/11/2026)
+
+Só documentação: quatro pontos marcados como "a confirmar no Desktop" foram conferidos.
+
+- `acessibilidade-pbir.md` e `edicao-por-script-e-desktop.md`: o maior `tabOrder` recebe o
+  número 1; o Desktop pode renumerar ao salvar e trocou `-9999000` por `-1` em imagem
+  decorativa; o `altText` vazio é mantido.
+- `validacao-da-carga.md`: a atualização geral ignora a tabela excluída; botão direito ›
+  **Atualizar dados** atualiza só ela.
+- `tabelas-matrizes-e-cores-fixas.md`: estrutura do `dataPoint` da cor fixa por valor.
+- **Verificação:** Power BI Desktop 2.160, projeto com dados inventados; atualizações
+  conferidas pelo motor local e propriedades nos arquivos salvos. **Não testados:**
+  navegação pelo teclado, caixa "Incluir na atualização do relatório" do Power Query,
+  Service, cor fixa em gráfico com legenda e outras versões do Desktop.
+
 ## 2.12.5 (29/11/2026)
 
 Os exportadores do Background Builder deixam de falhar em carga lenta do site.
