@@ -1,6 +1,8 @@
 ﻿# Examina uma tabela lida por LerPlanilha.psm1. Só aponta: não altera, não soma para mostrar.
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot 'Motor.psm1')
+Add-Motor
 
 $script:Inv = [Globalization.CultureInfo]::InvariantCulture
 $script:Escolhas = [ordered]@{
@@ -28,62 +30,18 @@ function Get-TiposDeAchado { $script:Escolhas }
 
 # ---------- valores escritos como texto ----------
 
-# Devolve o número sem símbolos e se é negativo, ou $null quando o texto não é número.
-function Get-Miolo([string]$Texto) {
-    $s = ($Texto -replace 'R\$', '' -replace '[\s ]', '')
-    if (-not $s -or $s.Contains('%')) { return $null }
-    $negativo = $false
-    if ($s.Length -gt 2 -and $s.StartsWith('(') -and $s.EndsWith(')')) { $negativo = $true; $s = $s.Substring(1, $s.Length - 2) }
-    elseif ($s.StartsWith('-')) { $negativo = $true; $s = $s.Substring(1) }
-    elseif ($s.EndsWith('-')) { $negativo = $true; $s = $s.Substring(0, $s.Length - 1) }
-    elseif ($s.StartsWith('+')) { $s = $s.Substring(1) }
-    if ($s -notmatch '^[0-9][0-9.,]*$') { return $null }
-    @{ Digitos = $s; Negativo = $negativo }
-}
-
 function ConvertTo-Numero {
     param([Parameter(Mandatory)][AllowEmptyString()][string]$Texto, [Parameter(Mandatory)][ValidateSet(',', '.')][string]$Decimal)
-    $m = Get-Miolo $Texto
-    if ($null -eq $m) { return $null }
-    $d = [regex]::Escape($Decimal)
-    $milhar = if ($Decimal -eq ',') { '\.' } else { ',' }
-    if ($m.Digitos -notmatch "^([0-9]{1,3}($milhar[0-9]{3})+|[0-9]+)($d[0-9]+)?$") { return $null }
-    $limpo = ($m.Digitos -replace $milhar, '').Replace($Decimal, '.')
-    $n = [decimal]0
-    if (-not [decimal]::TryParse($limpo, [Globalization.NumberStyles]::AllowDecimalPoint, $script:Inv, [ref]$n)) { return $null }
-    if ($m.Negativo) { $n = -$n }
-    $n
+    $l = [Guiado.Texto]::Ler($Texto)
+    if ($Decimal -eq ',') { $l.Virgula } else { $l.Ponto }
 }
 
 # Que separador decimal o texto indica: ',', '.', 'ambiguo-ponto', 'ambiguo-virgula', 'inteiro',
 # 'codigo' (zero à esquerda) ou $null quando não é número.
-function Get-Indicio([string]$Texto) {
-    $m = Get-Miolo $Texto
-    if ($null -eq $m) { return $null }
-    $s = $m.Digitos
-    if ($s -match '^0[0-9]') { return 'codigo' }
-    if ($s -match '^[0-9]+$') { return 'inteiro' }
-    if ($s -match '^[1-9][0-9]{0,2}\.[0-9]{3}$') { return 'ambiguo-ponto' }
-    if ($s -match '^[1-9][0-9]{0,2},[0-9]{3}$') { return 'ambiguo-virgula' }
-    $virgula = $null -ne (ConvertTo-Numero $Texto ',')
-    $ponto = $null -ne (ConvertTo-Numero $Texto '.')
-    if ($virgula -and -not $ponto) { return ',' }
-    if ($ponto -and -not $virgula) { return '.' }
-    $null
-}
+function Get-Indicio([string]$Texto) { [Guiado.Texto]::Ler($Texto).Indicio }
 
 # 'dia-mes', 'mes-dia', 'ambigua', 'iso' ou $null quando o texto não é data.
-function Get-IndicioData([string]$Texto) {
-    $s = $Texto.Trim()
-    if ($s -match '^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9:.]+)?$') { return 'iso' }
-    if ($s -notmatch '^([0-9]{1,2})[/\-.]([0-9]{1,2})[/\-.]([0-9]{4}|[0-9]{2})( [0-9:]+)?$') { return $null }
-    if ($Matches[0] -match '^[0-9]{1,3}\.[0-9]{3}') { return $null }
-    $a = [int]$Matches[1]; $b = [int]$Matches[2]
-    if ($a -lt 1 -or $b -lt 1 -or $a -gt 31 -or $b -gt 31 -or ($a -gt 12 -and $b -gt 12)) { return $null }
-    if ($a -gt 12) { return 'dia-mes' }
-    if ($b -gt 12) { return 'mes-dia' }
-    'ambigua'
-}
+function Get-IndicioData([string]$Texto) { [Guiado.Texto]::Ler($Texto).IndicioData }
 
 # ---------- perfil das colunas ----------
 
@@ -95,8 +53,8 @@ function Test-LinhaVazia($Linha) {
 function Get-PerfilColunas($Tabela) {
     for ($k = 0; $k -lt $Tabela.Colunas.Count; $k++) {
         $cheias = 0; $numeros = 0; $datas = 0; $codigos = 0
-        $porIndicio = @{ ',' = @(); '.' = @(); 'ambiguo-ponto' = @(); 'ambiguo-virgula' = @() }
-        $porData = @{ 'dia-mes' = @(); 'mes-dia' = @(); 'ambigua' = @() }
+        $porIndicio = @{}; foreach ($nome in ',', '.', 'ambiguo-ponto', 'ambiguo-virgula') { $porIndicio[$nome] = New-Object System.Collections.Generic.List[int] }
+        $porData = @{}; foreach ($nome in 'dia-mes', 'mes-dia', 'ambigua') { $porData[$nome] = New-Object System.Collections.Generic.List[int] }
         $textosData = New-Object System.Collections.ArrayList
         foreach ($linha in $Tabela.Linhas) {
             $c = $linha.Celulas[$k]
@@ -105,18 +63,19 @@ function Get-PerfilColunas($Tabela) {
             if ($c.Tipo -eq 'numero') { $numeros++; continue }
             if ($c.Tipo -eq 'data') { $datas++; continue }
             if ($c.Tipo -ne 'texto') { continue }
-            $data = Get-IndicioData $c.Valor
+            $lido = [Guiado.Texto]::Ler($c.Valor)
+            $data = $lido.IndicioData
             if ($data) {
                 $datas++
                 [void]$textosData.Add(@{ Linha = $linha.Numero; Texto = $c.Valor; Indicio = $data })
-                if ($porData.ContainsKey($data)) { $porData[$data] += $linha.Numero }
+                if ($porData.ContainsKey($data)) { $porData[$data].Add($linha.Numero) }
                 continue
             }
-            $indicio = Get-Indicio $c.Valor
+            $indicio = $lido.Indicio
             if ($indicio -eq 'codigo') { $codigos++ }
             elseif ($indicio) {
                 $numeros++
-                if ($porIndicio.ContainsKey($indicio)) { $porIndicio[$indicio] += $linha.Numero }
+                if ($porIndicio.ContainsKey($indicio)) { $porIndicio[$indicio].Add($linha.Numero) }
             }
         }
         $tipo = 'texto'
@@ -148,8 +107,9 @@ function Get-PerfilColunas($Tabela) {
 function Get-NumeroCelula($Celula, [string]$Decimal) {
     if ($Celula.Tipo -eq 'numero') { return $Celula.Valor }
     if ($Celula.Tipo -ne 'texto') { return $null }
-    if (-not $Decimal) { $Decimal = if ((Get-Indicio $Celula.Valor) -eq '.') { '.' } else { ',' } }
-    ConvertTo-Numero $Celula.Valor $Decimal
+    $lido = [Guiado.Texto]::Ler($Celula.Valor)
+    if (-not $Decimal) { $Decimal = if ($lido.Indicio -eq '.') { '.' } else { ',' } }
+    if ($Decimal -eq ',') { $lido.Virgula } else { $lido.Ponto }
 }
 
 # ---------- achados ----------
@@ -161,11 +121,11 @@ function New-Achado($Tabela, [string]$Tipo, [string]$Coluna, [int]$Quantidade, $
     }
 }
 
-function Find-VariasTabelas($Tabela, $Perfil) {
+function Find-VariasTabelas($Tabela, $Perfil, $Vazias) {
     $inicios = @()
     $depoisDeVazia = $false; $comDados = $false
     foreach ($linha in $Tabela.Linhas) {
-        if (Test-LinhaVazia $linha) { $depoisDeVazia = $comDados; continue }
+        if ($Vazias.ContainsKey($linha.Numero)) { $depoisDeVazia = $comDados; continue }
         $comDados = $true
         if (-not $depoisDeVazia) { continue }
         $depoisDeVazia = $false
@@ -232,18 +192,20 @@ function Find-Mescladas($Tabela) {
 }
 
 # Linhas de total: pelo rótulo, ou sem algum texto e com número igual à soma das linhas acima.
-function Find-LinhasTotal($Tabela, $Perfil) {
+function Find-LinhasTotal($Tabela, $Perfil, $Vazias) {
     $numericas = @($Perfil | Where-Object { $_.Tipo -eq 'numero' })
     $textuais = @($Perfil | Where-Object { $_.Tipo -eq 'texto' })
     $bloco = @{}; $geral = @{}
     foreach ($p in $numericas) { $bloco[$p.Indice] = @{ Soma = [decimal]0; N = 0 }; $geral[$p.Indice] = @{ Soma = [decimal]0; N = 0 } }
     foreach ($linha in $Tabela.Linhas) {
-        if (Test-LinhaVazia $linha) { continue }
+        if ($Vazias.ContainsKey($linha.Numero)) { continue }
         $total = $false
         foreach ($c in $linha.Celulas) {
             if ($c.Tipo -eq 'texto' -and $c.Valor -match '^\s*(total|subtotal|sub-total|soma)\b') { $total = $true; break }
         }
-        if (-not $total -and @($textuais | Where-Object { $linha.Celulas[$_.Indice].Tipo -eq 'vazio' }).Count) {
+        $faltaTexto = $false
+        if (-not $total) { foreach ($p in $textuais) { if ($linha.Celulas[$p.Indice].Tipo -eq 'vazio') { $faltaTexto = $true; break } } }
+        if ($faltaTexto) {
             foreach ($p in $numericas) {
                 $v = Get-NumeroCelula $linha.Celulas[$p.Indice] $p.Decimal
                 if ($null -eq $v -or $v -eq 0) { continue }
@@ -303,16 +265,17 @@ function Find-Achados {
     $perfil = @(Get-PerfilColunas $Tabela)
     $achados = New-Object System.Collections.ArrayList
     function Add-Achado($a) { foreach ($x in @($a)) { if ($x) { [void]$achados.Add($x) } } }
+    $linhaVazia = @{}; foreach ($linha in $Tabela.Linhas) { if (Test-LinhaVazia $linha) { $linhaVazia[$linha.Numero] = $true } }
 
     $comDados = @($Abas | Where-Object { $_ -and $_.Linhas -gt 0 })
     if ($comDados.Count -gt 1) { Add-Achado (New-Achado $Tabela 'varias-abas' '' $comDados.Count @() @($comDados | ForEach-Object { $_.Nome })) }
-    Add-Achado (Find-VariasTabelas $Tabela $perfil)
+    Add-Achado (Find-VariasTabelas $Tabela $perfil $linhaVazia)
     if ($Tabela.Csv) {
         $sep = if ($Tabela.Csv.Separador -eq "`t") { 'tabulação' } else { $Tabela.Csv.Separador }
         Add-Achado (New-Achado $Tabela 'csv-formato' '' 1 @() @("separador: $sep", "codificação: $($Tabela.Csv.Codificacao)"))
     }
 
-    $linhasOcultas = @($Tabela.Linhas | Where-Object { $_.Oculta -and -not (Test-LinhaVazia $_) } | ForEach-Object { $_.Numero })
+    $linhasOcultas = @($Tabela.Linhas | Where-Object { $_.Oculta -and -not $linhaVazia.ContainsKey($_.Numero) } | ForEach-Object { $_.Numero })
     $abasOcultas = @($Abas | Where-Object { $_ -and $_.Oculta }).Count
     if (-not $abasOcultas -and $Tabela.PSObject.Properties['AbaOculta'] -and $Tabela.AbaOculta) { $abasOcultas = 1 }
     $ocultos = $linhasOcultas.Count + $Tabela.ColunasOcultas.Count + $abasOcultas
@@ -321,11 +284,11 @@ function Find-Achados {
     Add-Achado (Find-Cabecalho $Tabela $perfil)
     Add-Achado (Find-Mescladas $Tabela)
 
-    $vazias = @($Tabela.Linhas | Where-Object { Test-LinhaVazia $_ } | ForEach-Object { $_.Numero })
+    $vazias = @($linhaVazia.Keys | Sort-Object)
     $colunasVazias = @($perfil | Where-Object { $_.Tipo -eq 'vazia' }).Count
     if ($vazias.Count + $colunasVazias) { Add-Achado (New-Achado $Tabela 'vazio' '' ($vazias.Count + $colunasVazias) $vazias) }
 
-    $totais = @(Find-LinhasTotal $Tabela $perfil)
+    $totais = @(Find-LinhasTotal $Tabela $perfil $linhaVazia)
     if ($totais.Count) { Add-Achado (New-Achado $Tabela 'linha-total' '' $totais.Count $totais) }
     $ignorar = @{}; foreach ($n in $totais) { $ignorar[$n] = $true }
 
@@ -333,21 +296,23 @@ function Find-Achados {
     $porColuna = @{}
     foreach ($tipo in 'numero-texto', 'erro-formula', 'sem-valor', 'vazio-somavel', 'numero-longo') { $porColuna[$tipo] = New-Object System.Collections.ArrayList }
     foreach ($p in $perfil) {
-        $texto = @(); $erro = @(); $semValor = @(); $vazio = @(); $longo = @(); $exemplos = @()
+        $texto = New-Object System.Collections.Generic.List[int]; $erro = New-Object System.Collections.Generic.List[int]
+        $semValor = New-Object System.Collections.Generic.List[int]; $vazio = New-Object System.Collections.Generic.List[int]
+        $longo = New-Object System.Collections.Generic.List[int]; $exemplos = @()
         foreach ($linha in $Tabela.Linhas) {
-            if (Test-LinhaVazia $linha) { continue }
+            if ($linhaVazia.ContainsKey($linha.Numero)) { continue }
             $c = $linha.Celulas[$p.Indice]
-            if ($c.Tipo -eq 'erro') { $erro += $linha.Numero }
-            elseif ($c.Tipo -eq 'sem-valor') { $semValor += $linha.Numero }
+            if ($c.Tipo -eq 'erro') { $erro.Add($linha.Numero) }
+            elseif ($c.Tipo -eq 'sem-valor') { $semValor.Add($linha.Numero) }
             if ($p.Tipo -ne 'numero') { continue }
-            if ($c.Tipo -eq 'vazio') { if (-not $ignorar.ContainsKey($linha.Numero)) { $vazio += $linha.Numero } }
-            elseif ($c.Tipo -eq 'numero') { if ([math]::Abs($c.Valor) -ge [decimal]1000000000000000) { $longo += $linha.Numero } }
+            if ($c.Tipo -eq 'vazio') { if (-not $ignorar.ContainsKey($linha.Numero)) { $vazio.Add($linha.Numero) } }
+            elseif ($c.Tipo -eq 'numero') { if ([math]::Abs($c.Valor) -ge [decimal]1000000000000000) { $longo.Add($linha.Numero) } }
             elseif ($c.Tipo -eq 'texto') {
-                $miolo = Get-Miolo $c.Valor
-                if ($miolo -and ($miolo.Digitos -replace '[.,]', '').Length -gt 15) { $longo += $linha.Numero }
+                $lido = [Guiado.Texto]::Ler($c.Valor)
+                if ($lido.Digitos -and ($lido.Digitos -replace '[.,]', '').Length -gt 15) { $longo.Add($linha.Numero) }
                 # no CSV todo número chega como texto: só interessa o que não vira número
-                if (-not $Tabela.Csv -or $null -eq (Get-Indicio $c.Valor)) {
-                    $texto += $linha.Numero
+                if (-not $Tabela.Csv -or $null -eq $lido.Indicio) {
+                    $texto.Add($linha.Numero)
                     if ($exemplos.Count -lt 5) { $exemplos += $c.Valor }
                 }
             }
@@ -371,11 +336,11 @@ function Find-Achados {
     Add-Achado @($porColuna['erro-formula'])
     Add-Achado @($porColuna['sem-valor'])
 
-    $chaves = @{}; $copias = @()
+    $chaves = @{}; $copias = New-Object System.Collections.Generic.List[int]
     foreach ($linha in $Tabela.Linhas) {
-        if ((Test-LinhaVazia $linha) -or $ignorar.ContainsKey($linha.Numero)) { continue }
+        if ($linhaVazia.ContainsKey($linha.Numero) -or $ignorar.ContainsKey($linha.Numero)) { continue }
         $chave = Get-ChaveLinha $linha
-        if ($chaves.ContainsKey($chave)) { $copias += $linha.Numero } else { $chaves[$chave] = $true }
+        if ($chaves.ContainsKey($chave)) { $copias.Add($linha.Numero) } else { $chaves[$chave] = $true }
     }
     # tabela de uma coluna repete valores por natureza
     if ($copias.Count -and $Tabela.Colunas.Count -gt 1) { Add-Achado (New-Achado $Tabela 'repetida' '' $copias.Count $copias) }

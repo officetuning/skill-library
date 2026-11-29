@@ -66,7 +66,10 @@ function Invoke-Decisoes {
     foreach ($linha in $Tabela.Linhas) {
         if (Test-LinhaVazia $linha) { continue }
         if ($excluir.ContainsKey($linha.Numero)) { [void]$excluidas.Add([pscustomobject]@{ Numero = $linha.Numero; Motivo = $excluir[$linha.Numero] }); continue }
-        [void]$linhas.Add([pscustomobject]@{ Numero = $linha.Numero; Celulas = [object[]]$linha.Celulas.Clone() })
+        # vetor genérico: a leitura traz um vetor tipado, que não aceitaria as células convertidas
+        $celulas = New-Object object[] $linha.Celulas.Length
+        [Array]::Copy($linha.Celulas, $celulas, $celulas.Length)
+        [void]$linhas.Add([pscustomobject]@{ Numero = $linha.Numero; Celulas = $celulas })
     }
 
     $perfil = @(Get-PerfilColunas $Tabela)

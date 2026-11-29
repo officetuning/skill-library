@@ -94,3 +94,10 @@ foreach ($tipo in $tipos.Keys) {
     $faltam = @($tipos[$tipo] | Where-Object { -not $secao.Contains("``$_``") })
     Assert-Igual "$([bool]$secao) $($faltam -join ',')" 'True ' "mensagem de $tipo"
 }
+
+# computador que restringe o PowerShell: frase clara, não um erro técnico
+$comando = "`$ExecutionContext.SessionState.LanguageMode = 'ConstrainedLanguage'; & '$cli' -Acao abas -Arquivo '$csv'; exit `$LASTEXITCODE"
+$restrito = (& powershell -NoProfile -Command $comando) -join "`n"
+Assert-Igual $LASTEXITCODE 2 'modo restrito: código'
+$r = try { $restrito | ConvertFrom-Json } catch { $null }
+Assert-Igual ($null -ne $r -and $r.ok -eq $false -and $r.erro -match 'suporte') $true 'modo restrito: frase para a pessoa'

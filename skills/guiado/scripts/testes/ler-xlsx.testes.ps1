@@ -82,3 +82,18 @@ Assert-Contem (Get-Erro { Read-Tabela -Caminho (Join-Path $script:Temp 'nao-exis
 $aberto = [IO.File]::Open($p, 'Open', 'ReadWrite', 'ReadWrite')
 try { Assert-Igual (Read-Tabela -Caminho $p -Aba 'Folha').Linhas.Count 2 'lê arquivo aberto por outro processo' }
 finally { $aberto.Dispose() }
+
+# dois trechos fonéticos seguidos em texto embutido: nenhum entra no texto
+$fon = Join-Path $script:Temp 'fonetica.xlsx'
+New-XlsxFalso -Caminho $fon -Abas @(@{ Nome = 'D'; Dados = ((LX 1 (CT 'A1' 'Nome')) +
+    (LX 2 '<c r="A2" t="inlineStr"><is><t>Ana</t><rPh sb="0" eb="1"><t>um</t></rPh><rPh sb="1" eb="2"><t>dois</t></rPh></is></c>')) })
+Assert-Igual (Read-Tabela -Caminho $fon).Linhas[0].Celulas[0].Valor 'Ana' 'dois trechos fonéticos ignorados'
+
+# referência a texto compartilhado vazia é célula vazia; referência que não existe é erro, nunca outro texto
+$vazia = Join-Path $script:Temp 'referencia-vazia.xlsx'
+New-XlsxFalso -Caminho $vazia -Textos @('<si><t>Zero</t></si>') -Abas @(@{ Nome = 'D'; Dados = ((LX 1 ((CT 'A1' 'X') + (CT 'B1' 'Y'))) +
+    (LX 2 ('<c r="A2" t="s"><v></v></c>' + (CN 'B2' '1')))) })
+Assert-Igual (Read-Tabela -Caminho $vazia).Linhas[0].Celulas[0].Tipo 'vazio' 'referência vazia não vira o primeiro texto'
+$falta = Join-Path $script:Temp 'referencia-quebrada.xlsx'
+New-XlsxFalso -Caminho $falta -Textos @('<si><t>Zero</t></si>') -Abas @(@{ Nome = 'D'; Dados = ((LX 1 (CT 'A1' 'X')) + (LX 2 '<c r="A2" t="s"><v>9</v></c>')) })
+Assert-Contem (Get-Erro { Read-Tabela -Caminho $falta }) 'NAOLE:' 'referência inexistente é recusada'
