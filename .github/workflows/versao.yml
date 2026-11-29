@@ -25,3 +25,6 @@ jobs:
             exit 1
           fi
           echo "Versões coincidem: $v_plugin"
+
+      - name: Conferir o cabeçalho de cada SKILL.md
+        run: python3 .github/scripts/checar_cabecalhos.py .
