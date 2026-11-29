@@ -45,8 +45,8 @@ namespace Guiado
         private static readonly Regex Moeda = new Regex(@"R\$", Opcoes | RegexOptions.IgnoreCase);
         private static readonly Regex Espacos = new Regex("[\\s\u00A0]", Opcoes);
         private static readonly Regex SoDigitos = new Regex(@"^[0-9][0-9.,]*$", Opcoes);
-        private static readonly Regex ComVirgula = new Regex(@"^([0-9]{1,3}(\.[0-9]{3})+|[0-9]+)(,[0-9]+)?$", Opcoes);
-        private static readonly Regex ComPonto = new Regex(@"^([0-9]{1,3}(,[0-9]{3})+|[0-9]+)(\.[0-9]+)?$", Opcoes);
+        private static readonly Regex ComVirgula = new Regex(@"^([1-9][0-9]{0,2}(\.[0-9]{3})+|[0-9]+)(,[0-9]+)?$", Opcoes);
+        private static readonly Regex ComPonto = new Regex(@"^([1-9][0-9]{0,2}(,[0-9]{3})+|[0-9]+)(\.[0-9]+)?$", Opcoes);
         private static readonly Regex ZeroAEsquerda = new Regex(@"^0[0-9]", Opcoes);
         private static readonly Regex Inteiro = new Regex(@"^[0-9]+$", Opcoes);
         private static readonly Regex DuvidaPonto = new Regex(@"^[1-9][0-9]{0,2}\.[0-9]{3}$", Opcoes);
@@ -221,7 +221,7 @@ namespace Guiado
             return textos.ToArray();
         }
 
-        public static Folha Ler(Stream fluxo, string[] textos, bool[] estiloData, bool data1904)
+        public static Folha Ler(Stream fluxo, string[] textos, int[] formatos, bool data1904)
         {
             var folha = new Folha();
             DateTime dia0 = data1904 ? new DateTime(1904, 1, 1) : new DateTime(1899, 12, 30);
@@ -274,7 +274,7 @@ namespace Guiado
                         if (r.LocalName == "c")
                         {
                             Celula c = Converter(tipo, estilo, valor == null ? null : valor.ToString(), formula,
-                                embutido == null ? "" : embutido.ToString(), textos, estiloData, dia0);
+                                embutido == null ? "" : embutido.ToString(), textos, formatos, dia0);
                             if (c.Tipo != "vazio") linha.Celulas[coluna] = c;
                         }
                         else if (r.LocalName == "v" || r.LocalName == "t") dentro = ' ';
@@ -307,7 +307,7 @@ namespace Guiado
         }
 
         private static Celula Converter(string tipo, int estilo, string valor, bool formula, string embutido,
-            string[] textos, bool[] estiloData, DateTime dia0)
+            string[] textos, int[] formatos, DateTime dia0)
         {
             if (tipo == "inlineStr") valor = embutido;
             if (valor == null) return formula ? new Celula("sem-valor", null, "") : Celula.Vazia;
@@ -326,8 +326,9 @@ namespace Guiado
                 return new Celula(valor.Trim().Length == 0 ? "vazio" : "texto", valor.Trim().Length == 0 ? null : valor, valor);
             if (valor.Length == 0) return Celula.Vazia;
             double real = double.Parse(valor, NumberStyles.Float, CultureInfo.InvariantCulture);
-            if (estilo < estiloData.Length && estiloData[estilo] && real >= 0 && real < 2958466)
-                return new Celula("data", dia0.AddDays(real), valor);
+            int formato = estilo < formatos.Length ? formatos[estilo] : 0;
+            if (formato != 0 && real >= 0 && real < 2958466)
+                return formato == 1 ? new Celula("data", dia0.AddDays(real), valor) : new Celula("hora", TimeSpan.FromDays(real), valor);
             // 15 digitos significativos, como o Excel mostra: tira o residuo do ponto flutuante
             decimal exato;
             if (decimal.TryParse(real.ToString("G15", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out exato))

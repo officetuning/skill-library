@@ -48,16 +48,18 @@ function ConvertTo-LetraColuna([int]$Indice) {
     $letras
 }
 
-function Test-FormatoData([int]$Id, $Proprios) {
-    if (($Id -ge 14 -and $Id -le 22) -or ($Id -ge 45 -and $Id -le 47)) { return $true }
-    if (-not $Proprios.ContainsKey($Id)) { return $false }
-    # fora de aspas, colchetes e caracteres escapados
-    $limpo = $Proprios[$Id] -replace '"[^"]*"', '' -replace '\[[^\]]*\]', '' -replace '[\\_*].', ''
-    $limpo -match '[dmy]'
+# 0 número comum, 1 data, 2 só hora ou duração
+function Get-TipoFormato([int]$Id, $Proprios) {
+    if (($Id -ge 14 -and $Id -le 17) -or $Id -eq 22) { return 1 }
+    if (($Id -ge 18 -and $Id -le 21) -or ($Id -ge 45 -and $Id -le 47)) { return 2 }
+    if (-not $Proprios.ContainsKey($Id)) { return 0 }
+    # fora de aspas, colchetes e caracteres escapados; [h], [m] e [s] contam (duração)
+    $limpo = $Proprios[$Id] -replace '"[^"]*"', '' -replace '\[(h+|m+|s+)\]', '$1' -replace '\[[^\]]*\]', '' -replace '[\\_*].', ''
+    if ($limpo -match '[dy]') { 1 } elseif ($limpo -match '[hs]') { 2 } elseif ($limpo -match 'm') { 1 } else { 0 }
 }
 
 function Read-Livro($Zip) {
-    $livro = @{ Abas = New-Object System.Collections.ArrayList; Data1904 = $false; Textos = [string[]]@(); EstiloData = [bool[]]@() }
+    $livro = @{ Abas = New-Object System.Collections.ArrayList; Data1904 = $false; Textos = [string[]]@(); Formatos = [int[]]@() }
     $alvos = @{}
     Read-Parte $Zip 'xl/_rels/workbook.xml.rels' {
         param($r)
@@ -100,7 +102,7 @@ function Read-Livro($Zip) {
             elseif ($r.NodeType -eq 'EndElement' -and $r.LocalName -eq 'cellXfs') { $emCelulas = $false }
         }
     }
-    $livro.EstiloData = [bool[]]@($estilos | ForEach-Object { Test-FormatoData $_ $proprios })
+    $livro.Formatos = [int[]]@($estilos | ForEach-Object { Get-TipoFormato $_ $proprios })
     $livro
 }
 
@@ -108,7 +110,7 @@ function Read-Folha($Zip, $Livro, $Aba) {
     $entrada = $Zip.GetEntry($Aba.Parte)
     if (-not $entrada) { return New-Object Guiado.Folha }
     $fluxo = $entrada.Open()
-    try { [Guiado.Folha]::Ler($fluxo, $Livro.Textos, $Livro.EstiloData, $Livro.Data1904) }
+    try { [Guiado.Folha]::Ler($fluxo, $Livro.Textos, $Livro.Formatos, $Livro.Data1904) }
     finally { $fluxo.Dispose() }
 }
 

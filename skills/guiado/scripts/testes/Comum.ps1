@@ -34,7 +34,7 @@ function Add-Parte($Zip, [string]$Nome, [string]$Xml) {
 
 # -Abas: @{ Nome; Dados (conteúdo de sheetData); Oculta; Mescladas = @('A2:A3'); Colunas (conteúdo de cols) }
 # -Textos: itens <si> da tabela de textos. Estilos: 0 geral, 1 data (14), 2 formato próprio dd/mm/yyyy,
-# 3 formato próprio de moeda com "m" entre aspas (não é data).
+# 3 formato próprio de moeda com "m" entre aspas (não é data), 4 hora, 5 horas acumuladas, 6 data com hora.
 function New-XlsxFalso {
     param([string]$Caminho, [object[]]$Abas, [string[]]$Textos = @(), [switch]$Data1904)
     Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
@@ -61,7 +61,7 @@ function New-XlsxFalso {
         Add-Parte $zip 'xl/_rels/workbook.xml.rels' "<Relationships xmlns=`"http://schemas.openxmlformats.org/package/2006/relationships`">$ligacoes</Relationships>"
         Add-Parte $zip 'xl/styles.xml' ("<styleSheet xmlns=`"$ns`"><numFmts count=`"2`"><numFmt numFmtId=`"164`" formatCode=`"dd/mm/yyyy`"/>" +
             "<numFmt numFmtId=`"165`" formatCode=`"#,##0.00 &quot;mil&quot;`"/></numFmts><cellStyleXfs count=`"1`"><xf numFmtId=`"14`"/></cellStyleXfs>" +
-            "<cellXfs count=`"4`"><xf numFmtId=`"0`"/><xf numFmtId=`"14`"/><xf numFmtId=`"164`"/><xf numFmtId=`"165`"/></cellXfs></styleSheet>")
+            "<cellXfs count=`"7`"><xf numFmtId=`"0`"/><xf numFmtId=`"14`"/><xf numFmtId=`"164`"/><xf numFmtId=`"165`"/><xf numFmtId=`"20`"/><xf numFmtId=`"46`"/><xf numFmtId=`"22`"/></cellXfs></styleSheet>")
         if ($Textos.Count) { Add-Parte $zip 'xl/sharedStrings.xml' "<sst xmlns=`"$ns`">$($Textos -join '')</sst>" }
     }
     finally { $zip.Dispose() }

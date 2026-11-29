@@ -136,7 +136,7 @@ Computador de empresa que restringe scripts pode impedir o uso.
 **Limites:** lê `.xlsx`, `.xlsm` e `.csv`, uma tabela de um arquivo por vez, testado até
 100 mil linhas de 15 colunas (até 10 mil, segundos; 100 mil, alguns minutos). Não lê
 `.xls` antigo, arquivo com senha, PDF, Google Sheets nem banco de dados; não executa
-macros nem recalcula fórmulas. O arquivo original não é alterado. O que o Claude lê é
+macros nem recalcula fórmulas; não soma horas. O arquivo original não é alterado. O que o Claude lê é
 processado fora do seu computador: use dados de empresa ou de pessoas só com autorização.
 
 ---
