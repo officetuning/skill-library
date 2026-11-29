@@ -323,16 +323,157 @@ function Read-TabelaXlsx([string]$Completo, [string]$NomeAba, [int]$LinhaCabecal
     }
 }
 
+# ---------- CSV ----------
+
+function Read-TextoCsv([string]$Completo, [string]$Codificacao) {
+    $fluxo = Open-SomenteLeitura $Completo
+    try {
+        $memoria = New-Object IO.MemoryStream
+        $fluxo.CopyTo($memoria)
+        $bytes = $memoria.ToArray()
+    }
+    finally { $fluxo.Dispose() }
+    $b0 = if ($bytes.Count -gt 0) { $bytes[0] } else { 0 }
+    $b1 = if ($bytes.Count -gt 1) { $bytes[1] } else { 0 }
+    $bom8 = $bytes.Count -ge 3 -and $b0 -eq 0xEF -and $b1 -eq 0xBB -and $bytes[2] -eq 0xBF
+    $bom16 = ($b0 -eq 0xFF -and $b1 -eq 0xFE) -or ($b0 -eq 0xFE -and $b1 -eq 0xFF)
+    if (-not $Codificacao) {
+        if ($bom8) { $Codificacao = 'utf-8' }
+        elseif ($bom16) { $Codificacao = 'utf-16' }
+        else {
+            try { [void](New-Object Text.UTF8Encoding($false, $true)).GetString($bytes); $Codificacao = 'utf-8' }
+            catch { $Codificacao = 'windows-1252' }
+        }
+    }
+    $pular = 0
+    switch ($Codificacao) {
+        'utf-8' { $leitor = New-Object Text.UTF8Encoding $false; if ($bom8) { $pular = 3 } }
+        'utf-16' {
+            $leitor = if ($b0 -eq 0xFE) { [Text.Encoding]::BigEndianUnicode } else { [Text.Encoding]::Unicode }
+            if ($bom16) { $pular = 2 }
+        }
+        'windows-1252' { $leitor = [Text.Encoding]::GetEncoding(1252) }
+    }
+    @{ Texto = $leitor.GetString($bytes, $pular, $bytes.Count - $pular); Codificacao = $Codificacao }
+}
+
+# Uma passada (RFC 4180): aspas só abrem no começo do campo. -Maximo limita os registros lidos.
+function Split-Csv([string]$Texto, [char]$Separador, [int]$Maximo = 0) {
+    $registros = New-Object System.Collections.Generic.List[object]
+    $campos = New-Object System.Collections.Generic.List[string]
+    $parar = [char[]]@($Separador, [char]13, [char]10)
+    $i = 0; $n = $Texto.Length
+    while ($i -lt $n) {
+        if ($Texto[$i] -eq [char]34) {
+            $campo = New-Object Text.StringBuilder
+            $i++
+            while ($true) {
+                $aspa = $Texto.IndexOf([char]34, $i)
+                if ($aspa -lt 0) { throw "NAOLE: há aspas abertas e não fechadas perto da linha $($registros.Count + 1)." }
+                [void]$campo.Append($Texto, $i, $aspa - $i)
+                if ($aspa + 1 -lt $n -and $Texto[$aspa + 1] -eq [char]34) { [void]$campo.Append([char]34); $i = $aspa + 2; continue }
+                $i = $aspa + 1
+                break
+            }
+            $fim = $Texto.IndexOfAny($parar, $i)
+            if ($fim -lt 0) { $fim = $n }
+            [void]$campo.Append($Texto, $i, $fim - $i)
+            $campos.Add($campo.ToString())
+        }
+        else {
+            $fim = $Texto.IndexOfAny($parar, $i)
+            if ($fim -lt 0) { $fim = $n }
+            $campos.Add($Texto.Substring($i, $fim - $i))
+        }
+        $i = $fim
+        if ($i -lt $n -and $Texto[$i] -eq $Separador) {
+            $i++
+            if ($i -lt $n) { continue }
+            $campos.Add('')
+        }
+        if ($i -lt $n -and $Texto[$i] -eq [char]13) { $i++ }
+        if ($i -lt $n -and $Texto[$i] -eq [char]10) { $i++ }
+        $registros.Add($campos.ToArray())
+        $campos.Clear()
+        if ($Maximo -and $registros.Count -ge $Maximo) { break }
+    }
+    , $registros
+}
+
+# O separador que divide as primeiras linhas de forma mais constante, fora das aspas.
+function Find-Separador([string]$Texto) {
+    $melhor = [char]';'; $nota = 0.0
+    foreach ($candidato in [char[]]@(';', [char]9, '|', ',')) {
+        try { $amostra = Split-Csv $Texto $candidato 50 } catch { continue }
+        $comDados = @($amostra | Where-Object { ($_ -join '').Trim() })
+        if (-not $comDados.Count) { continue }
+        $moda = $comDados | Group-Object { $_.Count } | Where-Object { [int]$_.Name -ge 2 } |
+            Sort-Object Count -Descending | Select-Object -First 1
+        if (-not $moda) { continue }
+        $atual = $moda.Count / $comDados.Count
+        if ($atual -gt $nota) { $melhor = $candidato; $nota = $atual }
+    }
+    $melhor
+}
+
+function Read-TabelaCsv([string]$Completo, [int]$LinhaCabecalho, [string]$Separador, [string]$Codificacao) {
+    $lido = Read-TextoCsv $Completo $Codificacao
+    if (-not $lido.Texto.Trim()) { throw 'NAOLE: o arquivo está vazio.' }
+    $sep = if ($Separador) { [char]$Separador } else { Find-Separador $lido.Texto }
+    $registros = Split-Csv $lido.Texto $sep
+    $ultimo = $registros.Count
+    while ($ultimo -gt 0 -and -not ($registros[$ultimo - 1] -join '').Trim()) { $ultimo-- }
+
+    $cabecalho = $LinhaCabecalho
+    if (-not $cabecalho) {
+        $largura = 0
+        for ($i = 0; $i -lt [math]::Min($ultimo, 50); $i++) {
+            $cheios = @($registros[$i] | Where-Object { $_.Trim() }).Count
+            if ($cheios -gt $largura) { $largura = $cheios }
+        }
+        $minimo = [math]::Max([math]::Min(2, $largura), [math]::Ceiling($largura / 2))
+        for ($i = 0; $i -lt $ultimo; $i++) {
+            if (@($registros[$i] | Where-Object { $_.Trim() }).Count -ge $minimo) { $cabecalho = $i + 1; break }
+        }
+    }
+    if ($cabecalho -lt 1 -or $cabecalho -gt $ultimo) { throw "NAOLE: não existe a linha $cabecalho neste arquivo." }
+    $originais = [string[]]$registros[$cabecalho - 1]
+    $total = $originais.Count
+    $nomes = @(Get-NomesColunas $originais @(1..$total))
+    $vazia = New-Celula 'vazio' $null ''
+    $linhas = New-Object System.Collections.ArrayList
+    for ($r = $cabecalho; $r -lt $ultimo; $r++) {
+        $campos = $registros[$r]
+        for ($k = $total; $k -lt $campos.Count; $k++) {
+            if ($campos[$k].Trim()) { throw "NAOLE: a linha $($r + 1) tem mais informações do que o cabeçalho tem colunas. Confira o separador ou as aspas dessa linha." }
+        }
+        $celulas = New-Object object[] $total
+        for ($k = 0; $k -lt $total; $k++) {
+            $celulas[$k] = if ($k -lt $campos.Count -and $campos[$k].Trim()) { New-Celula 'texto' $campos[$k] $campos[$k] } else { $vazia }
+        }
+        [void]$linhas.Add([pscustomobject]@{ Numero = $r + 1; Oculta = $false; Celulas = $celulas })
+    }
+    [pscustomobject]@{
+        Arquivo = $Completo; Aba = [IO.Path]::GetFileNameWithoutExtension($Completo); AbaOculta = $false; LinhaCabecalho = [int]$cabecalho
+        Colunas = [string[]]$nomes; NomesOriginais = $originais; ColunasOcultas = [string[]]@(); PrimeiraColuna = 1
+        Mescladas = [string[]]@(); Csv = [pscustomobject]@{ Separador = [string]$sep; Codificacao = $lido.Codificacao }
+        Linhas = $linhas.ToArray()
+    }
+}
+
 function Read-Tabela {
     param(
         [Parameter(Mandatory)][string]$Caminho,
         [string]$Aba,
-        [int]$LinhaCabecalho
+        [int]$LinhaCabecalho,
+        [string]$Separador,
+        [ValidateSet('', 'utf-8', 'windows-1252', 'utf-16')][string]$Codificacao
     )
     $completo = Resolve-Arquivo $Caminho
     switch ([IO.Path]::GetExtension($completo).ToLowerInvariant()) {
         { $_ -eq '.xlsx' -or $_ -eq '.xlsm' } { return Read-TabelaXlsx $completo $Aba $LinhaCabecalho }
         '.xls' { return Read-TabelaXlsx $completo $Aba $LinhaCabecalho }
+        '.csv' { return Read-TabelaCsv $completo $LinhaCabecalho $Separador $Codificacao }
         default { throw "NAOLE: só leio arquivos .xlsx, .xlsm e .csv; este é '$_'." }
     }
 }
