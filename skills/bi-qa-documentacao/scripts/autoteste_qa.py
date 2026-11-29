@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""Autoteste dos scripts de QA em Python, com projetos mínimos inventados (só biblioteca padrão).
+
+Uso:
+    python autoteste_qa.py
+
+Cria os projetos numa pasta temporária e a apaga no fim. Confere se cada script lê o que
+deve, aprova o que está certo e reprova o que não leu. Os casos de caminho com 260
+caracteres ou mais só provam algo no Windows. Não abre o Power BI Desktop: não prova que
+o projeto gerado carrega. Com o Desktop aberto, o `mover_medidas.py` recusa gravar e os
+casos dele falham: feche antes.
+"""
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+SCRIPTS = pathlib.Path(__file__).resolve().parent
+ENV = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
+PREFIXO = "\\\\?\\"
+falhas: list[str] = []
+total = 0
+
+
+def real(p) -> str:
+    """Caminho usado pelo próprio autoteste para gravar e ler acima de 260 caracteres."""
+    texto = os.path.abspath(p)
+    return PREFIXO + texto if os.name == "nt" else texto
+
+
+def escrever(p, texto, encoding="utf-8"):
+    os.makedirs(real(p.parent), exist_ok=True)
+    with open(real(p), "w", encoding=encoding) as f:
+        f.write(texto)
+
+
+def ler(p):
+    with open(real(p), encoding="utf-8-sig") as f:
+        return f.read()
+
+
+def rodar(script, *args):
+    r = subprocess.run([sys.executable, str(SCRIPTS / script), *map(str, args)], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", env=ENV)
+    return r.returncode, r.stdout + r.stderr
+
+
+def conferir(nome, condicao, detalhe=""):
+    global total
+    total += 1
+    print(("OK     " if condicao else "FALHA  ") + nome)
+    if not condicao:
+        falhas.append(nome)
+        if detalhe:
+            print("       " + detalhe.strip().replace("\n", "\n       ")[-600:])
+
+
+def caso(nome, script, args, saida, tem=(), nao_tem=()):
+    codigo, texto = rodar(script, *args)
+    ok = (codigo == saida and "Traceback" not in texto and all(t in texto for t in tem)
+          and not any(t in texto for t in nao_tem))
+    conferir(nome, ok, f"saída {codigo}, esperada {saida}\n{texto}")
+
+
+def lit(valor):
+    return {"expr": {"Literal": {"Value": valor}}}
+
+
+def campo(tabela, nome, tipo="Column"):
+    return {"field": {tipo: {"Expression": {"SourceRef": {"Entity": tabela}}, "Property": nome}},
+            "queryRef": f"{tabela}.{nome}"}
+
+
+def visual(tipo="textbox", papeis=None, largura=400, alt=True, sem_consulta=False, extra=None):
+    v = {"visualType": tipo, "objects": {},
+         "visualContainerObjects": {"general": [{"properties": {"altText": lit("'texto'")}}]} if alt else {}}
+    if not sem_consulta:
+        v["query"] = {"queryState": papeis or {}}
+    return {"position": {"x": 0, "y": 0, "width": largura, "height": 168}, "visual": v, **(extra or {})}
+
+
+def modelo(base, tabelas):
+    for nome, texto in tabelas.items():
+        escrever(base / "M/definition/tables" / f"{nome}.tmdl", texto)
+    return base / "M/definition"
+
+
+def relatorio(base, visuais, encoding="utf-8", pasta="R"):
+    pagina = base / pasta / "definition/pages" / ("p" * 20)
+    escrever(pagina / "page.json", json.dumps({"displayName": "Página 1"}, ensure_ascii=False), encoding)
+    for i, v in enumerate(visuais):
+        nome = f"{i:020d}"
+        escrever(pagina / "visuals" / nome / "visual.json",
+                 json.dumps(dict(v, name=nome), ensure_ascii=False), encoding)
+    return base / pasta / "definition"
+
+
+def foto(base):
+    saida = {}
+    for pasta, _, arquivos in os.walk(real(base)):
+        for a in arquivos:
+            with open(os.path.join(pasta, a), "rb") as f:
+                saida[os.path.join(pasta, a)] = f.read()
+    return saida
+
+
+VENDAS = "table Vendas\n\n\tcolumn Data\n\t\tsourceColumn: Data\n\n\tmeasure Faturado = 1\n"
+MEDIDAS = "table Medidas\n\n\tmeasure Total = 1\n"
+SVG = ("table Arte\n\n\tmeasure Cena = \"data:image/svg+xml;utf8,<svg></svg>\"\n"
+       "\t\tdataCategory: ImageUrl\n")
+
+
+def visual_com_medida():
+    """Visual que usa Medidas[Total] na projeção e num filtro por apelido (`From`/`Source`)."""
+    direto = campo("Medidas", "Total", "Measure")
+    filtro = {"From": [{"Name": "m", "Entity": "Medidas", "Type": 0}],
+              "Where": [{"Condition": {"Measure": {"Expression": {"SourceRef": {"Source": "m"}},
+                                                   "Property": "Total"}}}]}
+    return visual("tableEx", {"Values": {"projections": [direto]}},
+                  extra={"filterConfig": {"filters": [{"field": direto["field"], "filter": filtro}]}})
+
+
+def projeto_para_mover(base, visuais=None):
+    m = modelo(base, {"Medidas": MEDIDAS, "Vendas": VENDAS})
+    r = relatorio(base, visuais or [visual_com_medida()])
+    mapa = base / "mapa.json"
+    escrever(mapa, json.dumps({"medidas": {"Total": "Vendas"}}))
+    return m, r, mapa
+
+
+def conferir_mudanca(nome, m, r, mapa):
+    codigo, texto = rodar("mover_medidas.py", m, r, mapa, "--aplicar")
+    v = json.loads(ler(r / "pages" / ("p" * 20) / "visuals" / f"{0:020d}" / "visual.json"))
+    filtro = v["filterConfig"]["filters"][0]["filter"]
+    apelido = filtro["Where"][0]["Condition"]["Measure"]["Expression"]["SourceRef"]["Source"]
+    entidades = {f["Name"]: f["Entity"] for f in filtro["From"]}
+    direto = v["visual"]["query"]["queryState"]["Values"]["projections"][0]
+    conferir(nome, codigo == 0 and entidades.get(apelido) == "Vendas"
+             and direto["field"]["Measure"]["Expression"]["SourceRef"]["Entity"] == "Vendas"
+             and direto["queryRef"] == "Vendas.Total"
+             and "measure Total" in ler(m / "tables/Vendas.tmdl")
+             and not os.path.exists(real(m / "tables/Medidas.tmdl")), f"saída {codigo}\n{texto}")
+
+
+def testar(T):
+    inexistente = T / "nao-existe"
+
+    # ---------- leitura básica ----------
+    base = T / "basico"
+    m = modelo(base, {"Vendas": VENDAS})
+    bom_ = relatorio(base, [visual("tableEx", {"Values": {"projections": [campo("Vendas", "Data")]}})])
+    caso("vínculos: campo existente passa", "check_visual_bindings.py", [m, bom_], 0, ["1 referência"])
+    ruim = relatorio(base, [visual("tableEx", {"Values": {"projections": [campo("Vendas", "Sumiu")]}})], pasta="Q")
+    caso("vínculos: campo quebrado reprova", "check_visual_bindings.py", [m, ruim], 1, ["Sumiu"])
+    caso("vínculos: pasta inexistente reprova", "check_visual_bindings.py", [m, inexistente], 2)
+    limpo = relatorio(base, [visual()], pasta="L")
+    caso("auditoria: relatório limpo passa", "auditar_visuais.py", [limpo], 0, ["1 páginas", "0 pendência"])
+
+    # ---------- não aprovar o que não leu ----------
+    caso("auditoria: pasta inexistente reprova", "auditar_visuais.py", [inexistente], 2, nao_tem=["0 pendência"])
+    colchetes = relatorio(T / "projeto [v2]", [visual()])
+    caso("auditoria: caminho com colchetes é lido", "auditar_visuais.py", [colchetes], 0, ["1 páginas"])
+    caso("extração: pasta de relatório inexistente reprova", "extrair_modelo.py", [m, inexistente], 2)
+    orfa = relatorio(T / "orfa", [visual()])
+    escrever(orfa / "pages" / ("p" * 20) / "visuals/sem-visual/mobile.json", "{}")
+    for script, args in (("check_visual_bindings.py", [m, orfa]), ("auditar_visuais.py", [orfa]),
+                         ("extrair_modelo.py", [m, orfa])):
+        caso(f"{script}: pasta de visual sem visual.json reprova", script, args, 2, ["sem-visual"])
+
+    # ---------- visual sem campo e BOM ----------
+    casos = [
+        ("segmentação sem campo vira pendência", visual("slicer", sem_consulta=True), 1, "segmentação sem campo"),
+        ("cartão largo sem campo vira pendência", visual("cardVisual", largura=1600, sem_consulta=True), 1,
+         "cartão largo sem campo"),
+        ("cartão largo com papel vazio vira pendência", visual("cardVisual", {"Data": {}}, largura=1600), 1,
+         "cartão largo sem campo"),
+        ("papel sem projeções não derruba", visual("lineChart", {"Y": {}}), 0, "0 pendência"),
+    ]
+    for i, (nome, v, saida, texto) in enumerate(casos):
+        caso(f"auditoria: {nome}", "auditar_visuais.py", [relatorio(T / f"campo{i}", [v])], saida, [texto])
+    com_bom = relatorio(T / "bom", [visual()], encoding="utf-8-sig")
+    caso("auditoria: JSON com BOM é aceito", "auditar_visuais.py", [com_bom], 0, ["0 pendência"])
+
+    # ---------- mover medidas ----------
+    m, r, mapa = projeto_para_mover(T / "mover")
+    conferir_mudanca("mover: projeção e filtro por apelido acompanham a medida", m, r, mapa)
+    for nome, preparar in (("relatório inexistente", lambda b, r: inexistente),
+                           ("pasta de visual sem visual.json",
+                            lambda b, r: (escrever(r / "pages" / ("p" * 20) / "visuals/sem-visual/mobile.json", "{}"), r)[1])):
+        base = T / f"mover {nome}"
+        m, r, mapa = projeto_para_mover(base)
+        alvo = preparar(base, r)
+        antes = foto(base)
+        codigo, texto = rodar("mover_medidas.py", m, alvo, mapa, "--aplicar")
+        conferir(f"mover: {nome} aborta sem gravar", codigo != 0 and foto(base) == antes and "Traceback" not in texto,
+                 f"saída {codigo}\n{texto}")
+
+    # ---------- caminho com 260 caracteres ou mais ----------
+    fundo = T / "fundo"
+    while len(str(fundo)) < 270:
+        fundo = fundo / ("d" * 40)
+    m = modelo(fundo, {"Vendas": VENDAS, "Arte": SVG})
+    r = relatorio(fundo, [visual("image", {"Data": {"projections": [campo("Arte", "Cena", "Measure")]}}, alt=False)])
+    caso("caminho longo: vínculos lê o visual", "check_visual_bindings.py", [m, r], 0, ["1 referência"], ["?\\"])
+    caso("caminho longo: auditoria lê o visual", "auditar_visuais.py", [r], 1, ["sem texto alternativo"])
+    caso("caminho longo: SVG lê medida e visual", "checar_svg.py", [m, r], 1, ["sem-alt", "1 medida"])
+    caso("caminho longo: medidas lê o TMDL", "checar_medidas.py", [m], 0, ["2 medidas"])
+    caso("caminho longo: extração traz o visual", "extrair_modelo.py", [m, r], 0, ["'Arte'[Cena]"])
+    m, r, mapa = projeto_para_mover(T / "mover fundo" / ("d" * 120) / ("e" * 120))
+    conferir_mudanca("caminho longo: mover atualiza o visual", m, r, mapa)
+
+    # só o visual.json passa de 260: o caso em que o relatório ficava para trás
+    base = T / "meio"
+    sufixo = len(str(pathlib.Path("R/definition/pages") / ("p" * 20) / "visuals" / ("0" * 20) / "visual.json")) + 1
+    falta = 270 - sufixo - len(str(base))
+    if falta > 1:
+        base = base / ("m" * (falta - 1))
+    m, r, mapa = projeto_para_mover(base)
+    conferir_mudanca("caminho longo: mover com só o visual acima do limite", m, r, mapa)
+
+
+def main():
+    T = pathlib.Path(tempfile.mkdtemp(prefix="qa-"))
+    try:
+        testar(T)
+    finally:
+        shutil.rmtree(real(T), ignore_errors=True)
+    if falhas:
+        print(f"\n{len(falhas)} falha(s) em {total} casos")
+        sys.exit(1)
+    print(f"\nAutoteste aprovado: {total} casos")
+
+
+if __name__ == "__main__":
+    main()

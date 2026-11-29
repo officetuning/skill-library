@@ -47,16 +47,20 @@ evita somar cópias como "(1)"). Por isso ela pede a validação da carga
 `RangeEnd = #date(2027, 10, 1)` usado como limite da fato e do calendário faz a
 carga **parar** nessa data, sem erro. **Com Incremental Refresh**, mantenha os
 parâmetros no formato exigido (a política os sobrescreve). **Sem ele**, o limite
-pode ser uma consulta calculada. Exemplo para ano fiscal que começa em outubro:
+pode ser uma consulta calculada, com o mesmo **fim exclusivo** (`< FimExclusivo`, como
+em `janela-de-historico.md`). Exemplo para ano fiscal que começa em outubro:
 
 ```m
 let
     Hoje = Date.From(DateTime.LocalNow()),
-    FimAnoFiscal = #date(Date.Year(Hoje) + (if Date.Month(Hoje) >= 10 then 1 else 0), 9, 30)
+    FimExclusivo = #date(Date.Year(Hoje) + (if Date.Month(Hoje) >= 10 then 1 else 0), 10, 1)
 in
-    FimAnoFiscal
+    FimExclusivo
 ```
+
+Onde o limite for inclusivo (o último dia de um calendário gerado por lista, por
+exemplo), use `Date.AddDays(FimExclusivo, -1)`.
 
 No Service, `DateTime.LocalNow()` segue o relógio do servidor (UTC): só importa nas
 horas próximas da virada. O calendário passa a terminar no fim do ano fiscal, sem
-ano com um único dia.
+ano com um único dia. Este trecho não foi executado.

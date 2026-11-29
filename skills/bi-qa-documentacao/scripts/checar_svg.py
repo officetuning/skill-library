@@ -99,7 +99,7 @@ def e_svg(cadeias):
 
 def ler_funcoes(definicao) -> dict[str, str]:
     """{nome: corpo} das funções DAX do usuário em `definition/functions.tmdl`."""
-    arquivo = pathlib.Path(definicao) / "functions.tmdl"
+    arquivo = tp.caminho_longo(definicao) / "functions.tmdl"
     funcoes, nome, nivel, cerca = {}, None, 0, False
     if not arquivo.exists():
         return funcoes
@@ -221,7 +221,7 @@ def _usa(no, nomes):
 
 def visuais_sem_alt(relatorio: pathlib.Path, nomes: set[str]) -> list[str]:
     saida = []
-    for arquivo in sorted(pathlib.Path(relatorio).glob("pages/*/visuals/*/visual.json")):
+    for arquivo in sorted(tp.caminho_longo(relatorio).glob("pages/*/visuals/*/visual.json")):
         j = json.loads(arquivo.read_text(encoding="utf-8-sig"))
         vv = j.get("visual") or {}
         usadas = _usa(j, nomes)
@@ -239,8 +239,12 @@ def main():
     ap.add_argument("modelo")
     ap.add_argument("relatorio", nargs="?")
     a = ap.parse_args()
-    if a.relatorio and not (pathlib.Path(a.relatorio) / "pages").is_dir():
-        raise SystemExit(f"Pasta 'pages' não encontrada em {a.relatorio}. Aponte para <Projeto>.Report/definition.")
+    if a.relatorio:
+        pages = tp.caminho_longo(a.relatorio) / "pages"
+        if not pages.is_dir():
+            raise SystemExit(f"Pasta 'pages' não encontrada em {a.relatorio}. Aponte para <Projeto>.Report/definition.")
+        if ilegiveis := tp.visuais_ilegiveis(pages):
+            raise SystemExit(f"Pasta de visual sem visual.json em {a.relatorio}: {', '.join(ilegiveis)}")
     modelo = tp.parse_model(pathlib.Path(a.modelo))
     funcoes = ler_funcoes(a.modelo)
     desenham, devolvem_uri = classificar_funcoes(funcoes)

@@ -2,6 +2,29 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.12.1 (28/11/2026)
+
+Correções nos scripts de QA: nenhum deles deve aprovar o que não leu.
+
+- `bi-qa-documentacao`: caminhos com 260 caracteres ou mais passam a ser lidos no Windows
+  (prefixo `\\?\`). Antes eram pulados sem erro: o verificador de vínculos aprovava zero
+  referências e o `mover_medidas.py` podia excluir a tabela de origem sem atualizar o
+  relatório.
+- `auditar_visuais.py`, `check_visual_bindings.py` e `extrair_modelo.py` saem com código 2
+  se a pasta `pages` não existe ou se uma pasta de visual não tem `visual.json`;
+  `mover_medidas.py` não grava nada nesses casos.
+- `auditar_visuais.py`: aceita caminho com colchetes e JSON com BOM; segmentação ou
+  cartão largo sem campo vira pendência, em vez de interromper a auditoria.
+- `power-query-m`: o exemplo de fim de período devolve o fim exclusivo (achado por leitura).
+- `autoteste_qa.py` novo, com projetos mínimos inventados.
+- **Atenção:** `auditar_visuais.py` e `mover_medidas.py` passam a importar
+  `tmdl_parser.py`; quem os copia para outra pasta (`ci/`, por exemplo) leva os dois.
+- **Verificação:** autoteste no Windows com Python 3.14, em pasta curta e acima de 260
+  caracteres; em oito relatórios reais, em cópias, saída igual à da 2.12.0, exceto a
+  auditoria que antes era interrompida; `mover_medidas.py` com o mesmo resultado em
+  cinco deles. **Não testados:** Linux e macOS, caminho de rede (UNC), Python 3.9 a 3.13,
+  a abertura no Desktop de um projeto alterado pelo `mover_medidas.py` e o trecho M.
+
 ## 2.12.0 (28/11/2026)
 
 Check-up de banco, janela de histórico e seis inconsistências, com exemplos genéricos.
