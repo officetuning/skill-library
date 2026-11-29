@@ -111,3 +111,6 @@ $reg = [pscustomobject]@{ colunas = @('Nome', 'Setor', 'Salario') }
 $mu = Get-Achado (Find-Achados -Tabela $t -Registro $reg) 'coluna-mudou'
 Assert-Igual $mu.Quantidade 2 'coluna renomeada conta saída e entrada'
 Assert-Igual ($mu.Valores -join ';') 'saiu: Salario;entrou: Salário' 'diz o que mudou'
+
+$semColunas = [pscustomobject]@{ versao = 1; decisoes = @() }
+Assert-Igual (Get-Erro { Find-Achados -Tabela $limpa -Registro $semColunas }) '' 'registro escrito sem a lista de colunas'
