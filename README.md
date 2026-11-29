@@ -95,6 +95,12 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.12.1 (28/11/2026)
+
+Correções nos scripts de QA: caminhos longos no Windows, relatório que não pode ser lido
+deixa de ser aprovado e visual sem campo vira pendência. Detalhe no
+[CHANGELOG](CHANGELOG.md).
+
 ### 2.12.0 (28/11/2026)
 
 Check-up do banco SQL Server, janela de histórico com virada automática, conferência de

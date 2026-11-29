@@ -231,7 +231,9 @@ python scripts/check_visual_bindings.py \
 ```
 
 Percorre o JSON inteiro de cada `visual.json` (coluna, medida, agregação,
-hierarquia) e compara `(tabela, campo)` com o TMDL. Exit 1 se houver quebra.
+hierarquia) e compara `(tabela, campo)` com o TMDL. Exit 1 se houver quebra; exit 2
+se o relatório não puder ser lido (sem a pasta `pages`, ou pasta de visual sem
+`visual.json`).
 
 ## Pipeline de exemplo (GitHub Actions)
 

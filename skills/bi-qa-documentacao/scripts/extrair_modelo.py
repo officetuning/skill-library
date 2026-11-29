@@ -13,7 +13,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from check_visual_bindings import field_refs, hierarchy_refs  # noqa: E402
-from tmdl_parser import parse_model  # noqa: E402
+from tmdl_parser import caminho_longo, parse_model, visuais_ilegiveis  # noqa: E402
 
 
 def git_info(path: str) -> dict:
@@ -28,7 +28,15 @@ def git_info(path: str) -> dict:
 
 
 def paginas(report_dir: str) -> list[dict]:
-    pages_dir = pathlib.Path(report_dir) / "pages"
+    pages_dir = caminho_longo(report_dir) / "pages"
+    problema = None
+    if not pages_dir.is_dir():
+        problema = f"Pasta 'pages' não encontrada em {report_dir}. Aponte para <Projeto>.Report/definition."
+    elif ilegiveis := visuais_ilegiveis(pages_dir):
+        problema = f"Pasta de visual sem visual.json em {report_dir}: {', '.join(ilegiveis)}"
+    if problema:
+        print(problema, file=sys.stderr)
+        sys.exit(2)
     ordem = []
     meta = pages_dir / "pages.json"
     if meta.exists():
