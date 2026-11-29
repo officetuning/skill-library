@@ -198,6 +198,17 @@ def testar(T):
         conferir(f"mover: {nome} aborta sem gravar", codigo != 0 and foto(base) == antes and "Traceback" not in texto,
                  f"saída {codigo}\n{texto}")
 
+    # o Desktop não carrega medida com o nome de uma coluna da mesma tabela (sem diferenciar caixa)
+    for modo, nome in (([], "no ensaio"), (["--aplicar"], "na aplicação")):
+        base = T / f"colisao {nome}"
+        m, r, mapa = projeto_para_mover(base)
+        escrever(m / "tables/Vendas.tmdl", VENDAS + "\n\tcolumn total\n\t\tsourceColumn: total\n")
+        antes = foto(base)
+        codigo, texto = rodar("mover_medidas.py", m, r, mapa, *modo)
+        conferir(f"mover: medida com nome de coluna do destino é recusada {nome}",
+                 codigo == 1 and "Vendas[Total]" in texto and foto(base) == antes and "Traceback" not in texto,
+                 f"saída {codigo}\n{texto}")
+
     # ---------- caminho com 260 caracteres ou mais ----------
     fundo = T / "fundo"
     while len(str(fundo)) < 270:
