@@ -27,8 +27,11 @@ tabela vazia não distingue "tudo certo" de "não rodou".
   verificação.
 - **Fora da atualização geral** (`excludeFromModelRefresh`; no Power Query,
   desmarcar **Incluir na atualização do relatório**), porque relê todos os
-  arquivos. Confirme no Desktop do autor como ele atualiza só essa tabela
-  (botão direito na tabela › **Atualizar dados**) **[a confirmar no Desktop]**.
+  arquivos. Para atualizar só essa tabela: botão direito na tabela (painel
+  Dados) › **Atualizar dados**; a atualização geral a ignora. Com a tabela ainda
+  vazia, a primeira atualização também a carregou. [verificado no Desktop 2.160
+  com a propriedade gravada no TMDL; a caixa do Power Query e o Service não foram
+  testados]
 - Página própria. Pergunte ao autor se ela fica oculta ou no menu. Nunca dentro da
   página Sobre sem ele pedir.
 - Não liste dados pessoais nas ocorrências: arquivo, período, regra e quantidade bastam.
