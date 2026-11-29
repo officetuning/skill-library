@@ -31,7 +31,8 @@ function ConvertTo-Data([string]$Texto, [string]$Formato) {
     if ($s -match '^([0-9]{4})-([0-9]{2})-([0-9]{2})') { $ano = [int]$Matches[1]; $mes = [int]$Matches[2]; $dia = [int]$Matches[3] }
     elseif ($s -match '^([0-9]{1,2})[/\-.]([0-9]{1,2})[/\-.]([0-9]{4}|[0-9]{2})') {
         $a = [int]$Matches[1]; $b = [int]$Matches[2]; $ano = [int]$Matches[3]
-        if ($ano -lt 100) { $ano += 2000 }
+        # ano com dois dígitos, como o Excel: 00 a 29 é 20xx; 30 a 99 é 19xx
+        if ($Matches[3].Length -eq 2) { $ano += if ($ano -lt 30) { 2000 } else { 1900 } }
         if ($Formato -eq 'mes-dia') { $mes = $a; $dia = $b } elseif ($Formato -eq 'dia-mes') { $dia = $a; $mes = $b } else { return $null }
     }
     else { return $null }
@@ -89,6 +90,14 @@ function Invoke-Decisoes {
     $naoLidas = New-Object System.Collections.ArrayList
     foreach ($p in $perfil) {
         $k = $p.Indice; $nome = $p.Nome
+        if ($p.Tipo -ne 'numero' -and $p.Tipo -ne 'data') {
+            foreach ($linha in $linhas) {
+                $c = $linha.Celulas[$k]
+                if ($c.Tipo -ne 'erro' -and $c.Tipo -ne 'sem-valor') { continue }
+                $texto = if ($c.Tipo -eq 'sem-valor') { 'fórmula sem valor' } else { [string]$c.Valor }
+                [void]$naoLidas.Add([pscustomobject]@{ Numero = $linha.Numero; Coluna = $nome; Texto = $texto })
+            }
+        }
         if ($p.Tipo -eq 'numero') {
             $decimal = switch (Get-Escolha $Registro 'decimal-misto' $nome) { 'virgula' { ',' } 'ponto' { '.' } default { $p.Decimal } }
             $converte = [bool]$Tabela.Csv -or (Get-Escolha $Registro 'numero-texto' $nome) -eq 'converter'
@@ -156,10 +165,13 @@ function Get-IndiceColuna($Dados, [string]$Coluna) {
 }
 
 # Número escrito pela pessoa: primeiro no padrão brasileiro, depois com ponto decimal.
-function ConvertTo-Informado([string]$Texto) {
-    $v = ConvertTo-Numero $Texto ','
-    if ($null -eq $v) { $v = ConvertTo-Numero $Texto '.' }
-    if ($null -eq $v) { throw "NAOLE: não entendi o total '$Texto'. Escreva só o número, por exemplo 84.310,00." }
+function ConvertTo-Informado($Valor, [string]$Nome = 'o total') {
+    # número já escrito como número no pedido não passa pela leitura de texto
+    if ($Valor -is [int] -or $Valor -is [long] -or $Valor -is [decimal] -or $Valor -is [double]) { return [decimal]$Valor }
+    $texto = [string]$Valor
+    $v = ConvertTo-Numero $texto ','
+    if ($null -eq $v) { $v = ConvertTo-Numero $texto '.' }
+    if ($null -eq $v) { throw "NAOLE: não entendi $Nome '$texto'. Escreva só o número, por exemplo 84.310,00." }
     $v
 }
 
@@ -168,26 +180,33 @@ function Compare-Total {
         [Parameter(Mandatory)]$Dados,
         [Parameter(Mandatory)][ValidateSet('soma', 'linhas', 'distintos')][string]$Tipo,
         [string]$Coluna,
-        [string]$Esperado,
+        $Esperado,
         $Filtro,
-        [decimal]$Tolerancia = 0
+        $Tolerancia
     )
-    if ($Tolerancia -lt 0) { throw 'NAOLE: a diferença aceita não pode ser negativa.' }
+    $aceita = [decimal]0
+    if ("$Tolerancia".Trim()) { $aceita = ConvertTo-Informado $Tolerancia 'a diferença aceita' }
+    if ($aceita -lt 0) { throw 'NAOLE: a diferença aceita não pode ser negativa.' }
     $k = -1
     if ($Tipo -ne 'linhas') {
         if (-not $Coluna) { throw 'NAOLE: diga qual coluna conferir.' }
         $k = Get-IndiceColuna $Dados $Coluna
-        if ($Tipo -eq 'soma' -and $Dados.Tipos[$k] -ne 'numero') { throw "NAOLE: a coluna '$Coluna' não é de números, então não dá para somar." }
+        if ($Tipo -eq 'soma' -and $Dados.Tipos[$k] -ne 'numero') {
+            foreach ($l in $Dados.Linhas) {
+                if ($l.Celulas[$k].Tipo -eq 'hora') { throw "NAOLE: a coluna '$Coluna' tem horas, e esta versão ainda não soma horas. Dá para conferir a quantidade de linhas ou de itens diferentes." }
+            }
+            throw "NAOLE: a coluna '$Coluna' não é de números, então não dá para somar."
+        }
     }
     $colunaFiltro = [string](Get-Campo $Filtro 'coluna')
     $kf = if ($colunaFiltro) { Get-IndiceColuna $Dados $colunaFiltro } else { -1 }
 
     $resultado = [pscustomobject]@{
         Situacao = 'nao-conferido'; Motivo = ''; Tipo = $Tipo; Coluna = $Coluna; Filtro = $Filtro
-        Esperado = $null; Calculado = $null; Diferenca = $null; Tolerancia = $Tolerancia
+        Esperado = $null; Calculado = $null; Diferenca = $null; Tolerancia = $aceita
         Candidatas = @(); LinhasFora = 0; NaoLidas = 0
     }
-    if ($Esperado.Trim()) { $resultado.Esperado = ConvertTo-Informado $Esperado }
+    if ("$Esperado".Trim()) { $resultado.Esperado = ConvertTo-Informado $Esperado }
 
     $usadas = @($Coluna, $colunaFiltro | Where-Object { $_ })
     $faltam = @($Dados.Pendentes | Where-Object { $script:BloqueiaTudo -contains $_.Tipo -or $usadas -contains $_.Coluna })
@@ -212,11 +231,24 @@ function Compare-Total {
         foreach ($l in $Dados.Linhas) {
             $c = $l.Celulas[$kf]
             $entra = if ($null -ne $valor) {
-                if ($c.Tipo -eq 'numero') { $c.Valor -eq (ConvertTo-Informado ([string]$valor)) }
-                else { ([string]$c.Valor).Trim() -eq ([string]$valor).Trim() }
+                if ($c.Tipo -eq 'numero') { $c.Valor -eq (ConvertTo-Informado $valor 'o valor do filtro') }
+                else { [string]::Equals(([string]$c.Valor).Trim(), ([string]$valor).Trim(), [StringComparison]::Ordinal) }
             }
             else { $c.Tipo -eq 'data' -and $c.Valor.Date -ge $inicio -and $c.Valor.Date -le $fim }
             if ($entra) { [void]$escolhidas.Add($l) }
+        }
+        if ($null -ne $valor -and -not $escolhidas.Count) {
+            # nada escrito exatamente assim, mas há escrita parecida: perguntar em vez de responder zero
+            $procurado = Get-ChaveGrafia ([string]$valor)
+            $parecidas = New-Object 'System.Collections.Generic.List[string]'
+            foreach ($l in $Dados.Linhas) {
+                $c = $l.Celulas[$kf]
+                if ($c.Tipo -eq 'texto' -and (Get-ChaveGrafia $c.Valor) -eq $procurado -and -not $parecidas.Contains($c.Valor)) { $parecidas.Add($c.Valor) }
+            }
+            if ($parecidas.Count) {
+                $resultado.Motivo = "nenhuma linha tem $colunaFiltro escrito exatamente '$valor'; no arquivo está: $($parecidas -join ', ')"
+                return $resultado
+            }
         }
         $resultado.LinhasFora = $Dados.Linhas.Count - $escolhidas.Count
     }
@@ -233,14 +265,17 @@ function Compare-Total {
             $vistos = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
             foreach ($l in $escolhidas) {
                 $c = $l.Celulas[$k]
-                if ($c.Tipo -ne 'vazio') { [void]$vistos.Add(([Convert]::ToString($c.Valor, $script:Inv)).Trim()) }
+                if ($c.Tipo -eq 'vazio' -or $c.Tipo -eq 'erro' -or $c.Tipo -eq 'sem-valor') { continue }
+                # 10,5 e 10,50 são o mesmo número
+                $item = if ($c.Valor -is [decimal]) { $c.Valor.ToString('G29', $script:Inv) } else { [Convert]::ToString($c.Valor, $script:Inv) }
+                [void]$vistos.Add($item.Trim())
             }
             $calculado = [decimal]$vistos.Count
         }
     }
     $resultado.Calculado = $calculado
     $resultado.Diferenca = $calculado - $resultado.Esperado
-    if ([math]::Abs($resultado.Diferenca) -le $Tolerancia) { $resultado.Situacao = 'bateu'; return $resultado }
+    if ([math]::Abs($resultado.Diferenca) -le $aceita) { $resultado.Situacao = 'bateu'; return $resultado }
 
     $resultado.Situacao = 'nao-bateu'
     $candidatas = New-Object System.Collections.ArrayList

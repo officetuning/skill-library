@@ -92,9 +92,7 @@ try {
     $resultados = @(foreach ($p in $pedidosLidos) {
         $tipo = [string](Get-Campo $p 'tipo')
         if (@('soma', 'linhas', 'distintos') -notcontains $tipo) { throw "NAOLE: o tipo de conferência '$tipo' não existe. Use soma, linhas ou distintos." }
-        $argumentos = @{ Dados = $dados; Tipo = $tipo; Coluna = [string](Get-Campo $p 'coluna'); Esperado = [string](Get-Campo $p 'esperado'); Filtro = (Get-Campo $p 'filtro') }
-        $tolerancia = Get-Campo $p 'tolerancia'
-        if ($tolerancia) { $argumentos.Tolerancia = [decimal]$tolerancia }
+        $argumentos = @{ Dados = $dados; Tipo = $tipo; Coluna = [string](Get-Campo $p 'coluna'); Esperado = (Get-Campo $p 'esperado'); Filtro = (Get-Campo $p 'filtro'); Tolerancia = (Get-Campo $p 'tolerancia') }
         Compare-Total @argumentos
     })
 
@@ -116,7 +114,7 @@ try {
     $saidaResultados = @($resultados | ForEach-Object {
         [ordered]@{
             situacao = $_.Situacao; motivo = $_.Motivo; tipo = $_.Tipo; coluna = $_.Coluna
-            esperado = $_.Esperado; calculado = $_.Calculado; diferenca = $_.Diferenca; naoLidas = $_.NaoLidas
+            esperado = $_.Esperado; calculado = $_.Calculado; diferenca = $_.Diferenca; tolerancia = $_.Tolerancia; naoLidas = $_.NaoLidas
             candidatas = @($_.Candidatas | Select-Object -First $maximoDeLinhas | ForEach-Object { [ordered]@{ linha = $_.Numero; motivo = $_.Motivo } })
         }
     })

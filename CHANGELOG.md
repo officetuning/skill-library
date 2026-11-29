@@ -14,8 +14,15 @@ Nova skill `guiado`: examinar uma planilha Excel ou um arquivo CSV e conferir to
   seguinte. O arquivo original não é alterado.
 - Windows PowerShell 5.1, sem Excel e sem instalação; as partes pesadas são C# compilado
   na hora. Computador que restringe o PowerShell recebe uma mensagem e o programa para.
+- Colunas de horas e durações são apontadas e não são somadas nesta versão.
 - Nova verificação no GitHub: autoteste do modo guiado em `windows-latest`.
-- **Verificação:** Windows 11; autoteste com 456 casos e arquivos inventados; versões de
+- Antes da publicação, uma revisão independente apontou casos de número errado ou
+  escondido, todos corrigidos com teste: diferença aceita escrita como "0,05", erros de
+  fórmula contados como itens, filtro que ignorava maiúsculas, linhas repetidas que
+  diferiam só em maiúsculas, arquivo sem linha de nomes, rótulos como "Totais", ano com
+  dois dígitos, vírgula de milhar, taxas como 0,075, horas lidas como data, cabeçalho em
+  duas linhas, valor mesclado repetido e texto de célula tratado como instrução.
+- **Verificação:** Windows 11; autoteste com 505 casos e arquivos inventados; versões de
   antes e depois da otimização comparadas em 300 arquivos sorteados, sem diferença.
   Tempos em arquivos de 15 colunas, com variação de cerca de 2 vezes entre rodadas: 10 mil
   linhas, 6 a 21 s; 50 mil, 24 a 89 s; 100 mil, 86 a 233 s. **Não testados:** o comando em

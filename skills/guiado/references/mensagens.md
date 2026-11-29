@@ -13,10 +13,9 @@ efeito e as opções. Não mostre somas.
 ## `varias-tabelas`
 - **O que é:** parece haver mais de uma tabela na mesma aba.
 - **Efeito:** informações de tabelas diferentes podem entrar na mesma conta.
-- **Escolhas:** seguir assim, se for uma tabela só ou se a primeira estiver certa
-  (`usar-primeira`); ou separar as tabelas no Excel e examinar de novo (`trocar`).
-  Com `usar-primeira` as linhas das outras tabelas continuam lidas: se forem mesmo outra
-  tabela, a saída correta é separar.
+- **Escolhas:** é uma tabela só, seguir assim (`seguir-assim`); ou são mesmo tabelas
+  diferentes: separar no Excel, numa cópia, e examinar de novo (`trocar`). Seguindo assim,
+  **todas** as linhas entram nas contas.
 
 ## `csv-formato`
 - **O que é:** como o arquivo de texto foi lido (o que separa as colunas e a codificação
@@ -33,7 +32,9 @@ efeito e as opções. Não mostre somas.
 
 ## `cabecalho`
 - **O que é:** a linha com os nomes das colunas não está na primeira linha, ocupa duas
-  linhas ou tem nome vazio ou repetido.
+  linhas, tem nome vazio ou repetido, ou um nome parece um valor (número ou data). Neste
+  último caso, o arquivo pode não ter linha de nomes e a primeira informação ficaria de
+  fora: peça que a pessoa confira e, se for isso, acrescente os nomes numa cópia.
 - **Efeito:** uma coluna pode ser confundida com outra.
 - **Escolhas:** os nomes estão certos (`confirmar`) ou indicar a linha certa (`trocar`,
   com `-LinhaCabecalho`) ou corrigir os nomes no Excel.
@@ -42,7 +43,9 @@ efeito e as opções. Não mostre somas.
 - **O que é:** células juntadas (mescladas) no meio das informações.
 - **Efeito:** só a primeira linha do bloco guarda o valor; as outras ficam vazias.
 - **Escolhas:** repetir o valor em todas as linhas do bloco (`repetir-valor`) ou deixar
-  vazio (`manter-vazio`).
+  vazio (`manter-vazio`). Numa coluna de números, repetir **multiplica a soma** pelo número
+  de linhas juntadas: avise e sugira deixar vazio, a não ser que cada linha tenha mesmo
+  aquele valor.
 
 ## `vazio`
 - **O que é:** linhas ou colunas totalmente em branco.
@@ -62,11 +65,12 @@ efeito e as opções. Não mostre somas.
   como não lidos) ou deixar como estão, fora da soma (`manter`).
 
 ## `decimal-misto`
-- **O que é:** na mesma coluna há vírgula e ponto, ou um ponto que pode ser de milhar ou
-  decimal.
+- **O que é:** na mesma coluna há vírgula e ponto, ou valores como `1.234` e `1,234`, em
+  que o sinal pode separar o milhar ou os centavos.
 - **Efeito:** um valor pode ficar mil vezes maior ou menor.
 - **Escolhas:** a vírgula separa os centavos (`virgula`; o ponto é de milhar) ou o ponto
-  separa os centavos (`ponto`). Peça um exemplo do arquivo e não escolha pela pessoa.
+  separa os centavos (`ponto`; a vírgula é de milhar). Peça um exemplo do arquivo e não
+  escolha pela pessoa.
 
 ## `data-texto`
 - **O que é:** datas gravadas como texto, às vezes sem dar para saber se é dia/mês ou
@@ -111,3 +115,8 @@ efeito e as opções. Não mostre somas.
 - **Efeito:** uma decisão antiga pode não ser mais aplicada.
 - **Escolhas:** ciente, a mudança é esperada (`ciente`) ou rever as decisões dessas
   colunas (`ajustar`).
+
+## `horas`
+- **O que é:** a coluna tem horas ou durações.
+- **Efeito:** esta versão não soma horas; linhas e itens diferentes podem ser conferidos.
+- **Escolhas:** ciente (`ciente`).

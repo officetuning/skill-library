@@ -7,7 +7,7 @@ Add-Motor
 $script:Inv = [Globalization.CultureInfo]::InvariantCulture
 $script:Escolhas = [ordered]@{
     'varias-abas'    = 'usar-esta', 'trocar'
-    'varias-tabelas' = 'usar-primeira', 'trocar'
+    'varias-tabelas' = 'seguir-assim', 'trocar'
     'csv-formato'    = 'confirmar', 'trocar'
     'oculto'         = 'incluir', 'excluir'
     'cabecalho'      = 'confirmar', 'trocar'
@@ -23,6 +23,7 @@ $script:Escolhas = [ordered]@{
     'grafias'        = 'unir', 'manter'
     'vazio-somavel'  = @('ciente')
     'numero-longo'   = @('ciente')
+    'horas'          = @('ciente')
     'coluna-mudou'   = 'ciente', 'ajustar'
 }
 
@@ -88,8 +89,9 @@ function Get-PerfilColunas($Tabela) {
         $v = $porIndicio[',']; $p = $porIndicio['.']
         if ($v.Count -and $p.Count) { $decimal = $null; $duvida = $p }
         elseif ($p.Count) { $decimal = '.' }
-        elseif (-not $v.Count -and $porIndicio['ambiguo-ponto'].Count) {
-            $decimal = $null; $duvida = $porIndicio['ambiguo-ponto']
+        elseif (-not $v.Count -and ($porIndicio['ambiguo-ponto'].Count -or $porIndicio['ambiguo-virgula'].Count)) {
+            # "1.234" ou "1,234" sem outro valor que esclareça: pode ser milhar ou decimal
+            $decimal = $null; $duvida = @(@($porIndicio['ambiguo-ponto']) + @($porIndicio['ambiguo-virgula']) | Sort-Object)
         }
         $formatoData = $null
         if ($porData['dia-mes'].Count -and -not $porData['mes-dia'].Count) { $formatoData = 'dia-mes' }
@@ -161,7 +163,7 @@ function Find-Cabecalho($Tabela, $Perfil) {
     foreach ($ref in $Tabela.Mescladas) {
         if ($ref -match '^[A-Z]+([0-9]+):[A-Z]+([0-9]+)$') {
             $de = [int]$Matches[1]; $ate = [int]$Matches[2]; $h = $Tabela.LinhaCabecalho
-            if (($de -le $h -and $ate -ge $h) -or $ate -eq $h - 1 -and $ref -notmatch '^A[0-9]+:' ) { $motivos += 'cabeçalho em duas linhas'; break }
+            if (($de -le $h -and $ate -ge $h) -or ($ate -eq $h - 1 -and $ref -notmatch '^A[0-9]+:')) { $motivos += 'cabeçalho em duas linhas'; break }
         }
     }
     $vistos = @{}
@@ -170,11 +172,15 @@ function Find-Cabecalho($Tabela, $Perfil) {
         if (-not $original) { if ($Perfil[$k].Tipo -ne 'vazia') { $motivos += "sem nome: $($Tabela.Colunas[$k])" } }
         elseif ($vistos.ContainsKey($original)) { $motivos += "repetido: $original" }
         else { $vistos[$original] = $true }
+        if ($original) {
+            $lido = [Guiado.Texto]::Ler($original)
+            if ($lido.Indicio -or $lido.IndicioData) { $motivos += "parece um valor, não um nome: $original" }
+        }
     }
     if ($motivos.Count) { New-Achado $Tabela 'cabecalho' '' 1 @() $motivos }
 }
 
-function Find-Mescladas($Tabela) {
+function Find-Mescladas($Tabela, $Perfil) {
     $porColuna = [ordered]@{}
     foreach ($ref in $Tabela.Mescladas) {
         if ($ref -notmatch '^([A-Z]+)([0-9]+):[A-Z]+([0-9]+)$') { continue }
@@ -188,7 +194,13 @@ function Find-Mescladas($Tabela) {
         $porColuna[$nome].Quantidade++
         $porColuna[$nome].Linhas += @($de..$ate)
     }
-    foreach ($nome in $porColuna.Keys) { New-Achado $Tabela 'mesclada' $nome $porColuna[$nome].Quantidade $porColuna[$nome].Linhas }
+    foreach ($nome in $porColuna.Keys) {
+        $aviso = @(); $padrao = $null
+        if (@($Perfil | Where-Object { $_.Nome -eq $nome -and $_.Tipo -eq 'numero' }).Count) {
+            $aviso = @('coluna de números: repetir o valor multiplica a soma pelo número de linhas juntadas'); $padrao = 'manter-vazio'
+        }
+        New-Achado $Tabela 'mesclada' $nome $porColuna[$nome].Quantidade $porColuna[$nome].Linhas $aviso $padrao
+    }
 }
 
 # Linhas de total: pelo rótulo, ou sem algum texto e com número igual à soma das linhas acima.
@@ -201,7 +213,7 @@ function Find-LinhasTotal($Tabela, $Perfil, $Vazias) {
         if ($Vazias.ContainsKey($linha.Numero)) { continue }
         $total = $false
         foreach ($c in $linha.Celulas) {
-            if ($c.Tipo -eq 'texto' -and $c.Valor -match '^\s*(total|subtotal|sub-total|soma)\b') { $total = $true; break }
+            if ($c.Tipo -eq 'texto' -and $c.Valor -match '^\s*((sub[\s-]*)?(total|totais)|somas?)\b') { $total = $true; break }
         }
         $faltaTexto = $false
         if (-not $total) { foreach ($p in $textuais) { if ($linha.Celulas[$p.Indice].Tipo -eq 'vazio') { $faltaTexto = $true; break } } }
@@ -282,7 +294,7 @@ function Find-Achados {
     if ($ocultos) { Add-Achado (New-Achado $Tabela 'oculto' '' $ocultos $linhasOcultas) }
 
     Add-Achado (Find-Cabecalho $Tabela $perfil)
-    Add-Achado (Find-Mescladas $Tabela)
+    Add-Achado @(Find-Mescladas $Tabela $perfil)
 
     $vazias = @($linhaVazia.Keys | Sort-Object)
     $colunasVazias = @($perfil | Where-Object { $_.Tipo -eq 'vazia' }).Count
@@ -294,16 +306,17 @@ function Find-Achados {
 
     # uma passada por coluna para os problemas de valor
     $porColuna = @{}
-    foreach ($tipo in 'numero-texto', 'erro-formula', 'sem-valor', 'vazio-somavel', 'numero-longo') { $porColuna[$tipo] = New-Object System.Collections.ArrayList }
+    foreach ($tipo in 'numero-texto', 'erro-formula', 'sem-valor', 'vazio-somavel', 'numero-longo', 'horas') { $porColuna[$tipo] = New-Object System.Collections.ArrayList }
     foreach ($p in $perfil) {
         $texto = New-Object System.Collections.Generic.List[int]; $erro = New-Object System.Collections.Generic.List[int]
         $semValor = New-Object System.Collections.Generic.List[int]; $vazio = New-Object System.Collections.Generic.List[int]
-        $longo = New-Object System.Collections.Generic.List[int]; $exemplos = @()
+        $longo = New-Object System.Collections.Generic.List[int]; $comHora = New-Object System.Collections.Generic.List[int]; $exemplos = @()
         foreach ($linha in $Tabela.Linhas) {
             if ($linhaVazia.ContainsKey($linha.Numero)) { continue }
             $c = $linha.Celulas[$p.Indice]
             if ($c.Tipo -eq 'erro') { $erro.Add($linha.Numero) }
             elseif ($c.Tipo -eq 'sem-valor') { $semValor.Add($linha.Numero) }
+            elseif ($c.Tipo -eq 'hora') { $comHora.Add($linha.Numero) }
             if ($p.Tipo -ne 'numero') { continue }
             if ($c.Tipo -eq 'vazio') { if (-not $ignorar.ContainsKey($linha.Numero)) { $vazio.Add($linha.Numero) } }
             elseif ($c.Tipo -eq 'numero') { if ([math]::Abs($c.Valor) -ge [decimal]1000000000000000) { $longo.Add($linha.Numero) } }
@@ -322,6 +335,7 @@ function Find-Achados {
         if ($semValor.Count) { [void]$porColuna['sem-valor'].Add((New-Achado $Tabela 'sem-valor' $p.Nome $semValor.Count $semValor)) }
         if ($vazio.Count) { [void]$porColuna['vazio-somavel'].Add((New-Achado $Tabela 'vazio-somavel' $p.Nome $vazio.Count $vazio)) }
         if ($longo.Count) { [void]$porColuna['numero-longo'].Add((New-Achado $Tabela 'numero-longo' $p.Nome $longo.Count $longo)) }
+        if ($comHora.Count) { [void]$porColuna['horas'].Add((New-Achado $Tabela 'horas' $p.Nome $comHora.Count $comHora)) }
     }
     Add-Achado @($porColuna['numero-texto'])
     foreach ($p in $perfil) {
@@ -336,11 +350,11 @@ function Find-Achados {
     Add-Achado @($porColuna['erro-formula'])
     Add-Achado @($porColuna['sem-valor'])
 
-    $chaves = @{}; $copias = New-Object System.Collections.Generic.List[int]
+    $vistas = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+    $copias = New-Object System.Collections.Generic.List[int]
     foreach ($linha in $Tabela.Linhas) {
         if ($linhaVazia.ContainsKey($linha.Numero) -or $ignorar.ContainsKey($linha.Numero)) { continue }
-        $chave = Get-ChaveLinha $linha
-        if ($chaves.ContainsKey($chave)) { $copias.Add($linha.Numero) } else { $chaves[$chave] = $true }
+        if (-not $vistas.Add((Get-ChaveLinha $linha))) { $copias.Add($linha.Numero) }
     }
     # tabela de uma coluna repete valores por natureza
     if ($copias.Count -and $Tabela.Colunas.Count -gt 1) { Add-Achado (New-Achado $Tabela 'repetida' '' $copias.Count $copias) }
@@ -348,6 +362,7 @@ function Find-Achados {
     Add-Achado @(Find-Grafias $Tabela $perfil $ignorar)
     Add-Achado @($porColuna['vazio-somavel'])
     Add-Achado @($porColuna['numero-longo'])
+    Add-Achado @($porColuna['horas'])
 
     if ($Registro -and $Registro.PSObject.Properties['colunas'] -and $Registro.colunas) {
         $antes = @($Registro.colunas)
