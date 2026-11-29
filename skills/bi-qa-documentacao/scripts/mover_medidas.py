@@ -13,7 +13,8 @@ Uso:
 
 O nome tem prioridade sobre a pasta; a pasta vale também para as subpastas. O que não
 está no mapa fica onde está. Sem `--aplicar` só ensaia. Não grava nada se o modelo
-ou o relatório não puder ser lido (sem `tables` ou `pages`, ou pasta de visual sem `visual.json`).
+ou o relatório não puder ser lido (sem `tables` ou `pages`, ou pasta de visual sem `visual.json`),
+nem quando o destino tem uma coluna com o nome da medida (o Desktop recusa o modelo).
 
 O que muda: o bloco TMDL da medida (com a descrição `///` e o mesmo lineageTag) passa
 para a tabela de destino; no DAX, referência qualificada a medida movida vira `[Medida]`;
@@ -31,7 +32,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from tmdl_parser import caminho_longo, visuais_ilegiveis  # noqa: E402
+from tmdl_parser import caminho_longo, parse_table_file, visuais_ilegiveis  # noqa: E402
 
 for _fluxo in (sys.stdout, sys.stderr):
     try:
@@ -140,6 +141,15 @@ def ponto_de_insercao(linhas):
                 i -= 1
             return i
     return len(linhas)
+
+
+def colisoes_com_colunas(mudou, arquivos):
+    """`Tabela[Medida]` de cada medida movida para uma tabela que tem coluna com o mesmo nome.
+
+    O modelo não diferencia maiúsculas de minúsculas nos nomes.
+    """
+    colunas = {d: {c["nome"].casefold() for c in parse_table_file(p)["colunas"]} for d, p in arquivos.items()}
+    return sorted(f"{d}[{nome}]" for (_, nome), d in mudou.items() if nome.casefold() in colunas[d])
 
 
 def reescrever_json(no, mudou, aliases=None):
@@ -256,6 +266,11 @@ def main():
         for ini, fim in reversed(retirar):
             del linhas[ini:fim]
         tabelas[nome_t][1] = LF.join(linhas)
+    colisoes = colisoes_com_colunas(mudou, {d: tabelas[d][0] for d in movidos})
+    if colisoes:
+        sys.exit("O Desktop não carrega medida com o nome de uma coluna da mesma tabela:" + LF
+                 + LF.join(f"    {c}" for c in colisoes) + LF
+                 + "Nada foi gravado. Mude o destino no mapa ou renomeie a medida ou a coluna.")
     for d, blocos in movidos.items():
         linhas = tabelas[d][1].split(LF)
         i = ponto_de_insercao(linhas)

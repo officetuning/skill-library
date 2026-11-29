@@ -65,7 +65,9 @@ Para migrar, escreva um mapa `{ "medidas": {...}, "pastas": {...} }` e rode
 move o bloco TMDL com o mesmo `lineageTag`, troca `Entity`, `queryRef`, seletores e filtros no
 relatório e **exclui a tabela que ficar vazia** (arquivo, `ref table` e `PBI_QueryOrder`): sem
 coluna e sem medida, o Desktop avisa "Esta consulta não tem nenhuma coluna com os tipos de dados
-com suporte" e desabilita o carregamento. Backup antes; confira os bindings, abra, atualize e salve.
+com suporte" e desabilita o carregamento. Se a tabela de destino tem uma **coluna com o nome da
+medida**, o script lista os casos e não grava: o Desktop recusa abrir o projeto. Mude o destino ou
+o nome. Backup antes; confira os bindings, abra, atualize e salve.
 Testado numa cópia de projeto: modelo carregado no Tabular Editor 2, bindings conferidos e, no
 Power BI Desktop, o projeto abriu, atualizou, mostrou os mesmos valores, foi salvo e reabriu sem
 erro. Descrições (`///`) que citem a tabela excluída não são reescritas: revise depois.
