@@ -257,10 +257,28 @@ def testar(T):
     conferir_mudanca("caminho longo: mover com só o visual acima do limite", m, r, mapa)
 
 
+def testar_cabecalhos(T):
+    """Cabeçalho inválido faz o Claude Code carregar a skill sem nome nem descrição."""
+    repositorio = SCRIPTS.parents[2]
+    script = repositorio / ".github/scripts/checar_cabecalhos.py"
+    if not script.is_file():  # pasta de skill copiada sozinha: nada a conferir
+        print("PULADO cabeçalhos das skills (fora do repositório)")
+        return
+    caso("cabeçalhos: skills deste repositório", script, [repositorio], 0, ["skills"])
+    modelos = [("dois pontos sem aspas reprova", "description: Contexto: audiência", 1),
+               ("dois pontos entre aspas passa", 'description: "Contexto: audiência"', 0),
+               ("sem descrição reprova", "extra: x", 1)]
+    for i, (nome, linha, esperado) in enumerate(modelos):
+        base = T / f"cab{i}"
+        escrever(base / "skills/s/SKILL.md", "\n".join(["---", "name: s", linha, "---", "", "texto", ""]))
+        caso("cabeçalhos: " + nome, script, [base], esperado)
+
+
 def main():
     T = pathlib.Path(tempfile.mkdtemp(prefix="qa-"))
     try:
         testar(T)
+        testar_cabecalhos(T)
     finally:
         shutil.rmtree(real(T), ignore_errors=True)
     if falhas:

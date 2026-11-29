@@ -2,6 +2,19 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.12.7 (29/11/2026)
+
+A skill `data-storytelling` volta a carregar com nome e descrição no Claude Code.
+
+- A descrição tinha `: ` sem aspas, o que invalida o YAML do cabeçalho: o Claude Code
+  carregava a skill sem metadados, e a descrição é o que a faz ser acionada.
+- Novo `.github/scripts/checar_cabecalhos.py`, executado na verificação do GitHub e no
+  `autoteste_qa.py`.
+- **Verificação:** Windows; `claude plugin validate .` reprovava essa skill antes e passa
+  depois; `autoteste_qa.py` com a checagem reprovando antes da correção. **Não
+  testados:** acionamento da skill em conversa e formatos de cabeçalho que a checagem não
+  aceita (valor em várias linhas).
+
 ## 2.12.6 (29/11/2026)
 
 Só documentação: quatro pontos marcados como "a confirmar no Desktop" foram conferidos.
