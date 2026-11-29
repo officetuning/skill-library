@@ -42,7 +42,7 @@ O formato é um **padrão aberto** ([Agent Skills](https://agentskills.io)). A
 mesma pasta funciona no Claude, no ChatGPT, no Gemini e no GitHub Copilot, sem
 conversão.
 
-## As 15 skills
+## As 16 skills
 
 | Skill | Dispara quando você pergunta sobre |
 |---|---|
@@ -61,6 +61,7 @@ conversão.
 | `dashboard-html-ia` | Dashboard em HTML com IA a partir de CSV, Excel no OneDrive ou Google Sheets; qual IA usar |
 | `background-builder-automacao` | Gerar ou atualizar os fundos do Background Builder sem abrir o site |
 | `calendario-inteligencia-tempo` | Ano anterior, acumulado no ano, tabela de datas, calendário |
+| `guiado` | Não dispara sozinha: só quando você chama o comando (veja [Modo guiado](#modo-guiado-conferir-uma-planilha)) |
 
 ## Primeiro passo (vale para todas as IAs)
 
@@ -106,7 +107,7 @@ No Team e no Enterprise, a skill enviada fica visível só para você até ser c
 
 ### Claude Code
 
-Instala as 15 de uma vez, como plugin:
+Instala as 16 de uma vez, como plugin:
 
 ```text
 /plugin marketplace add officetuning/skill-library
@@ -115,6 +116,26 @@ Instala as 15 de uma vez, como plugin:
 
 Para usar só algumas, copie as pastas para `~/.claude/skills/` (todas as
 conversas) ou `.claude/skills/` dentro do projeto.
+
+### Modo guiado: conferir uma planilha
+
+Para quem está começando. Examina um arquivo Excel ou CSV, explica em linguagem comum
+o que atrapalha os números, registra o que você decidir e confere os totais que você já
+conhece (bateu, não bateu ou não conferido). Só começa quando você chama:
+
+```text
+/data-analyst-advisor:guiado
+```
+
+**Precisa de:** Claude Code (plano pago) num computador com Windows. Usa o Windows
+PowerShell que já vem instalado; não precisa de Excel nem instalar outro programa.
+Computador de empresa que restringe scripts pode impedir o uso.
+
+**Limites:** lê `.xlsx`, `.xlsm` e `.csv`, uma tabela de um arquivo por vez, testado até
+100 mil linhas de 15 colunas (até 10 mil, segundos; 100 mil, alguns minutos). Não lê `.xls` antigo, arquivo com senha, PDF, Google Sheets nem banco de
+dados; não executa macros nem recalcula fórmulas. O arquivo original não é alterado. O
+que o Claude lê é processado fora do seu computador: use dados de empresa ou de pessoas
+só com autorização.
 
 📎 [Usar skills no Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
 
@@ -282,7 +303,7 @@ O Copilot também lê `.claude/skills/` no projeto.
 |---|---|---|
 | Upload recusado: nome não confere | Pasta renomeada | O nome da pasta deve ser igual ao `name` do `SKILL.md` |
 | Upload recusado: falta `SKILL.md` | O `.zip` foi feito com os arquivos soltos ou com pasta a mais | Compacte a pasta da skill (Claude) ou deixe o `SKILL.md` na raiz (Gemini) |
-| A skill nunca é usada | Skill desligada ou pergunta vaga | Confira a chave; use termos da tabela "As 15 skills" |
+| A skill nunca é usada | Skill desligada ou pergunta vaga | Confira a chave; use termos da tabela "As 16 skills" |
 | Menu Skills não aparece | Plano sem o recurso ou recurso desligado pelo admin | Veja o plano de cada IA acima |
 | Resposta diferente do padrão OfficeTuning | Skill antiga | Baixe a versão mais recente do repositório e reenvie |
 

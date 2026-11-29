@@ -43,7 +43,7 @@ namespace Guiado
     {
         private const RegexOptions Opcoes = RegexOptions.CultureInvariant | RegexOptions.Compiled;
         private static readonly Regex Moeda = new Regex(@"R\$", Opcoes | RegexOptions.IgnoreCase);
-        private static readonly Regex Espacos = new Regex("[\\s ]", Opcoes);
+        private static readonly Regex Espacos = new Regex("[\\s\u00A0]", Opcoes);
         private static readonly Regex SoDigitos = new Regex(@"^[0-9][0-9.,]*$", Opcoes);
         private static readonly Regex ComVirgula = new Regex(@"^([0-9]{1,3}(\.[0-9]{3})+|[0-9]+)(,[0-9]+)?$", Opcoes);
         private static readonly Regex ComPonto = new Regex(@"^([0-9]{1,3}(,[0-9]{3})+|[0-9]+)(\.[0-9]+)?$", Opcoes);
