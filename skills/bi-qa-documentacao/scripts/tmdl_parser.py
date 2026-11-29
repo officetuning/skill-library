@@ -7,6 +7,7 @@ Não substitui o TmdlSerializer: cobre o necessário para checagem e documentaç
 """
 from __future__ import annotations
 
+import os
 import pathlib
 import re
 
@@ -16,6 +17,27 @@ DECL = re.compile(
 )
 PROP = re.compile(r"^\s*(?P<key>[A-Za-z]+)\s*:\s*(?P<val>.*)$")
 LEVEL = re.compile(r"^\s*level\s+(?P<name>'(?:[^']|'')+'|\S+)\s*$")
+
+
+def caminho_longo(caminho: str | pathlib.Path) -> pathlib.Path:
+    """Caminho absoluto que o Windows lê mesmo com 260 caracteres ou mais.
+
+    Sem o prefixo `\\\\?\\`, e com os caminhos longos desligados no sistema, `glob` e
+    `rglob` pulam o arquivo sem erro. Fora do Windows só torna o caminho absoluto.
+    Converta a pasta recebida pelo script; os caminhos derivados herdam o prefixo.
+    """
+    texto = os.path.abspath(caminho)
+    if os.name != "nt" or texto.startswith("\\\\?\\"):
+        return pathlib.Path(texto)
+    if texto.startswith("\\\\"):
+        return pathlib.Path("\\\\?\\UNC\\" + texto[2:])
+    return pathlib.Path("\\\\?\\" + texto)
+
+
+def visuais_ilegiveis(pages: pathlib.Path) -> list[str]:
+    """Pastas de visual que têm conteúdo, mas nenhum `visual.json` legível."""
+    return sorted(f"{d.parents[1].name}/visuals/{d.name}" for d in pages.glob("*/visuals/*")
+                  if d.is_dir() and any(d.iterdir()) and not (d / "visual.json").is_file())
 
 
 def _unquote(name: str) -> str:
@@ -216,10 +238,11 @@ def classificar_papeis(tabelas: list[dict], relacionamentos: list[dict]) -> None
 
 
 def parse_model(definition_dir: str | pathlib.Path) -> dict:
-    d = pathlib.Path(definition_dir)
+    d = caminho_longo(definition_dir)
     tables_dir = d / "tables"
     if not tables_dir.is_dir():
-        raise SystemExit(f"Pasta 'tables' não encontrada em {d}. Aponte para <Projeto>.SemanticModel/definition.")
+        raise SystemExit(f"Pasta 'tables' não encontrada em {definition_dir}. "
+                         "Aponte para <Projeto>.SemanticModel/definition.")
     tabelas = [parse_table_file(p) for p in sorted(tables_dir.glob("*.tmdl"))]
     relacionamentos = parse_relationships(d / "relationships.tmdl")
     classificar_papeis(tabelas, relacionamentos)
