@@ -63,4 +63,8 @@ exemplo), use `Date.AddDays(FimExclusivo, -1)`.
 
 No Service, `DateTime.LocalNow()` segue o relógio do servidor (UTC): só importa nas
 horas próximas da virada. O calendário passa a terminar no fim do ano fiscal, sem
-ano com um único dia. Este trecho não foi executado.
+ano com um único dia.
+
+**Verificação:** o filtro `DoPeriodo`, o fim exclusivo e o `Date.AddDays` foram
+executados no Power BI Desktop 2.160 com dados inventados e datas fixas no lugar do
+relógio. **Não testado:** `DateTime.LocalNow()`, SharePoint como fonte e o Service.

@@ -95,6 +95,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.12.2 (28/11/2026)
+
+Exemplos em M de fim de período e de janela de histórico, `DATESYTD` fiscal e o modelo
+sintético executados em um Desktop local. Detalhe no [CHANGELOG](CHANGELOG.md).
+
 ### 2.12.1 (28/11/2026)
 
 Correções nos scripts de QA: caminhos longos no Windows, relatório que não pode ser lido
