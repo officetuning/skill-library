@@ -2,6 +2,23 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.12.5 (29/11/2026)
+
+Os exportadores do Background Builder deixam de falhar em carga lenta do site.
+
+- `background-builder-automacao`, nos dois scripts (`.cjs` e `.py`): a ficha podia ser
+  entregue antes de o site ligar o campo; o arquivo se perdia e o erro dizia que a
+  interface tinha mudado. Agora o script tenta carregar a ficha até 4 vezes (10 s cada)
+  e não carrega a página uma segunda vez quando a rede não fica ociosa em 30 s.
+- Novo `autoteste_exportadores.py`: os dois scripts contra uma página local que imita o
+  Builder.
+- **Verificação:** Windows, Microsoft Edge, Builder v1.034. A causa foi confirmada em 16
+  cargas do site: a ficha se perdeu nas 4 em que o campo ainda não estava ligado e foi
+  aplicada nas 12 em que estava. O autoteste reprovava 4 de 8 casos antes e aprova 8 de 8
+  depois. No site, 12 exportações seguidas com `--bloquear-envios` e 3 sem ele terminaram,
+  com os 15 PNG idênticos aos de antes da correção. **Não testados:** `--navegador
+  chrome` e `chromium`, `--visivel`, Linux e macOS.
+
 ## 2.12.4 (29/11/2026)
 
 Correções de codificação no Windows e de paginação no `.docx`.
