@@ -95,6 +95,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.12.5 (29/11/2026)
+
+Os exportadores do Background Builder deixam de falhar em carga lenta do site. Detalhe no
+[CHANGELOG](CHANGELOG.md).
+
 ### 2.12.4 (29/11/2026)
 
 No Windows, a extração para o `.docx` e a conferência de vínculos em pipeline deixam de

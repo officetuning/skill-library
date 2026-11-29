@@ -24,6 +24,7 @@ import tempfile
 
 URL = "https://backgroundbuilder.officetuning.ai/"
 SO_SAIDA = ("_appVersion", "_origem", "resolvedPalette", "filtrosForaDoPainel")
+TENTATIVAS, ESPERA_H1_MS = 4, 10000
 
 
 def ler_colecao(arquivo):
@@ -45,6 +46,30 @@ def montar_ficha(colecao):
         raise ValueError("A ficha precisa de h1.")
     corpo = json.dumps(limpo, ensure_ascii=False, indent=2).replace("`", "\\u0060")
     return h1.strip(), f"# Ficha Técnica — {h1}\n\n```json\n{corpo}\n```\n"
+
+
+def carregar_ficha(pagina, ficha, h1):
+    """Entrega a ficha ao campo de "Abrir Ficha Técnica" até o H1 aparecer.
+
+    Em carga lenta o campo já está na página antes de o site ligar o tratamento dele, e o
+    arquivo entregue nessa hora se perde sem erro: por isso limpa o campo e tenta de novo.
+    """
+    # Campo exato da ficha; o outro (".json,.md,...") é o importador de projeto.
+    campo = pagina.locator('input[type=file][accept=".md,text/markdown"]')
+    campo.wait_for(state="attached", timeout=30000)
+    for _ in range(TENTATIVAS):
+        campo.set_input_files([])
+        campo.set_input_files(ficha)
+        try:
+            pagina.wait_for_function(
+                "e => [...document.querySelectorAll('input')].some(i => i.value === e)",
+                arg=h1, timeout=ESPERA_H1_MS)
+            return
+        except Exception:
+            pass
+    raise RuntimeError(
+        f"O Builder não aplicou a ficha (H1 não apareceu em {TENTATIVAS} tentativas). Rode de novo; "
+        "se repetir, confira a conexão e a ficha: a interface pode ter mudado.")
 
 
 def exportar(o):
@@ -77,18 +102,14 @@ def exportar(o):
             pagina = contexto.new_page()
             alertas = []
             pagina.on("dialog", lambda d: (alertas.append(d.message), d.dismiss()))
+            # Uma só navegação: o site mantém conexões abertas e "networkidle" pode nunca
+            # chegar; espera por ele sem recarregar a página.
+            pagina.goto(o.url, wait_until="domcontentloaded", timeout=90000)
             try:
-                pagina.goto(o.url, wait_until="networkidle", timeout=30000)
+                pagina.wait_for_load_state("networkidle", timeout=30000)
             except Exception:
-                pagina.goto(o.url, wait_until="domcontentloaded", timeout=90000)
-            campo = pagina.locator('input[type=file][accept=".md,text/markdown"]')
-            campo.wait_for(state="attached", timeout=30000)
-            campo.set_input_files(ficha)
-            try:
-                pagina.wait_for_function(
-                    "e => [...document.querySelectorAll('input')].some(i => i.value === e)", arg=h1, timeout=15000)
-            except Exception:
-                raise RuntimeError("O Builder não aplicou a ficha (H1 não apareceu). A interface pode ter mudado.")
+                pass
+            carregar_ficha(pagina, ficha, h1)
             if o.sem_marca:
                 pagina.keyboard.press("Control+Alt+8")
                 pagina.wait_for_timeout(1500)

@@ -137,18 +137,19 @@ escolha pela primeira linha que se aplicar:
 - Restrição de política (instalação bloqueada, modo de linguagem restrito, proxy):
   **não contorne**. Informe o bloqueio e siga pelo caminho manual.
 - Diga ao usuário qual script usou, o que instalou e onde.
-- Mudança na interface do Builder pede o ajuste **nos dois** scripts.
+- Mudança na interface do Builder pede o ajuste **nos dois** scripts. Depois, rode
+  `scripts/autoteste_exportadores.py` (página falsa local; não prova que o site real não mudou).
 
 ## Quando o script falha
 
 | Erro | Causa provável | O que fazer |
 |---|---|---|
 | Playwright não instalado | Primeira vez nesta máquina | Rodar a instalação acima e repetir |
-| H1 não apareceu no formulário | A interface do Builder mudou ou o JSON é inválido | Validar o JSON; se estiver certo, abrir a ficha à mão em **Projeto › Abrir Ficha Técnica** e avisar que o script precisa de ajuste |
+| H1 não apareceu no formulário | Carga lenta (o script já tenta 4 vezes), JSON inválido ou interface do Builder mudada | Rodar de novo; se repetir, validar o JSON; se estiver certo, abrir a ficha à mão em **Projeto › Abrir Ficha Técnica** e avisar que o script precisa de ajuste. Até a 2.12.4 o script entregava a ficha uma vez só e falhava em carga lenta |
 | ZIP bloqueado pela verificação de pixels | Uma página saiu chapada | Exportar de novo; se repetir, é problema no Builder: informar a página |
 | Medida `Data da Última Atualização` com erro depois do script | Builder 1.033 ou anterior gerou `Atualização[...]` sem aspas | Trocar por `'Atualização'[Momento da Última Atualização]` |
 | Tempo esgotado no download | Muitas páginas ou máquina lenta | Rodar de novo com `--visivel` para ver onde para |
-| `page.goto: Timeout 90000ms` esperando `networkidle` | O site mantém conexões abertas (métricas) e a rede nunca fica ociosa | O script já tenta `networkidle` por 30 s e cai para `domcontentloaded`. Em versão antiga do script, troque `waitUntil` por `"domcontentloaded"`; o site responde (HTTP 200) |
+| `page.goto: Timeout 90000ms` | O site não respondeu | Conferir a conexão e o endereço. Esperando `networkidle` (script antigo): o site mantém conexões abertas; o script atual não depende disso |
 
 O caminho manual continua valendo sempre: o usuário abre a mesma ficha no
 Builder, clica em **Exportar coleção** e põe o ZIP na pasta do projeto.
