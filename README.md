@@ -96,12 +96,17 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
-### 2.13.0 (29/11/2026)
+### 2.13.0 (30/11/2026)
 
 Modo guiado: o comando `/data-analyst-advisor:guiado` examina uma planilha Excel ou CSV,
 explica o que atrapalha os números e confere os totais que você conhece. Windows; veja o
 [guia](docs/como-usar-skills.md#modo-guiado-conferir-uma-planilha) e o
 [CHANGELOG](CHANGELOG.md).
+
+### 2.12.8 (30/11/2026)
+
+Só documentação: o registro de testes do `mover_medidas.py` passa a separar o que foi
+testado na 2.5.0 do que foi testado na 2.12.3. Detalhe no [CHANGELOG](CHANGELOG.md).
 
 ### 2.12.7 (29/11/2026)
 
