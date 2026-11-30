@@ -2,6 +2,35 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.13.0 (30/11/2026)
+
+Nova skill `guiado`: examinar uma planilha Excel ou um arquivo CSV e conferir totais.
+
+- Só começa por comando (`disable-model-invocation`); as outras 15 skills não mudam.
+- Aponta o que atrapalha os números (linha de total, número escrito como texto, data
+  ambígua, linhas repetidas, grafias diferentes, ocultos, mescladas e outros), aplica só
+  o que a pessoa decidir e responde "bateu", "não bateu" ou "não conferido" contra o
+  total que ela informar. Grava `conferencia.md` e `registro.json`, para repetir no mês
+  seguinte. O arquivo original não é alterado.
+- Windows PowerShell 5.1, sem Excel e sem instalação; as partes pesadas são C# compilado
+  na hora. Computador que restringe o PowerShell recebe uma mensagem e o programa para.
+- Colunas de horas e durações são apontadas e não são somadas nesta versão.
+- Nova verificação no GitHub: autoteste do modo guiado em `windows-latest`.
+- Antes da publicação, uma revisão independente apontou casos de número errado ou
+  escondido, todos corrigidos com teste: diferença aceita escrita como "0,05", erros de
+  fórmula contados como itens, filtro que ignorava maiúsculas, linhas repetidas que
+  diferiam só em maiúsculas, arquivo sem linha de nomes, rótulos como "Totais", ano com
+  dois dígitos, vírgula de milhar, taxas como 0,075, horas lidas como data, cabeçalho em
+  duas linhas, valor mesclado repetido e texto de célula tratado como instrução.
+- **Verificação:** Windows 11; autoteste com 505 casos e arquivos inventados; versões de
+  antes e depois da otimização comparadas em 300 arquivos sorteados, sem diferença.
+  Tempos em arquivos de 15 colunas, com variação de cerca de 2 vezes entre rodadas: 10 mil
+  linhas, 6 a 21 s; 50 mil, 24 a 89 s; 100 mil, 86 a 233 s. Os de 50 mil e 100 mil linhas
+  foram medidos antes das correções da revisão. A verificação no GitHub passou.
+  **Não testados:** o comando em uma conversa depois da instalação; planilhas reais salvas
+  pelo Excel; uso por pessoa leiga; computador com a política de execução padrão ou com
+  restrições de empresa (o modo restrito foi só simulado); uso de memória; claude.ai.
+
 ## 2.12.8 (30/11/2026)
 
 Só documentação: o registro de testes do `mover_medidas.py` passa a dizer em qual versão
