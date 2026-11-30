@@ -96,6 +96,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.13.1 (30/11/2026)
+
+Só documentação: testes do modo guiado depois da instalação, com cinco achados ainda sem
+correção. Detalhe no [CHANGELOG](CHANGELOG.md).
+
 ### 2.13.0 (30/11/2026)
 
 Modo guiado: o comando `/data-analyst-advisor:guiado` examina uma planilha Excel ou CSV,

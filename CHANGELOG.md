@@ -2,6 +2,63 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.13.1 (30/11/2026)
+
+Só documentação: resultado dos testes do modo guiado depois da instalação. Nenhum script
+nem skill mudou, e os achados abaixo **continuam sem correção**.
+
+### Achados no `guiado`
+
+1. **Script bloqueado pela política de execução sai com código 1, sem JSON.** A skill
+   define 1 como "algum total não bateu". Visto com `-ExecutionPolicy Restricted` e
+   `AllSigned`. Resposta sem JSON deve ser tratada como "não rodou".
+2. **`examinar -Registro` não marca o que já foi decidido.** Para apresentar só o que é
+   novo no mês seguinte, o agente precisa comparar a resposta com o registro.
+3. **`conferencia.md` usa os nomes técnicos** dos achados e das escolhas (`varias-abas`,
+   `sem-valor`), que a skill manda não usar na conversa.
+4. **A linha "Total" gera uma segunda pergunta.** A palavra vira um achado de número como
+   texto na coluna em que está; depois de excluir a linha, contar os itens diferentes
+   dessa coluna continua "não conferido" até essa decisão.
+5. **Gravidade baixa:** `-LinhaCabecalho 999` em uma planilha de poucas linhas é aceito,
+   com colunas genéricas e nenhuma linha. Só a conferência revela.
+
+### Verificação
+
+Windows 11, Windows PowerShell 5.1, plugin 2.13.0 instalado, dados inventados.
+
+- Autoteste da cópia instalada: 505 casos aprovados.
+- Três `.xlsx` e um `.csv` pequenos, gerados fora do Excel, abertos e salvos nele: 14
+  defeitos plantados apontados, arquivo de controle sem achados, totais certos com
+  "bateu", total errado de propósito com "não bateu", sem total com "não conferido",
+  coluna renomeada apontada no mês seguinte e arquivos de origem inalterados.
+- 31 casos de borda (formatos de CSV, nomes e caminhos difíceis, números, datas,
+  mesclagem e entradas inválidas): 30 passaram; a falha é o achado 5.
+- Política `RemoteSigned` roda; arquivo aberto sem compartilhamento de leitura e modo
+  restrito simulado na sessão recebem a mensagem prevista.
+- Pico de memória do processo, arquivos de 15 colunas: 221 MB com 10 mil linhas, 427 MB
+  com 50 mil e 610 MB com 100 mil.
+- Antes das correções da revisão (`7e99c60`) x 2.13.0, mesmos arquivos gerados fora do
+  Excel, alternados, notebook na tomada:
+
+  | Etapa | Linhas | Antes (s) | 2.13.0 (s) |
+  |---|---|---|---|
+  | examinar, 2 rodadas | 50 mil | 67 e 79 | 72 e 73 |
+  | examinar, 2 rodadas | 100 mil | 144 e 150 | 146 e 145 |
+  | conferir, 1 rodada | 100 mil | 180 | 212 |
+
+  No exame não houve diferença relevante. A conferência teve uma só rodada, o que não
+  permite concluir. Uma medição anterior da 2.13.0, no mesmo notebook, chegou a 324 a
+  344 s por etapa com 100 mil linhas; não se repetiu no exame e a causa não foi
+  identificada (essa medição não registrou se o notebook estava na tomada).
+- Os scripts desses testes não estão no repositório.
+- **Não testados:** a conversa além do aviso inicial (o comando carregou depois da
+  instalação); uso por pessoa leiga; claude.ai; política imposta pela empresa; modo
+  restrito imposto pelo sistema; `.xls`, arquivo com senha ou com criptografia reais;
+  `sem-valor` e `varias-tabelas` em arquivo salvo pelo Excel; arquivos grandes salvos
+  pelo Excel; planilhas com estrutura e volume de uso real (só arquivos pequenos e
+  inventados foram salvos pelo Excel); caminho acima de 260 caracteres; mais de 100 mil
+  linhas.
+
 ## 2.13.0 (30/11/2026)
 
 Nova skill `guiado`: examinar uma planilha Excel ou um arquivo CSV e conferir totais.
