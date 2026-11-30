@@ -67,11 +67,17 @@ relatório e **exclui a tabela que ficar vazia** (arquivo, `ref table` e `PBI_Qu
 coluna e sem medida, o Desktop avisa "Esta consulta não tem nenhuma coluna com os tipos de dados
 com suporte" e desabilita o carregamento. Se a tabela de destino tem uma **coluna com o nome da
 medida**, o script lista os casos e não grava: o Desktop recusa abrir o projeto. Mude o destino ou
-o nome. Backup antes; confira os bindings, abra, atualize e salve.
-Testado numa cópia de projeto: modelo carregado no Tabular Editor 2, bindings conferidos e, no
-Power BI Desktop, o projeto abriu, atualizou, mostrou os mesmos valores, foi salvo e reabriu sem
-erro. Descrições (`///`) que citem a tabela excluída não são reescritas: revise depois.
+o nome. O script não confere conflito de nome entre medida e hierarquia. Backup antes; confira os bindings, abra, atualize e salve.
+Descrições (`///`) que citem a tabela excluída não são reescritas: revise depois.
 Migrar projeto existente só com aprovação do autor.
+
+**Verificação**, sempre em cópia de projeto; o script mudou depois do primeiro teste:
+
+- **2.5.0:** modelo carregado no Tabular Editor 2 e bindings conferidos; no Power BI Desktop, o
+  projeto abriu, atualizou, mostrou os mesmos valores, foi salvo e reabriu sem erro.
+- **2.12.3**, com a recusa de coluna de mesmo nome e os destinos ajustados: a cópia movida abriu
+  em um Desktop 2.160 e as 93 medidas foram avaliadas sem erro, sem filtro. **Não testados**
+  nessa versão: salvar e reabrir, e comparar os valores com o original.
 
 ## Cena em SVG por medida (checagem 30)
 `scripts/checar_svg.py "<Projeto>.SemanticModel/definition" "<Projeto>.Report/definition"`
