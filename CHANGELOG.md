@@ -25,11 +25,11 @@ Nova skill `guiado`: examinar uma planilha Excel ou um arquivo CSV e conferir to
 - **Verificação:** Windows 11; autoteste com 505 casos e arquivos inventados; versões de
   antes e depois da otimização comparadas em 300 arquivos sorteados, sem diferença.
   Tempos em arquivos de 15 colunas, com variação de cerca de 2 vezes entre rodadas: 10 mil
-  linhas, 6 a 21 s; 50 mil, 24 a 89 s; 100 mil, 86 a 233 s. **Não testados:** o comando em
-  uma conversa depois da instalação; planilhas reais salvas pelo Excel; uso por pessoa
-  leiga; computador com a política de execução padrão ou com restrições de empresa
-  (o modo restrito foi só simulado); a nova verificação no GitHub, que roda no primeiro
-  envio; uso de memória; claude.ai.
+  linhas, 6 a 21 s; 50 mil, 24 a 89 s; 100 mil, 86 a 233 s. Os de 50 mil e 100 mil linhas
+  foram medidos antes das correções da revisão. A verificação no GitHub passou.
+  **Não testados:** o comando em uma conversa depois da instalação; planilhas reais salvas
+  pelo Excel; uso por pessoa leiga; computador com a política de execução padrão ou com
+  restrições de empresa (o modo restrito foi só simulado); uso de memória; claude.ai.
 
 ## 2.12.8 (30/11/2026)
 
