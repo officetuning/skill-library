@@ -2,6 +2,17 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.12.8 (30/11/2026)
+
+Só documentação: o registro de testes do `mover_medidas.py` passa a dizer em qual versão
+cada teste foi feito.
+
+- `bi-qa-documentacao`: a referência dizia que o projeto movido foi salvo e reaberto, sem
+  informar que o teste é da 2.5.0; a 2.12.3 não repetiu esse passo nem a comparação de
+  valores.
+- **Verificação:** conferido no histórico do repositório (commits da 2.5.0 e entrada da
+  2.12.3). Nenhum teste foi executado de novo.
+
 ## 2.12.7 (29/11/2026)
 
 A skill `data-storytelling` volta a carregar com nome e descrição no Claude Code.

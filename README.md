@@ -95,6 +95,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.12.8 (30/11/2026)
+
+Só documentação: o registro de testes do `mover_medidas.py` passa a separar o que foi
+testado na 2.5.0 do que foi testado na 2.12.3. Detalhe no [CHANGELOG](CHANGELOG.md).
+
 ### 2.12.7 (29/11/2026)
 
 A skill `data-storytelling` volta a carregar com nome e descrição no Claude Code. Detalhe
