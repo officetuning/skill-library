@@ -21,7 +21,7 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   (cabeçalho, fundo, borda, Pesquisar, barra de destaque, data relativa com DateSpan
   e fontes 12) · tabela e matriz (título, subtítulo, BoldHeader, growToFit, projeção sem
   `active:false`, cabeçalho
-  de coluna e de linha na cor do tema) · cartão largo (altura 168 sem / 240 com
+  de coluna e de linha na cor do tema) · cartão largo (altura 160 sem / 240 com
   etiquetas de referência, ícones, tamanho do ícone ≈ 53 px, preenchimento 10,
   espaço acima do divisor 4) · gráfico com eixo de tempo (Calendário ou Tempo de Casa)
   sem decisão de interação [decidir] · grade de 8 px (fora de Dicas) · gauge e pizza
@@ -277,9 +277,9 @@ def main():
                 achados["cartão largo sem campo"].append(tag)
             elif t == "cardVisual" and pos["width"] >= 1500:
                 tem_ref = bool(o.get("referenceLabel"))
-                esperado = 240 if tem_ref else 168
+                esperado = 240 if tem_ref else 160
                 if pos["height"] != esperado:
-                    achados["cartão largo com altura fora do padrão (168 sem / 240 com referência)"].append(f"{tag} h={int(pos['height'])} esperado {esperado}")
+                    achados["cartão largo com altura fora do padrão (160 sem / 240 com referência)"].append(f"{tag} h={int(pos['height'])} esperado {esperado}")
                 n = len(vv["query"]["queryState"].get("Data", {}).get("projections", [])) or 1
                 bloco = (pos["width"] - 32) / n
                 imgs = o.get("image", [])
