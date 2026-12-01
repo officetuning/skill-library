@@ -2,6 +2,24 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.14.0 (30/11/2026)
+
+Padrão de cartões e de ocupação da página, a partir de um relatório real.
+
+- `powerbi-visuais`: `card` e `multiRowCard` viram `cardVisual`; demais visuais voltam ao
+  tema por **Geral → Redefinir para o padrão**; segmentação no corpo da página com o
+  contêiner do cartão; o que conferir depois de copiar formatação entre relatórios
+  (ícone por medida, texto alternativo, imagens sem uso).
+- **Mudança de padrão:** o cartão de Grandes Números sem etiquetas de referência passa de
+  168 para **160 px** (visuais abaixo em y=304). Vale também em `auditar_visuais.py`:
+  relatório montado com 168 passa a ser apontado. Com etiquetas continua 240.
+- **Mudança de padrão:** `dashboard-layout` deixa de reservar os cantos ilustrados do
+  Background Builder; cabeçalho, painel de filtros e faixa de marca seguem reservados.
+  A revisão passa a conferir os indicadores depois de desagrupar visuais.
+- **Verificação:** auditor executado em um relatório real com cartões de 160, antes e
+  depois; autoteste de QA aprovado (36 casos). **Não testado:** o comportamento do agente
+  com o texto novo e o molde de Detalhe redistribuído para 160.
+
 ## 2.13.0 (30/11/2026)
 
 Nova skill `guiado`: examinar uma planilha Excel ou um arquivo CSV e conferir totais.

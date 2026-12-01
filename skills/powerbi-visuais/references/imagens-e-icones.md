@@ -23,7 +23,7 @@ traz "Filtrar (0)", rolagem e cabeçalho).
   `RegisteredResources` (`{ name, path, type: "Image" }` em `report.json`).
   Origem: Google Fonts Icons (exige download autorizado) **ou desenhados por
   código** (SVG → PNG com Playwright/Edge, sem download).
-- **Só em cartões largos** (≥ 1500 px, altura 168 a 240). Em Dica (tile ≤ 170 px)
+- **Só em cartões largos** (≥ 1500 px, altura 160 a 240). Em Dica (tile ≤ 170 px)
   o ícone empurra o valor e trunca ("R$ 7.8…"); `imageAreaSize` menor não
   resolve. Não use ícone em cartão de Dica.
 - Mapa de ícones usado: Faturado = moeda, # Notas = recibo, Peças = camiseta,
