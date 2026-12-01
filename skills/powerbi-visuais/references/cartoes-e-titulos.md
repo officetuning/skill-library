@@ -6,6 +6,9 @@ arquivo gravado pelo Desktop; **[regra do autor]** = decisão de projeto.
 ## Cartões (`cardVisual`)
 
 **Obrigatório**
+- **Cartão antigo (`card`) ou de várias linhas (`multiRowCard`) vira o cartão
+  novo (`cardVisual`)**, com título e formatação própria. Não pinte o cartão
+  antigo de cor escura com rótulo claro. [regra do autor]
 - **Fonte de valor e rótulo partem do tamanho padrão do tema e só diminuem
   quando aparece "…" ou o texto não cabe.** Reduza em passos, testando com o
   **maior valor possível** (não o do filtro atual). Não fixe o tamanho de
@@ -74,6 +77,24 @@ e **terminam em y=1064**.
   só o título (instrução curta cabe nele) e o subtítulo desligado; se os valores
   ainda apertarem, reduza a fonte (20 pt funcionou). A auditoria por arquivo **não**
   acusa esse corte.
+
+## Demais visuais: voltar ao tema [regra do autor]
+Em gráficos, tabelas e matrizes, **Formatar visual → Geral → Redefinir para o
+padrão** antes de ajustar: fundo e borda passam a vir do tema. No PBIR, somem
+`background` e `border` de `visualContainerObjects`; a formatação específica do
+visual permanece. [verificado]
+
+**Segmentação dentro do corpo da página** (fora do painel de filtros): mesmo
+contêiner dos cartões (fundo, borda, preenchimento), cabeçalho da segmentação
+desligado e o nome do campo no título do visual. [regra do autor]
+
+## Copiar formatação entre relatórios (pincel de formatação)
+Confira sempre depois de colar [verificado]:
+- Ícone e unidade por campo ficam presos ao **nome da medida de origem**
+  (`selector.metadata`): não valem para outras medidas. Reconfigure por campo.
+- O **texto alternativo** do relatório de origem vem junto: reescreva (procure o
+  título antigo nos `visual.json`).
+- Remova imagens registradas que ficaram sem uso.
 
 ## Ícone e fonte dos cartões [regra do autor]
 - Se o Accent do tema é **próximo da cor de um sentimento** (matiz a ~15° de `good`,

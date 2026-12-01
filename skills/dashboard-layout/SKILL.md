@@ -106,7 +106,9 @@ Relatório "torto" = visual fora da área reservada. Três mudanças:
    **600×456** (mini relatório). Todos múltiplos de 8; a escolha fica em
    `powerbi-detalhe-dica`.
 
-Evite posicionar visual sobre os cantos reservados à ilustração.
+**Cabeçalho e painel de filtros são reservados; a área de gráficos é ocupada por
+inteiro**, até as bordas, inclusive sobre os cantos ilustrados, com vão de 16 px e
+grade de 8 px. [regra do autor]
 
 O que vem na coleção, estrutura das páginas, slots do cabeçalho, barra lateral,
 paleta, script TMDL, guia de montagem em 13 passos e
