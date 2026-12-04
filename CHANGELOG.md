@@ -2,6 +2,16 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.15.1 (04/12/2026)
+
+Ícone do plugin.
+
+- `icon.png` (512×512, símbolo do velocímetro da OfficeTuning sobre fundo escuro arredondado) e o campo
+  `icon` no `plugin.json`. Segundo a documentação do Claude Code, o campo serve só à listagem no
+  diretório da Anthropic: o Claude Code não o lê, então nada muda na instalação pelo GitHub. Não vai
+  no `marketplace.json` (a validação o aponta como campo desconhecido).
+- **Não testado:** onde o diretório exibe o ícone; a documentação não diz.
+
 ## 2.15.0 (04/12/2026)
 
 Aprendizados de construir relatórios inteiros por script e conferir no Desktop e no motor.
