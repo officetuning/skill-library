@@ -96,6 +96,13 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.15.0 (04/12/2026)
+
+Propriedades do PBIR confirmadas no Desktop (botões de ação das tabelas, caixa de texto com
+título e subtítulo, cartão sem rótulo, link sem retângulo), caixa de texto sem barra de
+rolagem, limites do texto importado e leitura do valor real no motor. Detalhe no
+[CHANGELOG](CHANGELOG.md).
+
 ### 2.14.0 (30/11/2026)
 
 Padrão de cartões (conversão para o cartão novo, altura de **160 px** sem etiquetas de

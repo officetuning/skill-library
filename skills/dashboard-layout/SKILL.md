@@ -118,6 +118,10 @@ fundos), células do menu, painel de filtros e coordenadas do corpo:
 `references/background-builder-ciclo.md`. Regenerar sem quebrar o relatório
 (menu deslocado pelo H1, ordem das páginas, ficha de ida e volta, cópias do
 fundo por Detalhe): `references/background-builder-regeneracao.md`.
+
+Caixa de texto que ganha barra de rolagem (estimar altura, título e subtítulo no próprio visual,
+preenchimento, PDF que não traz páginas ocultas, medir posição no PNG do fundo):
+`references/altura-de-texto-e-rolagem.md`.
 Para o agente gerar e baixar a coleção sozinho, sem o usuário abrir o
 Builder: skill `background-builder-automacao`.
 
