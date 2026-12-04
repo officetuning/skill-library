@@ -148,6 +148,8 @@ Para quem usa o relatório e não é de BI (fontes, filtros, páginas, Dica e De
 | `scripts/autoteste_qa.py` | Confere os scripts Python de leitura e de mudança do PBIP com projetos mínimos inventados | Python 3.9+, Power BI Desktop fechado |
 | `scripts/testar_medidas.ps1` | Compara cada consulta DAX, via XMLA, com o valor esperado (casos em JSON) | PowerShell + módulo `SqlServer` |
 | `scripts/testar_medidas.autoteste.ps1` | Confere o script acima com `Invoke-ASCmd` simulado, sem servidor | PowerShell |
+| `scripts/consulta_motor.ps1` | Abre um `.pbip` local, atualiza e roda consultas `EVALUATE` no motor, para ler o valor real (veja `references/ler-resultado-no-motor.md`) | PowerShell + módulo `SqlServer`, Desktop fechado |
+| `scripts/ler_xml.py` | Transforma a resposta XMLA do script acima em linhas | Python 3.9+ |
 | `scripts/criar_modelo_sintetico.ps1` | **Grava** o modelo sintético de teste em um relatório em branco do Desktop local | PowerShell + módulo `SqlServer` |
 | `scripts/gerar_casos_sinteticos.py` | Gera os casos do modelo sintético, com os esperados calculados fora do DAX | Python 3.9+ |
 

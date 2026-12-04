@@ -2,6 +2,25 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.15.0 (04/12/2026)
+
+Aprendizados de construir relatórios inteiros por script e conferir no Desktop e no motor.
+
+- `tmdl-pbir`: nova seção em `edicao-por-script-e-desktop.md` com propriedades confirmadas no
+  Desktop (botões de ação de tabelas, preenchimento e título/subtítulo de caixa de texto, cartão
+  sem rótulo, link sem retângulo). **Correção:** `actionButtonSection` deixa de ser "inofensiva":
+  é o interruptor de *Botões de ação*, e `visualHeader` sozinho não esconde o "Filtrar (0)".
+- `dashboard-layout`: `references/altura-de-texto-e-rolagem.md` (estimar altura, crescer, encolher,
+  o PDF não traz páginas ocultas, medir posição no PNG do fundo).
+- `power-query-m`: `references/limites-do-armazenamento-de-texto.md` (espaço e quebra de linha no fim
+  do texto importado somem; maiúsculas colapsam na mesma coluna; limites do `VALUE` em pt-BR).
+- `bi-qa-documentacao`: `scripts/consulta_motor.ps1`, `scripts/ler_xml.py` e
+  `references/ler-resultado-no-motor.md` para ler o valor real de colunas e medidas no motor local.
+- **Verificação:** cada fato foi lido no Desktop 2.160 (modelo pt-BR) em arquivo gravado por ele ou em
+  consulta ao motor. **Não testado:** os dois scripts em outra máquina, o `consulta_motor.ps1` com
+  Desktop de instalação clássica (`.msi`), e a fórmula de altura de texto em fontes que não sejam
+  Segoe UI e Consolas. Sem autoteste novo.
+
 ## 2.14.0 (30/11/2026)
 
 Padrão de cartões e de ocupação da página, a partir de um relatório real.

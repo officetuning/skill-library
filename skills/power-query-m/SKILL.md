@@ -148,6 +148,9 @@ Consulta com espaço ou acento no nome se referencia com `#"..."`:
 
 ## Função documentada e tratamento de erro
 
+Texto importado perde espaço e quebra de linha **no fim**, não diferencia maiúsculas dentro da
+mesma coluna e tem limites no `VALUE`: `references/limites-do-armazenamento-de-texto.md`.
+
 Modelos prontos em `references/padroes-m.md`:
 - função com `Value.ReplaceType` completo (nome, descrição, categoria, exemplo);
 - padrão de auditoria de erro que isola as linhas que falharam, em vez de
