@@ -96,6 +96,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.15.1 (04/12/2026)
+
+Ícone do plugin (`icon.png`), usado na listagem do diretório da Anthropic. Detalhe no
+[CHANGELOG](CHANGELOG.md).
+
 ### 2.15.0 (04/12/2026)
 
 Propriedades do PBIR confirmadas no Desktop (botões de ação das tabelas, caixa de texto com
