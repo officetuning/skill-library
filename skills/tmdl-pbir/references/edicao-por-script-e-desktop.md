@@ -31,6 +31,23 @@ Desktop, salva; você lê o arquivo e replica nos demais.
 Exemplo: `cardVisual.layout.orientation`: **Grade = `0D`**; `1D` e `2D` são
 outras disposições; propriedade ausente = Horizontal. [verificado]
 
+## Propriedades de caixa de texto, cabeçalho e link [verificado no Desktop 2.160]
+Todas foram obtidas pedindo ao autor que ligasse ou desligasse o item no Desktop e salvasse, e lendo o
+arquivo (veja "Descobrir o valor certo de uma propriedade"). Nomes escritos de memória foram **ignorados
+em silêncio** e o visual continuou igual: não os use sem essa confirmação.
+
+| Efeito no Desktop | Onde gravar | Valor |
+|---|---|---|
+| Tabela/matriz **sem** os botões de filtro, foco e mais opções (inclusive "Filtrar (0)") | `visualContainerObjects.actionButtonSection` e `visualContainerObjects.visualHeader` | `show = false` nos dois; no `visualHeader` também `showFilterRestatementButton`, `showFocusModeButton` e `showOptionsMenu` = `false`. **`visualHeader` sozinho não bastou**: o botão continuou. |
+| Preenchimento da caixa de texto | `visualContainerObjects.padding` | `top`, `bottom`, `left`, `right` (números, `8L`) |
+| Título e subtítulo do próprio visual | `visualContainerObjects.title` / `.subTitle` | `show`, `text`, `fontSize`, `fontColor`, `alignment` |
+| Tela de fundo e fronteira desligadas | `visualContainerObjects.background` / `.border` | `show = false` |
+| Cartão de uma medida (ex.: "Última Atualização") **sem rótulo**, valor 11 centralizado, sem fundo e sem borda | `objects.label`, `.outline`, `.divider` com `show = false` e **`selector: {"id": "default"}`**; `objects.fillCustom.show = false`; `objects.value` com `fontSize`, `horizontalAlignment` e `selector: {"id": "default"}`; `objects.padding` com as quatro margens 0 e `paddingIndividual = true` | O mesmo bloco sem o `selector` foi ignorado: o rótulo continuou aparecendo. Copie de um cartão já salvo pelo Desktop. |
+| Link de navegação **sem retângulo** | caixa de texto sem fundo e sem borda com o rótulo, e por cima um `actionButton` com `text`, `fill`, `icon` e `outline` em `show = false` e `visualContainerObjects.visualLink` (`type: PageNavigation`, `navigationSection`) | Botão com texto próprio **não exibiu o texto** e deixou só o fundo colorido; o par texto + área clicável transparente funcionou. |
+
+Regra prática: antes de gerar centenas de visuais com uma propriedade, gere **um**, abra no Desktop e confira
+o painel *Formatar*; se não bater, peça ao autor para acertar à mão e salvar, e copie o que o Desktop gravou.
+
 ## Tabela de propriedades já confirmadas
 
 | Propriedade | O que o usuário vê | Valor gravado | Status |
@@ -114,8 +131,10 @@ outras disposições; propriedade ausente = Horizontal. [verificado]
   visual, a cópia herda isso; ao criar do zero, **não escreva estilo que o tema
   já aplica**. [verificado]
 - **Grava propriedades que o schema público não conhece** (ex.:
-  `actionButtonSection` em `visualContainerObjects`). Inofensivas; podem voltar
-  a cada salvamento; se o validador acusar, remova. [verificado]
+  `actionButtonSection` em `visualContainerObjects`). Podem voltar a cada
+  salvamento; se o validador acusar, remova **só se não quiser o efeito**: essa
+  em particular é o interruptor de *Formatar → Geral → Botões de ação* (veja a
+  seção "Propriedades de caixa de texto, cabeçalho e link" abaixo). [verificado]
 - **Normaliza** valores (`y: 872.0000000000001`). Grave posições **inteiras**.
 - **Declara `visualContainer/2.14.0`** enquanto o repositório público de
   schemas pode só ter versões menores: valide reescrevendo o `$schema` apenas
