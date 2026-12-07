@@ -80,6 +80,15 @@ alcançável**.
 - Medida de seleção com o mesmo nome da coluna, ou `Você Está Vendo` esquecida
   no relatório publicado.
 
+## Conferir Dica e Detalhe quando o PDF não os mostra [verificado, Atlas Sales, dez/2026]
+Página oculta (`HiddenInViewMode`) **não é exportada** para PDF: o PDF do relatório sai só com as
+páginas visíveis, e Dica e Detalhe ficam de fora. Para o passo 4 de "Antes de dizer que está pronto":
+- peça **capturas** de cada Dica (mouse sobre o dado) e do Detalhe (botão direito › Drillthrough); ou
+- gere uma **versão temporária** com as páginas visíveis (sem `visibility`), peça o PDF e **desfaça**
+  em seguida (commite antes, para o desfazer ser um `git checkout`).
+Sem isso, relate "gerado, ainda não visto". Cartão baixo (uns 72 px) com título longo e
+Dica com rodapé são os pontos que mais cortam.
+
 ## Armadilhas verificadas
 - **320×240 não comporta 12 meses** com eixo de valores: o gráfico rola de lado. Cartão +
   gráfico mensal ficou legível em 600×456 (cartão 584×128 em y8; gráfico 584×304 em y144,

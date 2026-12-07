@@ -78,6 +78,13 @@ e **terminam em y=1064**.
   ainda apertarem, reduza a fonte (20 pt funcionou). A auditoria por arquivo **não**
   acusa esse corte.
 
+### Gerar o cartão de Grandes Números por script [verificado, Atlas Sales]
+Em relatório gerado por código, o cartão de 240 vira uma função que recebe as famílias
+(`base`, `rótulo`, `ícone`) e usa as medidas `<base> (AV|AA|Δ%|Δi|Δ Cor)`: valor sem chamada, `(AA)` e
+`(Δ%)` como etiquetas de referência, farol no detalhe e cor pela medida `Δ Cor`. Parta de um cartão
+**salvo pelo Desktop**; `id` de cada etiqueta estável (uuid5 do nome) para o diff não mudar a
+cada geração. Imagem do ícone com `imageAreaSize` ≈ 53 px ÷ largura do bloco (entre 10 e 20).
+
 ## Demais visuais: voltar ao tema [regra do autor]
 Em gráficos, tabelas e matrizes, **Formatar visual → Geral → Redefinir para o
 padrão** antes de ajustar: fundo e borda passam a vir do tema. No PBIR, somem
