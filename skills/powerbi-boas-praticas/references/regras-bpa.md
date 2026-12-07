@@ -270,6 +270,8 @@ measure Faturado = SUM ( 'Vendas'[Valor da Venda] )
     formatString: R$ #,##0.00
 ```
 
+**Atenção ao testar a regra:** no Tabular Editor 2 (2.29.0) a regra "Provide format string for measures" só vale para medida **numérica**. Medida de data ou de texto sem formato não a dispara (código de saída 0). Para demonstrar o caminho de falha do pipeline, tire o formato de uma medida numérica numa cópia do modelo.
+
 **6.2 — Desabilite sumarização automática em numérico que não é métrica** · 🔴
 Somar ID ou ano gera "totais" absurdos.
 Como: `Summarization = None` (`summarizeBy: none` no TMDL).

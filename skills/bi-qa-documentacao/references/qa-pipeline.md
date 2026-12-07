@@ -304,6 +304,8 @@ projeto. A camada 2 entra num segundo job, depois do deploy para staging.
 - [ ] `.gitignore` cobre `.pbi/localSettings.json`
 - [ ] Resultado do QA anexado ao Pull Request
 
+**Conta para publicar:** o serviço do Power BI exige conta de **trabalho ou escola**; Gmail e Hotmail não servem para o cadastro, e o administrador pode bloquear o cadastro individual. O Desktop funciona sem conta. A licença gratuita publica só no "Meu workspace"; compartilhar exige Pro ou PPU. Quem não tem conta de trabalho ou escola pode abrir um teste do Microsoft 365 (pede cartão de crédito). Fonte: [cadastro individual](https://learn.microsoft.com/power-bi/fundamentals/service-self-service-signup-purchase-for-power-bi) e [FAQ de licenças](https://learn.microsoft.com/power-bi/fundamentals/service-self-service-sign-up-help).
+
 ## Ferramentas
 
 | Ferramenta | Tipo | Papel |
