@@ -2,6 +2,21 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.15.2 (07/12/2026)
+
+Aprendizados de montar o Atlas Sales (relatório de vitrine inteiro gerado por script).
+
+- `powerbi-detalhe-dica`: página oculta não sai no PDF; como conferir Dica e Detalhe (capturas ou
+  versão temporária visível).
+- `tmdl-pbir`: commitar o estado salvo pelo Desktop antes de regenerar por script; cuidado com
+  `
+` ao editar scripts.
+- `powerbi-visuais`: um `<path>` por nível de cor em cena com muitas formas (calendário de calor);
+  posto sem empate na curva ABC; cartão de Grandes Números gerado por script.
+- `bi-qa-documentacao`: validação por espelho em Python quando o motor não está disponível.
+- **Não verificado:** filtro de drillthrough gravado sem valor inicial e Dica com cartão de 72 px
+  (aguardam conferência no Desktop; não entraram).
+
 ## 2.15.1 (04/12/2026)
 
 Ícone do plugin.
