@@ -2,6 +2,13 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.15.3 (07/12/2026)
+
+Duas lacunas da 2.15.2 conferidas no Desktop (Atlas Sales).
+
+- `powerbi-detalhe-dica`: geometria medida da Dica de 600×456 (cartão, gráfico e rodapé) e o motivo de o
+  cartão de 72 px do 400×304 cortar os indicadores; filtro de drillthrough gravado sem valor inicial funciona.
+
 ## 2.15.2 (07/12/2026)
 
 Aprendizados de montar o Atlas Sales (relatório de vitrine inteiro gerado por script).
