@@ -2,6 +2,20 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.15.4 (07/12/2026)
+
+Duas notas curtas, conferidas no Tabular Editor 2 2.29.0 e na documentação da Microsoft.
+
+- `powerbi-boas-praticas` (regras do BPA): a regra de format string só vale para medida numérica; como isso afeta a demonstração do caminho de falha.
+- `bi-qa-documentacao` (checklist antes de publicar): o serviço exige conta de trabalho ou escola; o que a licença gratuita permite.
+
+## 2.15.3 (07/12/2026)
+
+Duas lacunas da 2.15.2 conferidas no Desktop (Atlas Sales).
+
+- `powerbi-detalhe-dica`: geometria medida da Dica de 600×456 (cartão, gráfico e rodapé) e o motivo de o
+  cartão de 72 px do 400×304 cortar os indicadores; filtro de drillthrough gravado sem valor inicial funciona.
+
 ## 2.15.2 (07/12/2026)
 
 Aprendizados de montar o Atlas Sales (relatório de vitrine inteiro gerado por script).
