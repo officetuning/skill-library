@@ -96,6 +96,13 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.15.2 (07/12/2026)
+
+Aprendizados de montar um relatório de vitrine inteiro por script: como conferir Dica e Detalhe
+(página oculta não sai no PDF), commitar o estado do Desktop antes de regenerar, SVG com um
+`<path>` por nível de cor e validação por espelho em Python. Detalhe no
+[CHANGELOG](CHANGELOG.md).
+
 ### 2.15.1 (04/12/2026)
 
 Ícone do plugin (`icon.png`), usado na listagem do diretório da Anthropic. Detalhe no
