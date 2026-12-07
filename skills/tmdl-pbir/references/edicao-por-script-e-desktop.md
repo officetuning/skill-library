@@ -108,6 +108,16 @@ o painel *Formatar*; se não bater, peça ao autor para acertar à mão e salvar
 - **`python -I` ignora `PYTHONIOENCODING`.** No Windows, `print` de `Δ`, `Ç` ou
   emoji dá `UnicodeEncodeError` (console cp1252). Rode sem `-I` e com
   `PYTHONIOENCODING=utf-8`, ou grave o resultado em arquivo.
+- **Projeto gerado por script: commite o que o Desktop salvou antes de regenerar.** O Desktop
+  reserializa tudo ao salvar (schema 2.14→2.15, ordem das propriedades, formatação). Se o
+  gerador reescreve por cima sem esse commit, o diff mistura mudança sua com reserialização e
+  a mudança do Desktop se perde sem rastro. Ordem: `git status` › commit do estado do Desktop ›
+  Desktop **fechado** › regenerar › conferir o diff.
+- **Editar script `.py` no Windows:** o arquivo pode ter `
+` e `	` literais (caminhos), e uma
+  âncora de `str.replace` copiada do terminal não casa. Leia com `newline=""`, normalize para
+  `
+`, faça `assert texto.count(ancora) == 1` e regrave com `newline=""`.
 - **Script grande com muito texto entre aspas e crases**: não passe por heredoc do
   shell (as aspas confundem). Grave o script em arquivo e execute.
 - **Ocultar medida auxiliar** (de um visual personalizado, por exemplo) faz o BPA

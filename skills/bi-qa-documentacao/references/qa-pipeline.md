@@ -219,6 +219,16 @@ calendário. Os números sintéticos conferem fórmulas, não os dados do seu mo
 [Invoke-ASCmd](https://learn.microsoft.com/pt-br/powershell/module/sqlserver/invoke-ascmd) ·
 [Endpoint XMLA](https://learn.microsoft.com/pt-br/power-bi/enterprise/service-premium-connect-tools)
 
+### Sem motor à mão: espelho em Python e conferência contra a planilha [verificado, Atlas Sales]
+Quando o DAX ainda não rodou no motor (`consulta_motor.ps1`), valide por dois lados, e relate
+"validado por espelho", não "testado":
+1. **Espelho da medida de SVG em Python**, com a mesma geometria e as mesmas regras, lendo os
+   dados da própria planilha. Renderize no Edge headless (PNG para olhar) e imprima o tamanho da
+   string (limite de `svg-html-dax.md`).
+2. **Valores de controle calculados fora do DAX** (total, melhor dia, participação) conferidos
+   com o que o relatório mostra no PDF. Divergência de 1 centavo em soma de moeda é arredondamento;
+   outra coisa é regra de negócio.
+
 ## Camada 3 — Binding visual × modelo
 
 O BPA audita só o `.SemanticModel`; não lê `visual.json`. Campo renomeado ou
