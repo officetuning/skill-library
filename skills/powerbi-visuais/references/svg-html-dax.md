@@ -121,6 +121,18 @@ RETURN
   na medida. Para conferir sem abrir o Desktop, extraia as cadeias da própria medida e
   renderize no Edge.
 
+### Muitas formas iguais: um `<path>` por cor, não um elemento por forma [verificado, Atlas Sales]
+Calendário de calor com um `<rect>` por dia (365 elementos) estoura o limite de tamanho. Agrupe
+os quadrados **por nível de cor** e desenhe cada nível num único `<path>`, com um quadrado por
+comando relativo: `M x y h20v20h-20z`, concatenados com `CONCATENATEX ( ..., "" )`. A grade
+cinza de fundo é outro `<path>` com todos os dias; o nível 0 ("sem vendas") é um terceiro.
+Os cinco níveis saem de quintis (`PERCENTILEX.INC` em 0,2/0,4/0,6/0,8 do faturado dos dias
+com venda) e marcadores de evento (`<circle>`) entram por cima.
+
+**Posto sem empate:** em ranking que alimenta curva acumulada (curva ABC), dois itens com o
+mesmo valor recebem o mesmo `RANKX` e o acumulado deixa de ser monótono. Desempate pela chave:
+`RANKX ( t, [@V] + 'Dim'[Chave] / 1000000 )`.
+
 ### Reuso: funções DAX do usuário
 Peça usada em **duas ou mais medidas** vira função (`Svg.Peca`; nível de compatibilidade
 1702, disponibilidade geral em jun/2026; skill `dax-udf`). Cena única fica numa medida só, e a
