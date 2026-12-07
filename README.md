@@ -96,6 +96,16 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.15.4 (07/12/2026)
+
+Duas notas curtas: o BPA de format string só vale para medida numérica, e a publicação exige conta de trabalho ou escola.
+Detalhe no [CHANGELOG](CHANGELOG.md).
+
+### 2.15.3 (07/12/2026)
+
+Geometria medida da Dica de 600×456 e confirmação de que o filtro de drillthrough sem valor inicial funciona. Detalhe
+no [CHANGELOG](CHANGELOG.md).
+
 ### 2.15.2 (07/12/2026)
 
 Aprendizados de montar um relatório de vitrine inteiro por script: como conferir Dica e Detalhe

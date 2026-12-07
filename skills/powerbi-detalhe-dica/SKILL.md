@@ -90,6 +90,15 @@ Sem isso, relate "gerado, ainda não visto". Cartão baixo (uns 72 px) com títu
 Dica com rodapé são os pontos que mais cortam.
 
 ## Armadilhas verificadas
+- **Dica de 400×304 com cartão de 72 px corta os indicadores** [verificado no PDF e com o mouse, Atlas Sales, dez/2026]:
+  o cartão único com título (medida de seleção) e três indicadores precisa de ~128 px. Geometria que funcionou em
+  **600×456**: cartão 584×128 em (8, 8); gráfico 584×304 em (8, 144), ou 584×248 com rodapé; rodapé 584×48 em (8, 400),
+  que cabe em duas linhas (em 400 de largura quebra em três, perde o fim e ganha rolagem). Com 5 categorias nas barras,
+  304 e 248 de altura não rolam.
+- **Filtro de drillthrough gravado sem valor inicial funciona** [verificado no Desktop, Atlas Sales, dez/2026]:
+  `filterConfig.filters[]` com `field` (coluna-chave), `type: "Categorical"`, `howCreated: "Drillthrough"` e **sem
+  condição**, mais `pageBinding { type: "Drillthrough", parameters }`. O Desktop abriu e salvou o projeto sem rejeitar,
+  e botão direito › Drillthrough levou à página filtrada. Aberta direto, a página mostra o total e o título "-".
 - **320×240 não comporta 12 meses** com eixo de valores: o gráfico rola de lado. Cartão +
   gráfico mensal ficou legível em 600×456 (cartão 584×128 em y8; gráfico 584×304 em y144,
   sem rodapé quando não há Detalhe irmão).
