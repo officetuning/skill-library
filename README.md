@@ -96,6 +96,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.16.1 (08/12/2026)
+
+Cena SVG grande leva título e subtítulo desenhados dentro da imagem.
+Detalhe no [CHANGELOG](CHANGELOG.md).
+
 ### 2.16.0 (08/12/2026)
 
 A auditoria passa a reprovar regras que antes só estavam escritas: cartão largo com subtítulo,
