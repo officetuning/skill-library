@@ -122,8 +122,13 @@ esquerdo. Não vale para a cena pequena em cartão, tabela ou matriz.
   ("Sem ano anterior: distância = faturado").
 - Eles não dispensam o teste dos 5 segundos (seção 2b): o desenho precisa ser entendido antes
   de o texto ser lido.
+- **Alinhamento** [regra do autor]: título, subtítulo e desenho começam na mesma linha em que
+  começa o título dos gráficos nativos, com margem igual à direita. No Atlas Sales isso é
+  ~17 px da borda do visual; o valor depende do tema, então confira na tela. Converta para o
+  `viewBox`: `x = min-x + 17 ÷ (largura do visual ÷ largura do viewBox)`. Colunas de rótulos
+  alinham à esquerda nessa linha (`text-anchor` inicial), não pelo centro.
 - Medidas de referência, num `viewBox` de 344 de altura: título 20 semibold em y=36;
-  subtítulo 14 cinza em y=62; ambos a 24 da borda esquerda.
+  subtítulo 14 cinza em y=62.
 
 Exemplo completo com dados fictícios: `powerbi-visuais/references/cena-svg-exemplo.md`.
 Confira com `checar_svg.py` (skill `bi-qa-documentacao`).

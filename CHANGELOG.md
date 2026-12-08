@@ -2,6 +2,15 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.16.3 (08/12/2026)
+
+Correção da regra das cenas SVG: a medida "24 da borda esquerda" da 2.16.1 deixava o título
+recuado em relação aos gráficos nativos (70 px contra 17 px no Atlas Sales).
+
+- `storytelling-com-imagem.md` (seção 2e): título, subtítulo e desenho alinhados ao início do
+  título dos gráficos nativos, com a conta para o `viewBox`.
+- `cena-svg-exemplo.md`: título e subtítulo em x=16 (~17 px num visual de 1008 de largura).
+
 ## 2.16.2 (08/12/2026)
 
 Decisão do autor: o cartão da Dica usa a disposição em Grade, como já dizia a referência.
