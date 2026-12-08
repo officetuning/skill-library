@@ -153,6 +153,9 @@ def sugerir_subtitulo(vv):
     return lista(medidas or dims)
 
 
+# teto da regra 7.8 (powerbi-boas-praticas/references/regras-bpa.md): eixo, legenda, valores e dicas
+MAX_CAMPOS = 6
+
 # nicho "Dicionário de Dados" do fundo da Sobre (bi-qa-documentacao/references/dicionario-de-dados.md):
 # laterais e base são fixas; o topo acompanha o cartão do fundo, que o auditor não enxerga
 DICIONARIO_X, DICIONARIO_LARGURA, DICIONARIO_BASE, DICIONARIO_TOPO = 656, 608, 968, 656
@@ -232,6 +235,10 @@ def main():
                 achados["visual R/Python (descontinuado)"].append(tag)
             if t in ("gauge", "pieChart"):
                 decidir["[decidir] gauge ou pizza (repete um cartão? mais de 4 fatias?)"].append(tag)
+            n_campos = len(campos(vv))
+            if n_campos > MAX_CAMPOS:
+                decidir[f"[decidir] visual com mais de {MAX_CAMPOS} campos (regra 7.8; os moldes da casa chegam a 7)"].append(
+                    f"{tag} {n_campos} campos")
             for nome, m in seletores_orfaos(vv):
                 achados["formatação com seletor órfão (campo que não está no visual)"].append(f"{tag} {nome} → {m}")
             # segmentações

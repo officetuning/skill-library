@@ -9,7 +9,9 @@ projetos, só dois tinham; os outros dois não tinham a tabela nem as descriçõ
   das descrições; sem elas, a linha sai vazia.
 - **Tabela `Dicionário`** (grupo de consultas Internas, oculta) (estática) com 7 colunas: Tabela, Descrição da
   Tabela, Tipo (Campo, Campo Calculado ou Medida), Campo/Medida, Fórmula DAX (em
-  uma linha), Descrição, Tipo de Dados (Text, Integer, Number, Currency, Date).
+  uma linha), Descrição, Tipo de Dados (Text, Integer, Number, Currency, Date, Boolean).
+  Na medida, o tipo sai do formato: `@` (ou sem formato) é **Text**, não Integer. Coluna em
+  Decimal Fixo sai como Currency, mesmo que guarde dias ou percentual.
   Sem relacionamentos. Campo Calculado = coluna calculada em DAX; Campo = coluna
   que vem da origem ou do Power Query.
 - **Visual Tabela no nicho "Dicionário de Dados" da página Sobre**, posicionado **a partir do
