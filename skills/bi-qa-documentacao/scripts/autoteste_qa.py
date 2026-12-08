@@ -88,9 +88,9 @@ def modelo(base, tabelas):
     return base / "M/definition"
 
 
-def relatorio(base, visuais, encoding="utf-8", pasta="R"):
+def relatorio(base, visuais, encoding="utf-8", pasta="R", pagina_json=None):
     pagina = base / pasta / "definition/pages" / ("p" * 20)
-    escrever(pagina / "page.json", json.dumps({"displayName": "Página 1"}, ensure_ascii=False), encoding)
+    escrever(pagina / "page.json", json.dumps(pagina_json or {"displayName": "Página 1"}, ensure_ascii=False), encoding)
     for i, v in enumerate(visuais):
         nome = f"{i:020d}"
         escrever(pagina / "visuals" / nome / "visual.json",
@@ -257,6 +257,83 @@ def testar(T):
     conferir_mudanca("caminho longo: mover com só o visual acima do limite", m, r, mapa)
 
 
+def testar_padrao_visual(T):
+    """Regras da casa que já escaparam da auditoria: um caso que reprova e um que passa para cada uma."""
+    n = 0
+
+    def auditar(nome, v, tem=(), nao_tem=(), saida=1, pagina_json=None):
+        nonlocal n
+        n += 1
+        caso(f"padrão: {nome}", "auditar_visuais.py",
+             [relatorio(T / f"padrao{n}", [v], pagina_json=pagina_json)], saida, tem, nao_tem)
+
+    def com_titulos(v, **grupos):
+        for grupo, props in grupos.items():
+            v["visual"]["visualContainerObjects"][grupo] = [{"properties": props}]
+        return v
+
+    medidas = {"Data": {"projections": [campo("Vendas", f"M{i}", "Measure") for i in range(3)]}}
+
+    # cartão largo: sem subtítulo
+    msg = "cartão largo com subtítulo"
+    auditar("cartão largo com subtítulo reprova",
+            com_titulos(visual("cardVisual", medidas, largura=1528), subTitle={"show": lit("true"), "text": lit("'frase'")}),
+            tem=[msg])
+    auditar("subtítulo ligado e sem texto não é acusado",
+            com_titulos(visual("cardVisual", medidas, largura=1528), subTitle={"show": lit("true")}), nao_tem=[msg])
+    auditar("subtítulo desligado não é acusado",
+            com_titulos(visual("cardVisual", medidas, largura=1528), subTitle={"show": lit("false"), "text": lit("'x'")}),
+            nao_tem=[msg])
+
+    # dicionário na página Sobre
+    def dicionario(x, y, w, h):
+        v = visual("tableEx", {"Values": {"projections": [campo("Dicionário", "Campo/Medida")]}})
+        v["position"] = {"x": x, "y": y, "width": w, "height": h}
+        v["visual"]["objects"]["columnHeaders"] = [{"properties": {"columnAdjustment": lit("'growToFit'"), "backColor": {}}}]
+        return com_titulos(v, stylePreset={"name": lit("'BoldHeader'")}, title={"show": lit("false")})
+
+    sobre = {"displayName": "Sobre"}
+    msg = "dicionário fora do nicho"
+    auditar("dicionário fora do nicho reprova", dicionario(680, 672, 560, 256), tem=[msg], pagina_json=sobre)
+    auditar("dicionário no nicho passa, sem perguntar pelo título", dicionario(656, 656, 608, 312),
+            tem=["0 pendência"], nao_tem=[msg, "[decidir] tabela"], saida=0, pagina_json=sobre)
+    auditar("dicionário com título próprio reprova",
+            com_titulos(dicionario(656, 656, 608, 312), title={"show": lit("true"), "text": lit("'Dicionário'")}),
+            tem=["dicionário com título próprio"], pagina_json=sobre)
+
+    # cartão da Dica com um bloco por medida
+    def cartao_dica(layout):
+        v = visual("cardVisual", medidas)
+        v["visual"]["objects"]["layout"] = [{"properties": {k: lit(x) for k, x in layout.items()}}]
+        return v
+
+    dica = {"displayName": "Dica", "type": "Tooltip"}
+    msg = "cartão de Dica sem um bloco por medida"
+    auditar("Dica sem maxTiles e colunas reprova", cartao_dica({}), tem=[msg], pagina_json=dica)
+    for nome, layout in (("em linha", {"maxTiles": "3L", "columnCount": "3L", "rowCount": "1L"}),
+                         ("em coluna", {"maxTiles": "3L", "columnCount": "1L", "rowCount": "3L"})):
+        auditar(f"Dica com blocos {nome} não é acusada", cartao_dica(layout), nao_tem=[msg], pagina_json=dica)
+
+    # comparativo com o ano anterior no modelo
+    def tabela_tmdl(formato, pasta_av, pasta):
+        texto = "table Vendas\n\n\tcolumn Data\n\t\tsourceColumn: Data\n"
+        for sufixo, destino in (("AV", pasta_av), ("AA", pasta), ("Δ%", pasta)):
+            texto += f"\n\tmeasure 'Faturado ({sufixo})' = 1\n\t\tdisplayFolder: {destino}\n"
+            if sufixo == "Δ%":
+                texto += f"\t\tformatString: {formato}\n"
+        return texto
+
+    certo = "#,0.00%;(#,0.00%);#,0.00%"
+    for nome, args, saida, tem in (
+        ("família certa passa", (certo, "Faturado Δ", "Faturado Δ"), 0, ["0 desvio"]),
+        ("pasta aninhada passa", (certo, "Vendas\\Faturado Δ", "Vendas\\Faturado Δ"), 0, ["0 desvio"]),
+        ("Δ% em outro formato reprova", ("+0.0%;-0.0%;0.0%", "Faturado Δ", "Faturado Δ"), 1, ["formato do (Δ%)"]),
+        ("(AV) fora da pasta reprova", (certo, "Faturado", "Faturado Δ"), 1, ["fora da pasta", "Faturado (AV)"]),
+    ):
+        m = modelo(T / f"familia {nome}", {"Vendas": tabela_tmdl(*args)})
+        caso(f"padrão: {nome}", "checar_medidas.py", [m], saida, tem)
+
+
 def testar_cabecalhos(T):
     """Cabeçalho inválido faz o Claude Code carregar a skill sem nome nem descrição."""
     repositorio = SCRIPTS.parents[2]
@@ -278,6 +355,7 @@ def main():
     T = pathlib.Path(tempfile.mkdtemp(prefix="qa-"))
     try:
         testar(T)
+        testar_padrao_visual(T)
         testar_cabecalhos(T)
     finally:
         shutil.rmtree(real(T), ignore_errors=True)
