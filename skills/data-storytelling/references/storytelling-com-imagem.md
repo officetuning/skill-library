@@ -113,6 +113,18 @@ personagem sobre uma pista), a cena é **SVG montado por medida DAX**.
    final** e os estados difíceis, duas opções em **tamanho real e ampliado** ao lado do estilo
    do fundo e aprovação do autor.
 
+**Título e subtítulo dentro da imagem** [regra do autor, aprovada no Atlas Sales, dez/2026].
+Toda cena grande (visual de imagem) leva os dois desenhados no próprio SVG, no canto superior
+esquerdo. Não vale para a cena pequena em cartão, tabela ou matriz.
+- **Título:** nomeia a cena ("Pedágio por canal", "Pódio do lucro").
+- **Subtítulo:** diz como ler: a pergunta, o que a medida do desenho representa ou o que cada
+  cor é. Se o texto depende do dado, sai da DAX e continua verdadeiro com qualquer filtro
+  ("Sem ano anterior: distância = faturado").
+- Eles não dispensam o teste dos 5 segundos (seção 2b): o desenho precisa ser entendido antes
+  de o texto ser lido.
+- Medidas de referência, num `viewBox` de 344 de altura: título 20 semibold em y=36;
+  subtítulo 14 cinza em y=62; ambos a 24 da borda esquerda.
+
 Exemplo completo com dados fictícios: `powerbi-visuais/references/cena-svg-exemplo.md`.
 Confira com `checar_svg.py` (skill `bi-qa-documentacao`).
 

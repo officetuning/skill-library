@@ -126,7 +126,8 @@ tabela de analogias e exemplo: `references/storytelling-com-imagem.md`.
 | Ilustração rica que não muda; só os números mudam | Gerador de imagem + cartões |
 
 - **Cena que muda com o dado:** SVG por medida, com arte no acabamento do relatório e
-  aprovada antes de aplicar. Exemplo completo e testável:
+  aprovada antes de aplicar. A cena grande leva **título e subtítulo desenhados dentro da
+  imagem** (`references/storytelling-com-imagem.md`, seção 2e). Exemplo completo e testável:
   `powerbi-visuais/references/cena-svg-exemplo.md`.
 - **Ilustração rica e parada (3D):** o agente escreve o prompt
   (`references/prompt-imagem-storytelling.md`), o autor gera, e o agente mede os
