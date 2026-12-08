@@ -2,6 +2,23 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.16.0 (08/12/2026)
+
+Regras já escritas que passavam pela auditoria viram checagem (causa: Atlas Sales, em que o
+agente as descumpriu e o relatório saiu com 0 pendências).
+
+- `auditar_visuais.py`: cartão largo com subtítulo; dicionário da Sobre fora de (656, 656)
+  608×312 ou com título próprio (e deixa de perguntar pelo título que falta nele); cartão de
+  Dica sem um bloco por medida.
+- `checar_medidas.py`: no comparativo com o ano anterior, formato do `(Δ%)` e pasta `<base> Δ`.
+  Passa a sair com código 1 também por esses desvios.
+- `cartoes-e-titulos.md`: cartão largo não leva subtítulo, com ou sem etiquetas de referência.
+- Executado: `autoteste_qa.py` com o Desktop fechado, 49 de 49. Auditoria em quatro projetos: a versão
+  errada do Atlas acusou 13 pendências no relatório e 116 desvios no modelo; Vendas e Finanças
+  não tiveram achado das checagens novas.
+- **Atenção:** a orientação Grade (`orientation 0D`) da Dica não é conferida, porque há
+  relatórios do autor sem ela.
+
 ## 2.15.4 (07/12/2026)
 
 Duas notas curtas, conferidas no Tabular Editor 2 2.29.0 e na documentação da Microsoft.
