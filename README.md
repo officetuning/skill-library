@@ -96,6 +96,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.16.3 (08/12/2026)
+
+Cenas SVG alinhadas ao início do título dos gráficos nativos.
+Detalhe no [CHANGELOG](CHANGELOG.md).
+
 ### 2.16.2 (08/12/2026)
 
 A auditoria passa a cobrar a disposição em Grade no cartão da Dica.
