@@ -265,12 +265,19 @@ Padrão completo: skill `bi-nomenclatura`.
 **6.1 — Format string em toda medida** · 🔴
 Sem formato, decimais excessivos e sem separador de milhar.
 Como: defina a **propriedade** Formato (Ferramentas de Medida → Formato, ou `formatString` no TMDL). Não use `FORMAT()` dentro da medida: ele devolve texto, quebra ordenação, soma e eixo. Exceção: medida de texto usada só como título (ver `references/medidas-para-visuais.md`).
+
+**Medida de texto leva `formatString: @`** [regra do autor]: farol `(Δi)`, cor `(Δ Cor)`,
+`<Campo> Selecionado(a)`, resumos e cenas SVG. `checar_medidas.py` acusa a medida sem formato
+(checagem 40), oculta inclusive.
 ```tmdl
 measure Faturado = SUM ( 'Vendas'[Valor da Venda] )
     formatString: R$ #,##0.00
 ```
 
-**Atenção ao testar a regra:** no Tabular Editor 2 (2.29.0) a regra "Provide format string for measures" só vale para medida **numérica**. Medida de data ou de texto sem formato não a dispara (código de saída 0). Para demonstrar o caminho de falha do pipeline, tire o formato de uma medida numérica numa cópia do modelo.
+**Atenção ao ler o resultado:** a regra oficial "Provide format string for measures"
+(severidade 3) não filtra por tipo de dado: cobra **toda medida visível** sem formato, texto
+inclusive. **[verificado: Tabular Editor 2.29.0 sobre a pasta TMDL, 56 medidas de texto
+acusadas, código de saída 1; dez/2026]**
 
 **6.2 — Desabilite sumarização automática em numérico que não é métrica** · 🔴
 Somar ID ou ano gera "totais" absurdos.
@@ -309,6 +316,26 @@ Como: coluna numérica 1–12 e "Classificar por coluna".
 
 ---
 
+## Apontamentos do BPA que conflitam com o padrão da casa
+
+O `BPARules.json` oficial não conhece as convenções do autor nem lê o relatório. Antes de
+corrigir, separe o que está abaixo. Não é isenção automática: confira se o motivo vale no
+modelo em análise. Levantado no Atlas Sales (dez/2026).
+
+| Regra do Tabular Editor | Quando é esperado | Conferir |
+|---|---|---|
+| Whole numbers should be formatted… (6.4) | cobra `#,0` de texto, data, pp, `×`, ano (`0`) e dias com duas casas | `checar_medidas.py` |
+| Percentages should be formatted… 1 decimal (6.3) | `(Δ%)` usa `#,0.00%;(#,0.00%);#,0.00%` | checagem 37 |
+| Remove unnecessary columns / measures (4.1, 4.2) | usada só em visual; no Dicionário, Descrição da Tabela e Fórmula DAX ficam de propósito | `check_visual_bindings.py` e busca no `Report` |
+| Do not use floating point data types (1.1) | latitude e longitude, que perdem precisão em Decimal Fixo | o resto vira Decimal Fixo ou Inteiro |
+| Minimize Power Query transformations (1.10) | fonte sem dobra de consulta (Excel, CSV) | com banco de dados, leve para a fonte |
+| Relationship columns should be integer (6.5) | relação com o calendário pela coluna de data | demais chaves: inteiro |
+| Ensure tables have relationships (4.3) | tabelas utilitárias (Atualização, Dicionário) | descritas com `///` |
+| Hide fact table columns (6.12) | atributo de dimensão usado em `MAX`, como o Ano do calendário | `summarizeBy: none` |
+| DIVIDE e `1-(x/y)` (2.4, 2.10) | conta de coordenada em SVG com divisor constante | divisor variável continua com `DIVIDE` |
+
+---
+
 ## Seção 7 — Relatórios e visuais
 
 Fonte: regras base do PBI-Inspector (7.1 a 7.11) e extensões do Measure
@@ -344,6 +371,8 @@ Visualizações → ⋯ → Gerenciar visuais.
 **7.8 [Visuais] — Limite os campos em cada visual** · 🔴 · `REDUCE_OBJECTS_WITHIN_VISUALS`
 "Objeto" é cada campo colocado no visual (eixo, legenda, valores, dicas).
 Máximo 6. Divida o visual, mova contexto para tooltip page e use drill-down.
+`auditar_visuais.py` lista o excesso como **[decidir]** (checagem 41): o molde de Detalhe com 7
+medidas no cartão e a matriz Ano > Mês do comparativo passam de 6 por desenho.
 
 **7.9 [Visuais] — Evite "Mostrar itens sem dados"** · 🟠 · `AVOID_SHOW_ITEMS_WITH_NO_DATA`
 Gera combinações vazias em massa.

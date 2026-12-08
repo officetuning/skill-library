@@ -2,6 +2,20 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.16.6 (08/12/2026)
+
+Aprendizados da auditoria do Atlas Sales com o Best Practice Analyzer.
+
+- Regra do autor: medida de texto leva `formatString: @` (`regras-bpa.md` 6.1, comparativo e
+  medidas de seleção).
+- `checar_medidas.py` (checagem 40): reprova medida sem formato nem formato dinâmico, oculta
+  inclusive. Projetos antigos com medida de texto sem `@` passam a acusar pendência.
+- `auditar_visuais.py` (checagem 41): lista como [decidir] o visual com mais de 6 campos (regra
+  7.8). Não reprova, porque o molde de Detalhe e a matriz do comparativo chegam a 7.
+- `regras-bpa.md`: corrigida a nota que dizia que o Tabular Editor só cobra formato de medida
+  numérica; nova lista dos apontamentos do BPA que conflitam com o padrão da casa.
+- `dicionario-de-dados.md`: como classificar o tipo de medida de texto.
+
 ## 2.16.5 (08/12/2026)
 
 Regra do autor: uma casa decimal só em percentual ou pontos percentuais. Exceção: valor abreviado em

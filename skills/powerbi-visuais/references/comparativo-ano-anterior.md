@@ -20,6 +20,7 @@ um exemplo divergir, vale o que está aqui.
 - Formatos: moeda `"R$"\ #,0;("R$"\ #,0);"R$"\ #,0` com
   `annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}`; Δ%
   `#,0.00%;(#,0.00%);#,0.00%` (negativo entre parênteses).
+- `(Δi)` e `(Δ Cor)` são texto: `formatString: @`.
 - O Performance Comercial usa 🟩 🟥 🟨 ⬜ e `Δ%` sem `ABS`; a convenção da casa é a
   acima (✔️ ⚠️ ❗ e `ABS`).
 

@@ -107,10 +107,10 @@ def foto(base):
     return saida
 
 
-VENDAS = "table Vendas\n\n\tcolumn Data\n\t\tsourceColumn: Data\n\n\tmeasure Faturado = 1\n"
-MEDIDAS = "table Medidas\n\n\tmeasure Total = 1\n"
+VENDAS = "table Vendas\n\n\tcolumn Data\n\t\tsourceColumn: Data\n\n\tmeasure Faturado = 1\n\t\tformatString: #,0\n"
+MEDIDAS = "table Medidas\n\n\tmeasure Total = 1\n\t\tformatString: #,0\n"
 SVG = ("table Arte\n\n\tmeasure Cena = \"data:image/svg+xml;utf8,<svg></svg>\"\n"
-       "\t\tdataCategory: ImageUrl\n")
+       "\t\tformatString: @\n\t\tdataCategory: ImageUrl\n")
 
 
 def visual_com_medida():
@@ -330,8 +330,7 @@ def testar_padrao_visual(T):
         texto = "table Vendas\n\n\tcolumn Data\n\t\tsourceColumn: Data\n"
         for sufixo, destino in (("AV", pasta_av), ("AA", pasta), ("Δ%", pasta)):
             texto += f"\n\tmeasure 'Faturado ({sufixo})' = 1\n\t\tdisplayFolder: {destino}\n"
-            if sufixo == "Δ%":
-                texto += f"\t\tformatString: {formato}\n"
+            texto += f"\t\tformatString: {formato if sufixo == 'Δ%' else '#,0'}\n"
         return texto
 
     certo = "#,0.00%;(#,0.00%);#,0.00%"
@@ -348,7 +347,7 @@ def testar_padrao_visual(T):
     def casas(nome, medidas, saida, tem, coluna=""):
         texto = "table Vendas\n\n\tcolumn Data\n\t\tsourceColumn: Data\n" + coluna
         for i, (expressao, formato) in enumerate(medidas):
-            texto += f"\n\tmeasure M{i} = {expressao}\n" + (f"\t\tformatString: {formato}\n" if formato else "")
+            texto += f"\n\tmeasure M{i} = {expressao}\n" + f"\t\tformatString: {formato or '@'}\n"
         m = modelo(T / f"casas {nome}", {"Vendas": texto})
         caso(f"casas: {nome}", "checar_medidas.py", [m], saida, tem)
 
@@ -371,6 +370,34 @@ def testar_padrao_visual(T):
            ('1 -- FORMAT ( [x], "0.0" )', "")], 0, limpo)
     casas("unidade desconhecida só pede conferência",
           [('FORMAT ( [x], "0.0", "pt-BR" ) & " min"', "")], 0, ["0 formato(s) com uma casa", "1 a conferir"])
+
+    # toda medida com formato: texto leva @
+    cabeca = "table Vendas\n\n\tcolumn Data\n\t\tsourceColumn: Data\n"
+    for nome, medida, saida, tem in (
+        ("texto sem formato reprova", "\n\tmeasure Rotulo = \"a\"\n", 1, ["1 medida(s) sem formatString", "Rotulo"]),
+        ("oculta sem formato reprova", "\n\tmeasure Apoio = 1\n\t\tisHidden\n", 1, ["1 medida(s) sem formatString"]),
+        ("texto com @ passa", "\n\tmeasure Rotulo = \"a\"\n\t\tformatString: @\n", 0, ["0 medida(s) sem formatString"]),
+        ("formato dinâmico passa", "\n\tmeasure Valor = 1\n\n\t\tformatStringDefinition = \"#,0\"\n", 0,
+         ["0 medida(s) sem formatString"]),
+        ("formato dinâmico em várias linhas passa",
+         "\n\tmeasure Valor =\n\t\t\tSUM ( Vendas[Data] )\n\t\tformatStringDefinition =\n\t\t\t\t\"#,0\"\n", 0,
+         ["0 medida(s) sem formatString"]),
+    ):
+        m = modelo(T / f"formato {nome}", {"Vendas": cabeca + medida})
+        caso(f"formato: {nome}", "checar_medidas.py", [m], saida, tem)
+
+    # até 6 campos por visual (regra 7.8)
+    msg = "visual com mais de 6 campos"
+
+    def com_campos(n, tipo="lineChart"):
+        return visual(tipo, {"Y": {"projections": [campo("Vendas", f"M{i}", "Measure") for i in range(n)]}})
+
+    auditar("7 campos viram pergunta", com_campos(7), tem=["0 pendência", "[decidir] " + msg, "7 campos"], saida=0)
+    auditar("6 campos passam", com_campos(6), tem=["0 pendência"], nao_tem=[msg], saida=0)
+    dois_papeis = com_campos(5)
+    dois_papeis["visual"]["query"]["queryState"]["Tooltips"] = {
+        "projections": [campo("Vendas", "T1", "Measure"), campo("Vendas", "T2", "Measure")]}
+    auditar("campos de dica de ferramenta contam", dois_papeis, tem=[msg, "7 campos"], saida=0)
 
 
 def testar_cabecalhos(T):
