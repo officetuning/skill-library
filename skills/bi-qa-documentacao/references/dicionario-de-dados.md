@@ -12,8 +12,12 @@ projetos, só dois tinham; os outros dois não tinham a tabela nem as descriçõ
   uma linha), Descrição, Tipo de Dados (Text, Integer, Number, Currency, Date).
   Sem relacionamentos. Campo Calculado = coluna calculada em DAX; Campo = coluna
   que vem da origem ou do Power Query.
-- **Visual Tabela no nicho "Dicionário de Dados" da página Sobre** (fundo do
-  Builder: x656, y656, 608×312), com texto alternativo e sem título próprio (o
+- **Visual Tabela no nicho "Dicionário de Dados" da página Sobre**, posicionado **a partir do
+  cartão do fundo** (`layout.json` da coleção, slot de `role: "dicionario"`): x = cartão + 8,
+  y = cartão + 80 (o título do cartão), largura = cartão − 16, altura = cartão − 88. Cartão em
+  (648, 576) 624×400 dá x656, y656, 608×312; cartão em (648, 512) 624×464 dá x656, y592,
+  608×376. **Não copie a coordenada de outro projeto:** o cartão muda de altura entre coleções.
+  Confira na tela que não sobra vão entre o título do cartão e a tabela. Com texto alternativo e sem título próprio (o
   nicho já tem nome). Mostra 5 colunas, nesta ordem: **Campo/Medida, Tipo de
   Dados, Tipo, Tabela, Descrição**. Descrição da Tabela e Fórmula DAX ficam na
   tabela (para o `.docx` e para consulta), fora do visual. Ordem de tabulação: menu, atualização, tabela, textos.

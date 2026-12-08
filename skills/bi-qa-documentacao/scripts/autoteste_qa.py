@@ -297,6 +297,14 @@ def testar_padrao_visual(T):
     auditar("dicionário fora do nicho reprova", dicionario(680, 672, 560, 256), tem=[msg], pagina_json=sobre)
     auditar("dicionário no nicho passa, sem perguntar pelo título", dicionario(656, 656, 608, 312),
             tem=["0 pendência"], nao_tem=[msg, "[decidir] tabela"], saida=0, pagina_json=sobre)
+    topo = "[decidir] topo do dicionário"
+    auditar("cartão do fundo mais alto: passa e pergunta pelo topo", dicionario(656, 592, 608, 376),
+            tem=["0 pendência", topo], nao_tem=[msg], saida=0, pagina_json=sobre)
+    auditar("topo padrão não é perguntado", dicionario(656, 656, 608, 312),
+            nao_tem=[topo], saida=0, pagina_json=sobre)
+    for nome, caixa in (("base errada", (656, 592, 608, 312)), ("largura errada", (656, 656, 560, 312)),
+                        ("topo abaixo do padrão", (656, 700, 608, 268))):
+        auditar(f"dicionário com {nome} reprova", dicionario(*caixa), tem=[msg], pagina_json=sobre)
     auditar("dicionário com título próprio reprova",
             com_titulos(dicionario(656, 656, 608, 312), title={"show": lit("true"), "text": lit("'Dicionário'")}),
             tem=["dicionário com título próprio"], pagina_json=sobre)
