@@ -31,7 +31,8 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   gráfico com título ou subtítulo próprio [decidir] (exceto título por medida em Dica) ·
   segmentação ou cartão largo sem campo · cartão largo com subtítulo escrito ·
   dicionário da página Sobre fora do nicho (656, 656) 608×312 ou com título próprio ·
-  cartão de Dica sem um bloco por medida (`maxTiles` e colunas × linhas) ·
+  cartão de Dica sem um bloco por medida (`maxTiles` e colunas × linhas) ou fora da
+  disposição em Grade (`orientation 0D`) ·
   Dica sem cartão com título por medida, ou com mais de um cartão · Dica estreita com
   eixo de tempo [decidir] · botão Voltar com tela de fundo ou fronteira visual.
 
@@ -278,6 +279,8 @@ def main():
                     if maximo != n_blocos or colunas * linhas != n_blocos:
                         achados["cartão de Dica sem um bloco por medida (maxTiles e colunas × linhas)"].append(
                             f"{tag} {n_blocos} medidas")
+                    if blocos.get("orientation") != "0D":
+                        achados["cartão de Dica fora da disposição em Grade (orientation 0D)"].append(tag)
             # tabelas e matrizes
             if t in ("tableEx", "pivotTable"):
                 tem_titulo = L(obj(c, "title").get("show", {})) == "true" and L(obj(c, "title").get("text", {})) not in (None, "''")

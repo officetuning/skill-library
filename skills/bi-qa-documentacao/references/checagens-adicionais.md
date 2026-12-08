@@ -34,7 +34,7 @@ pasta do relatório.
 | 33 | Período gravado em segmentação ou filtro (ex.: ano fiscal `AA-AA`: `grep -rnE "'[0-9]{2}-[0-9]{2}'" <pasta>.Report`) que vai sair da janela de dados | Relatório que abre no ano antigo e, depois, vazio |
 | 34 | Cartão largo de Grandes Números com subtítulo escrito | Frase encaixada num espaço que o padrão não tem |
 | 35 | Dicionário da Sobre fora de (656, 656) 608×312, ou com título próprio. A regra vale mesmo que o `layout.json` da coleção indique outro slot | Posição trocada pela do guia exportado |
-| 36 | Cartão de Dica sem `maxTiles` igual ao número de medidas ou sem colunas × linhas que as comportem | Indicadores com rolagem ou desalinhados |
+| 36 | Cartão de Dica sem `maxTiles` igual ao número de medidas ou sem colunas × linhas que as comportem, ou fora da disposição em Grade (`orientation 0D`) | Indicadores com rolagem ou desalinhados |
 | 37 | `(Δ%)` com formato diferente de `#,0.00%;(#,0.00%);#,0.00%` (`checar_medidas.py`) | Variação fora do padrão da casa |
 | 38 | Família `(AV)`/`(AA)`/`(Δ…)` fora da pasta `<base> Δ` (`checar_medidas.py`) | Comparativo espalhado no painel Dados |
 
