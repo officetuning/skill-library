@@ -2,6 +2,19 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.16.5 (08/12/2026)
+
+Regra do autor: uma casa decimal só em percentual ou pontos percentuais. Exceção: valor abreviado em
+mil, mi ou bi.
+
+- `cartoes-e-titulos.md`: seção "Casas decimais"; resumo em `powerbi-visuais/SKILL.md`.
+- `padroes-udf.md`: `Formato.Escala` registrada como a exceção.
+- `checar_medidas.py` (checagem 39): reprova `formatString` fora da regra e `FORMAT` precedido de
+  moeda ou seguido de `×`; `FORMAT` sem unidade reconhecida vai para "conferir". Relatórios já prontos com dias ou
+  múltiplos em uma casa passam a acusar pendência.
+- Executado: `autoteste_qa.py` com o Desktop aberto, 59 de 63 (as 4 falhas são os casos de
+  `mover_medidas.py`, que recusa gravar nessa condição).
+
 ## 2.16.4 (08/12/2026)
 
 Correção: a posição fixa do dicionário (656, 656) 608×312 só vale quando o cartão do fundo

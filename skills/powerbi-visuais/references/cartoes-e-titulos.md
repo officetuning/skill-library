@@ -112,6 +112,19 @@ Confira sempre depois de colar [verificado]:
   de cada medida cabe no cartão mais apertado, com folga de cerca de 56 px por bloco.
 - Rótulo que dá "…": nome mais curto **por extenso**, nunca abreviação com ponto.
 
+## Casas decimais [regra do autor]
+
+**Uma casa decimal só em percentual (%) ou pontos percentuais (pp).** Moeda, dias, quantidade,
+índice e múltiplo (×) saem sem casas ou com duas.
+
+- **Exceção:** valor abreviado em mil, mi ou bi pode ter uma casa ("12,3 mil", "1,0 mi").
+- Vale para `formatString` de medida e coluna, `FORMAT` em texto, SVG ou HTML e rótulo de visual.
+  Coordenada de SVG não é formato de leitura.
+- Na mesma cena ou visual, todo número da mesma grandeza usa o mesmo formato, **inclusive o rótulo
+  do total**: "US$ 100,00" ao lado de "US$ 56,96", não um "100" solto.
+- `bi-qa-documentacao/scripts/checar_medidas.py` confere o modelo (checagem 39). Precisão gravada
+  no visual, formato dinâmico e funções do usuário ficam para a revisão na tela.
+
 ## Títulos e subtítulos
 
 **Antes de gerar visuais por script, leia esta seção:** o erro mais caro foi escrever título
