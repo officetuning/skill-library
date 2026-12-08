@@ -14,6 +14,9 @@ A cena é completa de propósito: cenário com profundidade, veículo detalhado 
 destaque, não só o objeto que se move. As peças repetidas (roda e árvore) são desenhadas uma
 vez, numa `VAR`.
 
+No canto superior esquerdo, **título e subtítulo desenhados no SVG** (regra em
+`data-storytelling/references/storytelling-com-imagem.md`, seção 2e).
+
 ## Por que continua verdadeira com qualquer filtro
 O percentual compara **só as entregas das regiões que têm meta** com a soma das metas.
 Somar as entregas de uma região sem meta empurraria o caminhão para a frente sem que a
@@ -107,6 +110,10 @@ createOrReplace
 				VAR vArvore =
 				    "<ellipse cx='7' cy='1' rx='20' ry='5' fill='%230F172A' opacity='0.14'/><rect x='-3' y='-16' width='6' height='17' rx='2' fill='%2392400E' />"
 				        & "<circle cx='0' cy='-32' r='19' fill='url(%23copa)' /><circle cx='10' cy='-22' r='11' fill='url(%23copa)' />"
+				-- título e subtítulo da cena, desenhados na própria imagem
+				VAR vTitulo =
+				    "<text x='24' y='36' font-family='Segoe UI' font-size='20' font-weight='600' fill='%230F172A'>Caminhão até a meta</text>"
+				        & "<text x='24' y='62' font-family='Segoe UI' font-size='14' fill='%23475569'>As entregas chegaram à meta?</text>"
 				-- camadas, na ordem de desenho
 				VAR vDefs =
 				    "<defs><linearGradient id='fundo' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23F8FAFC'/><stop offset='1' stop-color='%23E2E8F0'/>"
@@ -251,6 +258,7 @@ createOrReplace
 				        & vBarra
 				        & vCaminhao
 				        & vBalao
+				        & vTitulo
 				        & "</svg>"
 				```
 			displayFolder: Storytelling

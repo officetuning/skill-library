@@ -2,6 +2,15 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.16.1 (08/12/2026)
+
+Regra do autor: cena SVG grande leva título e subtítulo desenhados dentro da imagem.
+
+- `storytelling-com-imagem.md` (seção 2e) e `data-storytelling`: a regra, o alcance (não vale
+  para cena pequena em cartão, tabela ou matriz) e as medidas de referência.
+- `cena-svg-exemplo.md`: o exemplo do caminhão passa a trazer os dois.
+- **Atenção:** nenhuma checagem confere essa regra.
+
 ## 2.16.0 (08/12/2026)
 
 Regras já escritas que passavam pela auditoria viram checagem (causa: Atlas Sales, em que o
