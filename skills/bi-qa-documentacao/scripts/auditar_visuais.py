@@ -30,7 +30,8 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   tabela/matriz sem título e/ou subtítulo [decidir], com sugestão de subtítulo ·
   gráfico com título ou subtítulo próprio [decidir] (exceto título por medida em Dica) ·
   segmentação ou cartão largo sem campo · cartão largo com subtítulo escrito ·
-  dicionário da página Sobre fora do nicho (656, 656) 608×312 ou com título próprio ·
+  dicionário da página Sobre fora do nicho (x 656, largura 608, base em y 968, topo até
+  y 656; topo diferente de 656 vira [decidir]) ou com título próprio ·
   cartão de Dica sem um bloco por medida (`maxTiles` e colunas × linhas) ou fora da
   disposição em Grade (`orientation 0D`) ·
   Dica sem cartão com título por medida, ou com mais de um cartão · Dica estreita com
@@ -152,8 +153,9 @@ def sugerir_subtitulo(vv):
     return lista(medidas or dims)
 
 
-# nicho "Dicionário de Dados" do fundo da Sobre (bi-qa-documentacao/references/dicionario-de-dados.md)
-NICHO_DICIONARIO = (656, 656, 608, 312)
+# nicho "Dicionário de Dados" do fundo da Sobre (bi-qa-documentacao/references/dicionario-de-dados.md):
+# laterais e base são fixas; o topo acompanha o cartão do fundo, que o auditor não enxerga
+DICIONARIO_X, DICIONARIO_LARGURA, DICIONARIO_BASE, DICIONARIO_TOPO = 656, 608, 968, 656
 
 
 def main():
@@ -260,8 +262,12 @@ def main():
                              and any(f[2] == "Dicionário" for f in campos(vv)))
             if eh_dicionario:
                 atual = tuple(round(pos[k]) for k in ("x", "y", "width", "height"))
-                if atual != NICHO_DICIONARIO:
-                    achados["dicionário fora do nicho (padrão: (656, 656) 608×312)"].append(f"{tag} {atual}")
+                x, y, largura, altura = atual
+                if (x, largura, y + altura) != (DICIONARIO_X, DICIONARIO_LARGURA, DICIONARIO_BASE) or y > DICIONARIO_TOPO:
+                    achados["dicionário fora do nicho (x 656, largura 608, base em y 968)"].append(f"{tag} {atual}")
+                elif y != DICIONARIO_TOPO:
+                    decidir["[decidir] topo do dicionário diferente de 656: confira se é o topo do cartão do fundo + 80"].append(
+                        f"{tag} y={y}")
                 titulo_proprio = obj(c, "title")
                 if texto_ligado(titulo_proprio.get("text")) and L(titulo_proprio.get("show", {})) != "false":
                     achados["dicionário com título próprio (o nicho já nomeia)"].append(tag)
