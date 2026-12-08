@@ -35,6 +35,8 @@ dimensões:
 - Cor só com significado. Teste para daltonismo.
 - Cartões e títulos (tamanho de fonte, `maxTiles`, unidades, título por tipo
   de visual, `displayName`): `references/cartoes-e-titulos.md`.
+- **Uma casa decimal só em percentual e pontos percentuais** (exceção: valor abreviado em mil, mi
+  ou bi): `references/cartoes-e-titulos.md`.
 - **Gráfico não leva título nem subtítulo gravado:** vale o automático do Power BI.
 - **Rótulo do campo encurtado pelo contexto**, só no visual: `Nome do Cliente`
   vira `Cliente`, `Latitude do Município` vira `Latitude` no mapa, `Faturado

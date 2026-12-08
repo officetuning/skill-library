@@ -12,15 +12,22 @@ Acusa também a tabela **vazia** (sem coluna e sem medida), que o Desktop não c
 No comparativo com o ano anterior (medida-base que tem `(AA)`), confere também o formato do
 `(Δ%)` e a pasta de exibição `<base> Δ` de toda a família
 (`powerbi-visuais/references/comparativo-ano-anterior.md`).
+E as casas decimais: **uma** casa só em percentual, pontos percentuais e valor abreviado em
+mil, mi ou bi (`powerbi-visuais/references/cartoes-e-titulos.md`). Olha o `formatString` de
+medidas e colunas e o `FORMAT` com formato literal. Coordenada de SVG (`"en-US"` ou
+`SUBSTITUTE(..., ",", ".")`) fica de fora; `FORMAT` sem unidade reconhecida ao lado só vai para
+"conferir". Não olha formato dinâmico nem funções do usuário.
 Sai com código 1 se encontrar alguma. Para mover, use `mover_medidas.py`.
 """
 import argparse
 import collections
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import tmdl_parser as tp  # noqa: E402
+from checar_svg import chamadas, literal, separar  # noqa: E402
 
 for _fluxo in (sys.stdout, sys.stderr):
     try:
@@ -58,6 +65,67 @@ def desvios_do_comparativo(modelo):
     return saida
 
 
+UMA_CASA = re.compile(r"\.[0#](?![0#])")
+TEXTO_DO_FORMATO = re.compile(r'"[^"]*"|\\.')
+ABREVIADO = r"(?:mil|mi|bi)\b"
+UNIDADE_NO_FORMATO = re.compile(r"\bp\.?p\b|\b" + ABREVIADO)
+UNIDADE_DEPOIS = re.compile(r"\s*(?:%|pp\b|p\.p\.|" + ABREVIADO + ")")
+MOEDA_ANTES = re.compile(r"(?:R\$|US\$|€|£)\s*$")
+MULTIPLO_DEPOIS = re.compile(r"\s*×")
+
+
+def uma_casa(formato):
+    """Formato com exatamente uma casa que não é percentual, pp nem valor abreviado."""
+    simbolos = TEXTO_DO_FORMATO.sub("", formato)
+    textos = " ".join(TEXTO_DO_FORMATO.findall(formato)).replace('"', " ")
+    return bool(UMA_CASA.search(simbolos)) and not (
+        "%" in simbolos
+        or re.search(r"[0#],+(?=\.)", simbolos)  # vírgula de escala: mil, mi, bi
+        or UNIDADE_NO_FORMATO.search(textos))
+
+
+def formats_no_dax(expressao):
+    """(reprova, formato) de cada FORMAT com uma casa fora de percentual, pp e abreviado."""
+    codigo, cadeias = separar(expressao)
+    coordenadas = {args[0] for _, args in chamadas(codigo, "SUBSTITUTE")
+                   if len(args) > 2 and literal(args[1], cadeias) == ","}
+    for inicio, args in chamadas(codigo, "FORMAT"):
+        formato = literal(args[1], cadeias) if len(args) > 1 else None
+        if not formato or not uma_casa(formato):
+            continue
+        if len(args) > 2 and (literal(args[2], cadeias) or "").lower() == "en-us":
+            continue
+        nivel, fim = 0, len(codigo)
+        for i in range(codigo.index("(", inicio), len(codigo)):
+            nivel += {"(": 1, ")": -1}.get(codigo[i], 0)
+            if not nivel:
+                fim = i + 1
+                break
+        if codigo[inicio:fim] in coordenadas:
+            continue
+        depois = re.match(r"\s*&\s*§(\d+)§", codigo[fim:])
+        if depois and UNIDADE_DEPOIS.match(cadeias[int(depois[1])]):
+            continue
+        antes = re.search(r"§(\d+)§\s*&\s*$", codigo[:inicio])
+        reprova = (antes and MOEDA_ANTES.search(cadeias[int(antes[1])])
+                   or depois and MULTIPLO_DEPOIS.match(cadeias[int(depois[1])]))
+        yield bool(reprova), formato
+
+
+def casas_decimais(modelo):
+    """(reprovados, a conferir), cada item como 'Tabela[nome]: formato'."""
+    reprovados, conferir = [], []
+    for t in modelo["tabelas"]:
+        for objeto in t["medidas"] + t["colunas"]:
+            onde = f"{t['nome']}[{objeto['nome']}]"
+            formato = objeto["props"].get("formatString", "")
+            if uma_casa(formato):
+                reprovados.append(f"{onde}: {formato}")
+            for reprova, no_dax in formats_no_dax(objeto["expressao"] or ""):
+                (reprovados if reprova else conferir).append(f'{onde}: FORMAT "{no_dax}"')
+    return reprovados, conferir
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("definicao")
@@ -90,7 +158,17 @@ def main():
             print("    ...")
     n_desvios = sum(map(len, desvios.values()))
     print(f"{n_desvios} desvio(s) no comparativo com o ano anterior.")
-    sys.exit(1 if achadas or sem_nada or n_desvios else 0)
+    reprovados, conferir = casas_decimais(modelo)
+    for titulo, itens in (("uma casa decimal fora de percentual, pp e mil/mi/bi", reprovados),
+                          ("conferir a unidade do FORMAT com uma casa", conferir)):
+        if itens:
+            print(f"## {titulo} ({len(itens)})")
+            for item in itens[:12]:
+                print("   ", item)
+            if len(itens) > 12:
+                print("    ...")
+    print(f"{len(reprovados)} formato(s) com uma casa; {len(conferir)} a conferir.")
+    sys.exit(1 if achadas or sem_nada or n_desvios or reprovados else 0)
 
 
 if __name__ == "__main__":

@@ -344,6 +344,34 @@ def testar_padrao_visual(T):
         m = modelo(T / f"familia {nome}", {"Vendas": tabela_tmdl(*args)})
         caso(f"padrão: {nome}", "checar_medidas.py", [m], saida, tem)
 
+    # casas decimais: uma casa só em percentual, pp e valor abreviado (mil, mi, bi)
+    def casas(nome, medidas, saida, tem, coluna=""):
+        texto = "table Vendas\n\n\tcolumn Data\n\t\tsourceColumn: Data\n" + coluna
+        for i, (expressao, formato) in enumerate(medidas):
+            texto += f"\n\tmeasure M{i} = {expressao}\n" + (f"\t\tformatString: {formato}\n" if formato else "")
+        m = modelo(T / f"casas {nome}", {"Vendas": texto})
+        caso(f"casas: {nome}", "checar_medidas.py", [m], saida, tem)
+
+    limpo = ["0 formato(s) com uma casa", "0 a conferir"]
+    casas("moeda, dias e múltiplo com uma casa reprovam",
+          [("1", '"US$" #,0.0'), ("1", "#,0.0"), ("1", '0.0"×"')], 1, ["3 formato(s) com uma casa"])
+    casas("coluna com uma casa reprova", [], 1, ["1 formato(s) com uma casa", "Peso"],
+          coluna="\n\tcolumn Peso\n\t\tformatString: 0.0\n\t\tsourceColumn: Peso\n")
+    casas("percentual, pp, abreviado e outras casas passam",
+          [("1", "0.0%;-0.0%;0.0%"), ("1", '+0.0" pp";-0.0" pp";0.0" pp"'), ("1", "#,0.00"), ("1", "#,0"),
+           ("1", '#,0,.0" mil"'), ("1", '#,0,,.0" mi"'), ("1", '0.00"×"')], 0, limpo)
+    casas("texto em moeda com uma casa reprova",
+          [('"US$ " & FORMAT ( [x], "0.0", "pt-BR" )', "")], 1, ["1 formato(s) com uma casa", "M0"])
+    casas("múltiplo em texto com uma casa reprova",
+          [('FORMAT ( [x], "0.0", "pt-BR" ) & "× a margem"', "")], 1, ["1 formato(s) com uma casa"])
+    casas("texto com unidade permitida e coordenada de SVG passam",
+          [('FORMAT ( [x], "0.0", "pt-BR" ) & " pp."', ""), ('FORMAT ( [x] * 100, "0.0" ) & "%25"', ""),
+           ('FORMAT ( [x] / 1000000, "0.0" ) & " mi"', ""), ('"x=" & FORMAT ( [x], "0.0", "en-US" )', ""),
+           ('SUBSTITUTE ( FORMAT ( [x], "0.0" ), ",", "." )', ""),
+           ('1 -- FORMAT ( [x], "0.0" )', "")], 0, limpo)
+    casas("unidade desconhecida só pede conferência",
+          [('FORMAT ( [x], "0.0", "pt-BR" ) & " min"', "")], 0, ["0 formato(s) com uma casa", "1 a conferir"])
+
 
 def testar_cabecalhos(T):
     """Cabeçalho inválido faz o Claude Code carregar a skill sem nome nem descrição."""
