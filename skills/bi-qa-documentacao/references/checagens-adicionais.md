@@ -32,6 +32,11 @@ pasta do relatório.
 | 31 | Script `.tmdl` avulso (pasta de scripts do projeto) diferente do PBIP: compare medidas, partições e fontes | Reaplicar o script desfaz mudança feita no modelo |
 | 32 | Planilha, PDF ou exportação com dado pessoal, remuneração ou valor interno versionada (na árvore: `git ls-files`; no histórico, inclusive o já apagado: `git log --all --name-only --format= -- ':(icase)*.xls*' ':(icase)*.csv' ':(icase)*.pdf'`) | Dado sensível no histórico do Git; apagar o arquivo não limpa o histórico |
 | 33 | Período gravado em segmentação ou filtro (ex.: ano fiscal `AA-AA`: `grep -rnE "'[0-9]{2}-[0-9]{2}'" <pasta>.Report`) que vai sair da janela de dados | Relatório que abre no ano antigo e, depois, vazio |
+| 34 | Cartão largo de Grandes Números com subtítulo escrito | Frase encaixada num espaço que o padrão não tem |
+| 35 | Dicionário da Sobre fora de (656, 656) 608×312, ou com título próprio. A regra vale mesmo que o `layout.json` da coleção indique outro slot | Posição trocada pela do guia exportado |
+| 36 | Cartão de Dica sem `maxTiles` igual ao número de medidas ou sem colunas × linhas que as comportem | Indicadores com rolagem ou desalinhados |
+| 37 | `(Δ%)` com formato diferente de `#,0.00%;(#,0.00%);#,0.00%` (`checar_medidas.py`) | Variação fora do padrão da casa |
+| 38 | Família `(AV)`/`(AA)`/`(Δ…)` fora da pasta `<base> Δ` (`checar_medidas.py`) | Comparativo espalhado no painel Dados |
 
 ## Ordem sugerida
 Bindings (camada 3) → Tabular Editor 2 carregando a pasta TMDL → checagens 1 a 33
@@ -53,7 +58,7 @@ também corrige.
 
 ## Rodar as checagens de visuais de uma vez
 `scripts/auditar_visuais.py "<Projeto>.Report/definition" --tema "<Builder>/<H1> - Tema.json"`
-cobre as checagens 8, 9, 10, 15 (texto alternativo ausente), 17, 18, 19 a 23, 25 a 28, e
+cobre as checagens 8, 9, 10, 15 (texto alternativo ausente), 17, 18, 19 a 23, 25 a 28, 34 a 36, e
 lista as perguntas de design ("[decidir]": eixo de tempo, gauge, pizza, tabela sem
 título). Saída 1 se houver pendência fixa. A 24 (DAX) e as demais seguem pelo
 `tmdl_parser.py`.
