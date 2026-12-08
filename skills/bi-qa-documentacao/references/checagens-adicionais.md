@@ -37,6 +37,7 @@ pasta do relatório.
 | 36 | Cartão de Dica sem `maxTiles` igual ao número de medidas ou sem colunas × linhas que as comportem, ou fora da disposição em Grade (`orientation 0D`) | Indicadores com rolagem ou desalinhados |
 | 37 | `(Δ%)` com formato diferente de `#,0.00%;(#,0.00%);#,0.00%` (`checar_medidas.py`) | Variação fora do padrão da casa |
 | 38 | Família `(AV)`/`(AA)`/`(Δ…)` fora da pasta `<base> Δ` (`checar_medidas.py`) | Comparativo espalhado no painel Dados |
+| 39 | `formatString` ou `FORMAT` com **uma** casa decimal fora de percentual, pp e valor abreviado em mil, mi ou bi (`checar_medidas.py`) | "US$ 3,9" ou "4,4 dias" na tela |
 
 ## Ordem sugerida
 Bindings (camada 3) → Tabular Editor 2 carregando a pasta TMDL → checagens 1 a 33
