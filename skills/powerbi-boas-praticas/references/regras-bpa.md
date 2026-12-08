@@ -267,8 +267,8 @@ Sem formato, decimais excessivos e sem separador de milhar.
 Como: defina a **propriedade** Formato (Ferramentas de Medida → Formato, ou `formatString` no TMDL). Não use `FORMAT()` dentro da medida: ele devolve texto, quebra ordenação, soma e eixo. Exceção: medida de texto usada só como título (ver `references/medidas-para-visuais.md`).
 
 **Medida de texto leva `formatString: @`** [regra do autor]: farol `(Δi)`, cor `(Δ Cor)`,
-`<Campo> Selecionado(a)`, resumos e cenas SVG. `checar_medidas.py` acusa a medida sem formato
-(checagem 40), oculta inclusive.
+`<Campo> Selecionado(a)`, resumos e cenas SVG. `checar_medidas.py` acusa a medida visível sem
+formato (checagem 40).
 ```tmdl
 measure Faturado = SUM ( 'Vendas'[Valor da Venda] )
     formatString: R$ #,##0.00

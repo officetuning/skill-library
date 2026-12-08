@@ -8,8 +8,8 @@ Aprendizados da auditoria do Atlas Sales com o Best Practice Analyzer.
 
 - Regra do autor: medida de texto leva `formatString: @` (`regras-bpa.md` 6.1, comparativo e
   medidas de seleção).
-- `checar_medidas.py` (checagem 40): reprova medida sem formato nem formato dinâmico, oculta
-  inclusive. Projetos antigos com medida de texto sem `@` passam a acusar pendência.
+- `checar_medidas.py` (checagem 40): reprova medida visível sem formato nem formato dinâmico.
+  Projetos antigos com medida de texto sem `@` passam a acusar pendência.
 - `auditar_visuais.py` (checagem 41): lista como [decidir] o visual com mais de 6 campos (regra
   7.8). Não reprova, porque o molde de Detalhe e a matriz do comparativo chegam a 7.
 - `regras-bpa.md`: corrigida a nota que dizia que o Tabular Editor só cobra formato de medida
