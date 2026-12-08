@@ -72,6 +72,8 @@ e **terminam em y=1064**.
 - Largura e x iguais em todas as páginas (376 e 1528 no corpo; 16 e 1888 no
   Detalhe). Cartão deslocado 8 px dos visuais abaixo é defeito, não estilo.
 
+- **Cartão largo de Grandes Números não leva subtítulo, com ou sem etiquetas de referência:
+  só o título.** [regra do autor] Frase de conclusão não vai no subtítulo.
 - **Cartão sem etiquetas de referência não comporta subtítulo com texto**
   [verificado a 168 px em um relatório, nov/2026; a 160 sobra ainda menos]: título e subtítulo consumiram a altura e cortaram rótulos e valores. Use
   só o título (instrução curta cabe nele) e o subtítulo desligado; se os valores

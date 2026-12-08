@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Acusa medidas concentradas em tabela só de medidas (só biblioteca padrão).
+"""Acusa medidas fora do padrão: concentradas em tabela só de medidas ou comparativo fora da regra.
 
 Uso:
     python checar_medidas.py "<Projeto>.SemanticModel/definition" [--minimo 5]
@@ -9,6 +9,9 @@ organizá-las por pasta de exibição ("Distribute measures across relevant tabl
 microsoft/skills-for-fabric, semantic-model-authoring). Uma tabela é tratada como
 "só de medidas" quando guarda pelo menos --minimo medidas e não tem coluna visível.
 Acusa também a tabela **vazia** (sem coluna e sem medida), que o Desktop não carrega.
+No comparativo com o ano anterior (medida-base que tem `(AA)`), confere também o formato do
+`(Δ%)` e a pasta de exibição `<base> Δ` de toda a família
+(`powerbi-visuais/references/comparativo-ano-anterior.md`).
 Sai com código 1 se encontrar alguma. Para mover, use `mover_medidas.py`.
 """
 import argparse
@@ -28,6 +31,31 @@ for _fluxo in (sys.stdout, sys.stderr):
 
 def oculta(coluna):
     return "isHidden" in coluna.get("props", {}) or coluna.get("oculta", False)
+
+
+FORMATO_DELTA_PCT = "#,0.00%;(#,0.00%);#,0.00%"
+SUFIXOS = (" (AV)", " (AA)", " (Δ)", " (Δ%)", " (Δi)", " (Δ Cor)")
+
+
+def desvios_do_comparativo(modelo):
+    """(regra, detalhe) das famílias (AV)/(AA)/(Δ…) fora do formato ou da pasta."""
+    medidas = [m for t in modelo["tabelas"] for m in t["medidas"]]
+    nomes = {m["nome"] for m in medidas}
+    saida = []
+    for m in medidas:
+        sufixo = next((s for s in SUFIXOS if m["nome"].endswith(s)), None)
+        if not sufixo:
+            continue
+        base = m["nome"][:-len(sufixo)]
+        if base + " (AA)" not in nomes:
+            continue
+        if sufixo == " (Δ%)" and m["props"].get("formatString") != FORMATO_DELTA_PCT:
+            saida.append((f"formato do (Δ%) diferente de {FORMATO_DELTA_PCT}",
+                          f"{m['nome']}: {m['props'].get('formatString', '(sem formato)')}"))
+        pasta = m["props"].get("displayFolder", "")
+        if pasta.replace("/", "\\").split("\\")[-1] != base + " Δ":
+            saida.append(("medida do comparativo fora da pasta '<base> Δ'", f"{m['nome']}: {pasta or '(sem pasta)'}"))
+    return saida
 
 
 def main():
@@ -51,7 +79,18 @@ def main():
     for nome in sem_nada:
         print(f"## tabela vazia (o Desktop desabilita o carregamento): {nome}")
     print(f"\n{len(achadas)} tabela(s) só de medidas; {len(sem_nada)} vazia(s).")
-    sys.exit(1 if achadas or sem_nada else 0)
+    desvios = collections.defaultdict(list)
+    for regra, detalhe in desvios_do_comparativo(modelo):
+        desvios[regra].append(detalhe)
+    for regra, itens in desvios.items():
+        print(f"## {regra} ({len(itens)})")
+        for item in itens[:12]:
+            print("   ", item)
+        if len(itens) > 12:
+            print("    ...")
+    n_desvios = sum(map(len, desvios.values()))
+    print(f"{n_desvios} desvio(s) no comparativo com o ano anterior.")
+    sys.exit(1 if achadas or sem_nada or n_desvios else 0)
 
 
 if __name__ == "__main__":

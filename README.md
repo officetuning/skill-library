@@ -96,6 +96,12 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.16.0 (08/12/2026)
+
+A auditoria passa a reprovar regras que antes só estavam escritas: cartão largo com subtítulo,
+dicionário fora do nicho, cartão de Dica e comparativo com o ano anterior.
+Detalhe no [CHANGELOG](CHANGELOG.md).
+
 ### 2.15.4 (07/12/2026)
 
 Duas notas curtas: o BPA de format string só vale para medida numérica, e a publicação exige conta de trabalho ou escola.

@@ -29,7 +29,9 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   formatação com seletor órfão (`selector.metadata` que não é nenhum campo do visual) ·
   tabela/matriz sem título e/ou subtítulo [decidir], com sugestão de subtítulo ·
   gráfico com título ou subtítulo próprio [decidir] (exceto título por medida em Dica) ·
-  segmentação ou cartão largo sem campo ·
+  segmentação ou cartão largo sem campo · cartão largo com subtítulo escrito ·
+  dicionário da página Sobre fora do nicho (656, 656) 608×312 ou com título próprio ·
+  cartão de Dica sem um bloco por medida (`maxTiles` e colunas × linhas) ·
   Dica sem cartão com título por medida, ou com mais de um cartão · Dica estreita com
   eixo de tempo [decidir] · botão Voltar com tela de fundo ou fronteira visual.
 
@@ -149,6 +151,10 @@ def sugerir_subtitulo(vv):
     return lista(medidas or dims)
 
 
+# nicho "Dicionário de Dados" do fundo da Sobre (bi-qa-documentacao/references/dicionario-de-dados.md)
+NICHO_DICIONARIO = (656, 656, 608, 312)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("definicao")
@@ -249,11 +255,34 @@ def main():
                         achados["segmentação de data sem fontes 12 (Intervalo e Resumo)"].append(tag)
                 else:
                     achados[f"segmentação em modo {modo}"].append(f"{tag} {prop}")
+            eh_dicionario = (t == "tableEx" and pn == "Sobre"
+                             and any(f[2] == "Dicionário" for f in campos(vv)))
+            if eh_dicionario:
+                atual = tuple(round(pos[k]) for k in ("x", "y", "width", "height"))
+                if atual != NICHO_DICIONARIO:
+                    achados["dicionário fora do nicho (padrão: (656, 656) 608×312)"].append(f"{tag} {atual}")
+                titulo_proprio = obj(c, "title")
+                if texto_ligado(titulo_proprio.get("text")) and L(titulo_proprio.get("show", {})) != "false":
+                    achados["dicionário com título próprio (o nicho já nomeia)"].append(tag)
+            # cartão da Dica: um bloco por medida, em linha ou em coluna
+            if dica and t == "cardVisual":
+                n_blocos = len(vv.get("query", {}).get("queryState", {}).get("Data", {}).get("projections", []))
+                if n_blocos > 1:
+                    blocos = {}
+                    for e in o.get("layout", []):
+                        blocos.update({k: L(v) for k, v in e.get("properties", {}).items()})
+                    try:
+                        maximo, colunas, linhas = (int(blocos[k].rstrip("L")) for k in ("maxTiles", "columnCount", "rowCount"))
+                    except (KeyError, AttributeError, ValueError):
+                        maximo = colunas = linhas = 0
+                    if maximo != n_blocos or colunas * linhas != n_blocos:
+                        achados["cartão de Dica sem um bloco por medida (maxTiles e colunas × linhas)"].append(
+                            f"{tag} {n_blocos} medidas")
             # tabelas e matrizes
             if t in ("tableEx", "pivotTable"):
                 tem_titulo = L(obj(c, "title").get("show", {})) == "true" and L(obj(c, "title").get("text", {})) not in (None, "''")
                 tem_sub = L(obj(c, "subTitle").get("show", {})) != "false" and L(obj(c, "subTitle").get("text", {})) not in (None, "''")
-                if not (tem_titulo and tem_sub):
+                if not (tem_titulo and tem_sub) and not eh_dicionario:
                     falta = "título e subtítulo" if not tem_titulo and not tem_sub else "título" if not tem_titulo else "subtítulo"
                     sug = sugerir_subtitulo(vv) if not tem_sub else ""
                     decidir["[decidir] tabela/matriz sem título e/ou subtítulo (ok se o nicho já nomeia; padrão: título = o que é, subtítulo = \"medidas por dimensões\")"].append(
@@ -276,6 +305,9 @@ def main():
             if t == "cardVisual" and pos["width"] >= 1500 and not campos(vv):
                 achados["cartão largo sem campo"].append(tag)
             elif t == "cardVisual" and pos["width"] >= 1500:
+                subtitulo = obj(c, "subTitle")
+                if texto_ligado(subtitulo.get("text")) and L(subtitulo.get("show", {})) != "false":
+                    achados["cartão largo com subtítulo (padrão: só o título)"].append(tag)
                 tem_ref = bool(o.get("referenceLabel"))
                 esperado = 240 if tem_ref else 160
                 if pos["height"] != esperado:
