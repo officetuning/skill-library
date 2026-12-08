@@ -90,6 +90,10 @@ decimal (ou no fim, sem decimais) divide por mil**: `#,0,.0` = mil,
 `#,0,,.0` = milhão, `#,0,,,.0` = bilhão. Vírgula depois das casas decimais
 não escala.
 
+A casa decimal padrão vale **só para o valor abreviado** (mil, mi, bi), exceção da regra "uma casa
+só em percentual e pp" (`powerbi-visuais/references/cartoes-e-titulos.md`). Abaixo de mil a função
+usa o mesmo número de casas: passe `decimais` 0 ou 2 se a medida puder ficar nessa faixa.
+
 A escolha da faixa usa o valor **já arredondado**: 999.950 vira "1,0 mi", e
 não "1.000,0 mil".
 
