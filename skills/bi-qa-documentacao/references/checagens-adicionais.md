@@ -38,6 +38,8 @@ pasta do relatório.
 | 37 | `(Δ%)` com formato diferente de `#,0.00%;(#,0.00%);#,0.00%` (`checar_medidas.py`) | Variação fora do padrão da casa |
 | 38 | Família `(AV)`/`(AA)`/`(Δ…)` fora da pasta `<base> Δ` (`checar_medidas.py`) | Comparativo espalhado no painel Dados |
 | 39 | `formatString` ou `FORMAT` com **uma** casa decimal fora de percentual, pp e valor abreviado em mil, mi ou bi (`checar_medidas.py`) | "US$ 3,9" ou "4,4 dias" na tela |
+| 40 | Medida visível sem `formatString` nem formato dinâmico; texto leva `@` (`checar_medidas.py`) | Erro de severidade 3 no BPA (6.1), que barra o pipeline |
+| 41 | Visual com mais de 6 campos, como [decidir] (`auditar_visuais.py`, regra 7.8) | Leitura pesada e consulta mais cara |
 
 ## Ordem sugerida
 Bindings (camada 3) → Tabular Editor 2 carregando a pasta TMDL → checagens 1 a 33

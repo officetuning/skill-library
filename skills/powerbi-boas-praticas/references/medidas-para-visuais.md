@@ -22,7 +22,7 @@ painel global de filtros.
 | Participação no contexto das segmentações | `DIVIDE ( [Medida], CALCULATE ( [Medida], ALLSELECTED ( 'Tabela' ) ) )` |
 | Item líder (nome do campeão, para cartão de storytelling) | `MAXX ( TOPN ( 1, ADDCOLUMNS ( VALUES ( col ), "@M", [Medida] ), [@M], DESC, col, ASC ), col )`; pasta `Storytelling`, formato `@`. Muda com qualquer filtro |
 | Saldo acumulado no período | `CALCULATE ( [Saldo], FILTER ( ALLSELECTED ( 'Calendário' ), 'Calendário'[Data] <= MAX ( 'Calendário'[Data] ) ) )`; começa em zero no início do período |
-| Valor de seleção para título | `SELECTEDVALUE ( 'Dim'[Campo], "-" )`; pasta `Seleção`; nome `<Campo> Selecionado(a)`, diferente da coluna |
+| Valor de seleção para título | `SELECTEDVALUE ( 'Dim'[Campo], "-" )`; pasta `Seleção`; nome `<Campo> Selecionado(a)`, diferente da coluna; formato `@` se for texto |
 | Atributo do lado "um" a partir do lado "muitos" | `LOOKUPVALUE ( 'Um'[Atributo], 'Um'[Chave], SELECTEDVALUE ( 'Muitos'[Chave] ) )` |
 | Número como texto no título | `FORMAT ( SELECTEDVALUE ( 'Calendário'[Ano] ), "0" )` |
 

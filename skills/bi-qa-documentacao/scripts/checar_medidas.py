@@ -17,6 +17,8 @@ mil, mi ou bi (`powerbi-visuais/references/cartoes-e-titulos.md`). Olha o `forma
 medidas e colunas e o `FORMAT` com formato literal. Coordenada de SVG (`"en-US"` ou
 `SUBSTITUTE(..., ",", ".")`) fica de fora; `FORMAT` sem unidade reconhecida ao lado só vai para
 "conferir". Não olha formato dinâmico nem funções do usuário.
+Acusa a medida visível (em tabela visível) sem `formatString` nem formato dinâmico: texto leva `@`
+(`powerbi-boas-praticas/references/regras-bpa.md`, 6.1).
 Sai com código 1 se encontrar alguma. Para mover, use `mover_medidas.py`.
 """
 import argparse
@@ -126,6 +128,12 @@ def casas_decimais(modelo):
     return reprovados, conferir
 
 
+def sem_formato(modelo):
+    """'Tabela[medida]' de cada medida visível sem formatString nem formato dinâmico (como no BPA)."""
+    return [f"{t['nome']}[{m['nome']}]" for t in modelo["tabelas"] if not t["oculta"] for m in t["medidas"]
+            if not oculta(m) and not m["props"].get("formatString") and "formatStringDefinition" not in m["props"]]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("definicao")
@@ -168,7 +176,15 @@ def main():
             if len(itens) > 12:
                 print("    ...")
     print(f"{len(reprovados)} formato(s) com uma casa; {len(conferir)} a conferir.")
-    sys.exit(1 if achadas or sem_nada or n_desvios or reprovados else 0)
+    sem = sem_formato(modelo)
+    if sem:
+        print(f"## medida sem formatString (texto leva @) ({len(sem)})")
+        for item in sem[:12]:
+            print("   ", item)
+        if len(sem) > 12:
+            print("    ...")
+    print(f"{len(sem)} medida(s) sem formatString.")
+    sys.exit(1 if achadas or sem_nada or n_desvios or reprovados or sem else 0)
 
 
 if __name__ == "__main__":
