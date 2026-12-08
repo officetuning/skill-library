@@ -310,9 +310,12 @@ def testar_padrao_visual(T):
     dica = {"displayName": "Dica", "type": "Tooltip"}
     msg = "cartão de Dica sem um bloco por medida"
     auditar("Dica sem maxTiles e colunas reprova", cartao_dica({}), tem=[msg], pagina_json=dica)
+    fora = "cartão de Dica fora da disposição em Grade"
     for nome, layout in (("em linha", {"maxTiles": "3L", "columnCount": "3L", "rowCount": "1L"}),
                          ("em coluna", {"maxTiles": "3L", "columnCount": "1L", "rowCount": "3L"})):
-        auditar(f"Dica com blocos {nome} não é acusada", cartao_dica(layout), nao_tem=[msg], pagina_json=dica)
+        auditar(f"Dica em Grade {nome} não é acusada", cartao_dica({"orientation": "0D", **layout}),
+                nao_tem=[msg, fora], pagina_json=dica)
+        auditar(f"Dica {nome} sem Grade reprova", cartao_dica(layout), tem=[fora], nao_tem=[msg], pagina_json=dica)
 
     # comparativo com o ano anterior no modelo
     def tabela_tmdl(formato, pasta_av, pasta):

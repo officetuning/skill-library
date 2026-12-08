@@ -2,6 +2,14 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.16.2 (08/12/2026)
+
+Decisão do autor: o cartão da Dica usa a disposição em Grade, como já dizia a referência.
+
+- `auditar_visuais.py` (checagem 36): reprova cartão de Dica com duas ou mais medidas fora da
+  Grade (`orientation 0D`). Relatórios já prontos em Horizontal passam a acusar pendência.
+- Executado: `autoteste_qa.py` com o Desktop aberto, 47 de 51 (as 4 falhas são os casos de `mover_medidas.py`, que recusa gravar nessa condição).
+
 ## 2.16.1 (08/12/2026)
 
 Regra do autor: cena SVG grande leva título e subtítulo desenhados dentro da imagem.
