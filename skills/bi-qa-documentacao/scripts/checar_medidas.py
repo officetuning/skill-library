@@ -17,7 +17,7 @@ mil, mi ou bi (`powerbi-visuais/references/cartoes-e-titulos.md`). Olha o `forma
 medidas e colunas e o `FORMAT` com formato literal. Coordenada de SVG (`"en-US"` ou
 `SUBSTITUTE(..., ",", ".")`) fica de fora; `FORMAT` sem unidade reconhecida ao lado só vai para
 "conferir". Não olha formato dinâmico nem funções do usuário.
-Acusa a medida, visível ou oculta, sem `formatString` nem formato dinâmico: texto leva `@`
+Acusa a medida visível (em tabela visível) sem `formatString` nem formato dinâmico: texto leva `@`
 (`powerbi-boas-praticas/references/regras-bpa.md`, 6.1).
 Sai com código 1 se encontrar alguma. Para mover, use `mover_medidas.py`.
 """
@@ -129,9 +129,9 @@ def casas_decimais(modelo):
 
 
 def sem_formato(modelo):
-    """'Tabela[medida]' de cada medida sem formatString nem formato dinâmico."""
-    return [f"{t['nome']}[{m['nome']}]" for t in modelo["tabelas"] for m in t["medidas"]
-            if not m["props"].get("formatString") and "formatStringDefinition" not in m["props"]]
+    """'Tabela[medida]' de cada medida visível sem formatString nem formato dinâmico (como no BPA)."""
+    return [f"{t['nome']}[{m['nome']}]" for t in modelo["tabelas"] if not t["oculta"] for m in t["medidas"]
+            if not oculta(m) and not m["props"].get("formatString") and "formatStringDefinition" not in m["props"]]
 
 
 def main():

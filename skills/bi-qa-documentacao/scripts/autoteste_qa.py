@@ -375,7 +375,7 @@ def testar_padrao_visual(T):
     cabeca = "table Vendas\n\n\tcolumn Data\n\t\tsourceColumn: Data\n"
     for nome, medida, saida, tem in (
         ("texto sem formato reprova", "\n\tmeasure Rotulo = \"a\"\n", 1, ["1 medida(s) sem formatString", "Rotulo"]),
-        ("oculta sem formato reprova", "\n\tmeasure Apoio = 1\n\t\tisHidden\n", 1, ["1 medida(s) sem formatString"]),
+        ("oculta sem formato passa", "\n\tmeasure Apoio = 1\n\t\tisHidden\n", 0, ["0 medida(s) sem formatString"]),
         ("texto com @ passa", "\n\tmeasure Rotulo = \"a\"\n\t\tformatString: @\n", 0, ["0 medida(s) sem formatString"]),
         ("formato dinâmico passa", "\n\tmeasure Valor = 1\n\n\t\tformatStringDefinition = \"#,0\"\n", 0,
          ["0 medida(s) sem formatString"]),
@@ -385,6 +385,9 @@ def testar_padrao_visual(T):
     ):
         m = modelo(T / f"formato {nome}", {"Vendas": cabeca + medida})
         caso(f"formato: {nome}", "checar_medidas.py", [m], saida, tem)
+    apoio = "table Apoio\n\tisHidden\n\n\tcolumn Data\n\t\tsourceColumn: Data\n\n\tmeasure Rotulo = \"a\"\n"
+    m = modelo(T / "formato tabela oculta", {"Apoio": apoio})
+    caso("formato: medida de tabela oculta passa", "checar_medidas.py", [m], 0, ["0 medida(s) sem formatString"])
 
     # até 6 campos por visual (regra 7.8)
     msg = "visual com mais de 6 campos"
