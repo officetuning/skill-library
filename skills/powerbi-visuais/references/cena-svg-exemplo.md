@@ -112,8 +112,8 @@ createOrReplace
 				        & "<circle cx='0' cy='-32' r='19' fill='url(%23copa)' /><circle cx='10' cy='-22' r='11' fill='url(%23copa)' />"
 				-- título e subtítulo da cena, desenhados na própria imagem
 				VAR vTitulo =
-				    "<text x='24' y='36' font-family='Segoe UI' font-size='20' font-weight='600' fill='%230F172A'>Caminhão até a meta</text>"
-				        & "<text x='24' y='62' font-family='Segoe UI' font-size='14' fill='%23475569'>As entregas chegaram à meta?</text>"
+				    "<text x='16' y='36' font-family='Segoe UI' font-size='20' font-weight='600' fill='%230F172A'>Caminhão até a meta</text>"
+				        & "<text x='16' y='62' font-family='Segoe UI' font-size='14' fill='%23475569'>As entregas chegaram à meta?</text>"
 				-- camadas, na ordem de desenho
 				VAR vDefs =
 				    "<defs><linearGradient id='fundo' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23F8FAFC'/><stop offset='1' stop-color='%23E2E8F0'/>"
