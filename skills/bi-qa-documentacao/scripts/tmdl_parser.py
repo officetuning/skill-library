@@ -136,6 +136,9 @@ def parse_table_file(path: pathlib.Path) -> dict:
         if lv and hierarquia is not None and _indent(raw) == 2:
             hierarquia["niveis"].append(_unquote(lv["name"]))
             continue
+        if current is not None and _indent(raw) == current_level + 1 and stripped.startswith("formatStringDefinition"):
+            current.setdefault("props", {})["formatStringDefinition"] = "true"
+            continue
         pm = PROP.match(raw)
         if pm and current is not None and _indent(raw) == current_level + 1:
             current.setdefault("props", {})[pm["key"]] = pm["val"].strip()

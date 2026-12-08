@@ -96,6 +96,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.16.6 (08/12/2026)
+
+Medida de texto leva `formatString: @`, com checagem no modelo, e a auditoria de visuais passa a
+perguntar sobre visual com mais de 6 campos. Detalhe no [CHANGELOG](CHANGELOG.md).
+
 ### 2.16.5 (08/12/2026)
 
 Uma casa decimal só em percentual e pontos percentuais (e em valor abreviado em mil, mi ou bi), com
