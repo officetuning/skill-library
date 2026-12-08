@@ -2,6 +2,16 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.16.4 (08/12/2026)
+
+Correção: a posição fixa do dicionário (656, 656) 608×312 só vale quando o cartão do fundo
+começa em y=576. Num fundo com o cartão em y=512 sobravam 64 px entre o título e a tabela.
+
+- `dicionario-de-dados.md`: posição relativa ao cartão do fundo (x+8, y+80, largura−16, altura−88).
+- `auditar_visuais.py` (checagem 35): exige x 656, largura 608 e base em y 968; topo acima do
+  padrão vira [decidir].
+- Executado: `autoteste_qa.py` com o Desktop fechado, 56 de 56.
+
 ## 2.16.3 (08/12/2026)
 
 Correção da regra das cenas SVG: a medida "24 da borda esquerda" da 2.16.1 deixava o título
