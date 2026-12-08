@@ -15,6 +15,7 @@ Aprendizados da auditoria do Atlas Sales com o Best Practice Analyzer.
 - `regras-bpa.md`: corrigida a nota que dizia que o Tabular Editor só cobra formato de medida
   numérica; nova lista dos apontamentos do BPA que conflitam com o padrão da casa.
 - `dicionario-de-dados.md`: como classificar o tipo de medida de texto.
+- Executado: `autoteste_qa.py` com o Desktop fechado, 72 de 72.
 
 ## 2.16.5 (08/12/2026)
 
