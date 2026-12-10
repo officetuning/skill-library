@@ -10,6 +10,7 @@ Num projeto novo, as regras passam a valer sem o usuário pedir. São hooks do C
   skill abrir antes de cada tarefa (`hooks/regras.md`).
 - Antes do primeiro `visual.json` sem as regras de visuais ou de layout abertas: recusa uma vez.
 - Antes de encerrar, se algum visual mudou: roda `auditar_visuais.py` e devolve as pendências, uma vez.
+  Em relatório criado na sessão, cobra também página Início, página Sobre e dicionário de dados.
 - Exigem `python` no caminho (no instalador do python.org, marque "Add python.exe to PATH"; sem isso aparece
   "hook failed" e nada é conferido); para desligar, desative o plugin em `/plugin`.
 - Não coberto: Claude Desktop e claude.ai (não conferido); relatório gravado por script não passa pela trava.

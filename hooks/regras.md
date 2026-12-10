@@ -22,6 +22,7 @@ Não se negocia:
 - Gráfico com título automático; renomeie os campos em vez de escrever título.
 - Canvas 1920×1080, posições inteiras na grade de 8.
 - `DIVIDE` em vez de `/`; medidas na tabela a que pertencem, sem tabela só de medidas.
+- Relatório novo tem página Início, página Sobre e dicionário de dados (tabela `Dicionário` na Sobre).
 - Nenhum número é dado como certo sem conferir.
 
 O que a skill pedir e você não puder fazer, diga ao usuário antes de entregar.

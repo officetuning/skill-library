@@ -154,6 +154,65 @@ def testar_regras(T, E):
                      and f"/data-analyst-advisor:{nome}" in texto)
 
 
+def relatorio(raiz, paginas, dicionario=False):
+    """Projeto inventado; paginas = {nome: [tipos de visual]}. Devolve a pasta definition."""
+    definicao = raiz / "Vendas.Report" / "definition"
+    for i, (nome, tipos) in enumerate(paginas.items()):
+        pasta = definicao / "pages" / f"p{i}"
+        arquivo(pasta / "page.json", json.dumps({"name": f"p{i}", "displayName": nome}))
+        for j, tipo in enumerate(tipos):
+            consulta = {"Entity": "Dicionário" if tipo == "tableEx" else "Vendas"}
+            arquivo(pasta / "visuals" / f"v{j}" / "visual.json",
+                    json.dumps({"name": f"v{j}", "position": {"x": 33, "y": 40, "width": 360, "height": 160},
+                                "visual": {"visualType": tipo, "query": consulta}}))
+    if dicionario:
+        arquivo(raiz / "Vendas.SemanticModel" / "definition" / "tables" / "Dicionário.tmdl",
+                "/// dicionário\ntable Dicionário\n\tisHidden\n")
+    return definicao
+
+
+def testar_estrutura(T, E):
+    sys.path.insert(0, str(HOOKS))
+    import porta
+    faltas = porta.faltas(relatorio(T / "nada", {"Visão Geral": ["slicer"]}))
+    conferir("estrutura: cobra as três", len(faltas) == 3 and "Início" in faltas[0] and "Sobre" in faltas[1]
+             and "Dicionário" in faltas[2], str(faltas))
+    completo = relatorio(T / "tudo", {"Inicio": [], "Visão": ["slicer"], "SOBRE": ["tableEx"]}, dicionario=True)
+    conferir("estrutura: completo não falta nada", porta.faltas(completo) == [], str(porta.faltas(completo)))
+    sem_visual = relatorio(T / "meio", {"Início": [], "Sobre": ["textbox"]}, dicionario=True)
+    conferir("estrutura: dicionário fora da Sobre", len(porta.faltas(sem_visual)) == 1)
+
+    def encerrar(sessao, projeto):
+        r = chamar("encerrar", {"session_id": sessao, "cwd": str(projeto), "stop_hook_active": False}, E)[1]
+        return r.get("reason", "") if isinstance(r, dict) else ""
+
+    chamar("inicio", {"session_id": "n1", "cwd": str(T / "novo"), "source": "startup"}, E)
+    relatorio(T / "novo", {"Visão Geral": ["card"]})
+    motivo = encerrar("n1", T / "novo")
+    conferir("estrutura: relatório novo é cobrado antes da auditoria",
+             "página Sobre" in motivo and "já existia" in motivo
+             and motivo.index("página Início") < motivo.index("##"), motivo[:300])
+    antigo = relatorio(T / "velho", {"Visão Geral": ["card", "slicer"]})
+    primeiro, segundo = sorted(antigo.glob("pages/*/visuals/*/visual.json"))
+    os.utime(primeiro, (1_000_000, 1_000_000))
+    chamar("inicio", {"session_id": "n2", "cwd": str(T / "velho"), "source": "startup"}, E)
+    depois = os.path.getmtime(segundo) + 3600
+    os.utime(segundo, (depois, depois))
+    motivo = encerrar("n2", T / "velho")
+    conferir("estrutura: relatório antigo só leva a auditoria", motivo and "página Início" not in motivo, motivo[:300])
+
+
+def testar_auditoria_quebrada(T, E):
+    definicao = relatorio(T, {"Início": [], "Sobre": ["tableEx"]}, dicionario=True)
+    sem_posicao = arquivo(definicao / "pages" / "p0" / "visuals" / "x" / "visual.json",
+                          json.dumps({"visual": {"visualType": "card"}}))
+    chamar("inicio", {"session_id": "q1", "cwd": str(T), "source": "startup"}, E)
+    depois = os.path.getmtime(sem_posicao) + 3600
+    os.utime(sem_posicao, (depois, depois))
+    r = chamar("encerrar", {"session_id": "q1", "cwd": str(T), "stop_hook_active": False}, E)
+    conferir("conferência: auditoria que quebra não bloqueia vazio", r == (0, None), repr(r)[:300])
+
+
 def main():
     T = pathlib.Path(tempfile.mkdtemp(prefix="porta-"))
     try:
