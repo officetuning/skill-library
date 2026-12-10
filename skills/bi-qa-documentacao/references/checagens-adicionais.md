@@ -23,7 +23,7 @@ pasta do relatório.
 | 22 | Cartão largo de Grandes Números com altura ≠ 160 (sem etiquetas de referência) ou 240 (com), sem ícones, com ícone fora de ~53 px, sem `paddingUniform 10L`, ou com `spaceAboveDivider` ≠ 4 quando há referência | Rótulo colado ou cortado, ícone batendo na margem, altura heterogênea entre páginas |
 | 23 | Qualquer coordenada de visual fora da grade de 8 px (x, y, largura, altura; exceto Dica e cartão sobre balão de arte) | Redistribuição que deixou 1 ou 2 px de sobra |
 | 24 | DAX com tabela sem aspas simples, **inclusive sem colchete** (`COUNTROWS(Tab)`, `ALL(Tab)`), e `VAR` com `Δ` ou símbolo no nome | "Token inválido" ao abrir; regra da casa descumprida |
-| 25 | `dataColors` do tema **registrado** no relatório ≠ `Tema.json` da Ficha do Builder | Cores de visual e nichos do fundo que não combinam |
+| 25 | Tema **registrado** ausente ou diferente do `Tema.json` da Ficha (`dataColors`, fontes, `visualStyles`) | Cores e tamanhos que não combinam com os nichos do fundo |
 | 26 | Gráfico com `title` ou `subTitle` próprio (exceto título por medida em Dica): perguntar ao autor | Títulos escritos por script que o autor teve de redefinir |
 | 27 | Dica sem cartão com título por medida, com mais de um cartão, ou de até 320 px com eixo de tempo | Dica só com gráfico, com rolagem lateral |
 | 28 | Botão Voltar sem `background.show` e `border.show` em `false` | Moldura sobre o botão desenhado no fundo |
@@ -40,6 +40,10 @@ pasta do relatório.
 | 39 | `formatString` ou `FORMAT` com **uma** casa decimal fora de percentual, pp e valor abreviado em mil, mi ou bi (`checar_medidas.py`) | "US$ 3,9" ou "4,4 dias" na tela |
 | 40 | Medida visível sem `formatString` nem formato dinâmico; texto leva `@` (`checar_medidas.py`) | Erro de severidade 3 no BPA (6.1), que barra o pipeline |
 | 41 | Visual com mais de 6 campos, como [decidir] (`auditar_visuais.py`, regra 7.8) | Leitura pesada e consulta mais cara |
+| 42 | Tema base fora do Fluent 2; edição mais antiga que a do Desktop como [decidir] (`aplicar_tema_base.py` corrige) | Bolinha em Personalizar tema e tamanhos de fonte fora do padrão |
+| 43 | Letra fora de aspas em formato numérico, como `US$ #,0` (`checar_medidas.py`) | O cartão mostra `U%s$ #,0` |
+| 44 | Filtro de Detalhe salvo com item escolhido, como [decidir] | Quem abre a página direto vê esse item |
+| 45 | Objeto além do padrão em Início ou Sobre, como [decidir] | O autor precisa pedir a retirada |
 
 ## Ordem sugerida
 Bindings (camada 3) → Tabular Editor 2 carregando a pasta TMDL → checagens 1 a 33

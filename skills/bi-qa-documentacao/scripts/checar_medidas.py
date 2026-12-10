@@ -17,6 +17,8 @@ mil, mi ou bi (`powerbi-visuais/references/cartoes-e-titulos.md`). Olha o `forma
 medidas e colunas e o `FORMAT` com formato literal. Coordenada de SVG (`"en-US"` ou
 `SUBSTITUTE(..., ",", ".")`) fica de fora; `FORMAT` sem unidade reconhecida ao lado só vai para
 "conferir". Não olha formato dinâmico nem funções do usuário.
+Acusa letra fora de aspas em formato numérico, no `formatString` e no `FORMAT`: `US$ #,0` aparece
+quebrado no cartão; o certo é `"US$" #,0`.
 Acusa a medida visível (em tabela visível) sem `formatString` nem formato dinâmico: texto leva `@`
 (`powerbi-boas-praticas/references/regras-bpa.md`, 6.1).
 Sai com código 1 se encontrar alguma. Para mover, use `mover_medidas.py`.
@@ -84,6 +86,31 @@ def uma_casa(formato):
         "%" in simbolos
         or re.search(r"[0#],+(?=\.)", simbolos)  # vírgula de escala: mil, mi, bi
         or UNIDADE_NO_FORMATO.search(textos))
+
+
+def formato_ambiguo(formato):
+    """Letras fora de aspas que o motor pode ler como data ou hora num formato numérico (US$ sem aspas)."""
+    limpo = re.sub(r'"[^"]*"|\\.|[Ee][+-]0+', "", formato)
+    if not re.search(r"[#0]", limpo):
+        return []  # formato de data, texto (@) ou nomeado
+    return sorted(set(re.findall(r"[dmyhsqwn]", limpo, re.I)))
+
+
+def letras_soltas(modelo):
+    """'Tabela[nome]: formato' de cada formatString ou FORMAT numérico com letra fora de aspas."""
+    saida = []
+    for t in modelo["tabelas"]:
+        for objeto in t["medidas"] + t["colunas"]:
+            onde = f"{t['nome']}[{objeto['nome']}]"
+            formato = objeto["props"].get("formatString", "")
+            if formato_ambiguo(formato):
+                saida.append(f"{onde}: {formato}")
+            codigo, cadeias = separar(objeto["expressao"] or "")
+            for _, args in chamadas(codigo, "FORMAT"):
+                no_dax = literal(args[1], cadeias) if len(args) > 1 else None
+                if no_dax and formato_ambiguo(no_dax):
+                    saida.append(f'{onde}: FORMAT "{no_dax}"')
+    return saida
 
 
 def formats_no_dax(expressao):
@@ -176,6 +203,14 @@ def main():
             if len(itens) > 12:
                 print("    ...")
     print(f"{len(reprovados)} formato(s) com uma casa; {len(conferir)} a conferir.")
+    soltas = letras_soltas(modelo)
+    if soltas:
+        print(f"## letra fora de aspas em formato numérico (US$ vira data/hora) ({len(soltas)})")
+        for item in soltas[:12]:
+            print("   ", item)
+        if len(soltas) > 12:
+            print("    ...")
+    print(f"{len(soltas)} formato(s) com letra solta.")
     sem = sem_formato(modelo)
     if sem:
         print(f"## medida sem formatString (texto leva @) ({len(sem)})")
@@ -184,7 +219,7 @@ def main():
         if len(sem) > 12:
             print("    ...")
     print(f"{len(sem)} medida(s) sem formatString.")
-    sys.exit(1 if achadas or sem_nada or n_desvios or reprovados or sem else 0)
+    sys.exit(1 if achadas or sem_nada or n_desvios or reprovados or soltas or sem else 0)
 
 
 if __name__ == "__main__":
