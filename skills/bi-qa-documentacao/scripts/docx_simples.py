@@ -4,6 +4,9 @@ import re
 import struct
 import zipfile
 
+from manual_codigo import colorir
+
+CORES = {"palavra": "0000FF", "funcao": "0070C0", "texto": "A31515", "numero": "098658", "comentario": "008000"}
 LARGURA = 9360  # DXA: carta/A4 com margens de 1"
 EMU_POR_DXA = 635
 ALTURA_MAXIMA = 11800  # DXA: figura alta é reduzida para caber na folha
@@ -102,8 +105,17 @@ class Documento:
             '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData>'
             "</a:graphic></wp:inline></w:drawing></w:r>"))
 
-    def codigo(self, texto):
-        self.corpo += [_p(_run(linha), "Codigo") for linha in str(texto).replace("\r", "").split("\n")]
+    def codigo(self, texto, lingua=None):
+        """Bloco monoespaçado; com `lingua` ("dax" ou "m"), colorido."""
+        texto = str(texto).replace("\r", "")
+        linhas = [[]]
+        for trecho, categoria in colorir(texto, lingua) if lingua else [(texto, None)]:
+            for n, pedaco in enumerate(trecho.split("\n")):
+                if n:
+                    linhas.append([])
+                if pedaco:
+                    linhas[-1].append(_run(pedaco, f'<w:color w:val="{CORES[categoria]}"/>' if categoria else ""))
+        self.corpo += [_p("".join(runs), "Codigo") for runs in linhas]
 
     def _estilos(self):
         def estilo(ident, nome, rpr, ppr=""):

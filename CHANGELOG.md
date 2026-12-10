@@ -9,6 +9,8 @@ Manual do usuário e manual técnico com a mesma estrutura em todo projeto.
 - `gerar_manual.py usuario|tecnico` (novo): junta o PBIP, um texto Markdown com seções fixas e as
   capturas, e grava o `.docx` só com a biblioteca padrão do Python.
 - Reprova seção vazia ou desconhecida e página sem imagem; no manual do usuário, também termo técnico.
+- DAX e M saem formatados e coloridos, no próprio computador (`manual_codigo.py`): o DAX pelas regras
+  da SQLBI, o M em padrão próprio. Só espaços e quebras de linha mudam; o projeto não é alterado.
 - O técnico traz a imagem de cada página e, por visual, posição, tamanho, campos, filtros, ordem e Dica.
 - `tmdl_parser.py` passa a guardar o código Power Query das partições e de `expressions.tmdl`.
 - Corrigido o exemplo do `capturar_relatorio.ps1`: com `powershell -File` as listas não eram separadas.
