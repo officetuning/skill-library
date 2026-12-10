@@ -182,6 +182,9 @@ def testar_gerar(T):
         figuras = [n for n in z.namelist() if n.startswith("word/media/")]
     conferir("gerar: só imagens de páginas que existem", len(figuras) == 2, str(figuras))
     conferir("gerar: tabela de filtros", "Filtro" in corpo and "Ano" in corpo)
+    preso = T / "preso.docx"
+    preso.mkdir()  # destino que não se deixa gravar, como um .docx aberto no Word
+    caso("gerar: destino preso", "gerar_manual.py", args[:-1] + [preso], 2, ["feche no Word"])
     ligado = projeto(T, ligado=True)
     caso("gerar: modelo publicado", "gerar_manual.py", ["usuario", ligado] + args[2:], 2, ["byConnection"])
 
