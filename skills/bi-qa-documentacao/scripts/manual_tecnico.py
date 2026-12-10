@@ -1,4 +1,6 @@
 """Corpo do manual técnico: o que é fato sai do modelo e do relatório, o resto vem do texto."""
+import re
+
 import tmdl_parser as tp
 from manual_codigo import formatar
 from manual_conferir import captura_de
@@ -10,7 +12,9 @@ LIMITE_CODIGO = 5000  # partição maior é tabela digitada no modelo
 
 def _coluna_de(ref):
     tabela = tp._tabela_da_coluna(ref)
-    coluna = ref.strip()[len(tabela) + (2 if ref.strip().startswith("'") else 0):].lstrip(".").strip("'")
+    coluna = re.sub(r"^('(?:[^']|'')*'|[^.]*)\.?", "", ref.strip())
+    if len(coluna) > 1 and coluna[0] == coluna[-1] == "'":
+        coluna = coluna[1:-1].replace("''", "'")
     return f"{tabela}[{coluna}]"
 
 
@@ -88,11 +92,15 @@ def montar_tecnico(doc, texto, modelo, paginas, blocos, capturas, codigo_svg=Fal
             doc.codigo(formatar(m["expressao"], "dax"), "dax")
 
     doc.titulo("Medidas", 1)
-    todas = {**pastas, **({"Desenhos (código no apêndice)": desenhos} if desenhos else {})}
+    grupo_desenhos = "Desenhos (código no apêndice)" if codigo_svg else "Desenhos"
+    todas = {**pastas, **({grupo_desenhos: desenhos} if desenhos else {})}
     if todas:
         doc.tabela([["Pasta", "Medidas"]] + [[p, ", ".join(m["nome"] for m in ms)] for p, ms in sorted(todas.items())], [1, 3])
     for pasta, medidas in sorted(todas.items()):
         doc.titulo(pasta, 2)
+        if pasta not in pastas and not codigo_svg:
+            doc.paragrafo("O código destas medidas é extenso e fica no projeto; para incluí-lo, "
+                          "gere o manual com --codigo-svg.")
         for m in medidas:
             medida(m, com_codigo=pasta in pastas)
 
@@ -109,10 +117,7 @@ def montar_tecnico(doc, texto, modelo, paginas, blocos, capturas, codigo_svg=Fal
 
     secao("Operação e atualização")
     secao("Pendências e histórico")
-    if desenhos:
+    if desenhos and codigo_svg:
         doc.titulo(APENDICE, 1)
-        if not codigo_svg:
-            doc.paragrafo("O código destas medidas é extenso e fica no projeto; para incluí-lo, "
-                          "gere o manual com --codigo-svg.")
         for m in desenhos:
-            medida(m, com_codigo=codigo_svg)
+            medida(m)

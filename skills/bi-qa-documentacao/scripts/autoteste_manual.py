@@ -256,8 +256,12 @@ def testar_tecnico(T):
     conferir("técnico: pasta no nível 2 e medida no nível 3",
              (2, "Vendas") in titulos and (3, "Faturado") in titulos, str(titulos))
     apendice = titulos.index((1, "Apêndice: medidas que desenham")) if (1, "Apêndice: medidas que desenham") in titulos else 10 ** 6
-    conferir("técnico: desenho listado no apêndice, sem o código", "data:image/svg+xml" not in corpo
-             and (3, "Anel") in titulos[apendice:] and "--codigo-svg" in corpo, str(titulos))
+    conferir("técnico: desenho listado uma vez, sem código nem apêndice", "data:image/svg+xml" not in corpo
+             and titulos.count((3, "Anel")) == 1 and apendice == 10 ** 6 and "--codigo-svg" in corpo
+             and "código no apêndice" not in corpo, str(titulos))
+    import manual_tecnico as mtec
+    coluna = mtec._coluna_de("'Caixa d''Água'.'Data d''Entrega'")
+    conferir("técnico: apóstrofo em relacionamento", coluna == "Caixa d'Água[Data d'Entrega]", coluna)
     caso("técnico: com o código do desenho", "gerar_manual.py", args + ["--codigo-svg"], 0)
     with zipfile.ZipFile(saida) as z:
         com_svg = z.read("word/document.xml").decode("utf-8")
@@ -344,6 +348,8 @@ def testar_codigo(T):
     igual("let dentro de let", "let a = 1, b = let c = 2, d = 3 in c + d in b", "m",
           "    b =\n        let\n            c = 2,\n            d = 3\n        in\n            c + d\nin\n    b")
     condicao = '[Departamento] <> null and [Colaborador] <> null'
+    igual("DAX: in minúsculo não junta argumentos", "CALCULATE([V], T[c] in {1,2}, T[d] = 1)", "dax",
+          "T[c] in { 1, 2 },\n    T[d] = 1")
     junta = '"(" & vDDD & ") " & vInicio & "**-**" & vFim'
     igual("quebra no operador de menor precedência", f"if {condicao} then {junta} else null", "m", "\n" + "then " + junta + "\n")
 

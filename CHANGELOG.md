@@ -9,8 +9,8 @@ Correções no manual técnico, na `devolutiva` e na documentação do Backgroun
 - Formatador de DAX e M: não altera mais hexadecimal, número iniciado por ponto, data `dt"..."`,
   `??` depois de campo opcional, `#!"..."` nem comentário dentro de colchete; `let` aninhado ou depois
   de `=>` sai alinhado; a linha quebra no operador que liga menos.
-- Manual técnico: o código das medidas que desenham SVG fica fora do apêndice; `--codigo-svg` inclui.
-- `gerar_manual.py`: recusa `--cor` inválida e não duplica apóstrofo em título de visual.
+- Manual técnico: o código das medidas que desenham SVG não entra mais; `--codigo-svg` o inclui num apêndice.
+- `gerar_manual.py`: recusa `--cor` inválida e não duplica apóstrofo em título de visual nem em relacionamento.
 - `devolutiva`: comando com caminhos completos; "não foi possível ler" passa a sair com código 3.
 - Background Builder: documentação na 1.035, com `layout.json` para as posições.
 
