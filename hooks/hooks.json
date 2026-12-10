@@ -11,6 +11,17 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "timeout": 15,
+            "command": "python -c '' >/dev/null 2>&1 || echo 'data-analyst-advisor: o Python não está no caminho e a conferência do plugin não roda. Avise a pessoa e, se ela aceitar, instale: winget install -e --id Python.Python.3.13 --source winget --override \"/quiet PrependPath=1\" . Depois peça para reabrir o Claude Code.'"
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -32,6 +43,16 @@
           {
             "type": "command",
             "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/porta.py\" gravar",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/porta.py\" instalar",
             "timeout": 10
           }
         ]
