@@ -128,6 +128,64 @@ def testar_docx(T):
     conferir("docx: rodapé", b"uso interno" in partes["word/footer1.xml"])
 
 
+def projeto(T, ligado=False):
+    """PBIP mínimo com uma página, uma de detalhe e um segmentador."""
+    import json
+    base_ = T / ("ligado" if ligado else "proj")
+    escrever(base_ / "P.pbip", json.dumps({"artifacts": [{"report": {"path": "P.Report"}}]}))
+    ref = {"byConnection": {}} if ligado else {"byPath": {"path": "../P.SemanticModel"}}
+    escrever(base_ / "P.Report/definition.pbir", json.dumps({"datasetReference": ref}))
+    escrever(base_ / "P.SemanticModel/definition/tables/Vendas.tmdl",
+             "table Vendas\n\n\tcolumn Ano\n\t\tsourceColumn: Ano\n")
+    pages = base_ / "P.Report/definition/pages"
+    escrever(pages / "pages.json", json.dumps({"pageOrder": ["a", "b"]}))
+    escrever(pages / "a/page.json", json.dumps({"displayName": "Visão Geral"}))
+    escrever(pages / "b/page.json", json.dumps({"displayName": "Detalhe", "pageBinding": {"type": "Drillthrough"}}))
+
+    def v(tipo, coluna, titulo=None):
+        corpo = {"visualType": tipo, "query": {"queryState": {"Values": {"projections": [
+            {"field": {"Column": {"Expression": {"SourceRef": {"Entity": "Vendas"}}, "Property": coluna}}}]}}}}
+        if titulo:
+            corpo["visualContainerObjects"] = {"title": [{"properties": {"text": {"expr": {"Literal": {"Value": f"'{titulo}'"}}}}}]}
+        return json.dumps({"name": coluna, "visual": corpo})
+
+    escrever(pages / "a/visuals/s/visual.json", v("slicer", "Ano"))
+    escrever(pages / "a/visuals/g/visual.json", v("barChart", "Valor", "Faturado por mês"))
+    return base_ / "P.pbip"
+
+
+def testar_gerar(T):
+    import zipfile
+    import gerar_manual as gm
+
+    pbip = projeto(T)
+    paginas = gm.ler_paginas(pbip.parent / "P.Report")
+    conferir("gerar: tipos, filtros e quadros", [p["tipo"] for p in paginas] == ["pagina", "detalhe"]
+             and paginas[0]["filtros"] == ["Ano"] and paginas[0]["quadros"] == ["Faturado por mês"], str(paginas))
+    texto, telas, saida = T / "manual-usuario.md", T / "telas-g", T / "manual.docx"
+    png(telas / "01-Visão Geral.png")
+    png(telas / "02-Detalhe.png")
+    png(telas / "09-Página Antiga.png")
+    args = ["usuario", pbip, "--texto", texto, "--capturas", telas, "--saida", saida]
+    caso("gerar: esqueleto lista os quadros", "gerar_manual.py", args + ["--esqueleto"], 0, ["manual-usuario.md"])
+    conferir("gerar: esqueleto cita o quadro da página", "Faturado por mês" in texto.read_text(encoding="utf-8"))
+    caso("gerar: esqueleto não sobrescreve", "gerar_manual.py", args + ["--esqueleto"], 2, ["já existe"])
+    caso("gerar: seção vazia reprova", "gerar_manual.py", args, 1, ["seção vazia"])
+    conferir("gerar: reprovado não grava", not saida.exists())
+    preenchido = cheio(paginas=paginas)
+    escrever(texto, preenchido)
+    caso("gerar: completo", "gerar_manual.py", args, 0, ["Página Antiga"])
+    caso("gerar: de novo", "gerar_manual.py", args, 0)
+    conferir("gerar: texto não muda", texto.read_text(encoding="utf-8") == preenchido)
+    with zipfile.ZipFile(saida) as z:
+        corpo = z.read("word/document.xml").decode("utf-8")
+        figuras = [n for n in z.namelist() if n.startswith("word/media/")]
+    conferir("gerar: só imagens de páginas que existem", len(figuras) == 2, str(figuras))
+    conferir("gerar: tabela de filtros", "Filtro" in corpo and "Ano" in corpo)
+    ligado = projeto(T, ligado=True)
+    caso("gerar: modelo publicado", "gerar_manual.py", ["usuario", ligado] + args[2:], 2, ["byConnection"])
+
+
 def main():
     T = pathlib.Path(tempfile.mkdtemp(prefix="manual-"))
     try:
