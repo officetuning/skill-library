@@ -77,6 +77,8 @@ def campo(tabela, nome, tipo="Column"):
 def visual(tipo="textbox", papeis=None, largura=400, alt=True, sem_consulta=False, extra=None):
     v = {"visualType": tipo, "objects": {},
          "visualContainerObjects": {"general": [{"properties": {"altText": lit("'texto'")}}]} if alt else {}}
+    if tipo == "pageNavigator":
+        v["visualContainerObjects"].update({k: [{"properties": {"show": lit("false")}}] for k in ("background", "border")})
     if not sem_consulta:
         v["query"] = {"queryState": papeis or {}}
     return {"position": {"x": 0, "y": 0, "width": largura, "height": 168}, "visual": v, **(extra or {})}
@@ -467,6 +469,33 @@ def testar_telas_e_modelos(T):
     caso("nicho: report.json sem settings reprova", "auditar_visuais.py", [r], 1, [msg])
     escrever(r / "report.json", json.dumps({"settings": {"useStylableVisualContainerHeader": True}}))
     caso("nicho: report.json com settings passa", "auditar_visuais.py", [r], 0, ["0 pendência"], [msg])
+
+
+    lista = visual("slicer")
+    lista["position"]["height"] = 64
+    lista["visual"]["objects"] = {"data": [{"properties": {"mode": lit("'Dropdown'")}}],
+                                  "header": [{"properties": {"show": lit("false")}}]}
+    lista["visual"]["visualContainerObjects"]["title"] = [{"properties": {"show": lit("true")}}]
+    msg = "segmentação baixa demais"
+    caso("tela: segmentação baixa com título reprova", "auditar_visuais.py", [relatorio(T / "baixa", [lista])], 1, [msg])
+    lista["visual"]["visualContainerObjects"]["title"] = [{"properties": {"show": lit("false")}}]
+    caso("tela: segmentação baixa sem título passa", "auditar_visuais.py", [relatorio(T / "baixa_ok", [lista])], 1, [], [msg])
+
+    menu = visual("pageNavigator")
+    msg = "menu de páginas com fundo ou borda"
+    del menu["visual"]["visualContainerObjects"]["border"]
+    caso("tela: menu sem desligar a borda reprova", "auditar_visuais.py", [relatorio(T / "menu", [menu])], 1, [msg])
+    menu["visual"]["visualContainerObjects"]["border"] = [{"properties": {"show": lit("false")}}]
+    caso("tela: menu sem fundo e borda passa", "auditar_visuais.py", [relatorio(T / "menu_ok", [menu])], 0, [], [msg])
+
+    texto = visual(largura=1496)
+    texto["position"]["height"] = 64
+    frase = {"textRuns": [{"value": "Consulte os líderes de cada lista.", "textStyle": {"fontSize": "16pt"}}]}
+    texto["visual"]["objects"] = {"general": [{"properties": {"paragraphs": [frase, frase]}}]}
+    msg = "caixa de texto menor que o texto"
+    caso("tela: texto que não cabe reprova", "auditar_visuais.py", [relatorio(T / "rola", [texto])], 1, [msg])
+    texto["position"]["height"] = 80
+    caso("tela: texto que cabe passa", "auditar_visuais.py", [relatorio(T / "rola_ok", [texto])], 0, [], [msg])
 
 
 def testar_uso_real(T):
