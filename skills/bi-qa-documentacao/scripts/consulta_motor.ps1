@@ -23,8 +23,10 @@ $ErrorActionPreference = 'Stop'
 if (Get-Process PBIDesktop -ErrorAction SilentlyContinue) { throw 'Power BI Desktop aberto: feche sem salvar e rode de novo.' }
 Import-Module SqlServer
 
-$pasta = Get-ChildItem 'C:\Program Files\WindowsApps' -Filter 'Microsoft.MicrosoftPowerBIDesktop*' -ErrorAction SilentlyContinue | Select-Object -First 1
-$exe = if ($pasta) { Join-Path $pasta.FullName 'bin\PBIDesktop.exe' } else { (Get-Command PBIDesktop.exe -ErrorAction Stop).Source }
+# Store: listar WindowsApps pede permissão; o Get-AppxPackage informa a pasta sem ela.
+$loja = Get-AppxPackage Microsoft.MicrosoftPowerBIDesktop -ErrorAction SilentlyContinue | Select-Object -First 1
+$exe = if ($loja) { Join-Path $loja.InstallLocation 'bin\PBIDesktop.exe' } else { Join-Path $env:ProgramFiles 'Microsoft Power BI Desktop\bin\PBIDesktop.exe' }
+if (-not (Test-Path -LiteralPath $exe)) { $exe = (Get-Command PBIDesktop.exe -ErrorAction Stop).Source }
 $p = Start-Process $exe -ArgumentList ('"{0}"' -f $Pbip) -PassThru
 try {
     $porta = $null

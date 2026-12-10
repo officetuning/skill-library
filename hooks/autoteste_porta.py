@@ -203,6 +203,24 @@ def testar_estrutura(T, E):
     conferir("estrutura: relatório antigo só leva a auditoria", motivo and "página Início" not in motivo, motivo[:300])
 
 
+def testar_tela(T, E):
+    """Relatório mudado e nunca capturado: o encerramento cobra a tela; com a marca, não."""
+    projeto = T / "tela"
+    projeto.mkdir(parents=True)
+    chamar("inicio", {"session_id": "t1", "cwd": str(projeto), "source": "startup"}, E)
+    chamar("inicio", {"session_id": "t2", "cwd": str(projeto), "source": "startup"}, E)
+    definicao = projeto / "R.Report/definition"
+    arquivo(definicao / "pages/p/page.json", '{"displayName": "Sobre"}')
+    arquivo(definicao / "pages/p/visuals/v/visual.json",
+            '{"name": "v", "position": {"x": 0, "y": 0, "width": 8, "height": 8}, '
+            '"visual": {"visualType": "textbox"}}')
+    r = chamar("encerrar", {"session_id": "t1", "cwd": str(projeto), "stop_hook_active": False}, E)[1]
+    conferir("tela: sem captura o encerramento cobra", bool(r) and "Ninguém viu a tela" in r["reason"], str(r))
+    arquivo(definicao.parent / ".pbi/telas-conferidas.json", "{}")
+    r = chamar("encerrar", {"session_id": "t2", "cwd": str(projeto), "stop_hook_active": False}, E)[1]
+    conferir("tela: com captura o encerramento não cobra", not r or "Ninguém viu a tela" not in r["reason"], str(r))
+
+
 def testar_auditoria_quebrada(T, E):
     definicao = relatorio(T, {"Início": [], "Sobre": ["tableEx"]}, dicionario=True)
     sem_posicao = arquivo(definicao / "pages" / "p0" / "visuals" / "x" / "visual.json",
