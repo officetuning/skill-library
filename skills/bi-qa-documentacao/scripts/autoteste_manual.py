@@ -186,6 +186,27 @@ def testar_gerar(T):
     caso("gerar: modelo publicado", "gerar_manual.py", ["usuario", ligado] + args[2:], 2, ["byConnection"])
 
 
+def testar_power_query(T):
+    import tmdl_parser as tp
+
+    d = T / "pq"
+    escrever(d / "tables/Vendas.tmdl", "table Vendas\n\n\tcolumn Ano\n\t\tsourceColumn: Ano\n\n"
+             "\tpartition Vendas = m\n\t\tmode: import\n\t\tsource =\n\t\t\t\tlet\n\t\t\t\t    a = 1\n\n\t\t\t\tin a\n\n"
+             "\tannotation PBI_ResultType = Table\n")
+    escrever(d / "tables/Calc.tmdl", "table Calc\n\n\tpartition Calc = calculated\n\t\tsource = ```\n\t\t\t\tROW ( \"a\", 1 )\n\t\t\t\t```\n")
+    modelo = tp.parse_model(d)
+    fontes = {t["nome"]: t["fontes"] for t in modelo["tabelas"]}
+    conferir("pq: partição de várias linhas inteira", fontes["Vendas"] == ["let\n    a = 1\n\nin a"], repr(fontes["Vendas"]))
+    conferir("pq: partição entre crases", fontes["Calc"] == ['ROW ( "a", 1 )'], repr(fontes["Calc"]))
+    conferir("pq: sem expressions.tmdl é lista vazia", modelo["expressoes"] == [], str(modelo["expressoes"]))
+    escrever(d / "expressions.tmdl", "expression Caminho = \"C:/dados\" meta [IsParameterQuery=true]\n\tlineageTag: 1\n\n"
+             "expression 'Cns Base' =\n\t\tlet\n\t\t  x = 2\n\t\tin x\n\tqueryGroup: 'Funções'\n\n\tannotation a = b\n")
+    ex = tp.parse_model(d)["expressoes"]
+    conferir("pq: expressões com grupo", ex == [
+        {"nome": "Caminho", "grupo": None, "codigo": '"C:/dados" meta [IsParameterQuery=true]'},
+        {"nome": "Cns Base", "grupo": "Funções", "codigo": "let\n  x = 2\nin x"}], repr(ex))
+
+
 def main():
     T = pathlib.Path(tempfile.mkdtemp(prefix="manual-"))
     try:
