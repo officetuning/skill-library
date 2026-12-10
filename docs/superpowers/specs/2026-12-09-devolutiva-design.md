@@ -31,4 +31,4 @@ Envio automático, issue no GitHub, telemetria.
 - **Issue no GitHub:** mais fácil de organizar, mas exige conta e é pública.
 
 ## Versão
-2.18.0, depois da publicação da 2.17.0.
+2.19.0, depois da publicação da 2.17.0 e da 2.18.0.
