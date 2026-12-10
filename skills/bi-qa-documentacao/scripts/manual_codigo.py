@@ -13,14 +13,19 @@ PALAVRAS = {
     "m": {"let", "in", "each", "if", "then", "else", "and", "or", "not", "type", "as", "is", "try",
           "otherwise", "error", "meta", "section", "shared", "true", "false", "null"},
 }
-OPERADORES = {"dax": ("&&", "||", "&", "+", "-", "*", "/"), "m": ("&", "+", "-", "*", "/", "and", "or", "then", "else")}
-BINARIOS = {"=", "==", "<>", "<", ">", "<=", ">=", "&&", "||", "&", "+", "-", "*", "/", "^", "=>", ":="}
-_COMUM = (r'(?P<bloco>/\*.*?(?:\*/|\Z))|(?P<texto>"(?:[^"]|"")*(?:"|\Z))|(?P<numero>\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|'
-          r'(?P<op>&&|\|\||<=|>=|<>|==|=>|:=|\.\.\.|\.\.)|')
+# onde a linha quebra, do operador que liga menos para o que liga mais
+OPERADORES = {"dax": (("||",), ("&&",), ("&",), ("+", "-"), ("*", "/")),
+              "m": (("then", "else"), ("??",), ("or",), ("and",), ("&", "+", "-"), ("*", "/"))}
+BINARIOS = {"=", "==", "<>", "<", ">", "<=", ">=", "&&", "||", "&", "+", "-", "*", "/", "^", "=>", ":=", "??"}
+_COMUM = (r'(?P<bloco>/\*.*?(?:\*/|\Z))|(?P<texto>"(?:[^"]|"")*(?:"|\Z))|'
+          r'(?P<numero>0[xX][0-9a-fA-F]+|(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)|'
+          r'(?P<op>\?\?|&&|\|\||<=|>=|<>|==|=>|:=|\.\.\.|\.\.)|')
 LEXICO = {
     "dax": re.compile(r"(?P<linha>(?://|--)[^\n]*)|(?P<tabela>'(?:[^']|'')*(?:'|\Z))|(?P<campo>\[(?:[^\]]|\]\])*\])|"
+                      r'(?P<data>\b[dD][tT]"[^"]*")|'
                       + _COMUM + r"(?P<nome>[^\W\d][\w.]*)|(?P<sinal>\S)", re.S),
-    "m": re.compile(r'(?P<linha>//[^\n]*)|(?P<citado>#"(?:[^"]|"")*(?:"|\Z))|(?P<campo>\[[^\[\]=,"()]+\])|'
+    "m": re.compile(r'(?P<linha>//[^\n]*)|(?P<citado>#"(?:[^"]|"")*(?:"|\Z))|(?P<campo>\[(?:(?!//|/\*)[^\[\]=,"()])+\])|'
+                    r'(?P<verbatim>#!"(?:[^"]|"")*(?:"|\Z))|'
                     + _COMUM + r"(?P<nome>#?[^\W\d][\w.]*)|(?P<sinal>\S)", re.S),
 }
 
@@ -38,19 +43,23 @@ def tokens(codigo, lingua):
 
 
 def _arvore(lista):
-    """Agrupa por parênteses; grupo é dict com os itens separados por vírgula."""
-    raiz = {"itens": [[]]}
+    """Agrupa por parênteses; grupo é dict com os itens separados por vírgula.
+
+    A vírgula entre let e in separa passos, não argumentos."""
+    raiz = {"itens": [[]], "lets": 0}
     pilha = [raiz]
     for t in lista:
         if t["k"] == "sinal" and t["t"] in "([{":
-            grupo = {"k": "grupo", "t": t["t"], "colado": t["colado"], "itens": [[]], "fim": ""}
+            grupo = {"k": "grupo", "t": t["t"], "colado": t["colado"], "itens": [[]], "fim": "", "lets": 0}
             pilha[-1]["itens"][-1].append(grupo)
             pilha.append(grupo)
         elif t["k"] == "sinal" and t["t"] in ")]}" and len(pilha) > 1:
             pilha.pop()["fim"] = t["t"]
-        elif t["t"] == "," and len(pilha) > 1:
+        elif t["t"] == "," and len(pilha) > 1 and not pilha[-1]["lets"]:
             pilha[-1]["itens"].append([])
         else:
+            if t["k"] == "nome" and t["t"] in ("let", "in"):
+                pilha[-1]["lets"] += 1 if t["t"] == "let" else -1
             pilha[-1]["itens"][-1].append(t)
     return raiz["itens"][0]
 
@@ -67,7 +76,7 @@ class _Formatador:
 
     def chamada(self, antes, grupo):
         return (grupo["t"] == "(" and antes is not None and antes["k"] in ("nome", "citado")
-                and not self.palavra(antes))
+                and (not self.palavra(antes) or self.lingua == "dax" and self.palavra(antes, "AND", "OR")))
 
     def unario(self, nos, i):
         if nos[i]["t"] not in ("-", "+"):
@@ -129,8 +138,12 @@ class _Formatador:
             return texto
         if self.lingua == "dax" and any(self.palavra(n, "VAR", "RETURN") for n in nos):
             return self.variaveis(nos, nivel)
-        if nos and self.palavra(nos[0], "let"):
+        inicio = next((i for i, n in enumerate(nos) if self.palavra(n, "let")), None) if self.lingua == "m" else None
+        if inicio == 0:
             return self.let(nos, nivel)
+        if inicio:  # (x) => let, each let: o let desce uma linha e recua
+            return (self.bloco(nos[:inicio], nivel) + "\n" + RECUO * (nivel + 1)
+                    + self.let(nos[inicio:], nivel + 1))
         return self.operadores(nos, nivel)
 
     def atribuicao(self, nos, nivel):
@@ -140,7 +153,8 @@ class _Formatador:
         texto = self.linha(nos)
         if texto is not None and len(RECUO) * nivel + len(texto) <= LARGURA:
             return texto
-        igual = next((i for i, n in enumerate(nos) if n["t"] == "="), None)
+        antes_do_let = next((i for i, n in enumerate(nos) if self.palavra(n, "let")), len(nos))
+        igual = next((i for i, n in enumerate(nos[:antes_do_let]) if n["t"] == "="), None)
         if igual is None or igual == len(nos) - 1:
             return self.bloco(nos, nivel)
         return (self.linha(nos[:igual + 1]) or self.operadores(nos[:igual + 1], nivel)) + "\n" \
@@ -169,10 +183,11 @@ class _Formatador:
             if not abertos:
                 fim = i
                 break
-        passos = [[]]
+        passos, dentro_de_let = [[]], 0
         for no in nos[1:fim]:
             passos[-1].append(no)
-            if no["t"] == ",":
+            dentro_de_let += self.palavra(no, "let") - self.palavra(no, "in")
+            if no["t"] == "," and not dentro_de_let:
                 passos.append([])
         dentro = "\n" + RECUO * (nivel + 1)
         linhas = []
@@ -190,20 +205,19 @@ class _Formatador:
         return saida
 
     def operadores(self, nos, nivel):
-        """Quebra antes de cada operador binário; comentário de linha encerra a linha."""
+        """Quebra antes dos operadores que ligam menos; comentário de linha encerra a linha."""
+        binarios = {i: no["t"] for i, no in enumerate(nos) if not self.unario(nos, i)}
+        cortes = next((nivel_op for nivel_op in OPERADORES[self.lingua] if set(nivel_op) & set(binarios.values())), ())
         partes = [[]]
         for i, no in enumerate(nos):
-            valor = no["t"]
-            corta = (valor in OPERADORES[self.lingua] and not self.unario(nos, i)
-                     and (no["k"] != "nome" or self.palavra(no, "and", "or", "then", "else")
-                          or self.palavra(no, "AND", "OR")))
+            corta = binarios.get(i) in cortes
             if partes[-1] and (corta or partes[-1][-1]["k"] == "linha"):
                 partes.append([])
             partes[-1].append(no)
         if len(partes) > 1:
             # o operador que abre a linha continua binário: leva espaço
             return ("\n" + RECUO * nivel).join(
-                p[0]["t"] + " " + self.bloco(p[1:], nivel) if n and len(p) > 1 and p[0]["t"] in OPERADORES[self.lingua]
+                p[0]["t"] + " " + self.bloco(p[1:], nivel) if n and len(p) > 1 and p[0]["t"] in cortes
                 else self.bloco(p, nivel) for n, p in enumerate(partes))
         saida = ""
         for i, no in enumerate(nos):
@@ -247,7 +261,8 @@ def colorir(codigo, lingua):
         if m.start() > fim:
             saida.append((codigo[fim:m.start()], None))
         tipo, texto, fim = m.lastgroup, m[0], m.end()
-        categoria = {"linha": "comentario", "bloco": "comentario", "texto": "texto", "numero": "numero"}.get(tipo)
+        categoria = {"linha": "comentario", "bloco": "comentario", "texto": "texto", "numero": "numero",
+                     "data": "texto", "verbatim": "texto"}.get(tipo)
         if tipo == "nome":
             if (texto.upper() if lingua == "dax" else texto) in PALAVRAS[lingua]:
                 categoria = "palavra"

@@ -314,6 +314,29 @@ def testar_codigo(T):
                             ("EVALUATE FILTER('T x', [a] IN {1,2} && NOT ISBLANK([b])) /* c */", "dax"), ("((", "dax"), ('"aberto', "m")):
         conferir("código: só espaços mudam em " + entrada[:25],
                  [t for t, _ in mc.tokens(mc.formatar(entrada, lingua), lingua)] == [t for t, _ in mc.tokens(entrada, lingua)])
+    def igual(nome, entrada, lingua, trecho):
+        r = mc.formatar(entrada, lingua)
+        conferir("código: " + nome, trecho in r, repr(r))
+
+    igual("M hexadecimal inteiro", "Character.FromNumber(0x1F600)", "m", "( 0x1F600 )")
+    igual("M número que começa com ponto", "x * .5", "m", "x * .5")
+    igual("DAX número que começa com ponto", "[x] * .5", "dax", "[x] * .5")
+    igual("DAX literal de data", 'DATEDIFF(dt"2020-01-01",[d],DAY)', "dax", 'dt"2020-01-01",')
+    igual("M campo opcional seguido de ??", "each [x]? ?? 0", "m", "[x]? ?? 0")
+    igual("M literal verbatim", 'a & #!"abc"', "m", '#!"abc"')
+    r = mc.formatar("[x // ver ]\n = 1]", "m")
+    conferir("código: comentário dentro de colchete não engole o resto", "// ver ]\n" in r, repr(r))
+    igual("DAX AND é função", "AND([a] > 1, [b] < 2)", "dax", "AND (\n    [a] > 1,\n    [b] < 2\n)")
+    igual("let depois de =>", "(x) => let a = x + 1, b = a * 2 in b", "m",
+          "( x ) =>\n    let\n        a = x + 1,\n        b = a * 2\n    in\n        b")
+    igual("let dentro de argumento", 'Table.AddColumn(Origem, "Nova", each let a = [x], b = a * 2 in b, type text)', "m",
+          "    each\n        let\n            a = [x],\n            b = a * 2\n        in\n            b,\n    type text")
+    igual("let dentro de let", "let a = 1, b = let c = 2, d = 3 in c + d in b", "m",
+          "    b =\n        let\n            c = 2,\n            d = 3\n        in\n            c + d\nin\n    b")
+    condicao = '[Departamento] <> null and [Colaborador] <> null'
+    junta = '"(" & vDDD & ") " & vInicio & "**-**" & vFim'
+    igual("quebra no operador de menor precedência", f"if {condicao} then {junta} else null", "m", "\n" + "then " + junta + "\n")
+
     cores = mc.colorir('IF([a], "x", 1) // c', "dax")
     conferir("código: categorias de cor",
              {("IF", "funcao"), ('"x"', "texto"), ("1", "numero"), ("// c", "comentario")} <= set(cores)
