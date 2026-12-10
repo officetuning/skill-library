@@ -85,3 +85,10 @@ Mesmo pedido, mesma planilha, plugin com os hooks, `python` liberado.
 - A sessão 1 rodou antes das correções da revisão (que não mudam o caso de um hook por vez).
 - Continuam faltando: Início e Sobre, fundo do Builder e dicionário. Todas entregaram duas páginas.
 - Nenhum relatório foi aberto no Power BI Desktop.
+
+### Quarta sessão: com Início, Sobre e dicionário nas regras e na conferência
+
+- Entregou quatro páginas, com Início, Sobre e dicionário. Foram criadas já na primeira passada, pela
+  linha nova de `regras.md`; a cobrança da conferência não precisou disparar e só o autoteste a cobre.
+- Pendência fixa restante: 1 (cartão largo sem ícones, que vem do Background Builder, não gerado).
+- Uma sessão só; não aberta no Power BI Desktop.
