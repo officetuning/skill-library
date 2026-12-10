@@ -43,8 +43,8 @@ Escolhido: **C**, em três camadas (aprovado pelo autor em 10/12).
 1. **Início da sessão** (`SessionStart`): em pasta com `.pbip`, `.pbix`, `.xlsx`, `.xlsm` ou `.csv`,
    entrega `hooks/regras.md`, com no máximo 40 linhas: o que não se negocia e **qual skill ler antes
    de cada tarefa** (modelo, medidas, visuais, layout, publicação). Fora dessas pastas, nada.
-2. **Antes de gravar** (`PreToolUse` em `Write` e `Edit` de `visual.json`): se a transcrição da
-   sessão não mostra leitura de `powerbi-visuais` nem de `dashboard-layout`, recusa com a lista do
+2. **Antes de gravar** (`PreToolUse` em `Write` e `Edit` de `visual.json`): se o plugin não anotou, por um
+   `PostToolUse` em `Read` e `Skill`, leitura de `powerbi-visuais` nem de `dashboard-layout`, recusa com a lista do
    que ler. Recusa **uma vez por sessão**, para nunca prender o agente.
 3. **Antes de encerrar** (`Stop`): se algum `visual.json` mudou, roda `auditar_visuais.py` e devolve
    as pendências fixas ao agente, uma vez. A conferência já existe; hoje ela só não é chamada.

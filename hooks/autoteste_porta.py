@@ -113,6 +113,18 @@ def testar_conferencia(T, E):
              chamar("encerrar", {**parada, "session_id": "e3", "cwd": str(ilegivel)}, E) == (0, None))
 
 
+def testar_registro(T, E):
+    h = json.loads((HOOKS / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+    conferir("registro: quatro eventos", set(h) == {"SessionStart", "PostToolUse", "PreToolUse", "Stop"}, str(set(h)))
+    conferir("registro: o que cada um vigia", h["PostToolUse"][0]["matcher"] == "Read|Skill"
+             and h["PreToolUse"][0]["matcher"] == "Write|Edit")
+    comandos = [g["hooks"][0]["command"] for grupos in h.values() for g in grupos]
+    conferir("registro: caminho do plugin entre aspas",
+             all('"${CLAUDE_PLUGIN_ROOT}/hooks/porta.py"' in c for c in comandos), str(comandos))
+    conferir("registro: eventos que o script conhece",
+             sorted(c.split()[-1] for c in comandos) == ["encerrar", "gravar", "inicio", "leitura"], str(comandos))
+
+
 def main():
     T = pathlib.Path(tempfile.mkdtemp(prefix="porta-"))
     try:
