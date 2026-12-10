@@ -15,6 +15,11 @@ Um Power BI Project (`.pbip`) salva em pastas separadas, em texto amigável ao G
 Os dois trocam um JSON monolítico por **um arquivo por objeto**: alterar uma
 medida gera diff em um único arquivo de tabela.
 
+## Coluna de ordenação precisa de MDX
+Coluna citada em `sortByColumn` **não** leva `isAvailableInMdx: false`, mesmo oculta: o TMDL continua
+válido, mas o Desktop recusa o modelo ("SortByColumn definida como uma ID de coluna inválida").
+`check_visual_bindings.py` reprova. [verificado]
+
 ## TMDL essencial
 
 ```tmdl

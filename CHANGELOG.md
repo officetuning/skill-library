@@ -2,6 +2,18 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.27.0 (10/12/2026)
+
+Lições de uma devolutiva, vistas no Desktop.
+
+- `auditar_visuais.py` reprova tabela ou matriz com botões de ação ligados ("Filtrar (0)") e imagem com
+  `imageScaling` sem `image.fit`; pergunta sobre soma de larguras sem folga.
+- `check_visual_bindings.py` reprova coluna de `sortByColumn` com `isAvailableInMdx: false`.
+- Modelo `imagem.json`; imagem na tabela centralizada e maior; ficha de um item em cartão; barras para
+  duas séries com valores longos; consulta M sem busca linha a linha; largura das colunas com folga.
+
+Pendente: o texto do erro do Desktop na captura (hoje vira só "tempo esgotado").
+
 ## 2.26.0 (10/12/2026)
 
 Um relatório de teste passou com zero pendências e tinha segmentações sem caixa de escolha na tela.

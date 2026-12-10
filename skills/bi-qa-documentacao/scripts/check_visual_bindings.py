@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -79,6 +80,20 @@ def model_levels(model) -> set[tuple[str, str, str | None]]:
     return {(t, h["nome"], n) for t, h in hierarquias for n in [*h["niveis"], None]}
 
 
+def ordenacao_sem_mdx(model_dir: str) -> list[str]:
+    """Colunas usadas em sortByColumn com isAvailableInMdx false: o Desktop recusa abrir o modelo."""
+    achadas = []
+    for arq in sorted((caminho_longo(model_dir) / "tables").glob("*.tmdl")):
+        texto = arq.read_text(encoding="utf-8-sig")
+        nome = lambda s: s.strip().strip("'")
+        usadas = {nome(m) for m in re.findall(r"^\s+sortByColumn:\s*(.+?)\s*$", texto, re.M)}
+        for bloco in re.split(r"^(?=\t(?:column|measure|hierarchy|partition|annotation)\b)", texto, flags=re.M):
+            m = re.match(r"\tcolumn\s+('[^']+'|[^\s=]+)", bloco)
+            if m and nome(m[1]) in usadas and re.search(r"^\s+isAvailableInM[Dd][Xx]:\s*false", bloco, re.M):
+                achadas.append(f"{arq.stem}[{nome(m[1])}]")
+    return achadas
+
+
 def main(model_dir: str, report_dir: str) -> int:
     modelo = parse_model(model_dir)
     campos, niveis = model_fields(modelo), model_levels(modelo)
@@ -108,6 +123,11 @@ def main(model_dir: str, report_dir: str) -> int:
                 nivel = f", nível {ref[2]}" if ref[2] else ""
                 quebrados.append((vj.relative_to(pages), f"'{ref[0]}' hierarquia {ref[1]}{nivel}"))
 
+    if sem_mdx := ordenacao_sem_mdx(model_dir):
+        print("❗ coluna de ordenação (sortByColumn) com isAvailableInMdx false; o Desktop não abre o projeto:")
+        for c in sem_mdx:
+            print(f"  {c}")
+        return 1
     if quebrados:
         print(f"❗ {len(quebrados)} referência(s) sem correspondente no modelo:")
         for arquivo, descricao in quebrados:
