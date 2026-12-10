@@ -244,14 +244,17 @@ class _Formatador:
             return ("\n" + RECUO * nivel).join(
                 p[0]["t"] + " " + self.bloco(p[1:], nivel) if n and len(p) > 1 and p[0]["t"] in cortes
                 else self.bloco(p, nivel, resto if n == len(partes) - 1 else 0) for n, p in enumerate(partes))
+        # largura do que vem depois de cada posição, somada de trás para a frente uma vez só
+        depois = [0] * (len(nos) + 1)
+        for j in range(len(nos) - 1, 0, -1):
+            depois[j] = depois[j + 1] + len(self.espaco(nos, j)) + len(self.linha([nos[j]]) or "")
         saida = ""
         for i, no in enumerate(nos):
             if i:
                 saida += self.espaco(nos, i)
             coluna = len(saida.rsplit("\n", 1)[-1])
             if no["k"] == "grupo":
-                depois = "".join(self.espaco(nos, j) + (self.linha([nos[j]]) or "") for j in range(i + 1, len(nos)))
-                saida += self.grupo(no, nos[i - 1] if i else None, nivel, coluna, len(depois) + resto)
+                saida += self.grupo(no, nos[i - 1] if i else None, nivel, coluna, depois[i + 1] + resto)
             else:
                 saida += no["t"]
         return saida
