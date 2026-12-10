@@ -2,6 +2,13 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.24.1 (10/12/2026)
+
+Duas lições de uma devolutiva de uso.
+
+- `power-query-m`: `Number.Min` entra na tabela de funções que não existem (use `List.Min`).
+- `tmdl-pbir`: o backup antes de editar por script fica fora da pasta do projeto.
+
 ## 2.24.0 (10/12/2026)
 
 Quando falta um programa, o Claude instala, sempre perguntando antes e só de fonte oficial.
