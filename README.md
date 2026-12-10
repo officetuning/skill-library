@@ -97,6 +97,12 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.23.0 (10/12/2026)
+
+Em um projeto novo, o plugin entrega as regras no começo, trava o primeiro visual feito sem lê-las e
+confere o relatório antes de terminar. Funciona no Claude Code, com `python` instalado. Detalhe no
+[CHANGELOG](CHANGELOG.md).
+
 ### 2.22.0 (10/12/2026)
 
 O modo guiado e o formatador de DAX e M receberam correções, o manual técnico ficou menor e o
