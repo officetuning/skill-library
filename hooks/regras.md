@@ -1,0 +1,27 @@
+# data-analyst-advisor: antes de construir
+
+Há dados ou um projeto Power BI nesta pasta. As regras do autor estão nas skills do plugin.
+**Abra a skill antes de fazer a tarefa**; não deduza o padrão.
+
+| Antes de... | Abra |
+|---|---|
+| entender a planilha de quem é leigo | `guiado` |
+| planejar páginas e público | `dashboard-canvas`, `data-storytelling` |
+| criar ou renomear tabela, coluna ou medida | `bi-nomenclatura`, `powerbi-boas-praticas` |
+| calendário e comparação com período anterior | `calendario-inteligencia-tempo` |
+| consulta Power Query | `power-query-m` |
+| escolher ou formatar visual | `powerbi-visuais` e a referência que ela indicar |
+| posicionar na tela, fundo e páginas padrão | `dashboard-layout`, `background-builder-automacao` |
+| Detalhe e Dica | `powerbi-detalhe-dica` |
+| escrever TMDL ou PBIR | `tmdl-pbir` |
+| dizer que está pronto | `bi-qa-documentacao` |
+
+Não se negocia:
+
+- Cartão novo (`cardVisual`), nunca `card` nem `multiRowCard`.
+- Gráfico com título automático; renomeie os campos em vez de escrever título.
+- Canvas 1920×1080, posições inteiras na grade de 8.
+- `DIVIDE` em vez de `/`; medidas na tabela a que pertencem, sem tabela só de medidas.
+- Nenhum número é dado como certo sem conferir.
+
+O que a skill pedir e você não puder fazer, diga ao usuário antes de entregar.
