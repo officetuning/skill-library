@@ -42,7 +42,7 @@ O formato é um **padrão aberto** ([Agent Skills](https://agentskills.io)). A
 mesma pasta funciona no Claude, no ChatGPT, no Gemini e no GitHub Copilot, sem
 conversão.
 
-## As 16 skills
+## As 17 skills
 
 | Skill | Dispara quando você pergunta sobre |
 |---|---|
@@ -304,7 +304,7 @@ O Copilot também lê `.claude/skills/` no projeto.
 |---|---|---|
 | Upload recusado: nome não confere | Pasta renomeada | O nome da pasta deve ser igual ao `name` do `SKILL.md` |
 | Upload recusado: falta `SKILL.md` | O `.zip` foi feito com os arquivos soltos ou com pasta a mais | Compacte a pasta da skill (Claude) ou deixe o `SKILL.md` na raiz (Gemini) |
-| A skill nunca é usada | Skill desligada ou pergunta vaga | Confira a chave; use termos da tabela "As 16 skills" |
+| A skill nunca é usada | Skill desligada ou pergunta vaga | Confira a chave; use termos da tabela "As 17 skills" |
 | Menu Skills não aparece | Plano sem o recurso ou recurso desligado pelo admin | Veja o plano de cada IA acima |
 | Resposta diferente do padrão OfficeTuning | Skill antiga | Baixe a versão mais recente do repositório e reenvie |
 
