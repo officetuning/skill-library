@@ -54,7 +54,7 @@ Assert-Igual ($gravado.colunas -join '|') 'Nome|Salário' 'registro guarda as co
 Assert-Igual $gravado.aba 'Folha de março' 'registro guarda a aba'
 
 $ruim = Invoke-Cli @('-Acao', 'conferir', '-Arquivo', $arq, '-Registro', $registro, '-Pedidos', $errado, '-Saida', $saida)
-Assert-Igual $ruim.Codigo 1 'não bateu'
+Assert-Igual $ruim.Codigo 3 'não bateu sai 3: 1 é o PowerShell que não rodou'
 Assert-Igual $ruim.Json.resultados[1].situacao 'bateu' 'segundo pedido avaliado'
 $n = Invoke-Cli @('-Acao', 'conferir', '-Arquivo', $arq, '-Registro', $registro, '-Pedidos', $sem, '-Saida', $saida)
 Assert-Igual $n.Codigo 0 'sem total não é erro'
