@@ -52,6 +52,8 @@ JSON preparado pelo agente, **Exportar coleção**, salvar o ZIP. O script
      aparece no PNG. Compactar com o Encaixe, tirar filtro ou levar para outra
      página, e exportar de novo.
    - Comparar a lista de PNGs com as páginas do relatório.
+   - Ler o `<H1> - layout.json` (1.035): `hiddenFilters` lista o que ficou fora, e
+     os slots dão as posições para o passo 6, sem medir o PNG.
    - **Comparar com os fundos atuais** (arquivo a arquivo e por pixel): ao incluir
      um filtro, só a **barra lateral** das páginas de corpo muda; ao regenerar sem
      mudar nada, quase tudo sai idêntico (às vezes só a Sobre muda). As três Dicas

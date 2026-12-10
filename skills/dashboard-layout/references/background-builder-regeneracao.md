@@ -5,11 +5,11 @@ nome. **[verificado]** = visto em arquivo gravado pelo Desktop ou na saída do
 Builder.
 
 ## Obrigatório
-- **Refazer a posição do navegador de páginas depois de toda regeneração.** O
-  menu do PNG é alinhado à esquerda a partir do bloco da marca (H1 + H2): H1
-  mais curto ou mais longo desloca todas as células. No projeto 02 o menu foi
-  para x440 e, com o novo H1, para x424; no projeto 03 foi de x496 para x528.
-  [verificado]
+- **Refazer a posição do navegador de páginas depois de toda regeneração.** A
+  posição do menu no PNG depende do bloco da marca (H1 + H2) e da lista de
+  páginas: H1 mais curto ou mais longo desloca todas as células. Num projeto o
+  menu foi de x440 para x424 só com o H1 novo; noutro, de x496 para x528.
+  [verificado] Leia o slot `pageNavigator` do `layout.json`.
 - **Conferir a ordem das páginas.** Ao regenerar, o Builder pode reordenar o
   menu conforme a lista de páginas da ficha. Compare com `pages.json ›
   pageOrder` e ajuste: o `pageNavigator` segue a ordem das páginas visíveis.
