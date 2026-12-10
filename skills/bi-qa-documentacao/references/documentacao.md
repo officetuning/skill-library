@@ -67,6 +67,18 @@ O cruzamento de campos é o mesmo da camada 3 do QA, usado para gerar texto.
 
 ## Execução
 
+Manual técnico (só Python; seções fixas, texto escrito por você):
+
+```bash
+python scripts/gerar_manual.py tecnico "VendasAurora.pbip" --texto manual-tecnico.md --saida manual-tecnico.docx --esqueleto
+# preencha as seções de manual-tecnico.md e rode de novo sem --esqueleto (--cor RRGGBB do tema)
+```
+
+RLS não sai no manual gerado: descreva os papéis em "Operação e atualização", sem valores literais.
+Depois de gerar, atualize o sumário pelo Word, exporte o PDF e olhe as páginas.
+
+Inventário sem texto (roteiro antigo, com Node):
+
 ```bash
 python scripts/extrair_modelo.py VendasAurora.SemanticModel/definition VendasAurora.Report/definition --saida modelo.json
 npm install docx
