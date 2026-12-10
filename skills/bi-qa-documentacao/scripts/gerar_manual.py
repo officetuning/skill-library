@@ -18,6 +18,7 @@ import tmdl_parser as tp  # noqa: E402
 from check_visual_bindings import field_refs  # noqa: E402
 from docx_simples import Documento  # noqa: E402
 from manual_conferir import captura_de, conferir_manual  # noqa: E402
+from manual_tecnico import montar_tecnico  # noqa: E402
 from manual_texto import esqueleto, ler  # noqa: E402
 
 for _fluxo in (sys.stdout, sys.stderr):
@@ -69,7 +70,7 @@ def ler_paginas(relatorio):
                 continue
             nome = titulo_ou_campos(visual)
             if nome:
-                (filtros if visual["visualType"] == "slicer" else quadros).append(nome)
+                (filtros if "slicer" in visual["visualType"].lower() else quadros).append(nome)
         saida.append({"nome": pagina.get("displayName", ident), "tipo": tipo, "filtros": filtros, "quadros": quadros})
     return saida
 
@@ -118,7 +119,7 @@ def montar_usuario(doc, texto, paginas, capturas):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("tipo", choices=["usuario"])
+    ap.add_argument("tipo", choices=["usuario", "tecnico"])
     ap.add_argument("projeto", type=pathlib.Path)
     ap.add_argument("--texto", type=pathlib.Path, required=True)
     ap.add_argument("--capturas", type=pathlib.Path)
@@ -129,7 +130,8 @@ def main():
     try:
         relatorio, modelo = pastas(a.projeto)
         paginas = ler_paginas(relatorio)
-        tabelas = [t["nome"] for t in tp.parse_model(modelo)["tabelas"]]
+        modelo = tp.parse_model(modelo)
+        tabelas = [t["nome"] for t in modelo["tabelas"]]
         if a.esqueleto:
             if a.texto.exists():
                 raise ValueError(f"{a.texto} já existe: não sobrescrevo o texto")
@@ -145,13 +147,18 @@ def main():
         print("\n".join(problemas))
         print(f"{len(problemas)} problema(s): nada foi gravado.")
         return 1
-    usadas = {captura_de(p["nome"], a.capturas) for p in paginas}
-    for sobra in sorted(set(a.capturas.glob("*.png")) - usadas):
-        print(f"aviso: imagem sem página no relatório, fora do manual: {sobra.name}")
+    usuario = a.tipo == "usuario"
+    if usuario:
+        usadas = {captura_de(p["nome"], a.capturas) for p in paginas}
+        for sobra in sorted(set(a.capturas.glob("*.png")) - usadas):
+            print(f"aviso: imagem sem página no relatório, fora do manual: {sobra.name}")
     doc = Documento(a.projeto.stem, a.cor, "uso interno")
-    doc.capa("Manual do usuário")
+    doc.capa("Manual do usuário" if usuario else "Manual técnico")
     doc.sumario()
-    montar_usuario(doc, texto, paginas, a.capturas)
+    if usuario:
+        montar_usuario(doc, texto, paginas, a.capturas)
+    else:
+        montar_tecnico(doc, texto, modelo, paginas, blocos)
     doc.salvar(a.saida)
     print(f"Gravado: {a.saida}")
     return 0

@@ -119,11 +119,15 @@ proveniência das ferramentas: `references/qa-pipeline.md`.
 Gere a partir do repositório, a cada publicação. Nunca digite à mão.
 
 ```bash
-python scripts/extrair_modelo.py VendasAurora.SemanticModel/definition VendasAurora.Report/definition --saida modelo.json
-node scripts/gerar_docx.js modelo.json documentacao-modelo.docx "Vendas Aurora" 2B579A
+python scripts/gerar_manual.py tecnico "VendasAurora.pbip" --texto manual-tecnico.md --saida manual-tecnico.docx --esqueleto
+# preencha as seções de manual-tecnico.md e rode de novo sem --esqueleto (--cor RRGGBB do tema)
 ```
 
-O documento sai com capa, sumário, tabelas (papel pelo grupo de consultas; em modelo antigo, pelo prefixo ou pelos
+Do texto saem a visão geral, a explicação das fontes, a operação e as pendências; do projeto, a
+arquitetura, o código Power Query, o dicionário, as medidas por pasta e as páginas. O roteiro antigo
+(`extrair_modelo.py` + `gerar_docx.js`, com Node) continua valendo para o inventário sem texto, que
+marca com ❗ medida sem formato ou sem `///`:
+`python scripts/extrair_modelo.py VendasAurora.SemanticModel/definition VendasAurora.Report/definition --saida modelo.json` e `node scripts/gerar_docx.js modelo.json documentacao-modelo.docx "Vendas Aurora" 2B579A`. Ele traz capa, sumário, tabelas (papel pelo grupo de consultas; em modelo antigo, pelo prefixo ou pelos
 relacionamentos), colunas,
 relacionamentos (inativos marcados), medidas com DAX completo, formato, pasta e
 descrição, e páginas com os campos de cada visual. Medida sem formato ou sem

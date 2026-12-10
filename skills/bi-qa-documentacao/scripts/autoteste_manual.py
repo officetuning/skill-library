@@ -207,6 +207,43 @@ def testar_power_query(T):
         {"nome": "Cns Base", "grupo": "Funções", "codigo": "let\n  x = 2\nin x"}], repr(ex))
 
 
+def testar_tecnico(T):
+    import json
+    import re
+    import zipfile
+
+    pbip = projeto(T / "tec")
+    base_ = pbip.parent
+    escrever(base_ / "P.SemanticModel/definition/tables/Medidas.tmdl",
+             "table Medidas\n\n\t/// Soma do valor.\n\tmeasure Faturado = SUM ( Vendas[Valor] )\n\t\tdisplayFolder: Vendas\n\n"
+             "\tmeasure Anel = \"data:image/svg+xml;utf8,<svg/>\"\n\t\tdisplayFolder: Arte\n")
+    escrever(base_ / "P.SemanticModel/definition/roles/R.tmdl", "role R\n\ttablePermission Vendas = [Regiao] = \"SEGREDO_RLS\"\n")
+    pages = base_ / "P.Report/definition/pages"
+    pagina = json.loads((pages / "a/page.json").read_text(encoding="utf-8"))
+    pagina["filterConfig"] = {"filters": [{"filter": {"Values": ["SEGREDO_FILTRO"]}}]}
+    escrever(pages / "a/page.json", json.dumps(pagina))
+    for nome, tipo in (("n", "pageNavigator"), ("k", "actionButton"), ("l", "listSlicer")):
+        escrever(pages / f"a/visuals/{nome}/visual.json", json.dumps({"visual": {"visualType": tipo, "visualContainerObjects": {
+            "title": [{"properties": {"text": {"expr": {"Literal": {"Value": f"'NaoListar {tipo}'"}}}}}]}}}))
+    texto, saida = T / "manual-tecnico.md", T / "tecnico.docx"
+    args = ["tecnico", pbip, "--texto", texto, "--saida", saida]
+    caso("técnico: esqueleto", "gerar_manual.py", args + ["--esqueleto"], 0)
+    caso("técnico: seção vazia reprova", "gerar_manual.py", args, 1, ["Visão geral"])
+    escrever(texto, cheio("tecnico"))
+    caso("técnico: completo, sem capturas", "gerar_manual.py", args, 0)
+    with zipfile.ZipFile(saida) as z:
+        corpo = z.read("word/document.xml").decode("utf-8")
+    titulos = [(int(n), t) for n, t in re.findall(
+        r'<w:pStyle w:val="Heading(\d)"/>.*?<w:t xml:space="preserve">(.*?)</w:t>', corpo)]
+    conferir("técnico: pasta no nível 2 e medida no nível 3",
+             (2, "Vendas") in titulos and (3, "Faturado") in titulos, str(titulos))
+    apendice = titulos.index((1, "Apêndice: medidas que desenham")) if (1, "Apêndice: medidas que desenham") in titulos else 10 ** 6
+    conferir("técnico: SVG só no apêndice", corpo.count("data:image/svg+xml") == 1 and (3, "Anel") in titulos[apendice:], str(titulos))
+    conferir("técnico: visual pelo título", "Faturado por mês" in corpo)
+    conferir("técnico: navegador, botão e segmentação fora", "NaoListar" not in corpo)
+    conferir("técnico: RLS e filtro salvo não entram", "SEGREDO" not in corpo)
+
+
 def main():
     T = pathlib.Path(tempfile.mkdtemp(prefix="manual-"))
     try:
