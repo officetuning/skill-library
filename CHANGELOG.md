@@ -2,6 +2,15 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.21.0 (10/12/2026)
+
+Os alunos passam a ter um jeito de devolver o que o plugin pode aprender.
+
+- Skill `devolutiva` (nova): ao digitar "devolutiva", grava `devolutiva-AAAA-MM-DD.md` na pasta do
+  projeto, escrito de IA para IA, para o aluno revisar e enviar ao autor.
+- `checar_devolutiva.py`: acusa e-mail, caminho de arquivo e valor em dinheiro antes da revisão.
+- Não coberto: nome de empresa ou de pessoa (releitura e revisão do aluno); envio automático.
+
 ## 2.20.0 (09/12/2026)
 
 Manual do usuário e manual técnico com a mesma estrutura em todo projeto.
