@@ -38,12 +38,16 @@ de clicar que o ponto é dessa janela, confira o cursor antes de capturar e devo
 Sem o Desktop nesta máquina, peça o PDF exportado e converta com `scripts/renderizar_pdf.ps1`
 (Detalhe e Dica não saem no PDF).
 
-## Montagem e conferência
-- Word com estilos de título nativos, sumário, tabelas com larguras explícitas,
-  `altText` nas figuras e cada página do relatório em folha própria.
-- Com o Word instalado, atualize o sumário e exporte o PDF por automação
-  (`TablesOfContents(1).Update()`, `ExportAsFixedFormat`).
-- **Renderize o PDF gerado e olhe as páginas** antes de entregar: título separado da
-  figura e figura sozinha na folha são os defeitos mais comuns.
-- Liste ao autor o que ele precisa confirmar no ambiente dele (nomes de menu,
-  permissões de exportação, Ctrl + clique no Desktop).
+## Gerar, nesta ordem
+1. Capture as telas (`scripts/capturar_relatorio.ps1`). Dica e Detalhe levam `-Filtro` com um item;
+   sem ele o título sai "-".
+2. `python scripts/gerar_manual.py usuario "<Projeto>.pbip" --texto manual-usuario.md --capturas <pasta>
+   --saida manual.docx --esqueleto` cria o texto com uma seção por página e os quadros de cada uma.
+3. Preencha o texto lendo o projeto e olhando as telas. Gerar de novo não altera o arquivo. O texto
+   aceita parágrafo, `- ` item, `1. ` passo, `### ` subtítulo, tabela com `|` e `**negrito**`.
+4. Rode sem `--esqueleto` (`--cor RRGGBB` do tema). Seção vazia, página sem imagem ou termo técnico
+   reprovam e nada é gravado.
+5. Com o Word instalado, atualize o sumário, exporte o PDF por automação
+   (`TablesOfContents(1).Update()`, `ExportAsFixedFormat`) e **olhe todas as páginas**.
+6. Liste ao autor o que ele precisa confirmar no ambiente dele (nomes de menu, permissões de
+   exportação, Ctrl + clique no Desktop) e o que no texto você deduziu em vez de ler no projeto.

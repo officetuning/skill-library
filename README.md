@@ -96,6 +96,12 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.20.0 (09/12/2026)
+
+Os manuais do usuário e técnico passam a sair de um gerador, com a mesma estrutura em todo projeto:
+o que é fato vem do projeto, a explicação vem de um texto que você pode editar. Detalhe no
+[CHANGELOG](CHANGELOG.md).
+
 ### 2.18.0 (09/12/2026)
 
 O plugin passa a ver o relatório sozinho: um script abre uma cópia no Desktop, percorre as páginas e

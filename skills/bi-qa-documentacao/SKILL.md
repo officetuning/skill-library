@@ -119,11 +119,16 @@ proveniência das ferramentas: `references/qa-pipeline.md`.
 Gere a partir do repositório, a cada publicação. Nunca digite à mão.
 
 ```bash
-python scripts/extrair_modelo.py VendasAurora.SemanticModel/definition VendasAurora.Report/definition --saida modelo.json
-node scripts/gerar_docx.js modelo.json documentacao-modelo.docx "Vendas Aurora" 2B579A
+python scripts/gerar_manual.py tecnico "VendasAurora.pbip" --texto manual-tecnico.md --capturas <pasta> --saida manual-tecnico.docx --esqueleto
+# preencha as seções de manual-tecnico.md e rode de novo sem --esqueleto (--cor RRGGBB do tema)
 ```
 
-O documento sai com capa, sumário, tabelas (papel pelo grupo de consultas; em modelo antigo, pelo prefixo ou pelos
+Do texto saem a visão geral, a explicação das fontes, a operação e as pendências; do projeto, a
+arquitetura, o código Power Query, o dicionário, as medidas por pasta e as páginas, cada uma com a
+imagem (`scripts/capturar_relatorio.ps1`) e a tabela de visuais (posição, tamanho, campos). O roteiro antigo
+(`extrair_modelo.py` + `gerar_docx.js`, com Node) continua valendo para o inventário sem texto, que
+marca com ❗ medida sem formato ou sem `///`:
+`python scripts/extrair_modelo.py VendasAurora.SemanticModel/definition VendasAurora.Report/definition --saida modelo.json` e `node scripts/gerar_docx.js modelo.json documentacao-modelo.docx "Vendas Aurora" 2B579A`. Ele traz capa, sumário, tabelas (papel pelo grupo de consultas; em modelo antigo, pelo prefixo ou pelos
 relacionamentos), colunas,
 relacionamentos (inativos marcados), medidas com DAX completo, formato, pasta e
 descrição, e páginas com os campos de cada visual. Medida sem formato ou sem
@@ -137,8 +142,10 @@ explicação de DAX complexo) e checklist: `references/documentacao.md`.
 Desktop na máquina:
 
 ```
-powershell -File scripts/capturar_relatorio.ps1 -Projeto "<Projeto>.pbip" -Saida <pasta> [-Paginas 'A','B'] [-Filtro 'Página::Tabela::Coluna::Valor']
+& .\scripts\capturar_relatorio.ps1 -Projeto "<Projeto>.pbip" -Saida <pasta> [-Paginas 'A','B'] [-Filtro 'Página::Tabela::Coluna::Valor']
 ```
+
+Rode pelo PowerShell, como acima: com `powershell -File`, listas em `-Paginas` e `-Filtro` chegam como um texto só.
 
 Abre uma **cópia** (o original não é tocado), percorre as páginas sem mouse nem teclado, salva um PNG
 da área do relatório por página (Dica e Detalhe inclusive) e encerra só o Desktop que abriu. **Abra
@@ -159,9 +166,12 @@ Para quem usa o relatório e não é de BI (fontes, filtros, páginas, Dica e De
 | `scripts/tmdl_parser.py` | Lê tabelas, colunas, medidas multilinha e relacionamentos do TMDL | Python 3.9+ |
 | `scripts/check_visual_bindings.py` | Camada 3; exit 1 se houver campo quebrado, 2 se o relatório não puder ser lido | Python 3.9+ |
 | `scripts/auditar_visuais.py` | Audita segmentações, tabelas, cartões, eixo de tempo, grade de 8 px, tema registrado e formatação com seletor órfão; exit 1 se houver pendência fixa, 2 se o relatório não puder ser lido | Python 3.9+ |
+| `scripts/gerar_manual.py` | Manual do usuário ou técnico `.docx` a partir do PBIP, de um texto Markdown e das capturas; reprova seção vazia, página sem imagem e, no do usuário, termo técnico | Python 3.9+ |
 | `scripts/extrair_modelo.py` | JSON intermediário para a documentação | Python 3.9+ |
 | `scripts/gerar_docx.js` | `.docx` a partir do JSON | Node + `npm install docx` |
 | `scripts/autoteste_qa.py` | Confere os scripts Python de leitura e de mudança do PBIP com projetos mínimos inventados | Python 3.9+, Power BI Desktop fechado |
+| `scripts/manual_codigo.py` | Formata e colore DAX e M no manual técnico, sem enviar o código para fora | Python 3.9+ |
+| `scripts/autoteste_manual.py` | Confere o gerador de manuais com um projeto mínimo inventado | Python 3.9+ |
 | `scripts/testar_medidas.ps1` | Compara cada consulta DAX, via XMLA, com o valor esperado (casos em JSON) | PowerShell + módulo `SqlServer` |
 | `scripts/testar_medidas.autoteste.ps1` | Confere o script acima com `Invoke-ASCmd` simulado, sem servidor | PowerShell |
 | `scripts/consulta_motor.ps1` | Abre um `.pbip` local, atualiza e roda consultas `EVALUATE` no motor, para ler o valor real (veja `references/ler-resultado-no-motor.md`) | PowerShell + módulo `SqlServer`, Desktop fechado |
