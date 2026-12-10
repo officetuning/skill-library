@@ -2,6 +2,18 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.22.0 (10/12/2026)
+
+Correções no manual técnico, na `devolutiva` e na documentação do Background Builder.
+
+- Formatador de DAX e M: não altera mais hexadecimal, número iniciado por ponto, data `dt"..."`,
+  `??` depois de campo opcional, `#!"..."` nem comentário dentro de colchete; `let` aninhado ou depois
+  de `=>` sai alinhado; a linha quebra no operador que liga menos.
+- Manual técnico: o código das medidas que desenham SVG fica fora do apêndice; `--codigo-svg` inclui.
+- `gerar_manual.py`: recusa `--cor` inválida e não duplica apóstrofo em título de visual.
+- `devolutiva`: comando com caminhos completos; "não foi possível ler" passa a sair com código 3.
+- Background Builder: documentação na 1.035, com `layout.json` para as posições.
+
 ## 2.21.0 (10/12/2026)
 
 Os alunos passam a ter um jeito de devolver o que o plugin pode aprender.

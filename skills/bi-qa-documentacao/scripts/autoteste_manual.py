@@ -256,7 +256,17 @@ def testar_tecnico(T):
     conferir("técnico: pasta no nível 2 e medida no nível 3",
              (2, "Vendas") in titulos and (3, "Faturado") in titulos, str(titulos))
     apendice = titulos.index((1, "Apêndice: medidas que desenham")) if (1, "Apêndice: medidas que desenham") in titulos else 10 ** 6
-    conferir("técnico: SVG só no apêndice", corpo.count("data:image/svg+xml") == 1 and (3, "Anel") in titulos[apendice:], str(titulos))
+    conferir("técnico: desenho listado no apêndice, sem o código", "data:image/svg+xml" not in corpo
+             and (3, "Anel") in titulos[apendice:] and "--codigo-svg" in corpo, str(titulos))
+    caso("técnico: com o código do desenho", "gerar_manual.py", args + ["--codigo-svg"], 0)
+    with zipfile.ZipFile(saida) as z:
+        com_svg = z.read("word/document.xml").decode("utf-8")
+    conferir("técnico: --codigo-svg inclui o código uma vez", com_svg.count("data:image/svg+xml") == 1)
+    caso("técnico: cor inválida recusada", "gerar_manual.py", args + ["--cor", "azul"], 2, ["--cor"])
+    import gerar_manual as gm
+    titulo = {"visualContainerObjects": {"title": [{"properties": {"text": {"expr": {"Literal": {"Value": "'Caixa d''Água'"}}}}}]}}
+    conferir("técnico: apóstrofo do título não duplica", gm.titulo_ou_campos(titulo) == "Caixa d'Água"
+             and gm.literal(titulo["visualContainerObjects"], "title", "text") == "Caixa d'Água")
     conferir("técnico: código formatado e colorido", "w:color w:val=\"0070C0\"" in corpo and ">SUM<" in corpo)
     conferir("técnico: formato e tabela da medida", "Tabela: Medidas" in corpo and "Formato: #,0.00" in corpo)
     conferir("técnico: cardinalidade e tabela oculta", "muitos para um" in corpo and "Oculta" in corpo)
