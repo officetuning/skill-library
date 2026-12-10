@@ -13,7 +13,7 @@ Mudou H1, H2, tagline, páginas de corpo, filtros ou fontes de dados?
 3. **Sobrescreva os fundos registrados** (cada página tem a sua cópia); ajuste
    de imagem **Alongar** (`Fit` no `page.json`), transparência 0%.
 4. **Reposicione** o navegador e as segmentações conforme o PNG novo.
-5. Reabra o projeto sem salvar e confira com captura de tela.
+5. Reabra o projeto sem salvar e confira com `capturar_relatorio.ps1` (`bi-qa-documentacao`).
 
 O próprio Builder ajuda a conferir antes de exportar: **Comparar** mostra lado a
 lado a prévia e o PNG real, e **Conferir medidas** audita a geometria (grade de

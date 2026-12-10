@@ -40,8 +40,8 @@ Uma caixa de uma linha (altura até 64 px) não precisa disso: o texto cabe.
 
 ## Conferir
 - **O PDF exportado do Desktop não traz as páginas ocultas** (Detalhe, Dica e qualquer página de
-  conteúdo escondida). São justamente as mais cheias de texto. Abra-as no Desktop, ou peça ao autor
-  uma captura de cada. **[verificado]**
+  conteúdo escondida). São justamente as mais cheias de texto. Capture-as com
+  `capturar_relatorio.ps1` (`bi-qa-documentacao`), que as inclui. **[verificado]**
 - A estimativa de altura errou por poucos pixels em uma caixa com muito código; deixe folga de uns 8%.
 
 ## Posição relativa ao fundo do Builder

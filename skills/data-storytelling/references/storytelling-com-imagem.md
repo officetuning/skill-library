@@ -176,8 +176,8 @@ Confira com `checar_svg.py` (skill `bi-qa-documentacao`).
    o que cada cartão mostra.
 6. **Ordem de tabulação** e dicionário (as medidas novas) na mesma passada.
 7. **Simule antes de entregar:** monte um HTML com a imagem e os cartões nas
-   posições gravadas e tire uma captura com o Edge; só depois diga ao usuário que
-   não viu o render no Desktop e peça a conferência.
+   posições gravadas e tire uma captura com o Edge; depois confira o render no
+   Desktop com `capturar_relatorio.ps1` (`bi-qa-documentacao`). Sem Desktop, diga que não foi visto.
 
 ## 4. Exemplo: anatomia da camiseta (Vendas)
 Relatório de camisetas: uma camiseta no centro (estampa no peito, etiqueta do
