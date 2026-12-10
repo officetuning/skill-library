@@ -8,11 +8,12 @@ Manual do usuário e manual técnico com a mesma estrutura em todo projeto.
 
 - `gerar_manual.py usuario|tecnico` (novo): junta o PBIP, um texto Markdown com seções fixas e as
   capturas, e grava o `.docx` só com a biblioteca padrão do Python.
-- Reprova seção vazia ou desconhecida e, no manual do usuário, página sem imagem e termo técnico.
+- Reprova seção vazia ou desconhecida e página sem imagem; no manual do usuário, também termo técnico.
+- O técnico traz a imagem de cada página e, por visual, posição, tamanho, campos, filtros, ordem e Dica.
 - `tmdl_parser.py` passa a guardar o código Power Query das partições e de `expressions.tmdl`.
 - Corrigido o exemplo do `capturar_relatorio.ps1`: com `powershell -File` as listas não eram separadas.
 - Não coberto: RLS no manual técnico, imagem da Dica sobre o visual e do menu do botão direito.
-- Executado no Atlas Sales: 24 páginas (usuário) e 41 (técnico), abertas no Word e vistas em PDF.
+- Executado no Atlas Sales: 24 páginas (usuário) e 56 (técnico), abertas no Word e vistas em PDF.
 
 ## 2.18.0 (09/12/2026)
 

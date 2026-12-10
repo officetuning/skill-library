@@ -56,22 +56,69 @@ def titulo_ou_campos(visual):
     return ", ".join(dict.fromkeys(campo for _, campo in refs))
 
 
+def literal(objetos, nome, prop):
+    try:
+        return objetos[nome][0]["properties"][prop]["expr"]["Literal"]["Value"].strip("'")
+    except (KeyError, IndexError):
+        return ""
+
+
+def campos(parte):
+    """'Tabela[Campo]' citados no trecho; nunca os valores filtrados."""
+    refs = []
+    field_refs(parte, refs)
+    return ", ".join(dict.fromkeys(f"{tabela}[{campo}]" for tabela, campo in refs))
+
+
+def elemento(dados, nomes):
+    """Propriedades de um visual para o manual técnico."""
+    visual, pos = dados["visual"], dados.get("position", {})
+    contem = visual.get("visualContainerObjects", {})
+    consulta = visual.get("query", {})
+    papeis = [f"{papel}: {campos(v)}" for papel, v in consulta.get("queryState", {}).items() if campos(v)]
+    if visual.get("visualType") == "image" and campos(visual.get("objects", {})):
+        papeis.append(f"Imagem: {campos(visual['objects'])}")
+    extras = [f"Filtro: {campos(f.get('field', {}))}" for f in dados.get("filterConfig", {}).get("filters", [])
+              if campos(f.get("field", {}))]
+    ordem = campos(consulta.get("sortDefinition", {}))
+    if ordem:
+        extras.append(f"Ordenado por {ordem}")
+    dica = literal(contem, "visualTooltip", "section")
+    if dica:
+        extras.append(f"Dica: {nomes.get(dica, dica)}")
+    if dados.get("isHidden"):
+        extras.append("oculto")
+    posicao = (f"x {pos.get('x', 0):.0f}, y {pos.get('y', 0):.0f}; "
+               f"{pos.get('width', 0):.0f} × {pos.get('height', 0):.0f}")
+    return {"tipo": visual.get("visualType") or "-", "titulo": literal(contem, "title", "text"),
+            "posicao": posicao, "campos": papeis, "extras": extras,
+            "ordem": (pos.get("y", 0), pos.get("x", 0))}
+
+
 def ler_paginas(relatorio):
     base = pathlib.Path(relatorio) / "definition/pages"
+    ordem = ler_json(base / "pages.json")["pageOrder"]
+    paginas = {ident: ler_json(base / ident / "page.json") for ident in ordem}
+    nomes = {i: p.get("displayName", i) for i, p in paginas.items()}
+    nomes.update({p["name"]: p.get("displayName", i) for i, p in paginas.items() if p.get("name")})
     saida = []
-    for ident in ler_json(base / "pages.json")["pageOrder"]:
-        pagina = ler_json(base / ident / "page.json")
+    for ident, pagina in paginas.items():
         tipo = ("dica" if pagina.get("type") == "Tooltip"
                 else "detalhe" if pagina.get("pageBinding", {}).get("type") == "Drillthrough" else "pagina")
-        filtros, quadros = [], []
+        filtros, quadros, elementos = [], [], []
         for arq in sorted((base / ident / "visuals").glob("*/visual.json")):
-            visual = ler_json(arq).get("visual", {})
+            dados = ler_json(arq)
+            visual = dados.get("visual", {})
+            if visual:
+                elementos.append(elemento(dados, nomes))
             if visual.get("visualType") in SEM_QUADRO:
                 continue
             nome = titulo_ou_campos(visual)
             if nome:
                 (filtros if "slicer" in visual["visualType"].lower() else quadros).append(nome)
-        saida.append({"nome": pagina.get("displayName", ident), "tipo": tipo, "filtros": filtros, "quadros": quadros})
+        saida.append({"nome": pagina.get("displayName", ident), "tipo": tipo, "filtros": filtros, "quadros": quadros,
+                      "elementos": sorted(elementos, key=lambda e: e["ordem"]), "oculta": pagina.get("visibility") == "HiddenInViewMode",
+                      "tamanho": f"{pagina.get('width', 1280):.0f} × {pagina.get('height', 720):.0f}"})
     return saida
 
 
@@ -148,7 +195,7 @@ def main():
         print(f"{len(problemas)} problema(s): nada foi gravado.")
         return 1
     usuario = a.tipo == "usuario"
-    if usuario:
+    if a.capturas:
         usadas = {captura_de(p["nome"], a.capturas) for p in paginas}
         for sobra in sorted(set(a.capturas.glob("*.png")) - usadas):
             print(f"aviso: imagem sem página no relatório, fora do manual: {sobra.name}")
@@ -158,7 +205,7 @@ def main():
     if usuario:
         montar_usuario(doc, texto, paginas, a.capturas)
     else:
-        montar_tecnico(doc, texto, modelo, paginas, blocos)
+        montar_tecnico(doc, texto, modelo, paginas, blocos, a.capturas)
     try:
         doc.salvar(a.saida)
     except OSError as erro:

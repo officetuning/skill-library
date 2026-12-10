@@ -119,12 +119,13 @@ proveniência das ferramentas: `references/qa-pipeline.md`.
 Gere a partir do repositório, a cada publicação. Nunca digite à mão.
 
 ```bash
-python scripts/gerar_manual.py tecnico "VendasAurora.pbip" --texto manual-tecnico.md --saida manual-tecnico.docx --esqueleto
+python scripts/gerar_manual.py tecnico "VendasAurora.pbip" --texto manual-tecnico.md --capturas <pasta> --saida manual-tecnico.docx --esqueleto
 # preencha as seções de manual-tecnico.md e rode de novo sem --esqueleto (--cor RRGGBB do tema)
 ```
 
 Do texto saem a visão geral, a explicação das fontes, a operação e as pendências; do projeto, a
-arquitetura, o código Power Query, o dicionário, as medidas por pasta e as páginas. O roteiro antigo
+arquitetura, o código Power Query, o dicionário, as medidas por pasta e as páginas, cada uma com a
+imagem (`scripts/capturar_relatorio.ps1`) e a tabela de visuais (posição, tamanho, campos). O roteiro antigo
 (`extrair_modelo.py` + `gerar_docx.js`, com Node) continua valendo para o inventário sem texto, que
 marca com ❗ medida sem formato ou sem `///`:
 `python scripts/extrair_modelo.py VendasAurora.SemanticModel/definition VendasAurora.Report/definition --saida modelo.json` e `node scripts/gerar_docx.js modelo.json documentacao-modelo.docx "Vendas Aurora" 2B579A`. Ele traz capa, sumário, tabelas (papel pelo grupo de consultas; em modelo antigo, pelo prefixo ou pelos
@@ -165,7 +166,7 @@ Para quem usa o relatório e não é de BI (fontes, filtros, páginas, Dica e De
 | `scripts/tmdl_parser.py` | Lê tabelas, colunas, medidas multilinha e relacionamentos do TMDL | Python 3.9+ |
 | `scripts/check_visual_bindings.py` | Camada 3; exit 1 se houver campo quebrado, 2 se o relatório não puder ser lido | Python 3.9+ |
 | `scripts/auditar_visuais.py` | Audita segmentações, tabelas, cartões, eixo de tempo, grade de 8 px, tema registrado e formatação com seletor órfão; exit 1 se houver pendência fixa, 2 se o relatório não puder ser lido | Python 3.9+ |
-| `scripts/gerar_manual.py` | Manual do usuário `.docx` a partir do PBIP, de um texto Markdown e das capturas; reprova seção vazia, página sem imagem e termo técnico | Python 3.9+ |
+| `scripts/gerar_manual.py` | Manual do usuário ou técnico `.docx` a partir do PBIP, de um texto Markdown e das capturas; reprova seção vazia, página sem imagem e, no do usuário, termo técnico | Python 3.9+ |
 | `scripts/extrair_modelo.py` | JSON intermediário para a documentação | Python 3.9+ |
 | `scripts/gerar_docx.js` | `.docx` a partir do JSON | Node + `npm install docx` |
 | `scripts/autoteste_qa.py` | Confere os scripts Python de leitura e de mudança do PBIP com projetos mínimos inventados | Python 3.9+, Power BI Desktop fechado |
