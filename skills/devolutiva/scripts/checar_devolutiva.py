@@ -58,7 +58,7 @@ def main():
         texto = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8-sig")
     except (OSError, UnicodeError) as erro:
         print(f"Não foi possível ler: {erro}", file=sys.stderr)
-        return 2
+        return 3
     lista = achados(texto)
     for numero, tipo, trecho in lista:
         print(f"linha {numero}: {tipo}: {trecho}")
