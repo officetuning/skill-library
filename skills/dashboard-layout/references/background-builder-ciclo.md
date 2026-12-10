@@ -1,8 +1,8 @@
 # Background Builder: ciclo de trabalho, menu e filtros
 
 Complementa `background-builder.md`. As posições em pixel abaixo foram medidas
-nos PNGs do Builder 1.031 (nov/2026); se o Builder mudar, vale o guia de
-montagem exportado do projeto. Estrutura e slots: `background-builder.md`.
+nos PNGs do Builder 1.031 (nov/2026). Em coleção com `layout.json`, leia as
+posições nele em vez de usar as tabelas ou medir. Estrutura e slots: `background-builder.md`.
 
 ## Ciclo de trabalho
 Mudou H1, H2, tagline, páginas de corpo, filtros ou fontes de dados?

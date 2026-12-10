@@ -52,8 +52,9 @@ Pergunte qual é o arquivo (`.xlsx`, `.xlsm` ou `.csv`) e o que a pessoa quer ve
 powershell -NoProfile -File "<pasta desta skill>\scripts\planilha.ps1" -Acao abas -Arquivo "<arquivo>"
 ```
 
-A resposta é um JSON. Código de saída: `0` ok, `1` algum total não bateu, `2` não deu para
-ler (mostre a frase do campo `erro`).
+A resposta é um JSON. Código de saída: `0` ok, `2` não deu para ler (mostre a frase do campo
+`erro`), `3` algum total não bateu. **Resposta sem JSON é script que não rodou**, qualquer que
+seja o código: não diga que um total não bateu.
 
 Arquivo grande demora: com mais de 5 MB, avise a pessoa que pode levar alguns minutos e
 rode o comando com tempo limite de 10 minutos.
@@ -138,8 +139,8 @@ Entregue o caminho de `conferencia.md` e de `registro.json`.
 ### 8. No mês seguinte
 
 Rode o exame com o arquivo novo e `-Registro "<registro.json>"`. As decisões são
-reaplicadas pelo tipo e pela coluna. Apresente só o que for novo, incluindo colunas que
-mudaram, e peça os totais do novo período.
+reaplicadas pelo tipo e pela coluna. Cada achado volta com o campo `decisao`: apresente só os
+que vierem sem decisão, incluindo colunas que mudaram, e peça os totais do novo período.
 
 ## Só conferir (para quem já é experiente)
 

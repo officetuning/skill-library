@@ -5,6 +5,7 @@ Import-Module (Join-Path $PSScriptRoot 'Motor.psm1')
 Add-Motor
 
 $script:Inv = [Globalization.CultureInfo]::InvariantCulture
+$script:RotuloTotal = '^\s*((sub[\s-]*)?(total|totais)|somas?)\b'
 $script:Escolhas = [ordered]@{
     'varias-abas'    = 'usar-esta', 'trocar'
     'varias-tabelas' = 'seguir-assim', 'trocar'
@@ -213,7 +214,7 @@ function Find-LinhasTotal($Tabela, $Perfil, $Vazias) {
         if ($Vazias.ContainsKey($linha.Numero)) { continue }
         $total = $false
         foreach ($c in $linha.Celulas) {
-            if ($c.Tipo -eq 'texto' -and $c.Valor -match '^\s*((sub[\s-]*)?(total|totais)|somas?)\b') { $total = $true; break }
+            if ($c.Tipo -eq 'texto' -and $c.Valor -match $script:RotuloTotal) { $total = $true; break }
         }
         $faltaTexto = $false
         if (-not $total) { foreach ($p in $textuais) { if ($linha.Celulas[$p.Indice].Tipo -eq 'vazio') { $faltaTexto = $true; break } } }
@@ -318,6 +319,8 @@ function Find-Achados {
             elseif ($c.Tipo -eq 'sem-valor') { $semValor.Add($linha.Numero) }
             elseif ($c.Tipo -eq 'hora') { $comHora.Add($linha.Numero) }
             if ($p.Tipo -ne 'numero') { continue }
+            # "Total" numa coluna de números é o rótulo da linha, já perguntado em linha-total
+            if ($ignorar.ContainsKey($linha.Numero) -and $c.Tipo -eq 'texto' -and $c.Valor -match $script:RotuloTotal) { continue }
             if ($c.Tipo -eq 'vazio') { if (-not $ignorar.ContainsKey($linha.Numero)) { $vazio.Add($linha.Numero) } }
             elseif ($c.Tipo -eq 'numero') { if ([math]::Abs($c.Valor) -ge [decimal]1000000000000000) { $longo.Add($linha.Numero) } }
             elseif ($c.Tipo -eq 'texto') {

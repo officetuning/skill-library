@@ -10,9 +10,9 @@ filtros, fontes de dados e equipe.
 **O fundo não é decoração.** Ele reserva, em pixel exato, onde cada segmentação,
 cartão e botão real deve ficar. O guia de montagem traz as coordenadas.
 
-Esta referência descreve a versão **1.031** do Builder (campo `_appVersion` da
-Ficha Técnica). Se a versão do projeto for outra, vale o guia de montagem
-exportado com ele.
+Esta referência foi conferida na coleção exportada pela versão **1.035** do
+Builder (campo `_appVersion` da Ficha Técnica). Se a versão do projeto for
+outra, valem o `layout.json` e o guia de montagem exportados com ele.
 
 A Ficha guarda a versão do app que a gerou (`_appVersion`). O Builder só avisa
 "alguns campos podem não ter sido recuperados" quando a Ficha é mais antiga que
@@ -30,8 +30,32 @@ contrato.
 | `<Projeto> - Tema.json` | Tema do relatório (paleta, sentimento, divergentes, fundo da página) |
 | `<Projeto> - Script.TMDL` | Tabelas de atualização e calendário e as medidas do cabeçalho (nomes: seção "Script TMDL") |
 | `<Projeto> - Background Builder.md` | Ficha Técnica com o JSON completo do projeto |
-| `Leiame.md` | Guia de montagem em 13 passos + aviso de direitos |
+| `<Projeto> - layout.json` | Posição de cada área reservada, página a página (seção "layout.json"). Não é importado no Power BI |
+| `Leiame.md` | Guia de montagem + aviso de direitos |
 | `Icones-Estatisticos/svg` e `/png` | Soma, Média, Mediana, Mínimo, Máximo, Desvio Padrão, Variância |
+
+## layout.json: posições sem medir o PNG
+
+Pixels a partir do canto superior esquerdo. No topo: `layoutVersion`,
+`appVersion`, `units`, `origin`, `hiddenFilters` e `pages`. Cada página tem
+`name`, `type` (`inicio`, `body`, `sobre`, `detalhe`, `dica`), `png`, `width`,
+`height` e `slots`; cada slot tem `kind`, `x`, `y`, `w`, `h`.
+
+| Página | `kind` dos slots |
+|---|---|
+| Início | `header`, `pageNavigator`, `lastRefreshIcon`, `lastRefreshCard`, `hero`, `pillars`, `cover` |
+| Corpo | cabeçalho acima, `filterPanel`, `slicer` (`filter`, `category`, `fit`), `filterButton`, `freeArea`, `suggested` (`role`: `kpi`, `main`, `ranking`, `support`) |
+| Sobre | cabeçalho, `aboutCard` (`role`: `avisoLegal`, `fontesEquipe`, `dicionario`, `versao`), `sourcesText`, `teamText`, `dictionaryTable`, `versionBox`, `dateBox` |
+| Detalhe | `header`, `selectionIcon`, `selectionCard`, `backButton`, `freeArea` |
+| Dica | `dicaArea` |
+
+- O `pageNavigator` traz `step`, `fontSize`, `activeIndex`, `labels` (nomes das
+  páginas) e `items` (o texto com as quebras de linha). **Case as páginas por
+  `labels`.**
+- `category` vem em português (`quando`, `onde`, `quem`, `oque`, `como`...); na
+  Ficha, `filterCategoryOverrides` usa `when`, `where`, `who`, `what`, `how`.
+- `suggested` é sugestão de arranjo dos visuais; os demais são reserva do PNG.
+- Coleção sem o arquivo é de versão antiga: aí valem o guia e a medição no PNG.
 
 ## Estrutura das páginas
 
@@ -59,7 +83,7 @@ contrato.
 |---|---|---|
 | Início | Hero (H2 manuscrito + tagline) + pilares + ilustração | Última atualização |
 | Corpo | Barra lateral de filtros + área livre + cantos de ilustração | Última atualização |
-| Sobre | 6 cartões: Aviso Legal, Nota, Fonte de Dados, Equipe Técnica, Dicionário de Dados, Versão (conteúdo abaixo) | Última atualização |
+| Sobre | 4 cartões: Aviso Legal; Fonte de Dados e Equipe Técnica; Dicionário de Dados; Versão (conteúdo abaixo) | Última atualização |
 | Detalhe (drill-through) | Área livre, sem barra lateral | Ícone de olho + card da seleção + "← Voltar" |
 | Dica de Ferramenta | 320×240, 400×304 ou 600×456, borda de 2 px na cor de acento rente às 4 bordas | — |
 
@@ -243,8 +267,9 @@ view ou na medida. A partir da 1.034 o script já sai com aspas.
 
 ### Builder 1.031 e anteriores: nomes antigos
 
-O script atual do Builder ainda gera o padrão anterior. Ao montar um projeto,
-renomeie (e confira os visuais com a checagem 16 da `bi-qa-documentacao`):
+O script da 1.035 já sai no padrão 2.0.0. Coleção ou relatório feito com
+versão antiga tem os nomes anteriores: renomeie (e confira os visuais com a
+checagem 16 da `bi-qa-documentacao`):
 
 | Gerado pelo Builder 1.031 | Padrão 2.0.0 |
 |---|---|

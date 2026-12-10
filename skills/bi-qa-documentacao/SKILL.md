@@ -120,7 +120,7 @@ Gere a partir do repositório, a cada publicação. Nunca digite à mão.
 
 ```bash
 python scripts/gerar_manual.py tecnico "VendasAurora.pbip" --texto manual-tecnico.md --capturas <pasta> --saida manual-tecnico.docx --esqueleto
-# preencha as seções de manual-tecnico.md e rode de novo sem --esqueleto (--cor RRGGBB do tema)
+# preencha as seções de manual-tecnico.md e rode de novo sem --esqueleto (--cor RRGGBB do tema; --codigo-svg inclui no apêndice o código das medidas que desenham)
 ```
 
 Do texto saem a visão geral, a explicação das fontes, a operação e as pendências; do projeto, a

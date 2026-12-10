@@ -81,7 +81,7 @@ def main():
         limpo.write_text("# Devolutiva\nSem lição nova.\n", encoding="utf-8")
         sujo.write_text("\ufeffcontato: fulano@exemplo.com\n", encoding="utf-8")
         for nome, arquivo, saida in (("limpo sai 0", limpo, 0), ("com achado sai 1", sujo, 1),
-                                     ("inexistente sai 2", pathlib.Path(pasta) / "nao.md", 2)):
+                                     ("inexistente sai 3, não o 2 do Python", pathlib.Path(pasta) / "nao.md", 3)):
             r = subprocess.run([sys.executable, str(AQUI / "checar_devolutiva.py"), str(arquivo)],
                                capture_output=True, text=True, encoding="utf-8", errors="replace")
             ok = r.returncode == saida
