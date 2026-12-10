@@ -353,6 +353,23 @@ def testar_codigo(T):
     junta = '"(" & vDDD & ") " & vInicio & "**-**" & vFim'
     igual("quebra no operador de menor precedência", f"if {condicao} then {junta} else null", "m", "\n" + "then " + junta + "\n")
 
+    igual("M comentário antes da vírgula", "let a = 1 // c\n, b = 2 in b", "m", "a = 1 // c\n    ,\n    b = 2")
+    igual("DAX RETURN seguido de VAR", "VAR a = 1 RETURN VAR b = 2 RETURN b", "dax",
+          "VAR a = 1\nRETURN\n    VAR b = 2\n    RETURN\n        b")
+    igual("DAX dois menos não viram comentário", "IF(a,-1,- -2)", "dax", "- -2\n)")
+    igual("DAX ponto e vírgula separa argumentos", "CALCULATE([V]; T[c] = 0,5)", "dax", "CALCULATE (\n    [V];\n    T[c] = 0,5\n)")
+    igual("DAX NOT com função dentro quebra", "NOT(ISBLANK([a]))", "dax", "NOT (\n    ISBLANK ( [a] )\n)")
+    passo = 'let #"Navegação 1" = Origem{[Item = "TabDimMotivoDesligamento", Kind = "Sheet"]}[Data], b = 1 in b'
+    r = mc.formatar(passo, "m")
+    conferir("código: o que vem depois do grupo conta na largura", max(map(len, r.split("\n"))) <= 90, repr(r))
+    r = mc.formatar("let " + "a" * 40 + " = Table.Buffer(" + "b" * 26 + "), c = 1 in c", "m")
+    conferir("código: a vírgula do passo conta na largura", max(map(len, r.split("\n"))) <= 90, repr(r))
+    cor = dict(mc.colorir('VAR Order = 1 RETURN AND(Order, TRUE())', "dax"))
+    conferir("código: AND( e TRUE( são funções", cor["AND"] == "funcao" and cor["TRUE"] == "funcao", str(cor))
+    conferir("código: variável com nome de palavra reservada sem cor", cor["Order"] is None, str(cor))
+    cor = dict(mc.colorir('#"minha fn"(1)', "m"))
+    conferir("código: função de nome citado ganha cor", cor['#"minha fn"'] == "funcao", str(cor))
+
     cores = mc.colorir('IF([a], "x", 1) // c', "dax")
     conferir("código: categorias de cor",
              {("IF", "funcao"), ('"x"', "texto"), ("1", "numero"), ("// c", "comentario")} <= set(cores)
