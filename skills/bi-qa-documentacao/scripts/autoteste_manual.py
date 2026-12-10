@@ -370,6 +370,12 @@ def testar_codigo(T):
     cor = dict(mc.colorir('#"minha fn"(1)', "m"))
     conferir("código: função de nome citado ganha cor", cor['#"minha fn"'] == "funcao", str(cor))
 
+    import time
+    inicio = time.time()
+    mc.formatar(" ".join(["f(a,b)"] * 3000), "dax")
+    gasto = time.time() - inicio
+    conferir("código: muitos grupos lado a lado não travam", gasto < 4, f"{gasto:.1f} s")
+
     cores = mc.colorir('IF([a], "x", 1) // c', "dax")
     conferir("código: categorias de cor",
              {("IF", "funcao"), ('"x"', "texto"), ("1", "numero"), ("// c", "comentario")} <= set(cores)
