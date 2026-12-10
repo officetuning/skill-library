@@ -2,6 +2,13 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.25.1 (10/12/2026)
+
+Num agente a captura de telas parou na política de execução do PowerShell, e ele só relatou a falha.
+
+- Ao bater no bloqueio, o agente explica o que libera, pede autorização e só então roda com
+  `-ExecutionPolicy Bypass`, valendo para aquela execução. Não contorna sozinho.
+
 ## 2.25.0 (10/12/2026)
 
 Um relatório gerado por outro agente passava com zero pendências e tinha tabelas sem colunas.

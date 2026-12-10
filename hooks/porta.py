@@ -169,7 +169,7 @@ def encerrar(dados):
                       "o que estiver, pergunte ao usuário.\n\n" + "\n".join(relatorios))
     if sem_tela:  # antes da lista de pendências (longa, pode ser cortada) e depois da estrutura
         partes.insert(1 if estrutura else 0, "Ninguém viu a tela de " + ", ".join(sem_tela) + ". Antes de dizer que está pronto, rode "
-                         "`bi-qa-documentacao/scripts/capturar_relatorio.ps1` (todas as páginas) e abra cada PNG. "
+                         "`bi-qa-documentacao/scripts/capturar_relatorio.ps1` (todas as páginas) e abra cada PNG. Se a política do PowerShell bloquear, explique e peça autorização para liberar só essa execução (não contorne sozinho). "
                          "Se não puder, diga ao usuário que o relatório não foi conferido na tela.")
     if not partes:
         return None
