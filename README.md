@@ -97,6 +97,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.24.1 (10/12/2026)
+
+Correções vindas de uma devolutiva: `Number.Min` não existe em M, e o backup fica fora da pasta do projeto.
+
 ### 2.24.0 (10/12/2026)
 
 Falta o Python, o DAX Studio ou outro programa? O Claude pergunta e instala, só de fonte oficial.
