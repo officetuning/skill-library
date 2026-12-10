@@ -88,6 +88,46 @@ def testar_conferir(T):
              mc.conferir_manual("tecnico", mt.ler(cheio("tecnico") + "DAX\n"), P, None, []) == [])
 
 
+def testar_docx(T):
+    import re
+    import xml.dom.minidom
+    import zipfile
+    import docx_simples as ds
+
+    png(T / "f.png")
+    d = ds.Documento("Relatório & <Teste>", "1FA8A0", "uso interno")
+    d.capa("Manual do usuário")
+    d.sumario()
+    d.titulo("Capítulo", 1)
+    d.paragrafo('a < b & "c" e **forte**\x0b')
+    d.lista(["um", "dois"])
+    d.tabela([["Pergunta", "Onde olhar"], ["x", "y"]])
+    d.figura(T / "f.png", 'Tela "inicial" <1>')
+    d.codigo("let\n  a = 1\nin a")
+    saida = T / "d.docx"
+    d.salvar(saida)
+    with zipfile.ZipFile(saida) as z:
+        partes = {n: z.read(n) for n in z.namelist()}
+    ruins = []
+    for nome, dado in partes.items():
+        if nome.endswith((".xml", ".rels")):
+            try:
+                xml.dom.minidom.parseString(dado)
+            except Exception as e:
+                ruins.append(f"{nome}: {e}")
+    conferir("docx: todo XML é válido", not ruins, str(ruins))
+    corpo = partes["word/document.xml"].decode("utf-8")
+    rels = partes["word/_rels/document.xml.rels"].decode("utf-8")
+    conferir("docx: texto escapado e negrito", "a &lt; b &amp; " in corpo and "<w:b/>" in corpo and "**" not in corpo)
+    conferir("docx: sumário até o nível 2", 'TOC \\o "1-2"' in corpo)
+    alvo = re.search(r'r:embed="(\w+)"', corpo)
+    conferir("docx: figura com descrição e relação", "descr=\"Tela &quot;inicial&quot; &lt;1&gt;\"" in corpo
+             and bool(alvo) and f'Id="{alvo[1]}"' in rels and any(n.startswith("word/media/") for n in partes))
+    conferir("docx: estilos de título nativos", b'w:styleId="Heading2"' in partes["word/styles.xml"]
+             and 'w:val="Heading1"' in corpo)
+    conferir("docx: rodapé", b"uso interno" in partes["word/footer1.xml"])
+
+
 def main():
     T = pathlib.Path(tempfile.mkdtemp(prefix="manual-"))
     try:
