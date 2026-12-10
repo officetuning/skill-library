@@ -30,7 +30,9 @@ def secoes(tipo, paginas):
     if tipo == "tecnico":
         lista = TECNICO
     else:
-        meio = [(f"Página: {p['nome']}", PAGINA[p.get("tipo", "pagina")]) for p in paginas]
+        meio = [(f"Página: {p['nome']}", PAGINA[p.get("tipo", "pagina")]
+                 + (f" Quadros: {'; '.join(p['quadros'])}." if p.get("quadros") else "")
+                 + (f" Filtros: {'; '.join(p['filtros'])}." if p.get("filtros") else "")) for p in paginas]
         lista = USUARIO_ANTES + meio + USUARIO_DEPOIS
     return [{"titulo": t, "instrucao": i, "obrigatoria": True} for t, i in lista]
 

@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Gera o manual do usuário ou o técnico (.docx) a partir do PBIP, do texto e das capturas.
+
+Uso:
+    python gerar_manual.py usuario "<Projeto>.pbip" --texto manual-usuario.md --capturas <pasta> --saida manual.docx
+    (acrescente --esqueleto para criar o arquivo de texto com as seções vazias)
+
+As capturas são as do capturar_relatorio.ps1. Sai com 1 se o conferidor reprovar (nada é gravado)
+e com 2 se não conseguir ler a entrada.
+"""
+import argparse
+import json
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import tmdl_parser as tp  # noqa: E402
+from check_visual_bindings import field_refs  # noqa: E402
+from docx_simples import Documento  # noqa: E402
+from manual_conferir import captura_de, conferir_manual  # noqa: E402
+from manual_texto import esqueleto, ler  # noqa: E402
+
+for _fluxo in (sys.stdout, sys.stderr):
+    try:
+        _fluxo.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+SEM_QUADRO = {"pageNavigator", "actionButton", "image", "textbox", "shape", "basicShape", None}
+
+
+def ler_json(caminho):
+    return json.loads(tp.caminho_longo(caminho).read_text(encoding="utf-8-sig"))
+
+
+def pastas(pbip):
+    """(relatório, definição do modelo) de um .pbip com modelo local."""
+    relatorio = pbip.parent / ler_json(pbip)["artifacts"][0]["report"]["path"]
+    ref = ler_json(relatorio / "definition.pbir")["datasetReference"]
+    if "byPath" not in ref:
+        raise ValueError("modelo publicado (byConnection): sem arquivos locais para documentar")
+    return relatorio, relatorio / ref["byPath"]["path"] / "definition"
+
+
+def titulo_ou_campos(visual):
+    """Título escrito no visual; sem ele, os nomes dos campos."""
+    try:
+        valor = visual["visualContainerObjects"]["title"][0]["properties"]["text"]["expr"]["Literal"]["Value"]
+        if valor.strip("'"):
+            return valor.strip("'")
+    except (KeyError, IndexError):
+        pass
+    refs = []
+    field_refs(visual, refs)
+    return ", ".join(dict.fromkeys(campo for _, campo in refs))
+
+
+def ler_paginas(relatorio):
+    base = pathlib.Path(relatorio) / "definition/pages"
+    saida = []
+    for ident in ler_json(base / "pages.json")["pageOrder"]:
+        pagina = ler_json(base / ident / "page.json")
+        tipo = ("dica" if pagina.get("type") == "Tooltip"
+                else "detalhe" if pagina.get("pageBinding", {}).get("type") == "Drillthrough" else "pagina")
+        filtros, quadros = [], []
+        for arq in sorted((base / ident / "visuals").glob("*/visual.json")):
+            visual = ler_json(arq).get("visual", {})
+            if visual.get("visualType") in SEM_QUADRO:
+                continue
+            nome = titulo_ou_campos(visual)
+            if nome:
+                (filtros if visual["visualType"] == "slicer" else quadros).append(nome)
+        saida.append({"nome": pagina.get("displayName", ident), "tipo": tipo, "filtros": filtros, "quadros": quadros})
+    return saida
+
+
+def blocos(doc, conteudo):
+    for tipo, valor in conteudo:
+        if tipo == "p":
+            doc.paragrafo(valor)
+        elif tipo == "lista":
+            doc.lista(valor)
+        elif tipo == "tabela":
+            doc.tabela(valor)
+        else:
+            doc.titulo(valor, 3)
+
+
+def filtros_por_pagina(paginas):
+    onde = {}
+    for p in paginas:
+        for f in p["filtros"]:
+            onde.setdefault(f, []).append(p["nome"])
+    return [["Filtro", "Páginas"]] + [[f, ", ".join(nomes)] for f, nomes in onde.items()]
+
+
+def montar_usuario(doc, texto, paginas, capturas):
+    def secao(titulo, nivel=1):
+        doc.titulo(titulo, nivel)
+        blocos(doc, texto[titulo])
+
+    for titulo in ("Para que serve", "Palavras e sinais do relatório", "De onde vêm os dados", "Navegar e filtrar"):
+        secao(titulo)
+    tabela = filtros_por_pagina(paginas)
+    if len(tabela) > 1:
+        doc.tabela(tabela, [1, 2])
+    for capitulo, tipos in (("Páginas", ("pagina",)), ("Dica e Detalhe", ("dica", "detalhe"))):
+        grupo = [p for p in paginas if p["tipo"] in tipos]
+        if grupo:
+            doc.titulo(capitulo, 1)
+        for p in grupo:
+            doc.titulo(p["nome"], 2)
+            doc.figura(captura_de(p["nome"], capturas), f"Tela da página {p['nome']}")
+            blocos(doc, texto[f"Página: {p['nome']}"])
+    for titulo in ("Cuidados na leitura", "Perguntas frequentes", "Glossário", "Ficha"):
+        secao(titulo)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("tipo", choices=["usuario"])
+    ap.add_argument("projeto", type=pathlib.Path)
+    ap.add_argument("--texto", type=pathlib.Path, required=True)
+    ap.add_argument("--capturas", type=pathlib.Path)
+    ap.add_argument("--saida", type=pathlib.Path, required=True)
+    ap.add_argument("--esqueleto", action="store_true")
+    ap.add_argument("--cor", default="1F4E79")
+    a = ap.parse_args()
+    try:
+        relatorio, modelo = pastas(a.projeto)
+        paginas = ler_paginas(relatorio)
+        tabelas = [t["nome"] for t in tp.parse_model(modelo)["tabelas"]]
+        if a.esqueleto:
+            if a.texto.exists():
+                raise ValueError(f"{a.texto} já existe: não sobrescrevo o texto")
+            a.texto.write_text(esqueleto(a.tipo, paginas), encoding="utf-8")
+            print(f"Preencha {a.texto} e gere sem --esqueleto.")
+            return 0
+        texto = ler(a.texto.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError, KeyError, SystemExit) as erro:
+        print(f"Não foi possível ler: {erro}", file=sys.stderr)
+        return 2
+    problemas = conferir_manual(a.tipo, texto, paginas, a.capturas, tabelas)
+    if problemas:
+        print("\n".join(problemas))
+        print(f"{len(problemas)} problema(s): nada foi gravado.")
+        return 1
+    usadas = {captura_de(p["nome"], a.capturas) for p in paginas}
+    for sobra in sorted(set(a.capturas.glob("*.png")) - usadas):
+        print(f"aviso: imagem sem página no relatório, fora do manual: {sobra.name}")
+    doc = Documento(a.projeto.stem, a.cor, "uso interno")
+    doc.capa("Manual do usuário")
+    doc.sumario()
+    montar_usuario(doc, texto, paginas, a.capturas)
+    doc.salvar(a.saida)
+    print(f"Gravado: {a.saida}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

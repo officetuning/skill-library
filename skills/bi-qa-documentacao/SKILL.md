@@ -137,8 +137,10 @@ explicação de DAX complexo) e checklist: `references/documentacao.md`.
 Desktop na máquina:
 
 ```
-powershell -File scripts/capturar_relatorio.ps1 -Projeto "<Projeto>.pbip" -Saida <pasta> [-Paginas 'A','B'] [-Filtro 'Página::Tabela::Coluna::Valor']
+& .\scripts\capturar_relatorio.ps1 -Projeto "<Projeto>.pbip" -Saida <pasta> [-Paginas 'A','B'] [-Filtro 'Página::Tabela::Coluna::Valor']
 ```
+
+Rode pelo PowerShell, como acima: com `powershell -File`, listas em `-Paginas` e `-Filtro` chegam como um texto só.
 
 Abre uma **cópia** (o original não é tocado), percorre as páginas sem mouse nem teclado, salva um PNG
 da área do relatório por página (Dica e Detalhe inclusive) e encerra só o Desktop que abriu. **Abra
@@ -159,9 +161,11 @@ Para quem usa o relatório e não é de BI (fontes, filtros, páginas, Dica e De
 | `scripts/tmdl_parser.py` | Lê tabelas, colunas, medidas multilinha e relacionamentos do TMDL | Python 3.9+ |
 | `scripts/check_visual_bindings.py` | Camada 3; exit 1 se houver campo quebrado, 2 se o relatório não puder ser lido | Python 3.9+ |
 | `scripts/auditar_visuais.py` | Audita segmentações, tabelas, cartões, eixo de tempo, grade de 8 px, tema registrado e formatação com seletor órfão; exit 1 se houver pendência fixa, 2 se o relatório não puder ser lido | Python 3.9+ |
+| `scripts/gerar_manual.py` | Manual do usuário `.docx` a partir do PBIP, de um texto Markdown e das capturas; reprova seção vazia, página sem imagem e termo técnico | Python 3.9+ |
 | `scripts/extrair_modelo.py` | JSON intermediário para a documentação | Python 3.9+ |
 | `scripts/gerar_docx.js` | `.docx` a partir do JSON | Node + `npm install docx` |
 | `scripts/autoteste_qa.py` | Confere os scripts Python de leitura e de mudança do PBIP com projetos mínimos inventados | Python 3.9+, Power BI Desktop fechado |
+| `scripts/autoteste_manual.py` | Confere o gerador de manuais com um projeto mínimo inventado | Python 3.9+ |
 | `scripts/testar_medidas.ps1` | Compara cada consulta DAX, via XMLA, com o valor esperado (casos em JSON) | PowerShell + módulo `SqlServer` |
 | `scripts/testar_medidas.autoteste.ps1` | Confere o script acima com `Invoke-ASCmd` simulado, sem servidor | PowerShell |
 | `scripts/consulta_motor.ps1` | Abre um `.pbip` local, atualiza e roda consultas `EVALUATE` no motor, para ler o valor real (veja `references/ler-resultado-no-motor.md`) | PowerShell + módulo `SqlServer`, Desktop fechado |
