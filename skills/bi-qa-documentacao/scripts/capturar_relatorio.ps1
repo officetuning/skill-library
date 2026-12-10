@@ -52,9 +52,7 @@ $nomeModelo = Split-Path $modelo -Leaf
 Copy-Item -LiteralPath $Projeto -Destination $copia
 Copy-Item -LiteralPath (Join-Path $origem $relatorio) -Destination $copia -Recurse
 Copy-Item -LiteralPath (Join-Path $origem "$relatorio\$modelo") -Destination (Join-Path $copia $nomeModelo) -Recurse
-if (-not (Test-Path -LiteralPath (Join-Path $copia "$nomeModelo\.pbi\cache.abf"))) {
-    Write-Warning 'Sem .pbi\cache.abf: os visuais podem sair vazios até uma atualização de dados.'
-}
+$semDados = -not (Test-Path -LiteralPath (Join-Path $copia "$nomeModelo\.pbi\cache.abf"))
 
 # 2. páginas e filtros
 $def = Join-Path $copia "$relatorio\definition"
@@ -108,6 +106,25 @@ try {
     $janela = (Get-Process -Id $meu).MainWindowHandle
     [Janela]::ShowWindow($janela, 3) | Out-Null
 
+    # projeto sem cache abre com as tabelas vazias: atualiza o modelo da cópia antes de capturar
+    $atualizado = $true
+    if ($semDados) {
+        try {
+            Import-Module SqlServer
+            $ms = Get-CimInstance Win32_Process -Filter "Name='msmdsrv.exe'" | Where-Object { $_.ParentProcessId -eq $meu } | Select-Object -First 1
+            $porta = (Get-NetTCPConnection -OwningProcess $ms.ProcessId -State Listen | Select-Object -First 1).LocalPort
+            $cat = [regex]::Match((Invoke-ASCmd -Server "localhost:$porta" -Query 'SELECT [CATALOG_NAME] FROM $SYSTEM.DBSCHEMA_CATALOGS'), '<CATALOG_NAME>(.*?)</CATALOG_NAME>').Groups[1].Value
+            $resposta = Invoke-ASCmd -Server "localhost:$porta" -Database $cat -Query ('{"refresh":{"type":"full","objects":[{"database":"' + $cat + '"}]}}')
+            if ($resposta -match '<(\w+:)?(Error|Exception)\b') { throw 'o motor recusou a atualização (fonte indisponível?)' }
+            Start-Sleep 15
+        }
+        catch {
+            $atualizado = $false
+            Write-Warning "Dados não atualizados, os visuais podem sair vazios: $($_.Exception.Message) (precisa do módulo SqlServer)"
+        }
+    }
+    $capturadas = 0
+
     function Get-Imagem {
         $area = (Find-Classe '^visualContainerHost') | Select-Object -First 1
         if (-not $area) { return $null }
@@ -157,7 +174,14 @@ try {
         if (-not $estavel) { Write-Warning "A tela ainda mudava ao capturar: $($pg.Nome)" }
         $destino = Join-Path $Saida ('{0:d2}-{1}.png' -f $n, ($pg.Nome -replace '[\\/:*?"<>|]', '_'))
         [IO.File]::WriteAllBytes($destino, $png)
+        $capturadas++
         $destino
+    }
+    # marca lida pelo auditar_visuais.py: só quando todas as páginas saíram com dados
+    if ($atualizado -and $capturadas -eq $lista.Count) {
+        $pbi = Join-Path $origem "$relatorio\.pbi"
+        New-Item -ItemType Directory -Force -Path $pbi | Out-Null
+        Set-Content -LiteralPath (Join-Path $pbi 'telas-conferidas.json') -Value ('{"quando":"' + (Get-Date -Format s) + '","paginas":' + $capturadas + '}') -Encoding UTF8
     }
 }
 finally {
