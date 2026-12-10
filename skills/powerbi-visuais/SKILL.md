@@ -97,8 +97,7 @@ Sem o passo 4, relate "aplicado, ainda não visto".
 
 **Modelos prontos** (`references/modelos/`): `tabela.json`, `segmentacao-suspensa.json` e
 `cartao-atualizacao.json`. Copie, troque `NOME_UNICO` (igual ao nome da pasta), `TABELA`, `CAMPO`,
-`MEDIDA`, os textos e a posição, e acrescente o texto alternativo. A segmentação vem como o Desktop a
-gravou: aplique o que `references/segmentacoes-padrao.md` pede. Coluna de texto longo (URL, sinopse,
+`MEDIDA`, os textos e a posição, e acrescente o texto alternativo. A segmentação traz Pesquisar ligado e sem barra de destaque (`references/segmentacoes-padrao.md`). Coluna de texto longo (URL, sinopse,
 descrição, título extenso) pede largura em `columnWidth` com `autoSizeColumnWidth false`; aí defina
 **todas** as colunas, somando a largura do visual, como no dicionário.
 
