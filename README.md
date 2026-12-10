@@ -96,6 +96,12 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.17.0 (09/12/2026)
+
+Lições de um projeto de aluno: tema base Fluent 2 aplicado por script, moeda sem aspas reprovada,
+avisos de Detalhe salvo com item e de objetos a mais em Início e Sobre. Detalhe no
+[CHANGELOG](CHANGELOG.md).
+
 ### 2.16.6 (08/12/2026)
 
 Medida de texto leva `formatString: @`, com checagem no modelo, e a auditoria de visuais passa a

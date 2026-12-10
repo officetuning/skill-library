@@ -62,7 +62,8 @@ JSON preparado pelo agente, **Exportar coleção**, salvar o ZIP. O script
      `Data da Última Atualização` sai sem aspas e dá erro: corrigir antes de
      aplicar (ver `dashboard-layout`, `references/background-builder.md`).
 6. **Aplicar no relatório.** Substituir os fundos, reposicionar navegador e
-   segmentações, aplicar o `Tema.json` e, na primeira vez, o `Script.TMDL`.
+   segmentações, aplicar o tema base Fluent 2 com o `Tema.json` por cima
+   (`aplicar_tema_base.py`, em `bi-qa-documentacao/scripts`) e, na primeira vez, o `Script.TMDL`.
    Passo a passo e coordenadas em `dashboard-layout`
    (`references/background-builder-ciclo.md` e `background-builder-regeneracao.md`).
 

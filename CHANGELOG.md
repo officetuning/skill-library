@@ -2,6 +2,23 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.17.0 (09/12/2026)
+
+Retorno de uso de um projeto de aluno, mais o tema base que ficava pendente de aplicação.
+
+- `aplicar_tema_base.py` (novo): põe o relatório no Fluent 2 do Desktop instalado e grava o
+  `Tema.json` por cima. Conferido no Desktop de
+  SU08 para SU11 e da base clássica com `--tema`. Vindo da clássica, zera as margens do navegador
+  de página, que cortavam o texto.
+- `auditar_visuais.py`: reprova tema base fora do Fluent 2 e, com `--tema`, relatório sem o tema
+  registrado ou com fontes diferentes; [decidir] para Fluent 2 antigo, Detalhe salvo com item e
+  objeto além do padrão em Início/Sobre. Projetos antigos passam a acusar esses itens.
+- `checar_medidas.py`: reprova letra fora de aspas em formato numérico (`US$`). Nenhum falso
+  positivo em 14 modelos do portfólio; só o caso `US$` foi visto quebrado na tela.
+- Orientações: larguras do dicionário, rótulos em 12 meses na Dica, captura de tela e leitor leigo
+  no manual.
+- Executado: `autoteste_qa.py` com o Desktop fechado, 88 de 88.
+
 ## 2.16.6 (08/12/2026)
 
 Aprendizados da auditoria do Atlas Sales com o Best Practice Analyzer.
