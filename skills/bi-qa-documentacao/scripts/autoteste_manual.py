@@ -36,6 +36,58 @@ def testar_texto(T):
              lido == {"A": [("p", "linha um linha dois"), ("h3", "Sub"), ("tabela", [["a", "b"], ["1", "2"]])]}, str(lido))
 
 
+def png(caminho, largura=40, altura=20):
+    """PNG cinza mínimo e válido."""
+    import struct
+    import zlib
+
+    def bloco(tipo, dado):
+        return struct.pack(">I", len(dado)) + tipo + dado + struct.pack(">I", zlib.crc32(tipo + dado))
+
+    linhas = b"".join(b"\x00" + b"\x88" * largura for _ in range(altura))
+    pathlib.Path(caminho).parent.mkdir(parents=True, exist_ok=True)
+    pathlib.Path(caminho).write_bytes(b"\x89PNG\r\n\x1a\n" + bloco(b"IHDR", struct.pack(">IIBBBBB", largura, altura, 8, 0, 0, 0, 0))
+                                      + bloco(b"IDAT", zlib.compress(linhas)) + bloco(b"IEND", b""))
+
+
+def cheio(tipo="usuario", paginas=P):
+    """Texto com todas as seções preenchidas."""
+    import manual_texto as mt
+    return "".join(f"## {s['titulo']}\nTexto do cliente.\n\n" for s in mt.secoes(tipo, paginas))
+
+
+def testar_conferir(T):
+    import manual_conferir as mc
+    import manual_texto as mt
+
+    telas = T / "telas"
+    png(telas / "01-Visão Geral.png")
+    png(telas / "02-Detalhe.png")
+
+    def problemas(texto, pasta=telas, paginas=P):
+        return mc.conferir_manual("usuario", mt.ler(texto), paginas, pasta, ["Vendas", "Cliente"])
+
+    conferir("conferir: completo passa", problemas(cheio()) == [], str(problemas(cheio())))
+    for nome, texto, trecho in (
+        ("seção vazia reprova", cheio().replace("## Glossário\nTexto do cliente.", "## Glossário"), "Glossário"),
+        ("página sem texto reprova", cheio().replace("## Página: Detalhe\nTexto do cliente.", ""), "Página: Detalhe"),
+        ("seção desconhecida reprova", cheio() + "## Inventada\nx\n", "Inventada"),
+        ("DAX no manual do usuário reprova", cheio() + "A fórmula DAX soma.\n", "DAX"),
+        ("tabela do modelo entre aspas reprova", cheio() + "Ver 'Vendas'[Valor].\n", "Vendas"),
+    ):
+        r = problemas(texto)
+        conferir("conferir: " + nome, any(trecho in m for m in r), str(r))
+    r = problemas(cheio() + "O cliente compra; a medida de segurança também.\n")
+    conferir("conferir: nome de tabela como palavra comum passa", not any("Cliente" in m for m in r), str(r))
+    r = problemas(cheio(), T / "vazia")
+    conferir("conferir: página sem imagem reprova", any("sem imagem" in m for m in r), str(r))
+    png(T / "especial" / "03-Vendas_ Real_Meta_.png")
+    conferir("conferir: nome com : / ? acha a imagem",
+             mc.captura_de("Vendas: Real/Meta?", T / "especial") is not None)
+    conferir("conferir: técnico não cobra imagem nem termo",
+             mc.conferir_manual("tecnico", mt.ler(cheio("tecnico") + "DAX\n"), P, None, []) == [])
+
+
 def main():
     T = pathlib.Path(tempfile.mkdtemp(prefix="manual-"))
     try:
