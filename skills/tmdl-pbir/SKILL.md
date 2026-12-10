@@ -186,7 +186,7 @@ diff no fim. Ver skill `powerbi-mcp`. Pipeline (BPA, binding, CI/CD): skill
 
 Ciclo seguro para alterar `visual.json`, `page.json` ou TMDL fora do Desktop:
 
-1. Backup das pastas `*.Report` e `*.SemanticModel` (ou commit limpo).
+1. Backup das pastas `*.Report` e `*.SemanticModel` fora da pasta do projeto (ou commit limpo).
 2. Script **idempotente**: lê o JSON, altera e grava; rodar duas vezes dá o
    mesmo resultado.
 3. Validar bindings (todo campo existe no TMDL) e schema do `visual.json`.
