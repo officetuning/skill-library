@@ -102,6 +102,10 @@ Dica com rodapé são os pontos que mais cortam.
 - **320×240 não comporta 12 meses** com eixo de valores: o gráfico rola de lado. Cartão +
   gráfico mensal ficou legível em 600×456 (cartão 584×128 em y8; gráfico 584×304 em y144,
   sem rodapé quando não há Detalhe irmão).
+- **12 meses com unidade Nenhum: desligue os rótulos de dados e mostre o eixo de valores.** Mesmo em
+  600×456, os valores por extenso se sobrepõem e alguns somem.
+- **O Desktop salva o item escolhido no Detalhe.** Depois de testar o drillthrough, limpe o filtro
+  antes de salvar; a auditoria de visuais avisa.
 - Fundo do Builder em outro tamanho: troque `dicaSizes` na Ficha, exporte e atualize
   largura e altura da página.
 - Botão **Voltar** com fundo e borda desligados (`show false`): o desenho está no PNG.

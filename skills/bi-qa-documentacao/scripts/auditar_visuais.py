@@ -28,6 +28,8 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   [decidir] · visual R/Python · tema registrado ≠ tema da Ficha (com --tema) ·
   formatação com seletor órfão (`selector.metadata` que não é nenhum campo do visual) ·
   tabela/matriz sem título e/ou subtítulo [decidir], com sugestão de subtítulo ·
+  tema base fora do Fluent 2 · Fluent 2 mais antigo que o do Desktop [decidir] · filtro de
+  Detalhe salvo com item escolhido [decidir] · objeto além do padrão em Início/Sobre [decidir] ·
   gráfico com título ou subtítulo próprio [decidir] (exceto título por medida em Dica) ·
   segmentação ou cartão largo sem campo · cartão largo com subtítulo escrito ·
   dicionário da página Sobre fora do nicho (x 656, largura 608, base em y 968, topo até
@@ -48,6 +50,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from tmdl_parser import caminho_longo, visuais_ilegiveis  # noqa: E402
+from aplicar_tema_base import edicao, fluent_mais_novo  # noqa: E402
 
 
 # Saída em UTF-8 mesmo em console cp1252 (Windows) ou com `python -I`.
@@ -363,16 +366,47 @@ def main():
             if len(cartoes) > 1:
                 achados["Dica com mais de um cartão"].append(f"{pn} ({len(cartoes)})")
 
+    # filtro de Detalhe salvo com um item escolhido, e objetos a mais em Início e Sobre
+    permitidos = {"Início": {"pageNavigator": 1, "cardVisual": 1},
+                  "Sobre": {"pageNavigator": 1, "cardVisual": 1, "tableEx": 1, "textbox": 3}}
+    for arq in sorted(R.glob("pages/*/page.json")):
+        pagina = ler_json(arq)
+        nome_pagina = pagina.get("displayName", arq.parent.name)
+        for f in pagina.get("filterConfig", {}).get("filters", []):
+            if f.get("howCreated") == "Drillthrough" and f.get("filter", {}).get("Where"):
+                decidir["[decidir] filtro de Detalhe salvo com um item escolhido (limpe antes de publicar)"].append(nome_pagina)
+        if nome_pagina in permitidos:
+            tipos = collections.Counter(ler_json(v).get("visual", {}).get("visualType")
+                                        for v in arq.parent.glob("visuals/*/visual.json"))
+            tipos.pop(None, None)  # grupos
+            sobra = tipos - collections.Counter(permitidos[nome_pagina])
+            if sobra:
+                decidir["[decidir] objeto além do padrão em Início ou Sobre"].append(
+                    f"{nome_pagina}: " + ", ".join(f"{n} {t}" for t, n in sorted(sobra.items())))
+
     # tema
+    arq_report = R / "report.json"
+    colecao = ler_json(arq_report).get("themeCollection", {}) if arq_report.is_file() else {}
+    base = colecao.get("baseTheme", {}).get("name")
+    if base and not edicao(base):
+        achados["tema base não é o Fluent 2 (rode aplicar_tema_base.py)"].append(base)
+    elif base:
+        novo = fluent_mais_novo()
+        if novo and edicao(novo.stem) > edicao(base):
+            decidir["[decidir] há Fluent 2 mais novo no Desktop (aplicar_tema_base.py atualiza)"].append(f"{base} < {novo.stem}")
     if a.tema:
-        rep = ler_json(R / "report.json")
-        nome = rep.get("themeCollection", {}).get("customTheme", {}).get("name")
+        nome = colecao.get("customTheme", {}).get("name")
         reg = R.parent / "StaticResources/RegisteredResources" / (nome or "-")
-        if reg.is_file():
+        if not reg.is_file():
+            achados["relatório sem o Tema.json da Ficha registrado"].append(nome or "sem tema personalizado")
+        else:
             tr = ler_json(reg)
             tf = ler_json(caminho_longo(a.tema))
+            fontes = lambda t: {k: v.get("fontSize") for k, v in t.get("textClasses", {}).items()}
             if tr.get("dataColors", [])[:8] != tf.get("dataColors", [])[:8]:
                 achados["tema registrado no relatório ≠ Tema.json da Ficha"].append(f"{nome}: {tr.get('dataColors', [])[:3]} × {tf.get('dataColors', [])[:3]}")
+            elif fontes(tr) != fontes(tf) or tr.get("visualStyles") != tf.get("visualStyles"):
+                achados["tema registrado no relatório ≠ Tema.json da Ficha"].append(f"{nome}: tamanhos de fonte ou estilos de visual")
 
     print(f"{len(paginas)} páginas auditadas\n")
     fixos = 0

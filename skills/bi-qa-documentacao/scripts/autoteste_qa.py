@@ -58,8 +58,8 @@ def conferir(nome, condicao, detalhe=""):
             print("       " + detalhe.strip().replace("\n", "\n       ")[-600:])
 
 
-def caso(nome, script, args, saida, tem=(), nao_tem=()):
-    codigo, texto = rodar(script, *args)
+def caso(nome, script, args, saida, tem=(), nao_tem=(), env=ENV):
+    codigo, texto = rodar(script, *args, env=env)
     ok = (codigo == saida and "Traceback" not in texto and all(t in texto for t in tem)
           and not any(t in texto for t in nao_tem))
     conferir(nome, ok, f"saída {codigo}, esperada {saida}\n{texto}")
@@ -403,6 +403,58 @@ def testar_padrao_visual(T):
     auditar("campos de dica de ferramenta contam", dois_papeis, tem=[msg, "7 campos"], saida=0)
 
 
+def testar_uso_real(T):
+    """Tema base, moeda sem aspas, filtro de Detalhe salvo e objetos a mais em Início e Sobre."""
+    for nome, formato, saida, tem in (("US$ sem aspas reprova", "US$ #,0", 1, ["1 formato(s) com letra solta"]),
+                                      ("US$ entre aspas passa", '"US$" #,0', 0, ["0 formato(s) com letra solta"]),
+                                      ("data passa", "dd/MM/yyyy", 0, ["0 formato(s) com letra solta"]),
+                                      ("notação científica passa", "0.00E+00", 0, ["0 formato(s) com letra solta"])):
+        texto = f"table Vendas\n\n\tcolumn Data\n\t\tsourceColumn: Data\n\n\tmeasure M = 1\n\t\tformatString: {formato}\n"
+        caso(f"moeda: {nome}", "checar_medidas.py", [modelo(T / f"moeda {nome}", {"Vendas": texto})], saida, tem)
+
+    msg = "filtro de Detalhe salvo"
+    for nome, extra, tem, nao in (("com item avisa", {"filter": {"Where": [1]}}, [msg], []),
+                                  ("sem condição passa", {}, [], [msg])):
+        pagina = {"displayName": "Detalhe", "filterConfig": {"filters": [{"howCreated": "Drillthrough", **extra}]}}
+        caso(f"detalhe: {nome}", "auditar_visuais.py", [relatorio(T / f"det {nome}", [visual()], pagina_json=pagina)],
+             0, tem, nao)
+    msg = "objeto além do padrão"
+    for nome, vs, tem, nao in (("cartão extra avisa", [visual("cardVisual"), visual("cardVisual")], [msg], []),
+                               ("navegador e atualização passam", [visual("pageNavigator"), visual("cardVisual")], [], [msg])):
+        caso(f"início: {nome}", "auditar_visuais.py",
+             [relatorio(T / f"ini {nome}", vs, pagina_json={"displayName": "Início"})], 0, tem, nao)
+
+    fluent = T / "temas/Fluent2-CY26SU11.json"
+    escrever(fluent, '{"name": "Fluent2-CY26SU11"}')
+    meu = T / "temas/Tema.json"
+    escrever(meu, '{"dataColors": ["#000000"], "textClasses": {"title": {"fontSize": 20}}}')
+    env = dict(ENV, PBI_BASE_THEMES=str(fluent.parent))
+    definicao = relatorio(T / "tema", [visual()])
+    escrever(definicao / "report.json", json.dumps({"themeCollection": {"baseTheme": {"name": "CY24SU06"}}}))
+    navegador = definicao / "pages" / ("p" * 20) / "visuals" / ("n" * 20) / "visual.json"
+    escrever(navegador, json.dumps(dict(visual("pageNavigator"), name="n" * 20)))
+    caso("tema: base clássica reprova", "auditar_visuais.py", [definicao], 1, ["não é o Fluent 2"], env=env)
+    caso("tema: sem tema personalizado reprova", "auditar_visuais.py", [definicao, "--tema", meu], 1,
+         ["sem o Tema.json da Ficha"], env=env)
+    antes = foto(T / "tema")
+    codigo, texto = rodar("aplicar_tema_base.py", definicao.parent, "--tema", meu, env=env)
+    conferir("tema: ensaio não grava", codigo == 0 and foto(T / "tema") == antes, texto)
+    codigo, texto = rodar("aplicar_tema_base.py", definicao.parent, "--tema", meu, "--aplicar", env=env)
+    conferir("tema: aplica Fluent 2 e o Tema.json (feche o Desktop)", codigo == 0, texto)
+    caso("tema: aplicado passa", "auditar_visuais.py", [definicao, "--tema", meu], 0, ["0 pendência"],
+         ["Fluent 2", "Tema.json"], env=env)
+    estados = json.loads(ler(navegador))["visual"]["objects"].get("text", [])
+    conferir("tema: navegador da base clássica sem margem em cima e embaixo, nos 4 estados",
+             len(estados) == 4 and all(e["properties"].get("topMargin") == lit("0L")
+                                       and e["properties"].get("bottomMargin") == lit("0L") for e in estados),
+             str(estados))
+    gravado = json.loads(ler(definicao / "report.json"))["themeCollection"]["baseTheme"]["reportVersionAtImport"]
+    conferir("tema: versões casam com a edição", gravado == {"visual": "2.15.0", "report": "3.4.0", "page": "2.3.1"},
+             str(gravado))
+    escrever(meu, '{"dataColors": ["#000000"], "textClasses": {"title": {"fontSize": 12}}}')
+    caso("tema: fonte diferente da Ficha reprova", "auditar_visuais.py", [definicao, "--tema", meu], 1, ["tamanhos de fonte"], env=env)
+
+
 def testar_cabecalhos(T):
     """Cabeçalho inválido faz o Claude Code carregar a skill sem nome nem descrição."""
     repositorio = SCRIPTS.parents[2]
@@ -425,6 +477,7 @@ def main():
     try:
         testar(T)
         testar_padrao_visual(T)
+        testar_uso_real(T)
         testar_cabecalhos(T)
     finally:
         shutil.rmtree(real(T), ignore_errors=True)

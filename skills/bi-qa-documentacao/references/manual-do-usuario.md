@@ -24,8 +24,17 @@ Leia o projeto, não escreva de memória: passos do Power Query, medidas,
 `page.json › visualInteractions` (o que ignora filtro), `visualTooltip` (onde há Dica),
 `pageBinding` (por onde se abre o Detalhe).
 
+Para o leitor leigo: uma tela com **pontos numerados** e a tabela explicando cada um; em cada
+página, um quadro **"que decisão isso apoia"**; e um aviso quando dois percentuais parecidos têm
+**bases diferentes** (margem sobre o faturado bruto × sobre o líquido).
+
 ## Imagens
-Peça ao autor o **PDF exportado** do relatório e converta com
+Com o Desktop Bridge disponível, `powerbi-desktop screenshot-all` (`tmdl-pbir`) gera um PNG por
+página. Dica e Detalhe dependem de passar o mouse ou usar o botão direito; se o script for seu:
+capture só a janela do processo que ele abriu, nunca a tela inteira; antes de clicar, confirme que
+o ponto é dessa janela; confira o cursor antes de capturar a Dica; devolva a janela ao normal; e
+recorte a barra de título, que mostra o nome da conta.
+Sem o Bridge, peça ao autor o **PDF exportado** do relatório e converta com
 `scripts/renderizar_pdf.ps1`; recorte os destaques (cabeçalho, filtros, cartão,
 infográfico), que na página inteira ficam pequenos. **Detalhe e Dica não saem no
 PDF** (páginas ocultas): peça capturas ou diga que ficaram só em texto.

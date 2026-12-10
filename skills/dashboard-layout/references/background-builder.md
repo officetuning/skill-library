@@ -191,8 +191,9 @@ Campos do JSON que ajudam a diagnosticar um projeto:
 ## Guia de montagem (13 passos)
 
 1. Descompactar a coleção.
-2. Importar o tema: **Design → Importar tema** (antes de set/2026:
-   Exibir → Temas → Procurar temas).
+2. Tema base Fluent 2 e, sobre ele, o `Tema.json`: `aplicar_tema_base.py`
+   (`background-builder-regeneracao.md`). À mão: aplique a atualização para o Fluent 2 e
+   depois **Design → Importar tema** (antes de set/2026: Exibir → Temas → Procurar temas).
 3. Criar as páginas na ordem do menu (Início, corpo, Sobre, Detalhe), 1920×1080,
    PNG como tela de fundo, **Ajuste = Alongar**, **Transparência = 0%**.
 4. Usar as cores de sentimento e a escala divergente na formatação condicional.

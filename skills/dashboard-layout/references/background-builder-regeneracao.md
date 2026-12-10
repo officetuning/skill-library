@@ -47,6 +47,27 @@ Confira: compare `dataColors` do tema registrado em `RegisteredResources` com o
 do tema registrado (mantendo o nome do recurso, para não mexer em `report.json`)
 ou use Design › Importar tema.
 
+## Tema base: Fluent 2 antes do Tema.json
+O `Tema.json` é uma camada sobre o **tema base**. O Fluent 2 fixa em `visualStyles` título 15,
+subtítulo 12 e eixos 10,5; o base clássico (`CY..SU..`) não fixa, e valem os `textClasses`.
+Por isso os tamanhos mudam entre a base clássica e o Fluent 2. Com atualização de tema base
+pendente, o Desktop mostra a bolinha em **Personalizar tema**. Entre as edições SU08 e SU11 do
+Fluent 2 não há diferença de fonte. **Em todo relatório**, com o Desktop fechado:
+
+```
+python <bi-qa-documentacao>/scripts/aplicar_tema_base.py "<Projeto>.Report" --tema "<Builder>/<H1> - Tema.json"
+```
+
+Saindo da base clássica, o script zera as margens de cima e de baixo do navegador de página (o
+Fluent 2 põe 6 e 8 px e corta o texto). A cor do texto também pode mudar: revise os botões com
+fundo escuro.
+
+Confira o ensaio e repita com `--aplicar`. O Fluent 2 vem do Desktop instalado, sempre a
+edição mais nova. Depois abra no Desktop: **a bolinha não pode aparecer**. Conferido no Desktop
+(SU08 → SU11, mantendo o tema personalizado): abriu sem bolinha, título em 15 px e, depois de
+salvar, `report.json` igual ao gravado pelo script. Também conferido da base clássica
+(`CY24SU02`) com `--tema`.
+
 ## Como alinhar o menu (procedimento)
 1. Abra um PNG de corpo e anote o centro de cada rótulo do menu.
 2. **Passo** = distância entre centros (deve ser múltiplo de 8, entre 80 e 200).
