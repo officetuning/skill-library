@@ -29,6 +29,9 @@ jobs:
       - name: Conferir o cabeçalho de cada SKILL.md
         run: python3 .github/scripts/checar_cabecalhos.py .
 
+      - name: Autoteste dos hooks
+        run: python3 hooks/autoteste_porta.py
+
   guiado:
     runs-on: windows-latest
     steps:
