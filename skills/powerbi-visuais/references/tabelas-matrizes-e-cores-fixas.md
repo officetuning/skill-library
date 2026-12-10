@@ -30,7 +30,8 @@ escrever em lote; não deduza o nome nem o valor.
   marcadas. **[verificado]**
 - **Coluna de texto longo** (URL, sinopse, descrição, título extenso): largura própria em
   `columnWidth` com `autoSizeColumnWidth false`. Só `growToFit` joga as outras para a rolagem
-  horizontal. **[verificado]**
+  horizontal (problema **[verificado]**). Ao fixar larguras, defina todas as colunas, somando a
+  largura do visual.
 - **Imagens:** `grid.imageHeight`/`imageWidth` (40 px cabem 6 linhas em 464 px).
 
 ## Gráficos por Sexo (cor fixa por valor)

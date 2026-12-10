@@ -54,6 +54,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from tmdl_parser import caminho_longo, visuais_ilegiveis  # noqa: E402
 from aplicar_tema_base import edicao, fluent_mais_novo  # noqa: E402
+from marca_telas import conferidas  # noqa: E402
 
 
 # Saída em UTF-8 mesmo em console cp1252 (Windows) ou com `python -I`.
@@ -169,10 +170,8 @@ DICIONARIO_X, DICIONARIO_LARGURA, DICIONARIO_BASE, DICIONARIO_TOPO = 656, 608, 9
 
 
 def situacao_das_telas(definicao):
-    """capturar_relatorio.ps1 deixa a marca; ela vale até a próxima gravação em `pages`."""
-    marca = definicao.parent / ".pbi/telas-conferidas.json"
-    if marca.is_file() and marca.stat().st_mtime >= max(
-            (f.stat().st_mtime for f in (definicao / "pages").rglob("*.json")), default=0):
+    """Compara o conteúdo atual de `pages` com o da última captura completa (marca_telas.py)."""
+    if conferidas(definicao):
         return "Telas capturadas depois da última mudança (abra cada PNG antes de dizer que está pronto)."
     return ("Telas NÃO conferidas: esta auditoria lê arquivos, não vê a página. Rode capturar_relatorio.ps1; "
             "sem captura, diga ao usuário que o relatório não foi visto.")
@@ -467,7 +466,7 @@ def main():
         for x in v[:12]:
             print("   ", x)
     print(f"\n{fixos} pendência(s) fixa(s); itens [decidir] são perguntas ao autor.")
-    print(situacao_das_telas(R))
+    print(situacao_das_telas(a.definicao))
     sys.exit(1 if fixos else 0)
 
 

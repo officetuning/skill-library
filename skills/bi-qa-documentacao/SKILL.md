@@ -139,8 +139,9 @@ explicação de DAX complexo) e checklist: `references/documentacao.md`.
 
 ## Ver a tela você mesmo
 A auditoria lê arquivos e termina dizendo se as telas foram capturadas. "Zero pendências" com
-**"Telas NÃO conferidas"** não é pronto. A captura de todas as páginas grava
-`<Projeto>.Report/.pbi/telas-conferidas.json`, válido até a próxima mudança em `pages`; sem cache de
+**"Telas NÃO conferidas"** não é pronto. A captura de todas as páginas anota, fora do projeto
+(`%LOCALAPPDATA%\data-analyst-advisor\telas`), um resumo do conteúdo de `pages`; qualquer mudança nele
+invalida a marca. Precisa de `python` no caminho. Sem cache de
 dados ela atualiza o modelo da cópia (módulo `SqlServer`). A marca prova a captura, não a leitura:
 abra cada PNG.
 

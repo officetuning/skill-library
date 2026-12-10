@@ -436,13 +436,19 @@ def testar_telas_e_modelos(T):
     caso("tela: com Dica não pergunta", "auditar_visuais.py", [r], 1, ["Dica sem cartão"], [detalhe])
 
     r = relatorio(T / "foto", [visual()])
-    caso("tela: sem captura avisa", "auditar_visuais.py", [r], 0, ["Telas NÃO conferidas"])
-    marca = r.parent / ".pbi/telas-conferidas.json"
-    escrever(marca, "{}")
-    caso("tela: com captura nova não avisa", "auditar_visuais.py", [r], 0, ["Telas capturadas"], ["NÃO conferidas"])
-    antiga = os.path.getmtime(real(marca)) - 60
-    os.utime(real(marca), (antiga, antiga))
-    caso("tela: captura anterior à mudança não vale", "auditar_visuais.py", [r], 0, ["Telas NÃO conferidas"])
+    env = dict(ENV, DAA_TELAS=str(T / "marcas"))
+
+    def telas(nome, tem, nao_tem=()):
+        caso(f"tela: {nome}", "auditar_visuais.py", [r], 0, tem, nao_tem, env=env)
+
+    telas("sem captura avisa", ["Telas NÃO conferidas"])
+    rodar("marca_telas.py", r, "--gravar", rodar("marca_telas.py", r, env=env)[1].strip(), env=env)
+    telas("com captura não avisa", ["Telas capturadas"], ["NÃO conferidas"])
+    os.utime(real(next((r / "pages").rglob("visual.json"))))
+    telas("só a data do arquivo mudar não derruba a marca", ["Telas capturadas"])
+    escrever(r / "pages" / ("p" * 20) / "page.json", json.dumps({"displayName": "Outra"}))
+    telas("página mudada depois da captura avisa", ["Telas NÃO conferidas"])
+    conferir("tela: a marca fica fora do projeto", not (r.parent / ".pbi").exists())
 
 
 def testar_uso_real(T):

@@ -216,7 +216,10 @@ def testar_tela(T, E):
             '"visual": {"visualType": "textbox"}}')
     r = chamar("encerrar", {"session_id": "t1", "cwd": str(projeto), "stop_hook_active": False}, E)[1]
     conferir("tela: sem captura o encerramento cobra", bool(r) and "Ninguém viu a tela" in r["reason"], str(r))
-    arquivo(definicao.parent / ".pbi/telas-conferidas.json", "{}")
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "skills/bi-qa-documentacao/scripts"))
+    import marca_telas
+    os.environ["DAA_TELAS"] = E["DAA_TELAS"] = str(T / "marcas")
+    marca_telas.gravar(definicao, marca_telas.resumo(definicao))
     r = chamar("encerrar", {"session_id": "t2", "cwd": str(projeto), "stop_hook_active": False}, E)[1]
     conferir("tela: com captura o encerramento não cobra", not r or "Ninguém viu a tela" not in r["reason"], str(r))
 
