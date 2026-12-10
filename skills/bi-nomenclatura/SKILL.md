@@ -185,6 +185,10 @@ permite. Renomeie **só no visual** ("Renomear para este visual"; no PBIR,
 lado de `Cidade da Loja`) ou quando o nome curto colide com outro campo
 (`Código do Cliente` ao lado de `Cliente`).
 
+**Código interno não aparece no nome exibido.** Se dois itens têm o mesmo nome (duas edições do
+mesmo livro, duas lojas homônimas), desempate com um atributo que o leitor reconhece (editora, cidade,
+ano), nunca com número de chave entre colchetes (`Verity [420]`). A chave fica em coluna oculta.
+
 ## 7. Aspas por linguagem
 
 | Linguagem | Quando | Exemplo |
