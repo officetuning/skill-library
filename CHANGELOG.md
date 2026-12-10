@@ -2,6 +2,14 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.26.0 (10/12/2026)
+
+Um relatório de teste passou com zero pendências e tinha segmentações sem caixa de escolha na tela.
+
+- `auditar_visuais.py` reprova segmentação suspensa com título ou cabeçalho e menos de 88 de altura,
+  menu de páginas com fundo ou borda e caixa de texto menor que o texto (fora da Dica).
+- Nome exibido não leva código interno (`bi-nomenclatura`).
+
 ## 2.25.1 (10/12/2026)
 
 Num agente a captura de telas parou na política de execução do PowerShell, e ele só relatou a falha.

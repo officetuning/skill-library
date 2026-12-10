@@ -29,7 +29,8 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   `active:true` em só parte das colunas de uma tabela · coluna de texto longo sem
   largura [decidir] · cartão de última atualização com rótulo ou preenchimento ·
   relatório sem Detalhe nem Dica [decidir] · telas capturadas ou não · Versão e Data da
-  Sobre sem recuo de 8 no topo · `report.json` sem `settings` ·
+  Sobre sem recuo de 8 no topo · `report.json` sem `settings` · segmentação suspensa esmagada por
+  título ou cabeçalho · menu com fundo ou borda · caixa de texto menor que o texto ·
   formatação com seletor órfão (`selector.metadata` que não é nenhum campo do visual) ·
   tabela/matriz sem título e/ou subtítulo [decidir], com sugestão de subtítulo ·
   tema base fora do Fluent 2 · Fluent 2 mais antigo que o do Desktop [decidir] · filtro de
@@ -84,6 +85,27 @@ GRAFICOS = {
     "lineClusteredColumnComboChart", "lineStackedColumnComboChart", "ribbonChart", "waterfallChart", "funnel",
     "scatterChart", "donutChart", "pieChart", "treemap", "map", "filledMap", "azureMap", "shapeMap",
 }
+
+
+def altura_texto(visual):
+    """Linhas e altura estimadas da caixa de texto (dashboard-layout, altura-de-texto-e-rolagem)."""
+    paragrafos = obj(visual.get("objects", {}), "general").get("paragraphs", [])
+    margens = obj(visual.get("visualContainerObjects", {}), "padding")
+    recuo = {k: float((L(margens.get(k, {})) or "8D").rstrip("DL")) for k in ("top", "bottom")}
+
+    def medir(largura):
+        linhas, total = 0, 0.0
+        for p in paragrafos:
+            trechos = p.get("textRuns", [])
+            texto = "".join(r["value"] for r in trechos if isinstance(r.get("value"), str))
+            tamanhos = [float(str(r.get("textStyle", {}).get("fontSize", "10pt")).rstrip("pt")) for r in trechos]
+            px = max(tamanhos or [10.0]) * 4 / 3
+            n = max(1, -(-int(len(texto) * px * 0.55) // max(1, int(largura - 24))))
+            linhas += n
+            total += n * px * 1.35
+        return linhas, total + recuo["top"] + recuo["bottom"]
+
+    return medir
 
 
 def ler_json(caminho):
@@ -353,6 +375,20 @@ def main():
                 if (not sem_rotulo or any(L(margens.get(k, {})) != "0D" for k in ("top", "left", "right"))
                         or L(margens.get("bottom", {})) not in ("0D", "4D")):
                     achados["cartão de atualização fora do modelo (rótulo desligado e preenchimento 0)"].append(tag)
+            # segmentação suspensa com título ou cabeçalho precisa de altura para a caixa de escolha
+            if (t == "slicer" and L(obj(o, "data").get("mode", {})) == "'Dropdown'" and pos["height"] < 88
+                    and (L(obj(c, "title").get("show", {})) == "true" or L(obj(o, "header").get("show", {})) == "true")):
+                achados["segmentação baixa demais: título ou cabeçalho esmaga a caixa de escolha (desligue-os ou use 88 de altura)"].append(
+                    f"{tag} altura {int(pos['height'])}")
+            # o tema liga fundo e borda em tudo: no menu eles cobrem o cabeçalho desenhado
+            if t == "pageNavigator" and any(L(obj(c, k).get("show", {})) != "false" for k in ("background", "border")):
+                achados["menu de páginas com fundo ou borda (desligue os dois)"].append(tag)
+            # caixa menor que o texto ganha barra de rolagem; 12% de folga, e a Dica fica de fora (a estimativa acusa o rodapé padrão, que cabe)
+            if t == "textbox" and not dica:
+                linhas, altura = altura_texto(vv)(pos["width"])
+                if linhas > 1 and altura > pos["height"] * 1.12:
+                    achados["caixa de texto menor que o texto (ganha barra de rolagem)"].append(
+                        f"{tag} altura {int(pos['height'])}, texto pede cerca de {int(altura)}")
             # Versão e Data da Sobre: a caixa de texto não centraliza na altura; o recuo de 8 no topo faz isso
             if t == "textbox" and pn == "Sobre" and (round(pos["width"]), round(pos["height"])) == (200, 40):
                 if L(obj(c, "padding").get("top", {})) != "8D":
