@@ -84,8 +84,9 @@ def testar_conferir(T):
     png(T / "especial" / "03-Vendas_ Real_Meta_.png")
     conferir("conferir: nome com : / ? acha a imagem",
              mc.captura_de("Vendas: Real/Meta?", T / "especial") is not None)
-    conferir("conferir: técnico não cobra imagem nem termo",
-             mc.conferir_manual("tecnico", mt.ler(cheio("tecnico") + "DAX\n"), P, None, []) == [])
+    r = mc.conferir_manual("tecnico", mt.ler(cheio("tecnico") + "DAX\n"), P, None, [])
+    conferir("conferir: técnico cobra imagem, não cobra termo",
+             len(r) == 2 and all("sem imagem" in m for m in r), str(r))
 
 
 def testar_docx(T):
@@ -230,12 +231,24 @@ def testar_tecnico(T):
     for nome, tipo in (("n", "pageNavigator"), ("k", "actionButton"), ("l", "listSlicer")):
         escrever(pages / f"a/visuals/{nome}/visual.json", json.dumps({"visual": {"visualType": tipo, "visualContainerObjects": {
             "title": [{"properties": {"text": {"expr": {"Literal": {"Value": f"'NaoListar {tipo}'"}}}}}]}}}))
-    texto, saida = T / "manual-tecnico.md", T / "tecnico.docx"
-    args = ["tecnico", pbip, "--texto", texto, "--saida", saida]
+    grafico = pages / "a/visuals/g/visual.json"
+    v = json.loads(grafico.read_text(encoding="utf-8"))
+    v["position"] = {"x": 40.0, "y": 80.5, "width": 600, "height": 320}
+    v["filterConfig"] = {"filters": [{"field": {"Column": {"Expression": {"SourceRef": {"Entity": "Vendas"}}, "Property": "Ano"}},
+                                      "filter": {"Values": ["SEGREDO_VISUAL"]}}]}
+    v["visual"]["visualContainerObjects"]["visualTooltip"] = [{"properties": {"section": {"expr": {"Literal": {"Value": "'b'"}}}}}]
+    escrever(grafico, json.dumps(v))
+    escrever(pages / "a/visuals/i/visual.json", json.dumps({"visual": {"visualType": "image", "objects": {"general": [{"properties": {
+        "imageUrl": {"expr": {"Measure": {"Expression": {"SourceRef": {"Entity": "Medidas"}}, "Property": "Anel"}}}}}]}}}))
+    texto, saida, telas = T / "manual-tecnico.md", T / "tecnico.docx", T / "telas-t"
+    png(telas / "01-Visão Geral.png")
+    png(telas / "02-Detalhe.png")
+    args = ["tecnico", pbip, "--texto", texto, "--saida", saida, "--capturas", telas]
     caso("técnico: esqueleto", "gerar_manual.py", args + ["--esqueleto"], 0)
     caso("técnico: seção vazia reprova", "gerar_manual.py", args, 1, ["Visão geral"])
     escrever(texto, cheio("tecnico"))
-    caso("técnico: completo, sem capturas", "gerar_manual.py", args, 0)
+    caso("técnico: sem capturas reprova", "gerar_manual.py", args[:-2], 1, ["sem imagem"])
+    caso("técnico: completo", "gerar_manual.py", args, 0)
     with zipfile.ZipFile(saida) as z:
         corpo = z.read("word/document.xml").decode("utf-8")
     titulos = [(int(n), t) for n, t in re.findall(
@@ -247,7 +260,16 @@ def testar_tecnico(T):
     conferir("técnico: formato e tabela da medida", "Tabela: Medidas" in corpo and "Formato: #,0.00" in corpo)
     conferir("técnico: cardinalidade e tabela oculta", "muitos para um" in corpo and "Oculta" in corpo)
     conferir("técnico: visual pelo título", "Faturado por mês" in corpo)
-    conferir("técnico: navegador, botão e segmentação fora", "NaoListar" not in corpo)
+    with zipfile.ZipFile(saida) as z:
+        figuras = [n for n in z.namelist() if n.startswith("word/media/")]
+    conferir("técnico: uma imagem por página", len(figuras) == 2, str(figuras))
+    conferir("técnico: posição e tamanho", "x 40, y 80" in corpo and "600 × 320" in corpo)
+    conferir("técnico: medida que desenha a imagem", "Imagem: Medidas[Anel]" in corpo)
+    conferir("técnico: campo por papel", "Values: Vendas[Valor]" in corpo)
+    conferir("técnico: filtro do visual só pelo campo e Dica pelo nome",
+             "Filtro: Vendas[Ano]" in corpo and "Dica: Detalhe" in corpo)
+    conferir("técnico: segmentação, botão e navegador também listados",
+             all(f"NaoListar {t}" in corpo for t in ("pageNavigator", "actionButton", "listSlicer")))
     conferir("técnico: RLS e filtro salvo não entram", "SEGREDO" not in corpo)
 
 

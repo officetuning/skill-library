@@ -43,7 +43,8 @@ Marca "uso interno" no rodapé.
 ## Manual técnico (depois)
 Visão geral (texto); arquitetura e relacionamentos; fontes e Power Query (do projeto + texto);
 dicionário; medidas agrupadas por pasta, com índice e sem listar cada uma no sumário; páginas com
-visuais **pelo título** (sem navegadores, botões e segmentações); operação e atualização (texto);
+imagem de cada página e **todos os visuais com propriedades** (título, posição, tamanho, campos,
+filtros, ordem e Dica), pedido do autor em 10/12 que substitui a lista só de títulos; operação e atualização (texto);
 pendências e histórico (texto). Medida que só desenha SVG sai com a descrição e o código no apêndice.
 
 ## Privacidade

@@ -37,8 +37,6 @@ def conferir_manual(tipo, texto_lido, paginas, pasta_capturas, tabelas):
             problemas.append(f"seção vazia: {s['titulo']}")
     conhecidas = {s["titulo"] for s in lista}
     problemas += [f"seção desconhecida no arquivo de texto: {t}" for t in texto_lido if t not in conhecidas]
-    if tipo != "usuario":
-        return problemas
     problemas += [f"página sem imagem: {p['nome']}" for p in paginas
                   if not (pasta_capturas and captura_de(p["nome"], pasta_capturas))]
     for p in paginas:
@@ -46,6 +44,8 @@ def conferir_manual(tipo, texto_lido, paginas, pasta_capturas, tabelas):
         if len(repetidas) > 1:
             problemas.append(f"mais de uma captura de '{p['nome']}', apague a antiga: "
                              + ", ".join(a.name for a in repetidas))
+    if tipo != "usuario":
+        return problemas
     for titulo, blocos in texto_lido.items():
         texto = " ".join(_textos(blocos))
         for termo in TERMOS:

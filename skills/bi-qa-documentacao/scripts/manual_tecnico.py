@@ -1,5 +1,6 @@
 """Corpo do manual técnico: o que é fato sai do modelo e do relatório, o resto vem do texto."""
 import tmdl_parser as tp
+from manual_conferir import captura_de
 
 SVG = "data:image/svg+xml"
 APENDICE = "Apêndice: medidas que desenham"
@@ -12,7 +13,7 @@ def _coluna_de(ref):
     return f"{tabela}[{coluna}]"
 
 
-def montar_tecnico(doc, texto, modelo, paginas, blocos):
+def montar_tecnico(doc, texto, modelo, paginas, blocos, capturas):
     tabelas = modelo["tabelas"]
 
     def secao(titulo):
@@ -97,10 +98,13 @@ def montar_tecnico(doc, texto, modelo, paginas, blocos):
     doc.titulo("Páginas", 1)
     for p in paginas:
         doc.titulo(p["nome"], 2)
-        if p["tipo"] != "pagina":
-            doc.paragrafo("Página de Dica." if p["tipo"] == "dica" else "Página de Detalhe.")
-        if p["quadros"]:
-            doc.lista(p["quadros"])
+        doc.figura(captura_de(p["nome"], capturas), f"Tela da página {p['nome']}")
+        rotulo = {"dica": "Dica", "detalhe": "Detalhe"}.get(p["tipo"], "Página comum")
+        doc.paragrafo(f"{rotulo} · {p['tamanho']}" + (" · oculta" if p["oculta"] else ""))
+        if p["elementos"]:
+            doc.tabela([["Visual", "Posição e tamanho", "Campos", "Outras propriedades"]] + [
+                [e["tipo"] + (f": {e['titulo']}" if e["titulo"] else ""), e["posicao"],
+                 "; ".join(e["campos"]), "; ".join(e["extras"])] for e in p["elementos"]], [3, 2, 4, 3])
 
     secao("Operação e atualização")
     secao("Pendências e histórico")
