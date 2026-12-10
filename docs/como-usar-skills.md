@@ -42,7 +42,7 @@ O formato é um **padrão aberto** ([Agent Skills](https://agentskills.io)). A
 mesma pasta funciona no Claude, no ChatGPT, no Gemini e no GitHub Copilot, sem
 conversão.
 
-## As 16 skills
+## As 17 skills
 
 | Skill | Dispara quando você pergunta sobre |
 |---|---|
@@ -56,6 +56,7 @@ conversão.
 | `dashboard-layout` | Wireframe, grid 8 px, Background Builder |
 | `tmdl-pbir` | Script TMDL, `.pbip`, `visual.json`, Git, TMDL view |
 | `bi-qa-documentacao` | Descrição com `///`, BPA por linha de comando, documentação `.docx` |
+| `devolutiva` | Arquivo com o que o plugin pode aprender com o seu projeto, para enviar ao autor |
 | `dax-udf` | Criar, documentar e testar UDF DAX; formato dinâmico com UDF |
 | `powerbi-mcp` | Alterar o modelo via Power BI Authoring MCP com segurança |
 | `dashboard-html-ia` | Dashboard em HTML com IA a partir de CSV, Excel no OneDrive ou Google Sheets; qual IA usar |
@@ -303,7 +304,7 @@ O Copilot também lê `.claude/skills/` no projeto.
 |---|---|---|
 | Upload recusado: nome não confere | Pasta renomeada | O nome da pasta deve ser igual ao `name` do `SKILL.md` |
 | Upload recusado: falta `SKILL.md` | O `.zip` foi feito com os arquivos soltos ou com pasta a mais | Compacte a pasta da skill (Claude) ou deixe o `SKILL.md` na raiz (Gemini) |
-| A skill nunca é usada | Skill desligada ou pergunta vaga | Confira a chave; use termos da tabela "As 16 skills" |
+| A skill nunca é usada | Skill desligada ou pergunta vaga | Confira a chave; use termos da tabela "As 17 skills" |
 | Menu Skills não aparece | Plano sem o recurso ou recurso desligado pelo admin | Veja o plano de cada IA acima |
 | Resposta diferente do padrão OfficeTuning | Skill antiga | Baixe a versão mais recente do repositório e reenvie |
 
