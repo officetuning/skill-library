@@ -171,7 +171,70 @@ def encerrar(dados):
     return {"decision": "block", "reason": "\n\n".join(partes)[:6000]}
 
 
-EVENTOS = {"inicio": inicio, "leitura": leitura, "gravar": gravar, "encerrar": encerrar}
+# Programas que o plugin usa e a única fonte aceita para cada um (repetido em regras.md).
+WINGET = {  # nome no comando -> identificador exato
+    r"dax[ ._-]?studio": "DaxStudio.DaxStudio",
+    r"tabular[ ._-]?editor": "TabularEditor.TabularEditor.2",
+    r"power[ ._-]?bi": "Microsoft.PowerBI",
+    r"\bpython": "Python.Python.3.13",
+    r"\bnode(js)?\b": "OpenJS.NodeJS.LTS",
+    r"\bgit\b": "Git.Git",
+}
+OUTRAS_OFICIAIS = {"Python.Python.3.13": r"python\.python\.3\.\d+", "OpenJS.NodeJS.LTS": r"openjs\.nodejs(\.lts)?"}
+PACOTES = {  # gerenciador -> (verbo, pacotes, opções que trocam a fonte, comando certo)
+    "pip": (r"\bpip3?(\.exe)?\s+install\b", ("playwright",), r"\s(--index-url|--extra-index-url|--find-links|-i|-f)\b",
+            "python -m pip install playwright"),
+    "npm": (r"\bnpm(\.cmd)?\s+(install|i|add|update)\b", ("docx", "playwright"), r"\s--registry\b",
+            "npm install docx"),
+    "módulo": (r"\b(install|update)-(module|psresource|package)\b", ("sqlserver",),
+               r"\s-repository\s+(?!['\"]?psgallery)", "Install-Module -Name SqlServer -Scope CurrentUser"),
+}
+
+
+def fonte(trecho):
+    """(é oficial, comando oficial) se o trecho instala um programa do plugin; senão None."""
+    baixo = trecho.lower()
+    m = re.search(r"\b(winget(\.exe)?|choco|scoop)\s+(install|upgrade|update|add)\b(.*)", baixo)
+    if m:
+        for nome, identificador in WINGET.items():
+            if re.search(nome, m[4]):
+                padrao = OUTRAS_OFICIAIS.get(identificador, re.escape(identificador.lower()))
+                exato = re.search(rf"(?<![\w.]){padrao}(?![\w.])", m[4])
+                outra = re.search(r"\s(--manifest|-m)\b|(\s--source|\s-s)[ =](?!winget\b)", m[4])
+                return (m[1].startswith("winget") and bool(exato) and not outra,
+                        f"winget install -e --id {identificador} --source winget")
+        return None
+    for verbo, pacotes, troca_fonte, certo in PACOTES.values():
+        m = re.search(verbo + r"(.*)", baixo)
+        if m:
+            resto = m[m.lastindex]
+            for pacote in pacotes:
+                nome = rf"(?<![\w.-]){pacote}(?![\w.-])"
+                if re.search(nome, resto):
+                    pela_url = re.search(rf"(git\+|https?:)\S*{pacote}", resto)
+                    return not (pela_url or re.search(troca_fonte, resto)), certo
+            return None
+    if re.search(r"\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod|start-bitstransfer)\b", baixo):
+        for nome, identificador in WINGET.items():
+            if re.search(rf"https?://\S*({nome})\S*\.(exe|msi|zip)\b", baixo):
+                return False, f"winget install -e --id {identificador} --source winget"
+    return None
+
+
+def instalar(dados):
+    comando = dados.get("tool_input", {}).get("command", "")
+    achados = [f for f in (fonte(t) for t in re.split(r"[;\n]|&&|\|\|?", comando)) if f]
+    if not achados:
+        return None
+    erradas = [certo for oficial, certo in achados if not oficial]
+    decisao = "deny" if erradas else "ask"
+    motivo = ("Fonte não aceita pelo plugin. Instale só pela fonte oficial: " + "; ".join(erradas) if erradas
+              else "Instalação ou atualização de programa pela fonte oficial. Confirme para continuar.")
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": decisao,
+                                   "permissionDecisionReason": motivo}}
+
+
+EVENTOS = {"instalar": instalar, "inicio": inicio, "leitura": leitura, "gravar": gravar, "encerrar": encerrar}
 
 
 def main():
