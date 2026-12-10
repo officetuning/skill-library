@@ -28,15 +28,18 @@ def montar_tecnico(doc, texto, modelo, paginas, blocos):
     secao("Visão geral")
 
     doc.titulo("Arquitetura", 1)
-    doc.tabela([["Tabela", "Papel", "Armazenamento", "Colunas", "Medidas"]] + [
-        [t["nome"], t["papel"], t["modo"] or "-", str(len(t["colunas"])), str(len(t["medidas"]))] for t in tabelas],
-        [4, 2, 2, 1, 1])
+    doc.tabela([["Tabela", "Papel", "Armazenamento", "Colunas", "Medidas", "Oculta"]] + [
+        [t["nome"], t["papel"], t["modo"] or "-", str(len(t["colunas"])), str(len(t["medidas"])),
+         "sim" if t["oculta"] else "não"] for t in tabelas],
+        [4, 2, 3, 2, 2, 1])
     if modelo["relacionamentos"]:
         doc.titulo("Relacionamentos", 2)
-        doc.tabela([["De (muitos)", "Para (um)", "Filtro", "Ativo"]] + [
+        doc.tabela([["De", "Para", "Cardinalidade", "Filtro", "Ativo"]] + [
             [_coluna_de(r.get("fromColumn", "")), _coluna_de(r.get("toColumn", "")),
+             " para ".join("muitos" if r.get(lado + "Cardinality", padrao) == "many" else "um"
+                           for lado, padrao in (("from", "many"), ("to", "one"))),
              "nos dois sentidos" if r["crossFilteringBehavior"] == "bothDirections" else "um sentido",
-             "não" if r["isActive"] == "false" else "sim"] for r in modelo["relacionamentos"]], [4, 4, 2, 1])
+             "não" if r["isActive"] == "false" else "sim"] for r in modelo["relacionamentos"]], [4, 4, 3, 2, 1])
 
     secao("Fontes e Power Query")
     if modelo["expressoes"]:
@@ -71,8 +74,12 @@ def montar_tecnico(doc, texto, modelo, paginas, blocos):
             else:
                 pastas.setdefault(m["props"].get("displayFolder") or "Sem pasta", []).append(m)
 
+    dona = {m["nome"]: t["nome"] for t in tabelas for m in t["medidas"]}
+
     def medida(m, com_codigo=True):
         doc.titulo(m["nome"], 3)
+        formato = m["props"].get("formatString") or ("dinâmico" if m["props"].get("formatStringDefinition") else "sem formato")
+        doc.paragrafo(f"Tabela: {dona[m['nome']]} · Formato: {formato}")
         if m["descricao"]:
             doc.paragrafo(m["descricao"])
         if com_codigo and m["expressao"]:

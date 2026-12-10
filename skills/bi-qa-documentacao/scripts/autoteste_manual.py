@@ -216,8 +216,10 @@ def testar_tecnico(T):
     base_ = pbip.parent
     escrever(base_ / "P.SemanticModel/definition/tables/Medidas.tmdl",
              "table Medidas\n\n\t/// Soma do valor.\n\tmeasure Faturado = SUM ( Vendas[Valor] )\n\t\tdisplayFolder: Vendas\n\n"
-             "\tmeasure Anel = \"data:image/svg+xml;utf8,<svg/>\"\n\t\tdisplayFolder: Arte\n")
+             "\t\tformatString: #,0.00\n\n\tmeasure Anel = \"data:image/svg+xml;utf8,<svg/>\"\n\t\tdisplayFolder: Arte\n")
     escrever(base_ / "P.SemanticModel/definition/roles/R.tmdl", "role R\n\ttablePermission Vendas = [Regiao] = \"SEGREDO_RLS\"\n")
+    escrever(base_ / "P.SemanticModel/definition/relationships.tmdl",
+             "relationship r1\n\tfromColumn: Vendas.Ano\n\ttoColumn: Medidas.Ano\n")
     pages = base_ / "P.Report/definition/pages"
     pagina = json.loads((pages / "a/page.json").read_text(encoding="utf-8"))
     pagina["filterConfig"] = {"filters": [{"filter": {"Values": ["SEGREDO_FILTRO"]}}]}
@@ -239,6 +241,8 @@ def testar_tecnico(T):
              (2, "Vendas") in titulos and (3, "Faturado") in titulos, str(titulos))
     apendice = titulos.index((1, "Apêndice: medidas que desenham")) if (1, "Apêndice: medidas que desenham") in titulos else 10 ** 6
     conferir("técnico: SVG só no apêndice", corpo.count("data:image/svg+xml") == 1 and (3, "Anel") in titulos[apendice:], str(titulos))
+    conferir("técnico: formato e tabela da medida", "Tabela: Medidas" in corpo and "Formato: #,0.00" in corpo)
+    conferir("técnico: cardinalidade e tabela oculta", "muitos para um" in corpo and "Oculta" in corpo)
     conferir("técnico: visual pelo título", "Faturado por mês" in corpo)
     conferir("técnico: navegador, botão e segmentação fora", "NaoListar" not in corpo)
     conferir("técnico: RLS e filtro salvo não entram", "SEGREDO" not in corpo)
