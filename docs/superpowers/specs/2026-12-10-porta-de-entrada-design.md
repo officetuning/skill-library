@@ -66,3 +66,21 @@ Escolhido: **C**, em três camadas (aprovado pelo autor em 10/12).
 Repetir a medição com o mesmo pedido e a mesma planilha, três vezes, com terminal liberado, e
 comparar: skills abertas, tipos de pendência na auditoria e páginas entregues. Testar também numa
 pasta sem Power BI: os hooks não podem aparecer.
+
+## Resultado (10/12/2026)
+
+Mesmo pedido, mesma planilha, plugin com os hooks, `python` liberado.
+
+| | Antes (1 sessão) | Depois: 1 | Depois: 2 | Depois: 3 |
+|---|---|---|---|---|
+| Skills abertas | 1 | 7 | 6 | 6 |
+| Pendências fixas na auditoria | 11 | 0 | 1 | 0 |
+| Cartões | `card` | `cardVisual` | `cardVisual` | `cardVisual` |
+| Conferência antes de encerrar | — | disparou | disparou | disparou |
+
+- As regras foram entregues nas três; nenhum hook deu erro; pasta sem dados não recebeu texto.
+- A trava do primeiro visual não chegou a recusar: o agente abriu as regras antes. Fica coberta só
+  pelo autoteste.
+- A sessão 1 rodou antes das correções da revisão (que não mudam o caso de um hook por vez).
+- Continuam faltando: Início e Sobre, fundo do Builder e dicionário. Todas entregaram duas páginas.
+- Nenhum relatório foi aberto no Power BI Desktop.
