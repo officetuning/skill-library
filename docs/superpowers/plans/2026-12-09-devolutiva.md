@@ -11,7 +11,7 @@
 **Spec:** `docs/superpowers/specs/2026-12-09-devolutiva-design.md`
 
 ## Global Constraints
-- Versão 2.18.0, depois da 2.17.0 publicada; igual em `plugin.json`, `marketplace.json`, CHANGELOG e Novidades do README.
+- Versão 2.19.0, depois da 2.18.0 publicada; igual em `plugin.json`, `marketplace.json`, CHANGELOG e Novidades do README.
 - Arquivo gerado: `devolutiva-AAAA-MM-DD.md`, na pasta do projeto. Envio manual.
 - Sem nome de empresa ou pessoa, valores, caminhos, e-mails, nem nomes de tabelas, colunas ou medidas que identifiquem o negócio.
 - Repositório público: exemplos e testes só com dados inventados.
@@ -41,7 +41,7 @@ assert [t for _, t, _ in achados("fulano@exemplo.com")] == ["email"]
 assert [t for _, t, _ in achados(r"C:\Users\fulano\Vendas.pbip")] == ["caminho"]
 assert [t for _, t, _ in achados("/home/fulano/x")] == ["caminho"]
 assert [t for _, t, _ in achados("o cartão mostrou R$ 1.234,56")] == ["valor"]
-assert achados('formato "US$" #,0 em 600×456, versão 2.18.0') == []
+assert achados('formato "US$" #,0 em 600×456, versão 2.19.0') == []
 ```
 
 - [ ] **Step 2:** `python skills/devolutiva/scripts/autoteste_devolutiva.py` — esperado: `ModuleNotFoundError`.
@@ -64,11 +64,11 @@ assert achados('formato "US$" #,0 em 600×456, versão 2.18.0') == []
 - [ ] **Step 3:** Acrescentar a linha nos dois documentos.
 - [ ] **Step 4:** `git commit -m "devolutiva: skill"`
 
-### Task 3: Versão 2.18.0
+### Task 3: Versão 2.19.0
 
 **Files:**
 - Modify: `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `CHANGELOG.md`, `README.md`
 
-- [ ] **Step 1:** Subir os quatro lugares para 2.18.0, com a entrada da skill no CHANGELOG e em Novidades.
+- [ ] **Step 1:** Subir os quatro lugares para 2.19.0, com a entrada da skill no CHANGELOG e em Novidades.
 - [ ] **Step 2:** Rodar `autoteste_devolutiva.py`, `autoteste_qa.py` (Desktop fechado) e `checar_cabecalhos.py` — esperado: todos aprovados.
-- [ ] **Step 3:** `git commit -m "2.18.0: skill devolutiva"`
+- [ ] **Step 3:** `git commit -m "2.19.0: skill devolutiva"`
