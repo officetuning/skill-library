@@ -5,7 +5,8 @@ em um `.pbip`. **[verificado]** = confirmado em arquivo gravado pelo Desktop.
 **[relato do autor]** = vem da prática em projetos, ainda sem confirmação em arquivo gravado.
 
 ## O ciclo seguro
-1. Backup da pasta `*.Report` e `*.SemanticModel` antes de lote.
+1. Backup da pasta `*.Report` e `*.SemanticModel` antes de lote, **fora da pasta do projeto**: uma cópia
+   dentro dela tem o mesmo nome de relatório e é varrida por auditorias e buscas como se fosse o original.
 2. Script reexecutável (idempotente) que lê o JSON, altera e grava.
 3. Validar: **bindings** (todo campo existe no TMDL) e **schema** do `visual.json`. Depois de
    gravar, **veja a tela você mesmo** (`bi-qa-documentacao/scripts/capturar_relatorio.ps1`, que abre

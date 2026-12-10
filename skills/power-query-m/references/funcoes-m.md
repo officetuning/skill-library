@@ -9,6 +9,7 @@ escrever uma função customizada.
 | Escrita errada | Correto |
 |---|---|
 | `Number.Max(v1, v2)` | `List.Max({v1, v2})` |
+| `Number.Min(v1, v2)` | `List.Min({v1, v2})` |
 | `Text.Join(lista, ";")` | `Text.Combine(lista, ";")` |
 | `Sum(tabela[Coluna])` | `List.Sum(tabela[Coluna])` |
 | `If ... Then ... Else` | `if ... then ... else` (M diferencia maiúsculas e minúsculas) |
