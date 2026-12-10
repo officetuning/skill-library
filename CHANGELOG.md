@@ -2,6 +2,19 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.24.0 (10/12/2026)
+
+Quando falta um programa, o Claude instala, sempre perguntando antes e só de fonte oficial.
+
+- `hooks/regras.md` traz a fonte de cada programa (`winget` com identificador exato, `pip`, `npm`,
+  `Install-Module`).
+- Hook antes de rodar comandos: instalação pela fonte oficial pede confirmação na tela; por outra fonte
+  (outro identificador, índice ou registro alternativo, instalador baixado de site) é recusada.
+- No início da sessão, aviso quando o Python não está no caminho.
+- A trava vale para os programas do plugin, em qualquer pasta. Ela protege contra descuido; comando
+  escrito de forma incomum ou `winget upgrade --all` passam sem ser reconhecidos.
+- Não conferido: modos automático e sem permissões; instalação real em máquina limpa.
+
 ## 2.23.0 (10/12/2026)
 
 Num projeto novo, as regras passam a valer sem o usuário pedir. São hooks do Claude Code.

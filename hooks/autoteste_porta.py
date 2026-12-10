@@ -117,12 +117,13 @@ def testar_registro(T, E):
     h = json.loads((HOOKS / "hooks.json").read_text(encoding="utf-8"))["hooks"]
     conferir("registro: quatro eventos", set(h) == {"SessionStart", "PostToolUse", "PreToolUse", "Stop"}, str(set(h)))
     conferir("registro: o que cada um vigia", h["PostToolUse"][0]["matcher"] == "Read|Skill"
-             and h["PreToolUse"][0]["matcher"] == "Write|Edit")
-    comandos = [g["hooks"][0]["command"] for grupos in h.values() for g in grupos]
+             and [g["matcher"] for g in h["PreToolUse"]] == ["Write|Edit", "Bash|PowerShell"])
+    comandos = [g["hooks"][0]["command"] for grupos in h.values() for g in grupos
+                if "porta.py" in g["hooks"][0]["command"]]
     conferir("registro: caminho do plugin entre aspas",
              all('"${CLAUDE_PLUGIN_ROOT}/hooks/porta.py"' in c for c in comandos), str(comandos))
     conferir("registro: eventos que o script conhece",
-             sorted(c.split()[-1] for c in comandos) == ["encerrar", "gravar", "inicio", "leitura"], str(comandos))
+             sorted(c.split()[-1] for c in comandos) == ["encerrar", "gravar", "inicio", "instalar", "leitura"], str(comandos))
 
 
 def testar_paralelo(T, E):
@@ -211,6 +212,72 @@ def testar_auditoria_quebrada(T, E):
     os.utime(sem_posicao, (depois, depois))
     r = chamar("encerrar", {"session_id": "q1", "cwd": str(T), "stop_hook_active": False}, E)
     conferir("conferência: auditoria que quebra não bloqueia vazio", r == (0, None), repr(r)[:300])
+
+
+def testar_instalacao(T, E):
+    def decidir(comando, ferramenta="Bash"):
+        r = chamar("instalar", {"session_id": "i1", "tool_name": ferramenta,
+                                "tool_input": {"command": comando}}, E)[1]
+        saida = r.get("hookSpecificOutput", {}) if isinstance(r, dict) else {}
+        return saida.get("permissionDecision"), saida.get("permissionDecisionReason", "")
+
+    oficiais = [
+        "winget install -e --id DaxStudio.DaxStudio --source winget",
+        "winget upgrade --id TabularEditor.TabularEditor.2 -e",
+        'winget install -e --id Python.Python.3.13 --override "/quiet PrependPath=1"',
+        "winget install --id=Git.Git -e",
+        "winget.exe install -e --id Microsoft.PowerBI",
+        "winget install -e --id OpenJS.NodeJS.LTS",
+        "python -m pip install playwright",
+        'npm install --prefix "$env:USERPROFILE\\.bb-automacao" playwright',
+        "npm i docx",
+        "Install-Module -Name SqlServer -Scope CurrentUser",
+        "cd x && pip install -U playwright",
+        "winget install -e --id Python.Python.3.12",
+        "winget install -e --id OpenJS.NodeJS",
+    ]
+    for comando in oficiais:
+        decisao, motivo = decidir(comando)
+        conferir("instalação: oficial pergunta", decisao == "ask" and "oficial" in motivo, f"{comando} -> {decisao}")
+    erradas = [
+        "winget install daxstudio",
+        "winget install --id Someone.DaxStudio",
+        "winget install -e --id DaxStudio.DaxStudio --source outra",
+        "winget install --manifest python.yaml",
+        "choco install daxstudio",
+        "pip install playwright --index-url http://exemplo.invalid/simple",
+        "pip install git+https://exemplo.invalid/playwright",
+        "npm install docx --registry http://exemplo.invalid",
+        "Install-Module SqlServer -Repository Outro",
+        "curl -L https://exemplo.invalid/DaxStudio_setup.exe -o d.exe",
+        "Invoke-WebRequest https://exemplo.invalid/python-3.13.exe -OutFile p.exe",
+    ]
+    for comando in erradas:
+        decisao, motivo = decidir(comando, "PowerShell")
+        conferir("instalação: fonte errada é recusada", decisao == "deny" and ("winget install" in motivo
+                 or "install" in motivo.lower()), f"{comando} -> {decisao}")
+    for comando in ("npm install", "pip install pandas", "winget install Mozilla.Firefox", "git status",
+                    "winget list", "pip install python-docx", "curl https://exemplo.invalid/dados.csv -o d.csv", ""):
+        conferir("instalação: o resto passa", decidir(comando) == (None, ""), comando)
+
+
+def testar_aviso_python(T, E):
+    grupos = json.loads((HOOKS / "hooks.json").read_text(encoding="utf-8"))["hooks"]["SessionStart"]
+    aviso = [g["hooks"][0] for g in grupos if "porta.py" not in g["hooks"][0]["command"]]
+    conferir("aviso: existe e roda em bash, sem depender do Python",
+             len(aviso) == 1 and aviso[0].get("shell") == "bash" and "winget install" in aviso[0]["command"])
+    bash = shutil.which("bash")
+    if os.name == "nt":  # o bash do Git, não o do WSL
+        git = shutil.which("git")
+        acima = pathlib.Path(git).parents if git else []
+        bash = next((str(p / "bin" / "bash.exe") for p in acima if (p / "bin" / "bash.exe").exists()), None)
+    if bash and aviso:
+        sem = subprocess.run([bash, "-c", "python() { return 49; }; " + aviso[0]["command"]],
+                             capture_output=True, text=True, encoding="utf-8", timeout=60)
+        com = subprocess.run([bash, "-c", "python() { return 0; }; " + aviso[0]["command"]],
+                             capture_output=True, text=True, encoding="utf-8", timeout=60)
+        conferir("aviso: sem python avisa", sem.returncode == 0 and "PrependPath=1" in sem.stdout, repr(sem))
+        conferir("aviso: com python fica quieto", com.returncode == 0 and not com.stdout.strip(), repr(com))
 
 
 def main():

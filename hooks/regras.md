@@ -26,3 +26,13 @@ Não se negocia:
 - Nenhum número é dado como certo sem conferir.
 
 O que a skill pedir e você não puder fazer, diga ao usuário antes de entregar.
+
+Programa que falta ou está antigo: **pergunte à pessoa e instale você mesmo**, só destas fontes.
+
+- `winget install -e --id <id> --source winget` (atualizar: `upgrade`): `Python.Python.3.13` (some
+  `--override "/quiet PrependPath=1"`), `Git.Git`, `Microsoft.PowerBI`, `TabularEditor.TabularEditor.2`,
+  `DaxStudio.DaxStudio`, `OpenJS.NodeJS.LTS`.
+- `python -m pip install playwright`; `npm install docx`; `Install-Module -Name SqlServer -Scope CurrentUser`.
+- Power BI da Microsoft Store já se atualiza: não instale outro. Não atualize programa aberto.
+- Sem `winget`, bloqueado ou pedindo administrador: mostre o site oficial e pare. Se a pessoa recusar,
+  diga o que fica de fora.
