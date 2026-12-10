@@ -244,6 +244,21 @@ def testar_tecnico(T):
     conferir("técnico: RLS e filtro salvo não entram", "SEGREDO" not in corpo)
 
 
+def testar_revisao(T):
+    import manual_conferir as mc
+    import manual_texto as mt
+
+    telas = T / "velhas"
+    for nome in ("01-Visão Geral.png", "02-Detalhe.png", "05-Visão Geral.png"):
+        png(telas / nome)
+    r = mc.conferir_manual("usuario", mt.ler(cheio()), P, telas, [])
+    conferir("revisão: duas capturas da mesma página reprovam",
+             any("01-Visão Geral.png" in m and "05-Visão Geral.png" in m for m in r), str(r))
+    lido = mt.ler("## A\n1. abrir\n2) filtrar\n3. ler\ne conferir\n")
+    conferir("revisão: lista numerada, um passo por parágrafo",
+             lido == {"A": [("p", "1. abrir"), ("p", "2) filtrar"), ("p", "3. ler e conferir")]}, str(lido))
+
+
 def main():
     T = pathlib.Path(tempfile.mkdtemp(prefix="manual-"))
     try:

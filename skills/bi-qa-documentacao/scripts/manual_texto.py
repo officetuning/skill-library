@@ -68,6 +68,9 @@ def ler(texto):
                 atual.append(("tabela", []))
                 aberto = "tabela"
             atual[-1][1].append(celulas)
+        elif re.match(r"\d{1,2}[.)]\s", linha):
+            atual.append(("p", linha))
+            aberto = "p"
         elif aberto == "p":
             atual[-1] = ("p", atual[-1][1] + " " + linha)
         else:
