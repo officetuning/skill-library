@@ -7,13 +7,15 @@ from manual_texto import secoes
 TERMOS = ("DAX", "TMDL", r"medidas? (?:DAX|calculada)", "tabela fato")
 
 
-def captura_de(nome_pagina, pasta):
+def capturas_de(nome_pagina, pasta):
     """PNG 'NN-<página>.png' do capturar_relatorio.ps1, que troca \\ / : * ? " < > | por _."""
     alvo = re.sub(r'[\\/:*?"<>|]', "_", nome_pagina)
-    for arq in sorted(pathlib.Path(pasta).glob("*.png")):
-        if re.sub(r"^\d+-", "", arq.stem) == alvo:
-            return arq
-    return None
+    return [a for a in sorted(pathlib.Path(pasta).glob("*.png")) if re.sub(r"^\d+-", "", a.stem) == alvo]
+
+
+def captura_de(nome_pagina, pasta):
+    achadas = capturas_de(nome_pagina, pasta)
+    return achadas[0] if achadas else None
 
 
 def _textos(blocos):
@@ -39,6 +41,11 @@ def conferir_manual(tipo, texto_lido, paginas, pasta_capturas, tabelas):
         return problemas
     problemas += [f"página sem imagem: {p['nome']}" for p in paginas
                   if not (pasta_capturas and captura_de(p["nome"], pasta_capturas))]
+    for p in paginas:
+        repetidas = capturas_de(p["nome"], pasta_capturas) if pasta_capturas else []
+        if len(repetidas) > 1:
+            problemas.append(f"mais de uma captura de '{p['nome']}', apague a antiga: "
+                             + ", ".join(a.name for a in repetidas))
     for titulo, blocos in texto_lido.items():
         texto = " ".join(_textos(blocos))
         for termo in TERMOS:

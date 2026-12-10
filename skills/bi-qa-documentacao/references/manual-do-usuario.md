@@ -43,7 +43,8 @@ Sem o Desktop nesta máquina, peça o PDF exportado e converta com `scripts/rend
    sem ele o título sai "-".
 2. `python scripts/gerar_manual.py usuario "<Projeto>.pbip" --texto manual-usuario.md --capturas <pasta>
    --saida manual.docx --esqueleto` cria o texto com uma seção por página e os quadros de cada uma.
-3. Preencha o texto lendo o projeto e olhando as telas. Gerar de novo não altera o arquivo.
+3. Preencha o texto lendo o projeto e olhando as telas. Gerar de novo não altera o arquivo. O texto
+   aceita parágrafo, `- ` item, `1. ` passo, `### ` subtítulo, tabela com `|` e `**negrito**`.
 4. Rode sem `--esqueleto` (`--cor RRGGBB` do tema). Seção vazia, página sem imagem ou termo técnico
    reprovam e nada é gravado.
 5. Com o Word instalado, atualize o sumário, exporte o PDF por automação
