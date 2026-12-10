@@ -56,6 +56,7 @@ conversão.
 | `dashboard-layout` | Wireframe, grid 8 px, Background Builder |
 | `tmdl-pbir` | Script TMDL, `.pbip`, `visual.json`, Git, TMDL view |
 | `bi-qa-documentacao` | Descrição com `///`, BPA por linha de comando, documentação `.docx` |
+| `devolutiva` | Arquivo com o que o plugin pode aprender com o seu projeto, para enviar ao autor |
 | `dax-udf` | Criar, documentar e testar UDF DAX; formato dinâmico com UDF |
 | `powerbi-mcp` | Alterar o modelo via Power BI Authoring MCP com segurança |
 | `dashboard-html-ia` | Dashboard em HTML com IA a partir de CSV, Excel no OneDrive ou Google Sheets; qual IA usar |
