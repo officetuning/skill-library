@@ -13,27 +13,33 @@ import tempfile
 import time
 
 PASTA = pathlib.Path(__file__).resolve().parent
+CAMPOS = ("inicio", "leu", "recusou", "conferiu")
 EXTENSOES = {".pbip", ".pbix", ".pbit", ".xlsx", ".xlsm", ".csv"}
 PULAR = {".git", "node_modules", "AppData"}
 AUDITORIA = PASTA.parent / "skills/bi-qa-documentacao/scripts/auditar_visuais.py"
 
 
-def estado(sessao):
+def estado(sessao, campo):
+    """Um arquivo por campo: hooks em paralelo não apagam o que o outro anotou."""
     base = pathlib.Path(os.environ.get("CLAUDE_PLUGIN_DATA") or tempfile.gettempdir()) / "sessoes"
-    return base / f"{''.join(c for c in sessao if c.isalnum() or c in '-_')}.json"
+    return base / f"{''.join(c for c in sessao if c.isalnum() or c in '-_')}.{campo}"
 
 
 def ler_estado(sessao):
-    try:
-        return json.loads(estado(sessao).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
+    anotado = {}
+    for campo in CAMPOS:
+        try:
+            anotado[campo] = json.loads(estado(sessao, campo).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+    return anotado
 
 
 def guardar(sessao, **campos):
-    arquivo = estado(sessao)
-    arquivo.parent.mkdir(parents=True, exist_ok=True)
-    arquivo.write_text(json.dumps({**ler_estado(sessao), **campos}), encoding="utf-8")
+    for campo, valor in campos.items():
+        arquivo = estado(sessao, campo)
+        arquivo.parent.mkdir(parents=True, exist_ok=True)
+        arquivo.write_text(json.dumps(valor), encoding="utf-8")
 
 
 def entradas(pasta, nivel=0):

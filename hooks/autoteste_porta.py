@@ -125,6 +125,35 @@ def testar_registro(T, E):
              sorted(c.split()[-1] for c in comandos) == ["encerrar", "gravar", "inicio", "leitura"], str(comandos))
 
 
+def testar_paralelo(T, E):
+    import threading
+    sys.path.insert(0, str(HOOKS))
+    import porta
+    os.environ["CLAUDE_PLUGIN_DATA"] = str(E)
+    perdidas = 0
+    for n in range(150):  # leituras em paralelo disparam vários hooks ao mesmo tempo
+        porta.guardar(f"p{n}", inicio=1.0)
+        juntas = [threading.Thread(target=porta.guardar, args=(f"p{n}",), kwargs={campo: True})
+                  for campo in ("leu", "recusou", "conferiu")]
+        for t in juntas:
+            t.start()
+        for t in juntas:
+            t.join()
+        anotado = porta.ler_estado(f"p{n}")
+        perdidas += not all(anotado.get(c) for c in ("inicio", "leu", "recusou", "conferiu"))
+    del os.environ["CLAUDE_PLUGIN_DATA"]
+    conferir("paralelo: nenhum registro se perde", not perdidas, f"{perdidas} de 150")
+
+
+def testar_regras(T, E):
+    texto = REGRAS.read_text(encoding="utf-8")
+    for skill in (HOOKS.parent / "skills").glob("*/SKILL.md"):
+        if "disable-model-invocation: true" in skill.read_text(encoding="utf-8"):
+            nome = skill.parent.name
+            conferir(f"regras: {nome} só a pessoa chama", f"`{nome}`" not in texto
+                     and f"/data-analyst-advisor:{nome}" in texto)
+
+
 def main():
     T = pathlib.Path(tempfile.mkdtemp(prefix="porta-"))
     try:

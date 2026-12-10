@@ -5,7 +5,7 @@ Há dados ou um projeto Power BI nesta pasta. As regras do autor estão nas skil
 
 | Antes de... | Abra |
 |---|---|
-| entender a planilha de quem é leigo | `guiado` |
+| entender a planilha de quem é leigo | sugira à pessoa digitar `/data-analyst-advisor:guiado` (só ela chama) |
 | planejar páginas e público | `dashboard-canvas`, `data-storytelling` |
 | criar ou renomear tabela, coluna ou medida | `bi-nomenclatura`, `powerbi-boas-praticas` |
 | calendário e comparação com período anterior | `calendario-inteligencia-tempo` |
