@@ -23,6 +23,11 @@ projetos, só dois tinham; os outros dois não tinham a tabela nem as descriçõ
   nicho já tem nome). Mostra 5 colunas, nesta ordem: **Campo/Medida, Tipo de
   Dados, Tipo, Tabela, Descrição**. Descrição da Tabela e Fórmula DAX ficam na
   tabela (para o `.docx` e para consulta), fora do visual. Ordem de tabulação: menu, atualização, tabela, textos.
+- **Larguras que cabem no nicho de 608** (só `growToFit` deixa a Descrição fora, com barra
+  horizontal): `columnHeaders` com `columnAdjustment 'growToFit'`, `autoSizeColumnWidth false`,
+  `wordWrap true`; `columnWidth` por `metadata`: Campo/Medida 150, Tipo de Dados 80, Tipo 66,
+  Tabela 68, Descrição 188. Depois de salvar no Desktop, rode a auditoria: em um caso o ajuste
+  voltou como `fitToContent`.
 - **Regenerar** sempre que tabela, coluna ou medida for criada, renomeada ou
   tiver a descrição alterada. Compare as linhas do dicionário com o modelo antes
   de publicar.
