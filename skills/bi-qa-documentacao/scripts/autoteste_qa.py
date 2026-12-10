@@ -451,6 +451,24 @@ def testar_telas_e_modelos(T):
     conferir("tela: a marca fica fora do projeto", not (r.parent / ".pbi").exists())
 
 
+    sobre = {"displayName": "Sobre"}
+    msg = "Versão ou Data da Sobre fora do centro"
+    caixa = visual(largura=200)
+    caixa["position"]["height"] = 40
+    caso("nicho: Versão sem recuo no topo reprova", "auditar_visuais.py",
+         [relatorio(T / "versao", [caixa], pagina_json=sobre)], 1, [msg])
+    caixa["visual"]["visualContainerObjects"]["padding"] = [{"properties": {"top": lit("8D")}}]
+    caso("nicho: Versão com recuo 8 passa", "auditar_visuais.py",
+         [relatorio(T / "versao_ok", [caixa], pagina_json=sobre)], 0, ["0 pendência"], [msg])
+
+    r = relatorio(T / "ajustes", [visual()])
+    msg = "sem o bloco settings"
+    escrever(r / "report.json", "{}")
+    caso("nicho: report.json sem settings reprova", "auditar_visuais.py", [r], 1, [msg])
+    escrever(r / "report.json", json.dumps({"settings": {"useStylableVisualContainerHeader": True}}))
+    caso("nicho: report.json com settings passa", "auditar_visuais.py", [r], 0, ["0 pendência"], [msg])
+
+
 def testar_uso_real(T):
     """Tema base, moeda sem aspas, filtro de Detalhe salvo e objetos a mais em Início e Sobre."""
     for nome, formato, saida, tem in (("US$ sem aspas reprova", "US$ #,0", 1, ["1 formato(s) com letra solta"]),
@@ -478,7 +496,8 @@ def testar_uso_real(T):
     escrever(meu, '{"dataColors": ["#000000"], "textClasses": {"title": {"fontSize": 20}}}')
     env = dict(ENV, PBI_BASE_THEMES=str(fluent.parent))
     definicao = relatorio(T / "tema", [visual()])
-    escrever(definicao / "report.json", json.dumps({"themeCollection": {"baseTheme": {"name": "CY24SU06"}}}))
+    escrever(definicao / "report.json", json.dumps({"themeCollection": {"baseTheme": {"name": "CY24SU06"}},
+                                                    "settings": {"useStylableVisualContainerHeader": True}}))
     navegador = definicao / "pages" / ("p" * 20) / "visuals" / ("n" * 20) / "visual.json"
     escrever(navegador, json.dumps(dict(visual("pageNavigator"), name="n" * 20)))
     caso("tema: base clássica reprova", "auditar_visuais.py", [definicao], 1, ["não é o Fluent 2"], env=env)

@@ -28,7 +28,8 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   [decidir] · visual R/Python · tema registrado ≠ tema da Ficha (com --tema) ·
   `active:true` em só parte das colunas de uma tabela · coluna de texto longo sem
   largura [decidir] · cartão de última atualização com rótulo ou preenchimento ·
-  relatório sem Detalhe nem Dica [decidir] · telas capturadas ou não ·
+  relatório sem Detalhe nem Dica [decidir] · telas capturadas ou não · Versão e Data da
+  Sobre sem recuo de 8 no topo · `report.json` sem `settings` ·
   formatação com seletor órfão (`selector.metadata` que não é nenhum campo do visual) ·
   tabela/matriz sem título e/ou subtítulo [decidir], com sugestão de subtítulo ·
   tema base fora do Fluent 2 · Fluent 2 mais antigo que o do Desktop [decidir] · filtro de
@@ -349,8 +350,13 @@ def main():
                 sem_rotulo = any(e.get("selector", {}).get("id") == "default" and L(e["properties"].get("show", {})) == "false"
                                  for e in o.get("label", []))
                 margens = obj(c, "padding")
-                if not sem_rotulo or any(L(margens.get(k, {})) != "0D" for k in ("top", "bottom", "left", "right")):
+                if (not sem_rotulo or any(L(margens.get(k, {})) != "0D" for k in ("top", "left", "right"))
+                        or L(margens.get("bottom", {})) not in ("0D", "4D")):
                     achados["cartão de atualização fora do modelo (rótulo desligado e preenchimento 0)"].append(tag)
+            # Versão e Data da Sobre: a caixa de texto não centraliza na altura; o recuo de 8 no topo faz isso
+            if t == "textbox" and pn == "Sobre" and (round(pos["width"]), round(pos["height"])) == (200, 40):
+                if L(obj(c, "padding").get("top", {})) != "8D":
+                    achados["Versão ou Data da Sobre fora do centro do nicho (preenchimento do topo 8)"].append(tag)
             # cartões largos
             if t == "cardVisual" and pos["width"] >= 1500 and not campos(vv):
                 achados["cartão largo sem campo"].append(tag)
@@ -431,6 +437,10 @@ def main():
     # tema
     arq_report = R / "report.json"
     colecao = ler_json(arq_report).get("themeCollection", {}) if arq_report.is_file() else {}
+    # sem este bloco o Desktop desenha os visuais deslocados dentro da própria caixa
+    if arq_report.is_file() and "useStylableVisualContainerHeader" not in ler_json(arq_report).get("settings", {}):
+        achados["report.json sem o bloco settings (visuais saem fora do nicho)"].append(
+            'acrescente "settings": {"useStylableVisualContainerHeader": true, "defaultDrillFilterOtherVisuals": true, "useEnhancedTooltips": true}')
     base = colecao.get("baseTheme", {}).get("name")
     if base and not edicao(base):
         achados["tema base não é o Fluent 2 (rode aplicar_tema_base.py)"].append(base)

@@ -16,9 +16,13 @@ Um relatório gerado por outro agente passava com zero pendências e tinha tabel
 - `powerbi-visuais/references/modelos/`: tabela, segmentação suspensa e cartão de atualização para
   copiar.
 
+- Reprova `report.json` sem o bloco `settings`: sem ele os visuais saem deslocados dentro da
+  própria caixa, fora dos nichos.
+- Versão e Data da Sobre centralizadas na altura (8 de preenchimento no topo) e cartão de
+  atualização com 4 embaixo; medidos na tela.
+
 Não conferido: coluna de texto longo é reconhecida só pelo nome (URL, sinopse, descrição, observação,
-comentário), então título extenso passa; os modelos foram abertos no Desktop, não regravados por ele;
-no cartão de atualização a data aparece inteira, mas o alinhamento vertical no nicho não foi acertado.
+comentário), então título extenso passa; os modelos foram abertos no Desktop, não regravados por ele; o card de seleção do cabeçalho do Detalhe não foi medido.
 
 ## 2.24.1 (10/12/2026)
 

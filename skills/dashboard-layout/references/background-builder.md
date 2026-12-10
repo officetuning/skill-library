@@ -92,7 +92,7 @@ Pixels a partir do canto superior esquerdo. No topo: `layoutVersion`,
 | Slot | Posição e tamanho | Conteúdo |
 |---|---|---|
 | Ícone de relógio | (1696, 48) 24×32 | Só ícone, sem rótulo escrito |
-| Última atualização | (1728, 48) 160×32 | Card transparente com a medida `[Última Atualização]`: fonte tamanho 12, valor centralizado e rótulo (rótulo da categoria) desligado |
+| Última atualização | (1728, 48) 160×32 | Card transparente com a medida `[Última Atualização]`: fonte tamanho 12, valor centralizado e rótulo (rótulo da categoria) desligado; preenchimento 0 e **4 embaixo** para centrar na altura (modelo em `powerbi-visuais/references/modelos`) |
 | Ícone de olho (Detalhe) | (1200, 48) 24×32 | Só ícone, sem rótulo "Você está vendo:" escrito |
 | Seleção (Detalhe) | (1232, 48) 496×32 | Card com a medida de seleção (`Você Está Vendo` especializada) |
 | Voltar (Detalhe) | (1744, 40) 144×48 | Botão Voltar |
