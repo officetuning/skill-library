@@ -403,6 +403,72 @@ def testar_padrao_visual(T):
     auditar("campos de dica de ferramenta contam", dois_papeis, tem=[msg, "7 campos"], saida=0)
 
 
+def testar_telas_e_modelos(T):
+    """Falhas vistas num relatório gerado por outro agente: passavam com zero pendências."""
+    def tabela(marcas, nomes=("A", "B")):
+        projecoes = [dict(campo("Vendas", n), **({} if m is None else {"active": m})) for n, m in zip(nomes, marcas)]
+        return visual("tableEx", {"Values": {"projections": projecoes}})
+
+    parcial, longa, detalhe = "em só parte das colunas", "texto longo sem largura", "sem página de Detalhe nem Dica"
+    for i, (nome, v, tem, nao_tem) in enumerate((
+            ("active em parte das colunas reprova", tabela((True, None)), [parcial], []),
+            ("active em todas não é acusado", tabela((True, True)), [], [parcial]),
+            ("tabela sem active não é acusada", tabela((None, None)), [], [parcial]),
+            ("coluna de URL sem largura pergunta", tabela((None, None), ("A", "URL da Ficha")), [longa], []),
+    )):
+        caso(f"tela: {nome}", "auditar_visuais.py", [relatorio(T / f"tela{i}", [v])], 1, tem, nao_tem)
+
+    cartao = visual("cardVisual", {"Data": {"projections": [campo("Atualização", "Última Atualização", "Measure")]}})
+    msg = "cartão de atualização fora do modelo"
+    caso("tela: cartão de atualização sem formato reprova", "auditar_visuais.py",
+         [relatorio(T / "cartao", [cartao])], 1, [msg])
+    cartao["visual"]["objects"] = {"label": [{"properties": {"show": lit("false")}, "selector": {"id": "default"}}]}
+    cartao["visual"]["visualContainerObjects"]["padding"] = [{"properties": {k: lit("0D") for k in ("top", "bottom", "left", "right")}}]
+    caso("tela: cartão de atualização no modelo passa", "auditar_visuais.py",
+         [relatorio(T / "cartao_ok", [cartao])], 0, ["0 pendência"], [msg])
+
+    r = relatorio(T / "paginas", [visual("clusteredBarChart")])
+    segunda = r / "pages" / ("q" * 20)
+    escrever(segunda / "page.json", json.dumps({"displayName": "Página 2"}, ensure_ascii=False))
+    escrever(segunda / "visuals/a/visual.json", json.dumps(dict(visual("clusteredBarChart"), name="a")))
+    caso("tela: duas páginas de dados sem Detalhe nem Dica perguntam", "auditar_visuais.py", [r], 0, [detalhe])
+    escrever(r / "pages/dica/page.json", json.dumps({"displayName": "Dica", "type": "Tooltip"}))
+    caso("tela: com Dica não pergunta", "auditar_visuais.py", [r], 1, ["Dica sem cartão"], [detalhe])
+
+    r = relatorio(T / "foto", [visual()])
+    env = dict(ENV, DAA_TELAS=str(T / "marcas"))
+
+    def telas(nome, tem, nao_tem=()):
+        caso(f"tela: {nome}", "auditar_visuais.py", [r], 0, tem, nao_tem, env=env)
+
+    telas("sem captura avisa", ["Telas NÃO conferidas"])
+    rodar("marca_telas.py", r, "--gravar", rodar("marca_telas.py", r, env=env)[1].strip(), env=env)
+    telas("com captura não avisa", ["Telas capturadas"], ["NÃO conferidas"])
+    os.utime(real(next((r / "pages").rglob("visual.json"))))
+    telas("só a data do arquivo mudar não derruba a marca", ["Telas capturadas"])
+    escrever(r / "pages" / ("p" * 20) / "page.json", json.dumps({"displayName": "Outra"}))
+    telas("página mudada depois da captura avisa", ["Telas NÃO conferidas"])
+    conferir("tela: a marca fica fora do projeto", not (r.parent / ".pbi").exists())
+
+
+    sobre = {"displayName": "Sobre"}
+    msg = "Versão ou Data da Sobre fora do centro"
+    caixa = visual(largura=200)
+    caixa["position"]["height"] = 40
+    caso("nicho: Versão sem recuo no topo reprova", "auditar_visuais.py",
+         [relatorio(T / "versao", [caixa], pagina_json=sobre)], 1, [msg])
+    caixa["visual"]["visualContainerObjects"]["padding"] = [{"properties": {"top": lit("8D")}}]
+    caso("nicho: Versão com recuo 8 passa", "auditar_visuais.py",
+         [relatorio(T / "versao_ok", [caixa], pagina_json=sobre)], 0, ["0 pendência"], [msg])
+
+    r = relatorio(T / "ajustes", [visual()])
+    msg = "sem o bloco settings"
+    escrever(r / "report.json", "{}")
+    caso("nicho: report.json sem settings reprova", "auditar_visuais.py", [r], 1, [msg])
+    escrever(r / "report.json", json.dumps({"settings": {"useStylableVisualContainerHeader": True}}))
+    caso("nicho: report.json com settings passa", "auditar_visuais.py", [r], 0, ["0 pendência"], [msg])
+
+
 def testar_uso_real(T):
     """Tema base, moeda sem aspas, filtro de Detalhe salvo e objetos a mais em Início e Sobre."""
     for nome, formato, saida, tem in (("US$ sem aspas reprova", "US$ #,0", 1, ["1 formato(s) com letra solta"]),
@@ -430,7 +496,8 @@ def testar_uso_real(T):
     escrever(meu, '{"dataColors": ["#000000"], "textClasses": {"title": {"fontSize": 20}}}')
     env = dict(ENV, PBI_BASE_THEMES=str(fluent.parent))
     definicao = relatorio(T / "tema", [visual()])
-    escrever(definicao / "report.json", json.dumps({"themeCollection": {"baseTheme": {"name": "CY24SU06"}}}))
+    escrever(definicao / "report.json", json.dumps({"themeCollection": {"baseTheme": {"name": "CY24SU06"}},
+                                                    "settings": {"useStylableVisualContainerHeader": True}}))
     navegador = definicao / "pages" / ("p" * 20) / "visuals" / ("n" * 20) / "visual.json"
     escrever(navegador, json.dumps(dict(visual("pageNavigator"), name="n" * 20)))
     caso("tema: base clássica reprova", "auditar_visuais.py", [definicao], 1, ["não é o Fluent 2"], env=env)
@@ -477,6 +544,7 @@ def main():
     try:
         testar(T)
         testar_padrao_visual(T)
+        testar_telas_e_modelos(T)
         testar_uso_real(T)
         testar_cabecalhos(T)
     finally:

@@ -2,6 +2,28 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.25.0 (10/12/2026)
+
+Um relatório gerado por outro agente passava com zero pendências e tinha tabelas sem colunas.
+
+- `auditar_visuais.py` reprova `active:true` em só parte das colunas de uma tabela e o cartão de
+  última atualização com rótulo ou preenchimento; pergunta sobre coluna de texto longo sem largura
+  e relatório sem Detalhe nem Dica.
+- A auditoria termina dizendo se as telas foram capturadas. Sem captura, o hook de encerramento
+  cobra uma vez.
+- `capturar_relatorio.ps1` atualiza os dados da cópia quando o projeto não tem cache.
+- `consulta_motor.ps1` acha o Power BI Desktop da Microsoft Store.
+- `powerbi-visuais/references/modelos/`: tabela, segmentação suspensa e cartão de atualização para
+  copiar.
+
+- Reprova `report.json` sem o bloco `settings`: sem ele os visuais saem deslocados dentro da
+  própria caixa, fora dos nichos.
+- Versão e Data da Sobre centralizadas na altura (8 de preenchimento no topo) e cartão de
+  atualização com 4 embaixo; medidos na tela.
+
+Não conferido: coluna de texto longo é reconhecida só pelo nome (URL, sinopse, descrição, observação,
+comentário), então título extenso passa; os modelos foram abertos no Desktop, não regravados por ele; o card de seleção do cabeçalho do Detalhe não foi medido.
+
 ## 2.24.1 (10/12/2026)
 
 Duas lições de uma devolutiva de uso.

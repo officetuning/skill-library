@@ -26,6 +26,10 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   espaço acima do divisor 4) · gráfico com eixo de tempo (Calendário ou Tempo de Casa)
   sem decisão de interação [decidir] · grade de 8 px (fora de Dicas) · gauge e pizza
   [decidir] · visual R/Python · tema registrado ≠ tema da Ficha (com --tema) ·
+  `active:true` em só parte das colunas de uma tabela · coluna de texto longo sem
+  largura [decidir] · cartão de última atualização com rótulo ou preenchimento ·
+  relatório sem Detalhe nem Dica [decidir] · telas capturadas ou não · Versão e Data da
+  Sobre sem recuo de 8 no topo · `report.json` sem `settings` ·
   formatação com seletor órfão (`selector.metadata` que não é nenhum campo do visual) ·
   tabela/matriz sem título e/ou subtítulo [decidir], com sugestão de subtítulo ·
   tema base fora do Fluent 2 · Fluent 2 mais antigo que o do Desktop [decidir] · filtro de
@@ -51,6 +55,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from tmdl_parser import caminho_longo, visuais_ilegiveis  # noqa: E402
 from aplicar_tema_base import edicao, fluent_mais_novo  # noqa: E402
+from marca_telas import conferidas  # noqa: E402
 
 
 # Saída em UTF-8 mesmo em console cp1252 (Windows) ou com `python -I`.
@@ -158,10 +163,19 @@ def sugerir_subtitulo(vv):
 
 # teto da regra 7.8 (powerbi-boas-praticas/references/regras-bpa.md): eixo, legenda, valores e dicas
 MAX_CAMPOS = 6
+COLUNA_LONGA = re.compile(r"url|sinopse|descri|observa|coment", re.I)
 
 # nicho "Dicionário de Dados" do fundo da Sobre (bi-qa-documentacao/references/dicionario-de-dados.md):
 # laterais e base são fixas; o topo acompanha o cartão do fundo, que o auditor não enxerga
 DICIONARIO_X, DICIONARIO_LARGURA, DICIONARIO_BASE, DICIONARIO_TOPO = 656, 608, 968, 656
+
+
+def situacao_das_telas(definicao):
+    """Compara o conteúdo atual de `pages` com o da última captura completa (marca_telas.py)."""
+    if conferidas(definicao):
+        return "Telas capturadas depois da última mudança (abra cada PNG antes de dizer que está pronto)."
+    return ("Telas NÃO conferidas: esta auditoria lê arquivos, não vê a página. Rode capturar_relatorio.ps1; "
+            "sem captura, diga ao usuário que o relatório não foi visto.")
 
 
 def main():
@@ -314,12 +328,35 @@ def main():
                     achados["tabela sem growToFit"].append(tag)
                 if "backColor" not in ch:
                     achados["cabeçalho de coluna sem cor do tema"].append(tag)
-                for pr in vv.get("query", {}).get("queryState", {}).get("Values", {}).get("projections", []):
-                    if pr.get("active") is False:
-                        achados["projeção com active:false (Desktop mostra só a 1ª coluna)"].append(tag)
-                        break
+                projecoes = vv.get("query", {}).get("queryState", {}).get("Values", {}).get("projections", [])
+                if any(pr.get("active") is False for pr in projecoes):
+                    achados["projeção com active:false (Desktop mostra só a 1ª coluna)"].append(tag)
+                marcadas = sum(pr.get("active") is True for pr in projecoes)
+                if t == "tableEx" and 0 < marcadas < len(projecoes):
+                    achados["tabela com active:true em só parte das colunas (Desktop esconde as outras)"].append(
+                        f"{tag} {marcadas} de {len(projecoes)}")
+                if t == "tableEx" and not eh_dicionario:
+                    com_largura = {e.get("selector", {}).get("metadata") for e in o.get("columnWidth", [])}
+                    longas = [str(_campo(pr["field"])[2]) for pr in projecoes
+                              if _campo(pr["field"])[0] == "Column" and pr.get("queryRef") not in com_largura
+                              and COLUNA_LONGA.search(str(_campo(pr["field"])[2]))]
+                    if longas:
+                        decidir["[decidir] coluna de texto longo sem largura definida (empurra as outras para fora da tela)"].append(
+                            f"{tag} {', '.join(longas)}")
                 if t == "pivotTable" and "backColor" not in obj(o, "rowHeaders"):
                     achados["cabeçalho de linha da matriz sem cor do tema"].append(tag)
+            # cartão da última atualização: sem rótulo e sem preenchimento, senão a data é cortada
+            if t == "cardVisual" and any(f[1] == "Measure" and f[3] == "Última Atualização" for f in campos(vv)):
+                sem_rotulo = any(e.get("selector", {}).get("id") == "default" and L(e["properties"].get("show", {})) == "false"
+                                 for e in o.get("label", []))
+                margens = obj(c, "padding")
+                if (not sem_rotulo or any(L(margens.get(k, {})) != "0D" for k in ("top", "left", "right"))
+                        or L(margens.get("bottom", {})) not in ("0D", "4D")):
+                    achados["cartão de atualização fora do modelo (rótulo desligado e preenchimento 0)"].append(tag)
+            # Versão e Data da Sobre: a caixa de texto não centraliza na altura; o recuo de 8 no topo faz isso
+            if t == "textbox" and pn == "Sobre" and (round(pos["width"]), round(pos["height"])) == (200, 40):
+                if L(obj(c, "padding").get("top", {})) != "8D":
+                    achados["Versão ou Data da Sobre fora do centro do nicho (preenchimento do topo 8)"].append(tag)
             # cartões largos
             if t == "cardVisual" and pos["width"] >= 1500 and not campos(vv):
                 achados["cartão largo sem campo"].append(tag)
@@ -384,9 +421,26 @@ def main():
                 decidir["[decidir] objeto além do padrão em Início ou Sobre"].append(
                     f"{nome_pagina}: " + ", ".join(f"{n} {t}" for t, n in sorted(sobra.items())))
 
+    # Detalhe e Dica: relatório com várias páginas de dados e nenhuma das duas
+    com_dados = detalhe_ou_dica = 0
+    for pid, pj in paginas.items():
+        if pj.get("type") == "Tooltip" or (pj.get("pageBinding") or {}).get("type") in ("Drillthrough", "Tooltip") or any(
+                f.get("howCreated") == "Drillthrough" for f in pj.get("filterConfig", {}).get("filters", [])):
+            detalhe_ou_dica += 1
+        elif any(ler_json(v).get("visual", {}).get("visualType") in GRAFICOS | {"tableEx", "pivotTable"}
+                 for v in (pages / pid).glob("visuals/*/visual.json")) and pj.get("displayName") not in ("Início", "Sobre"):
+            com_dados += 1
+    if com_dados >= 2 and not detalhe_ou_dica:
+        decidir["[decidir] relatório sem página de Detalhe nem Dica (veja powerbi-detalhe-dica)"].append(
+            f"{com_dados} páginas de dados")
+
     # tema
     arq_report = R / "report.json"
     colecao = ler_json(arq_report).get("themeCollection", {}) if arq_report.is_file() else {}
+    # sem este bloco o Desktop desenha os visuais deslocados dentro da própria caixa
+    if arq_report.is_file() and "useStylableVisualContainerHeader" not in ler_json(arq_report).get("settings", {}):
+        achados["report.json sem o bloco settings (visuais saem fora do nicho)"].append(
+            'acrescente "settings": {"useStylableVisualContainerHeader": true, "defaultDrillFilterOtherVisuals": true, "useEnhancedTooltips": true}')
     base = colecao.get("baseTheme", {}).get("name")
     if base and not edicao(base):
         achados["tema base não é o Fluent 2 (rode aplicar_tema_base.py)"].append(base)
@@ -422,6 +476,7 @@ def main():
         for x in v[:12]:
             print("   ", x)
     print(f"\n{fixos} pendência(s) fixa(s); itens [decidir] são perguntas ao autor.")
+    print(situacao_das_telas(a.definicao))
     sys.exit(1 if fixos else 0)
 
 

@@ -26,6 +26,12 @@ escrever em lote; não deduza o nome nem o valor.
   `pivotTable`): o Desktop passa a mostrar **só a primeira coluna**. Tabela feita
   pelo Desktop não traz `active`; ao gerar por script, copie a projeção sem ele e,
   para esconder uma coluna, tire-a do `queryState`. **[verificado]**
+- **Nunca grave `"active": true` em só parte das colunas** de uma `tableEx`: o Desktop mostra só as
+  marcadas. **[verificado]**
+- **Coluna de texto longo** (URL, sinopse, descrição, título extenso): largura própria em
+  `columnWidth` com `autoSizeColumnWidth false`. Só `growToFit` joga as outras para a rolagem
+  horizontal (problema **[verificado]**). Ao fixar larguras, defina todas as colunas, somando a
+  largura do visual.
 - **Imagens:** `grid.imageHeight`/`imageWidth` (40 px cabem 6 linhas em 464 px).
 
 ## Gráficos por Sexo (cor fixa por valor)
