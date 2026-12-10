@@ -14,7 +14,7 @@ meu relatório" é pedido de avaliação do trabalho: não grave o arquivo. Na d
 ## Regras
 
 - **Só o que aconteceu.** Lição vem desta sessão ou deste projeto. Sem lição nova, escreva
-  "Sem lição nova nesta sessão" e registre só o ambiente e o que funcionou.
+  "Sem lição nova nesta sessão nem neste projeto" e registre só o ambiente e o que funcionou.
 - **Sem dado sensível.** Nada de nome de empresa ou de pessoa, valor, caminho, e-mail, nem nome de
   tabela, coluna ou medida que revele o negócio: use "Tabela de fatos", "[Medida]", "Cliente A".
 - **Grau de certeza** em cada lição: `visto no Desktop`, `testado em arquivo` ou `hipótese`.
@@ -30,9 +30,10 @@ meu relatório" é pedido de avaliação do trabalho: não grave o arquivo. Na d
    problema foi a regra não ter sido seguida ou não ter sido encontrada.
 3. **Grave** `devolutiva-AAAA-MM-DD.md` na pasta do projeto, no modelo abaixo. Se o arquivo já
    existir, não sobrescreva: use o sufixo `-2`, `-3`.
-4. **Confira**: `python scripts/checar_devolutiva.py <arquivo>` (caminho relativo a esta skill).
-   Use caminhos completos para o script e para o arquivo. Substitua o **caminho inteiro**, não só o
-   trecho antes de um espaço, e rode até sair limpo. Depois **releia atrás de nomes** de empresa,
+4. **Confira**: `python "<pasta desta skill>/scripts/checar_devolutiva.py" "<caminho do arquivo>"`,
+   com os dois caminhos completos. Saída 0 é limpo, 1 tem achado, 3 não leu a devolutiva; 2 é
+   comando errado (script não encontrado ou argumento faltando). Substitua o **caminho inteiro**,
+   não só o trecho antes de um espaço, e rode até sair limpo. Depois **releia atrás de nomes** de empresa,
    pessoa, produto e unidade e de **números do negócio dentro de mensagens de erro**, que o script
    pode não detectar.
 5. **Mostre um resumo** (uma linha por lição), diga onde está o arquivo e peça que o aluno o leia
