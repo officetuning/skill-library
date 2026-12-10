@@ -56,6 +56,10 @@ $semDados = -not (Test-Path -LiteralPath (Join-Path $copia "$nomeModelo\.pbi\cac
 
 # 2. páginas e filtros
 $def = Join-Path $copia "$relatorio\definition"
+# resumo das páginas como estão no original, antes da captura (sem Python não há marca)
+$marcador = Join-Path $PSScriptRoot 'marca_telas.py'
+$origemDef = Join-Path $origem "$relatorio\definition"
+$resumo = try { & python $marcador $origemDef } catch { $null }
 $ordem = (Read-Json "$def\pages\pages.json").pageOrder
 $lista = foreach ($id in $ordem) {
     [pscustomobject]@{ Id = $id; Nome = (Read-Json "$def\pages\$id\page.json").displayName; Arquivo = "$def\pages\$id\page.json" }
@@ -177,11 +181,9 @@ try {
         $capturadas++
         $destino
     }
-    # marca lida pelo auditar_visuais.py: só quando todas as páginas saíram com dados
-    if ($atualizado -and $capturadas -eq $lista.Count) {
-        $pbi = Join-Path $origem "$relatorio\.pbi"
-        New-Item -ItemType Directory -Force -Path $pbi | Out-Null
-        Set-Content -LiteralPath (Join-Path $pbi 'telas-conferidas.json') -Value ('{"quando":"' + (Get-Date -Format s) + '","paginas":' + $capturadas + '}') -Encoding UTF8
+    # marca lida pelo auditar_visuais.py, fora do projeto: só quando todas as páginas saíram com dados
+    if ($atualizado -and $resumo -and $capturadas -eq $lista.Count) {
+        & python $marcador $origemDef --gravar $resumo
     }
 }
 finally {

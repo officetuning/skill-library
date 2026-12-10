@@ -167,8 +167,8 @@ def encerrar(dados):
     if relatorios:
         partes.append("A conferência do relatório apontou o abaixo. Corrija o que não estiver marcado [decidir]; "
                       "o que estiver, pergunte ao usuário.\n\n" + "\n".join(relatorios))
-    if sem_tela:  # antes da lista de pendências, que é longa e pode ser cortada
-        partes.insert(0, "Ninguém viu a tela de " + ", ".join(sem_tela) + ". Antes de dizer que está pronto, rode "
+    if sem_tela:  # antes da lista de pendências (longa, pode ser cortada) e depois da estrutura
+        partes.insert(1 if estrutura else 0, "Ninguém viu a tela de " + ", ".join(sem_tela) + ". Antes de dizer que está pronto, rode "
                          "`bi-qa-documentacao/scripts/capturar_relatorio.ps1` (todas as páginas) e abra cada PNG. "
                          "Se não puder, diga ao usuário que o relatório não foi conferido na tela.")
     if not partes:

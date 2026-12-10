@@ -16,6 +16,10 @@ Um relatório gerado por outro agente passava com zero pendências e tinha tabel
 - `powerbi-visuais/references/modelos/`: tabela, segmentação suspensa e cartão de atualização para
   copiar.
 
+Não conferido: coluna de texto longo é reconhecida só pelo nome (URL, sinopse, descrição, observação,
+comentário), então título extenso passa; os modelos foram abertos no Desktop, não regravados por ele;
+no cartão de atualização a data aparece inteira, mas o alinhamento vertical no nicho não foi acertado.
+
 ## 2.24.1 (10/12/2026)
 
 Duas lições de uma devolutiva de uso.

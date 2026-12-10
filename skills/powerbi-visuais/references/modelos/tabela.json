@@ -121,13 +121,6 @@
                   }
                 }
               }
-            },
-            "autoSizeColumnWidth": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
             }
           }
         }
@@ -142,22 +135,6 @@
                 }
               }
             }
-          }
-        }
-      ],
-      "columnWidth": [
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "320D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "TABELA.CAMPO"
           }
         }
       ]
