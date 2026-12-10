@@ -78,6 +78,41 @@ def testar_trava(T, E):
     conferir("trava: só visual.json", chamar("gravar", outro, E) == (0, None))
 
 
+def testar_conferencia(T, E):
+    chamar("leitura", {"session_id": "t6", "tool_name": "Skill", "tool_input": {"skill": "dashboard-layout"}}, E)
+    visual = {"session_id": "t6", "tool_input": {"file_path": "a/visual.json"}}
+    conferir("trava: skill sem prefixo libera", chamar("gravar", visual, E) == (0, None))
+    projeto = T / "relatório x"
+    paginas = projeto / "Vendas.Report" / "definition" / "pages"
+    arquivo(paginas / "pages.json", json.dumps({"pageOrder": ["p"]}))
+    arquivo(paginas / "p" / "page.json", json.dumps({"name": "p", "displayName": "Visão", "width": 1920, "height": 1080}))
+    visual_json = arquivo(paginas / "p" / "visuals" / "v" / "visual.json", json.dumps(
+        {"name": "v", "position": {"x": 33, "y": 40, "width": 360, "height": 150}, "visual": {"visualType": "card"}}))
+    antigo = os.path.getmtime(visual_json) - 100
+    os.utime(visual_json, (antigo, antigo))
+    parada = {"session_id": "e1", "cwd": str(projeto), "stop_hook_active": False}
+    chamar("inicio", {"session_id": "e1", "cwd": str(projeto), "source": "startup"}, E)
+    conferir("conferência: relatório que não mudou", chamar("encerrar", parada, E) == (0, None))
+    depois = antigo + 3600
+    os.utime(visual_json, (depois, depois))
+    codigo, r = chamar("encerrar", parada, E)
+    motivo = r.get("reason", "") if isinstance(r, dict) else ""
+    conferir("conferência: devolve as pendências", codigo == 0 and r and r.get("decision") == "block"
+             and "grade de 8" in motivo and "[decidir]" in motivo, repr(r)[:300])
+    conferir("conferência: só uma vez", chamar("encerrar", parada, E) == (0, None))
+    chamar("inicio", {"session_id": "e2", "cwd": str(projeto), "source": "startup"}, E)
+    os.utime(visual_json, (depois + 3600, depois + 3600))
+    conferir("conferência: não repete dentro do próprio Stop",
+             chamar("encerrar", {**parada, "session_id": "e2", "stop_hook_active": True}, E) == (0, None))
+    conferir("conferência: sessão sem início não age",
+             chamar("encerrar", {**parada, "session_id": "e9"}, E) == (0, None))
+    ilegivel = T / "ilegível"
+    chamar("inicio", {"session_id": "e3", "cwd": str(ilegivel), "source": "startup"}, E)
+    arquivo(ilegivel / "X.Report" / "definition" / "report.json", "{}")
+    conferir("conferência: relatório ilegível deixa encerrar",
+             chamar("encerrar", {**parada, "session_id": "e3", "cwd": str(ilegivel)}, E) == (0, None))
+
+
 def main():
     T = pathlib.Path(tempfile.mkdtemp(prefix="porta-"))
     try:
