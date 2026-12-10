@@ -97,6 +97,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.26.0 (10/12/2026)
+
+A auditoria passa a reprovar segmentação esmagada, menu com caixa por cima do cabeçalho e texto com barra de rolagem.
+
 ### 2.25.1 (10/12/2026)
 
 Se o Windows bloquear a captura de telas, o agente explica e pede sua autorização antes de liberar.
