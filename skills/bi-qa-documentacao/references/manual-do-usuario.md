@@ -29,15 +29,14 @@ página, um quadro **"que decisão isso apoia"**; e um aviso quando dois percent
 **bases diferentes** (margem sobre o faturado bruto × sobre o líquido).
 
 ## Imagens
-Com o Desktop Bridge disponível, `powerbi-desktop screenshot-all` (`tmdl-pbir`) gera um PNG por
-página. Dica e Detalhe dependem de passar o mouse ou usar o botão direito; se o script for seu:
-capture só a janela do processo que ele abriu, nunca a tela inteira; antes de clicar, confirme que
-o ponto é dessa janela; confira o cursor antes de capturar a Dica; devolva a janela ao normal; e
-recorte a barra de título, que mostra o nome da conta.
-Sem o Bridge, peça ao autor o **PDF exportado** do relatório e converta com
-`scripts/renderizar_pdf.ps1`; recorte os destaques (cabeçalho, filtros, cartão,
-infográfico), que na página inteira ficam pequenos. **Detalhe e Dica não saem no
-PDF** (páginas ocultas): peça capturas ou diga que ficaram só em texto.
+**Gere as imagens você mesmo**, sem pedir ao autor: `scripts/capturar_relatorio.ps1` (ver "Ver a tela
+você mesmo" na `SKILL.md`) salva um PNG por página, Dica e Detalhe inclusive; use `-Filtro` para que
+apareçam com um item. Recorte os destaques (cabeçalho, filtros, cartão, infográfico), que na página
+inteira ficam pequenos. Para mostrar a Dica **sobre o visual** ou o menu do botão direito, só com
+mouse: se escrever um script para isso, capture só a janela do processo que ele abriu, confirme antes
+de clicar que o ponto é dessa janela, confira o cursor antes de capturar e devolva a janela ao normal.
+Sem o Desktop nesta máquina, peça o PDF exportado e converta com `scripts/renderizar_pdf.ps1`
+(Detalhe e Dica não saem no PDF).
 
 ## Montagem e conferência
 - Word com estilos de título nativos, sumário, tabelas com larguras explícitas,

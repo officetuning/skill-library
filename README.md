@@ -96,6 +96,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.18.0 (09/12/2026)
+
+O plugin passa a ver o relatório sozinho: um script abre uma cópia no Desktop, percorre as páginas e
+captura cada uma, Dica e Detalhe inclusive. Detalhe no [CHANGELOG](CHANGELOG.md).
+
 ### 2.17.0 (09/12/2026)
 
 Lições de um projeto de aluno: tema base Fluent 2 aplicado por script, moeda sem aspas reprovada,

@@ -7,7 +7,9 @@ em um `.pbip`. **[verificado]** = confirmado em arquivo gravado pelo Desktop.
 ## O ciclo seguro
 1. Backup da pasta `*.Report` e `*.SemanticModel` antes de lote.
 2. Script reexecutável (idempotente) que lê o JSON, altera e grava.
-3. Validar: **bindings** (todo campo existe no TMDL) e **schema** do `visual.json`.
+3. Validar: **bindings** (todo campo existe no TMDL) e **schema** do `visual.json`. Depois de
+   gravar, **veja a tela você mesmo** (`bi-qa-documentacao/scripts/capturar_relatorio.ps1`, que abre
+   uma cópia) antes de pedir qualquer conferência ao autor.
 4. **Conferir que o Desktop está fechado, antes e depois de escrever**:
    `Get-Process PBIDesktop -ErrorAction SilentlyContinue` no PowerShell (sem
    saída = fechado); no Git Bash, `tasklist | grep -i PBIDesktop`.

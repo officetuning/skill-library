@@ -26,7 +26,7 @@ em arquivo gravado pelo Desktop.
 ## Preferir
 - Fonte do valor e do rótulo partem do padrão do tema e só diminuem quando
   aparece "…". Texto longo (ex.: "Nome · Cargo") pode truncar em 384 px:
-  confira no Desktop e reduza.
+  confira na captura (`capturar_relatorio.ps1`) e reduza.
 - Título que pode ter vários valores ("Feminino · 30 a 39 · …"): deixe
   `titleWrap` ligado e dê ao cartão altura para duas linhas.
 - Texto alternativo da Dica: "o título mostra o item em análise; indicadores:
