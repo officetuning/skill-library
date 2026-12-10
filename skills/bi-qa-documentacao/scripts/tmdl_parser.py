@@ -201,6 +201,7 @@ def parse_table_file(path: pathlib.Path) -> dict:
         if grupo:
             table["grupo"] = _unquote(grupo)
     table["fontes"] = _fontes(lines)
+    table["calculada"] = any(re.match(r"\s*partition .*=\s*calculated\s*$", linha) for linha in lines)
     table["oculta"] = table.get("props", {}).get("isHidden") == "true"
     table.pop("props", None)
     return table

@@ -1,5 +1,6 @@
 """Corpo do manual técnico: o que é fato sai do modelo e do relatório, o resto vem do texto."""
 import tmdl_parser as tp
+from manual_codigo import formatar
 from manual_conferir import captura_de
 
 SVG = "data:image/svg+xml"
@@ -20,11 +21,11 @@ def montar_tecnico(doc, texto, modelo, paginas, blocos, capturas):
         doc.titulo(titulo, 1)
         blocos(doc, texto[titulo])
 
-    def codigo(conteudo):
+    def codigo(conteudo, lingua):
         if len(conteudo) > LIMITE_CODIGO:
             doc.paragrafo(f"Dados digitados no próprio modelo ({len(conteudo.splitlines())} linhas); ver o projeto.")
         else:
-            doc.codigo(conteudo)
+            doc.codigo(formatar(conteudo, lingua), lingua)
 
     secao("Visão geral")
 
@@ -49,12 +50,12 @@ def montar_tecnico(doc, texto, modelo, paginas, blocos, capturas):
             doc.titulo(e["nome"], 3)
             if e["grupo"]:
                 doc.paragrafo(f"Grupo: {e['grupo']}")
-            codigo(e["codigo"])
+            codigo(e["codigo"], "m")
     doc.titulo("Tabelas carregadas", 2)
     for t in tabelas:
         for fonte in t["fontes"]:
             doc.titulo(t["nome"], 3)
-            codigo(fonte)
+            codigo(fonte, "dax" if t["calculada"] else "m")
 
     doc.titulo("Dicionário de dados", 1)
     for t in tabelas:
@@ -84,7 +85,7 @@ def montar_tecnico(doc, texto, modelo, paginas, blocos, capturas):
         if m["descricao"]:
             doc.paragrafo(m["descricao"])
         if com_codigo and m["expressao"]:
-            doc.codigo(m["expressao"])
+            doc.codigo(formatar(m["expressao"], "dax"), "dax")
 
     doc.titulo("Medidas", 1)
     todas = {**pastas, **({"Desenhos (código no apêndice)": desenhos} if desenhos else {})}

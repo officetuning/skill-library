@@ -170,6 +170,7 @@ Para quem usa o relatório e não é de BI (fontes, filtros, páginas, Dica e De
 | `scripts/extrair_modelo.py` | JSON intermediário para a documentação | Python 3.9+ |
 | `scripts/gerar_docx.js` | `.docx` a partir do JSON | Node + `npm install docx` |
 | `scripts/autoteste_qa.py` | Confere os scripts Python de leitura e de mudança do PBIP com projetos mínimos inventados | Python 3.9+, Power BI Desktop fechado |
+| `scripts/manual_codigo.py` | Formata e colore DAX e M no manual técnico, sem enviar o código para fora | Python 3.9+ |
 | `scripts/autoteste_manual.py` | Confere o gerador de manuais com um projeto mínimo inventado | Python 3.9+ |
 | `scripts/testar_medidas.ps1` | Compara cada consulta DAX, via XMLA, com o valor esperado (casos em JSON) | PowerShell + módulo `SqlServer` |
 | `scripts/testar_medidas.autoteste.ps1` | Confere o script acima com `Invoke-ASCmd` simulado, sem servidor | PowerShell |

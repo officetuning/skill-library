@@ -47,6 +47,11 @@ imagem de cada página e **todos os visuais com propriedades** (título, posiç�
 filtros, ordem e Dica), pedido do autor em 10/12 que substitui a lista só de títulos; operação e atualização (texto);
 pendências e histórico (texto). Medida que só desenha SVG sai com a descrição e o código no apêndice.
 
+## Código (acrescentado em 10/12, aprovado pelo autor)
+DAX e M formatados e coloridos no próprio computador; nada é enviado a serviços externos. DAX segue
+as regras da SQLBI; onde elas calam (VAR/RETURN, largura de 90) e no M, o padrão é do gerador. Só
+espaços e quebras de linha podem mudar: se um símbolo mudar, sai o código original.
+
 ## Privacidade
 O `.docx` e as imagens ficam na pasta do projeto. Valores literais em regra de segurança (RLS) e em
 filtro salvo não entram no documento.

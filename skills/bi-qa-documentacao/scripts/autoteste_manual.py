@@ -257,6 +257,7 @@ def testar_tecnico(T):
              (2, "Vendas") in titulos and (3, "Faturado") in titulos, str(titulos))
     apendice = titulos.index((1, "Apêndice: medidas que desenham")) if (1, "Apêndice: medidas que desenham") in titulos else 10 ** 6
     conferir("técnico: SVG só no apêndice", corpo.count("data:image/svg+xml") == 1 and (3, "Anel") in titulos[apendice:], str(titulos))
+    conferir("técnico: código formatado e colorido", "w:color w:val=\"0070C0\"" in corpo and ">SUM<" in corpo)
     conferir("técnico: formato e tabela da medida", "Tabela: Medidas" in corpo and "Formato: #,0.00" in corpo)
     conferir("técnico: cardinalidade e tabela oculta", "muitos para um" in corpo and "Oculta" in corpo)
     conferir("técnico: visual pelo título", "Faturado por mês" in corpo)
@@ -286,6 +287,37 @@ def testar_revisao(T):
     lido = mt.ler("## A\n1. abrir\n2) filtrar\n3. ler\ne conferir\n")
     conferir("revisão: lista numerada, um passo por parágrafo",
              lido == {"A": [("p", "1. abrir"), ("p", "2) filtrar"), ("p", "3. ler e conferir")]}, str(lido))
+
+
+def testar_codigo(T):
+    import manual_codigo as mc
+
+    def f(nome, entrada, lingua, saida):
+        r = mc.formatar(entrada, lingua)
+        conferir("código: " + nome, r == saida, repr(r))
+
+    f("DAX com dois argumentos quebra", 'CALCULATE([Vendas],Produto[Cor]="Azul")', "dax",
+      'CALCULATE (\n    [Vendas],\n    Produto[Cor] = "Azul"\n)')
+    f("DAX com um argumento fica na linha", "SUM(Vendas [Valor])", "dax", "SUM ( Vendas[Valor] )")
+    f("DAX com função dentro quebra", "SUM(ABS([x]))", "dax", "SUM (\n    ABS ( [x] )\n)")
+    f("VAR e RETURN", "VAR a=[x] RETURN IF(a>0,-1,a)", "dax",
+      "VAR a = [x]\nRETURN\n    IF (\n        a > 0,\n        -1,\n        a\n    )")
+    f("comentário fica e quebra a linha", "[a] -- nota\n+ 1", "dax", "[a] -- nota\n+ 1")
+    f("M com let e in", 'let Origem=Excel.Workbook(File.Contents(pCaminho),null,true),Tipado=Table.TransformColumnTypes(Origem,{{"Data",type date},{"Valor",Currency.Type}}) in Tipado', "m",
+      'let\n    Origem = Excel.Workbook ( File.Contents ( pCaminho ), null, true ),\n    Tipado =\n        Table.TransformColumnTypes (\n            Origem,\n            { { "Data", type date }, { "Valor", Currency.Type } }\n        )\nin\n    Tipado')
+    f("M: campo com espaço e registro", 'each [Nome do Produto]&Csv.Document(x,[Delimiter=",",Columns=2])', "m",
+      'each [Nome do Produto] & Csv.Document ( x, [ Delimiter = ",", Columns = 2 ] )')
+    longo = 'VAR s="<g/>" RETURN "data:image/svg+xml;utf8,"&s&"' + "<rect/>" * 14 + '"'
+    r = mc.formatar(longo, "dax")
+    conferir("código: operador abre a linha nova", '\n    "data:image/svg+xml;utf8,"\n    & s\n    & "<rect/>' in r, repr(r[-90:]))
+    for entrada, lingua in ((longo, "dax"), ('#"Passo 1" = Table.SelectRows(x, each [a] <> null and [b] >= 2) // fim\n', "m"),
+                            ("EVALUATE FILTER('T x', [a] IN {1,2} && NOT ISBLANK([b])) /* c */", "dax"), ("((", "dax"), ('"aberto', "m")):
+        conferir("código: só espaços mudam em " + entrada[:25],
+                 [t for t, _ in mc.tokens(mc.formatar(entrada, lingua), lingua)] == [t for t, _ in mc.tokens(entrada, lingua)])
+    cores = mc.colorir('IF([a], "x", 1) // c', "dax")
+    conferir("código: categorias de cor",
+             {("IF", "funcao"), ('"x"', "texto"), ("1", "numero"), ("// c", "comentario")} <= set(cores)
+             and "".join(t for t, _ in cores) == 'IF([a], "x", 1) // c', str(cores))
 
 
 def main():
