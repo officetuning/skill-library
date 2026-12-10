@@ -58,6 +58,26 @@ def testar_inicio(T, E):
     conferir("início: regras em até 40 linhas", len(REGRAS.read_text(encoding="utf-8").splitlines()) <= 40)
 
 
+def testar_trava(T, E):
+    visual = {"session_id": "t1", "cwd": str(T), "tool_name": "Write",
+              "tool_input": {"file_path": r"C:\x y\R.Report\definition\pages\p ção\visuals\v\visual.json"}}
+    codigo, r = chamar("gravar", visual, E)
+    saida = r.get("hookSpecificOutput", {}) if isinstance(r, dict) else {}
+    conferir("trava: recusa o primeiro visual", codigo == 0 and saida.get("permissionDecision") == "deny"
+             and "powerbi-visuais" in saida.get("permissionDecisionReason", ""), repr(r))
+    conferir("trava: só uma vez", chamar("gravar", visual, E) == (0, None))
+    chamar("leitura", {"session_id": "t2", "tool_name": "Skill",
+                       "tool_input": {"skill": "data-analyst-advisor:powerbi-visuais"}}, E)
+    conferir("trava: skill aberta libera", chamar("gravar", {**visual, "session_id": "t2"}, E) == (0, None))
+    chamar("leitura", {"session_id": "t3", "tool_name": "Read",
+                       "tool_input": {"file_path": r"C:\p\skills\dashboard-layout\SKILL.md"}}, E)
+    conferir("trava: arquivo lido libera", chamar("gravar", {**visual, "session_id": "t3"}, E) == (0, None))
+    chamar("leitura", {"session_id": "t5", "tool_name": "Read", "tool_input": {"file_path": r"C:\p\vendas.csv"}}, E)
+    conferir("trava: outra leitura não libera", chamar("gravar", {**visual, "session_id": "t5"}, E)[1] is not None)
+    outro = {**visual, "session_id": "t4", "tool_input": {"file_path": r"C:\x\page.json"}}
+    conferir("trava: só visual.json", chamar("gravar", outro, E) == (0, None))
+
+
 def main():
     T = pathlib.Path(tempfile.mkdtemp(prefix="porta-"))
     try:

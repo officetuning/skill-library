@@ -67,7 +67,30 @@ def inicio(dados):
     return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": regras}}
 
 
-EVENTOS = {"inicio": inicio}
+REGRAS_DE_VISUAL = ("powerbi-visuais", "dashboard-layout")
+RECUSA = ("Antes do primeiro visual, abra as skills `powerbi-visuais` (e a referência de cartões e títulos) "
+          "e `dashboard-layout`. Depois grave de novo.")
+
+
+def leitura(dados):
+    entrada = dados.get("tool_input", {})
+    alvo = f"{entrada.get('skill', '')} {entrada.get('file_path', '')}".replace("\\", "/")
+    if any(f":{nome} " in alvo or f"/skills/{nome}/" in alvo for nome in REGRAS_DE_VISUAL):
+        guardar(dados["session_id"], leu=True)
+
+
+def gravar(dados):
+    sessao = dados["session_id"]
+    caminho = dados.get("tool_input", {}).get("file_path", "").replace("\\", "/")
+    anotado = ler_estado(sessao)
+    if caminho.rsplit("/", 1)[-1] != "visual.json" or anotado.get("leu") or anotado.get("recusou"):
+        return None
+    guardar(sessao, recusou=True)
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                   "permissionDecisionReason": RECUSA}}
+
+
+EVENTOS = {"inicio": inicio, "leitura": leitura, "gravar": gravar}
 
 
 def main():
