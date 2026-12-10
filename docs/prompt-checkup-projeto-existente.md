@@ -42,8 +42,8 @@ a usar}} o Background Builder (https://backgroundbuilder.officetuning.ai).
   idempotentes. Script grande: grave em arquivo, não em heredoc.
 - **Valide a cada lote:** `check_visual_bindings.py`, `auditar_visuais.py`, carga do
   modelo no Tabular Editor 2 (se disponível) e, quando houver arte, uma simulação em
-  HTML + captura com Edge/Chrome. Você **não vê o Desktop**: diga sempre o que não
-  foi renderizado e liste "a conferir no Desktop".
+  HTML + captura com Edge/Chrome. Com Power BI Desktop na máquina, veja a tela
+  com `capturar_relatorio.ps1`; sem ele, diga o que não foi renderizado e liste "a conferir no Desktop".
 - **Decisão de design é minha.** Pare e pergunte (uma pergunta por vez, com a sua
   recomendação) quando houver escolha de analogia, de gráfico a remover, de nome, de
   espaço na página ou de cor.

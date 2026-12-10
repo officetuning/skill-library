@@ -63,7 +63,8 @@ Fluent 2 põe 6 e 8 px e corta o texto). A cor do texto também pode mudar: revi
 fundo escuro.
 
 Confira o ensaio e repita com `--aplicar`. O Fluent 2 vem do Desktop instalado, sempre a
-edição mais nova. Depois abra no Desktop: **a bolinha não pode aparecer**. Conferido no Desktop
+edição mais nova. Depois veja as telas com `capturar_relatorio.ps1`.
+**A bolinha não pode aparecer**; ela fica na faixa de opções, fora da captura: essa conferência é do autor. Conferido no Desktop
 (SU08 → SU11, mantendo o tema personalizado): abriu sem bolinha, título em 15 px e, depois de
 salvar, `report.json` igual ao gravado pelo script. Também conferido da base clássica
 (`CY24SU02`) com `--tema`.

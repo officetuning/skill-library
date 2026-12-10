@@ -132,9 +132,25 @@ descrição, e páginas com os campos de cada visual. Medida sem formato ou sem
 Estrutura, o que extrair de cada arquivo, cuidados (RLS com valores sensíveis,
 explicação de DAX complexo) e checklist: `references/documentacao.md`.
 
+## Ver a tela você mesmo
+**Antes de pedir ao autor que abra, confira ou capture algo, faça você.** Com o Windows e o Power BI
+Desktop na máquina:
+
+```
+powershell -File scripts/capturar_relatorio.ps1 -Projeto "<Projeto>.pbip" -Saida <pasta> [-Paginas 'A','B'] [-Filtro 'Página::Tabela::Coluna::Valor']
+```
+
+Abre uma **cópia** (o original não é tocado), percorre as páginas sem mouse nem teclado, salva um PNG
+da área do relatório por página (Dica e Detalhe inclusive) e encerra só o Desktop que abriu. **Abra
+cada PNG e olhe**: arquivo gerado não é tela conferida. `-Filtro` mostra Dica e Detalhe com um item;
+é a página, não o passar do mouse nem o botão direito. A grade de pontos aparece se o Desktop estiver
+com ela ligada. Peça ao autor só o que exige julgamento dele, o que mexe no arquivo dele (fechar sem
+salvar) ou o que o script não alcança (passar o mouse, clique, painel Formatar), dizendo por quê. Se
+o script falhar, relate o erro antes de pedir.
+
 ## Manual do usuário
 Para quem usa o relatório e não é de BI (fontes, filtros, páginas, Dica e Detalhe), siga
-`references/manual-do-usuario.md`; `scripts/renderizar_pdf.ps1` converte o PDF exportado em imagens.
+`references/manual-do-usuario.md`; as imagens saem de `scripts/capturar_relatorio.ps1`.
 
 ## Scripts
 

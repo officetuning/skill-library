@@ -42,5 +42,5 @@ Dica: o erro mais fácil de deixar passar é a **rosca** (o `value` central).
 Em relatório salvo com `visualContainer/2.15.0`, o Desktop grava a chave do valor
 central em `objects.centerValue[0].properties.show`. Ligar não basta: o número saiu
 como "99,07 mil" até receber `objects.value[0].properties.labelDisplayUnits = 1D`.
-Grave as duas coisas (e `labels.labelDisplayUnits`, se houver rótulos) e peça a
-conferência na tela: o ajuste de unidade é tarefa de quem edita, não do autor.
+Grave as duas coisas (e `labels.labelDisplayUnits`, se houver rótulos) e confira
+na captura (`capturar_relatorio.ps1`): o ajuste de unidade é tarefa de quem edita, não do autor.

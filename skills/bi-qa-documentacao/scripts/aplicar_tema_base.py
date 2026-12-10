@@ -163,7 +163,7 @@ def main():
         ajustes = navegadores_sem_margem(raiz)
         gravar.update(ajustes)
         print(f"{len(ajustes)} navegador(es) de página com margens zeradas")
-        print("Revise no Desktop o layout e a cor do texto sobre os botões: o Fluent 2 muda os dois.")
+        print("Revise (capturar_relatorio.ps1) o layout e a cor do texto sobre os botões: o Fluent 2 muda os dois.")
     if not a.aplicar:
         print("Nada gravado. Repita com --aplicar.")
         return
@@ -176,7 +176,7 @@ def main():
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_bytes(conteudo)
     arquivo.write_bytes(saida.encode("utf-8"))
-    print("Gravado. Abra no Desktop e confira: sem bolinha em Personalizar tema.")
+    print("Gravado. Veja as telas com capturar_relatorio.ps1; a bolinha em Personalizar tema só se vê no Desktop.")
 
 
 if __name__ == "__main__":
