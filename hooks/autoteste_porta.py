@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Autoteste dos hooks da porta de entrada (só biblioteca padrão)."""
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HOOKS = pathlib.Path(__file__).resolve().parent
+REGRAS = HOOKS / "regras.md"
+total, falhas = 0, []
+
+
+def conferir(nome, ok, detalhe=""):
+    global total
+    total += 1
+    if not ok:
+        falhas.append(nome)
+        print(f"FALHA  {nome} {detalhe}")
+
+
+def chamar(evento, dados, estado):
+    """(código de saída, JSON devolvido ou None)."""
+    entrada = dados if isinstance(dados, str) else "" if dados is None else json.dumps(dados)
+    r = subprocess.run([sys.executable, str(HOOKS / "porta.py"), evento], input=entrada, capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", timeout=120,
+                       env={**os.environ, "CLAUDE_PLUGIN_DATA": str(estado), "PYTHONIOENCODING": "utf-8"})
+    try:
+        return r.returncode, json.loads(r.stdout) if r.stdout.strip() else None
+    except json.JSONDecodeError:
+        return r.returncode, r.stdout
+
+
+def arquivo(caminho, texto="x"):
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    caminho.write_text(texto, encoding="utf-8")
+    return caminho
+
+
+def testar_inicio(T, E):
+    arquivo(T / "pbip ção" / "Vendas.pbip", "{}")
+    arquivo(T / "fundo" / "a" / "b" / "vendas.csv")
+    arquivo(T / "so-codigo" / "main.py")
+    arquivo(T / "oculto" / "node_modules" / "x.csv")
+    codigo, r = chamar("inicio", {"session_id": "s1", "cwd": str(T / "pbip ção"), "source": "startup"}, E)
+    contexto = r["hookSpecificOutput"]["additionalContext"] if isinstance(r, dict) else ""
+    conferir("início: pasta com pbip entrega as regras", codigo == 0 and "powerbi-visuais" in contexto, repr(r))
+    conferir("início: planilha dois níveis abaixo",
+             chamar("inicio", {"session_id": "s2", "cwd": str(T / "fundo")}, E)[1] is not None)
+    conferir("início: pasta de código fica quieta",
+             chamar("inicio", {"session_id": "s3", "cwd": str(T / "so-codigo")}, E) == (0, None))
+    conferir("início: node_modules não conta",
+             chamar("inicio", {"session_id": "s4", "cwd": str(T / "oculto")}, E) == (0, None))
+    for nome, entrada in (("vazia", None), ("não é JSON", "{{"), ("sem session_id", {"cwd": str(T / "pbip ção")})):
+        conferir("início: entrada " + nome, chamar("inicio", entrada, E) == (0, None))
+    conferir("início: regras em até 40 linhas", len(REGRAS.read_text(encoding="utf-8").splitlines()) <= 40)
+
+
+def testar_trava(T, E):
+    visual = {"session_id": "t1", "cwd": str(T), "tool_name": "Write",
+              "tool_input": {"file_path": r"C:\x y\R.Report\definition\pages\p ção\visuals\v\visual.json"}}
+    codigo, r = chamar("gravar", visual, E)
+    saida = r.get("hookSpecificOutput", {}) if isinstance(r, dict) else {}
+    conferir("trava: recusa o primeiro visual", codigo == 0 and saida.get("permissionDecision") == "deny"
+             and "powerbi-visuais" in saida.get("permissionDecisionReason", ""), repr(r))
+    conferir("trava: só uma vez", chamar("gravar", visual, E) == (0, None))
+    chamar("leitura", {"session_id": "t2", "tool_name": "Skill",
+                       "tool_input": {"skill": "data-analyst-advisor:powerbi-visuais"}}, E)
+    conferir("trava: skill aberta libera", chamar("gravar", {**visual, "session_id": "t2"}, E) == (0, None))
+    chamar("leitura", {"session_id": "t3", "tool_name": "Read",
+                       "tool_input": {"file_path": r"C:\p\skills\dashboard-layout\SKILL.md"}}, E)
+    conferir("trava: arquivo lido libera", chamar("gravar", {**visual, "session_id": "t3"}, E) == (0, None))
+    chamar("leitura", {"session_id": "t5", "tool_name": "Read", "tool_input": {"file_path": r"C:\p\vendas.csv"}}, E)
+    conferir("trava: outra leitura não libera", chamar("gravar", {**visual, "session_id": "t5"}, E)[1] is not None)
+    outro = {**visual, "session_id": "t4", "tool_input": {"file_path": r"C:\x\page.json"}}
+    conferir("trava: só visual.json", chamar("gravar", outro, E) == (0, None))
+
+
+def testar_conferencia(T, E):
+    chamar("leitura", {"session_id": "t6", "tool_name": "Skill", "tool_input": {"skill": "dashboard-layout"}}, E)
+    visual = {"session_id": "t6", "tool_input": {"file_path": "a/visual.json"}}
+    conferir("trava: skill sem prefixo libera", chamar("gravar", visual, E) == (0, None))
+    projeto = T / "relatório x"
+    paginas = projeto / "Vendas.Report" / "definition" / "pages"
+    arquivo(paginas / "pages.json", json.dumps({"pageOrder": ["p"]}))
+    arquivo(paginas / "p" / "page.json", json.dumps({"name": "p", "displayName": "Visão", "width": 1920, "height": 1080}))
+    visual_json = arquivo(paginas / "p" / "visuals" / "v" / "visual.json", json.dumps(
+        {"name": "v", "position": {"x": 33, "y": 40, "width": 360, "height": 150}, "visual": {"visualType": "card"}}))
+    antigo = os.path.getmtime(visual_json) - 100
+    os.utime(visual_json, (antigo, antigo))
+    parada = {"session_id": "e1", "cwd": str(projeto), "stop_hook_active": False}
+    chamar("inicio", {"session_id": "e1", "cwd": str(projeto), "source": "startup"}, E)
+    conferir("conferência: relatório que não mudou", chamar("encerrar", parada, E) == (0, None))
+    depois = antigo + 3600
+    os.utime(visual_json, (depois, depois))
+    codigo, r = chamar("encerrar", parada, E)
+    motivo = r.get("reason", "") if isinstance(r, dict) else ""
+    conferir("conferência: devolve as pendências", codigo == 0 and r and r.get("decision") == "block"
+             and "grade de 8" in motivo and "[decidir]" in motivo, repr(r)[:300])
+    conferir("conferência: só uma vez", chamar("encerrar", parada, E) == (0, None))
+    chamar("inicio", {"session_id": "e2", "cwd": str(projeto), "source": "startup"}, E)
+    os.utime(visual_json, (depois + 3600, depois + 3600))
+    conferir("conferência: não repete dentro do próprio Stop",
+             chamar("encerrar", {**parada, "session_id": "e2", "stop_hook_active": True}, E) == (0, None))
+    conferir("conferência: sessão sem início não age",
+             chamar("encerrar", {**parada, "session_id": "e9"}, E) == (0, None))
+    ilegivel = T / "ilegível"
+    chamar("inicio", {"session_id": "e3", "cwd": str(ilegivel), "source": "startup"}, E)
+    arquivo(ilegivel / "X.Report" / "definition" / "report.json", "{}")
+    conferir("conferência: relatório ilegível deixa encerrar",
+             chamar("encerrar", {**parada, "session_id": "e3", "cwd": str(ilegivel)}, E) == (0, None))
+
+
+def testar_registro(T, E):
+    h = json.loads((HOOKS / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+    conferir("registro: quatro eventos", set(h) == {"SessionStart", "PostToolUse", "PreToolUse", "Stop"}, str(set(h)))
+    conferir("registro: o que cada um vigia", h["PostToolUse"][0]["matcher"] == "Read|Skill"
+             and h["PreToolUse"][0]["matcher"] == "Write|Edit")
+    comandos = [g["hooks"][0]["command"] for grupos in h.values() for g in grupos]
+    conferir("registro: caminho do plugin entre aspas",
+             all('"${CLAUDE_PLUGIN_ROOT}/hooks/porta.py"' in c for c in comandos), str(comandos))
+    conferir("registro: eventos que o script conhece",
+             sorted(c.split()[-1] for c in comandos) == ["encerrar", "gravar", "inicio", "leitura"], str(comandos))
+
+
+def testar_paralelo(T, E):
+    import threading
+    sys.path.insert(0, str(HOOKS))
+    import porta
+    os.environ["CLAUDE_PLUGIN_DATA"] = str(E)
+    perdidas = 0
+    for n in range(150):  # leituras em paralelo disparam vários hooks ao mesmo tempo
+        porta.guardar(f"p{n}", inicio=1.0)
+        juntas = [threading.Thread(target=porta.guardar, args=(f"p{n}",), kwargs={campo: True})
+                  for campo in ("leu", "recusou", "conferiu")]
+        for t in juntas:
+            t.start()
+        for t in juntas:
+            t.join()
+        anotado = porta.ler_estado(f"p{n}")
+        perdidas += not all(anotado.get(c) for c in ("inicio", "leu", "recusou", "conferiu"))
+    del os.environ["CLAUDE_PLUGIN_DATA"]
+    conferir("paralelo: nenhum registro se perde", not perdidas, f"{perdidas} de 150")
+
+
+def testar_regras(T, E):
+    texto = REGRAS.read_text(encoding="utf-8")
+    for skill in (HOOKS.parent / "skills").glob("*/SKILL.md"):
+        if "disable-model-invocation: true" in skill.read_text(encoding="utf-8"):
+            nome = skill.parent.name
+            conferir(f"regras: {nome} só a pessoa chama", f"`{nome}`" not in texto
+                     and f"/data-analyst-advisor:{nome}" in texto)
+
+
+def relatorio(raiz, paginas, dicionario=False):
+    """Projeto inventado; paginas = {nome: [tipos de visual]}. Devolve a pasta definition."""
+    definicao = raiz / "Vendas.Report" / "definition"
+    for i, (nome, tipos) in enumerate(paginas.items()):
+        pasta = definicao / "pages" / f"p{i}"
+        arquivo(pasta / "page.json", json.dumps({"name": f"p{i}", "displayName": nome}))
+        for j, tipo in enumerate(tipos):
+            consulta = {"Entity": "Dicionário" if tipo == "tableEx" else "Vendas"}
+            arquivo(pasta / "visuals" / f"v{j}" / "visual.json",
+                    json.dumps({"name": f"v{j}", "position": {"x": 33, "y": 40, "width": 360, "height": 160},
+                                "visual": {"visualType": tipo, "query": consulta}}))
+    if dicionario:
+        arquivo(raiz / "Vendas.SemanticModel" / "definition" / "tables" / "Dicionário.tmdl",
+                "/// dicionário\ntable Dicionário\n\tisHidden\n")
+    return definicao
+
+
+def testar_estrutura(T, E):
+    sys.path.insert(0, str(HOOKS))
+    import porta
+    faltas = porta.faltas(relatorio(T / "nada", {"Visão Geral": ["slicer"]}))
+    conferir("estrutura: cobra as três", len(faltas) == 3 and "Início" in faltas[0] and "Sobre" in faltas[1]
+             and "Dicionário" in faltas[2], str(faltas))
+    completo = relatorio(T / "tudo", {"Inicio": [], "Visão": ["slicer"], "SOBRE": ["tableEx"]}, dicionario=True)
+    conferir("estrutura: completo não falta nada", porta.faltas(completo) == [], str(porta.faltas(completo)))
+    sem_visual = relatorio(T / "meio", {"Início": [], "Sobre": ["textbox"]}, dicionario=True)
+    conferir("estrutura: dicionário fora da Sobre", len(porta.faltas(sem_visual)) == 1)
+
+    def encerrar(sessao, projeto):
+        r = chamar("encerrar", {"session_id": sessao, "cwd": str(projeto), "stop_hook_active": False}, E)[1]
+        return r.get("reason", "") if isinstance(r, dict) else ""
+
+    chamar("inicio", {"session_id": "n1", "cwd": str(T / "novo"), "source": "startup"}, E)
+    relatorio(T / "novo", {"Visão Geral": ["card"]})
+    motivo = encerrar("n1", T / "novo")
+    conferir("estrutura: relatório novo é cobrado antes da auditoria",
+             "página Sobre" in motivo and "já existia" in motivo
+             and motivo.index("página Início") < motivo.index("##"), motivo[:300])
+    antigo = relatorio(T / "velho", {"Visão Geral": ["card", "slicer"]})
+    primeiro, segundo = sorted(antigo.glob("pages/*/visuals/*/visual.json"))
+    os.utime(primeiro, (1_000_000, 1_000_000))
+    chamar("inicio", {"session_id": "n2", "cwd": str(T / "velho"), "source": "startup"}, E)
+    depois = os.path.getmtime(segundo) + 3600
+    os.utime(segundo, (depois, depois))
+    motivo = encerrar("n2", T / "velho")
+    conferir("estrutura: relatório antigo só leva a auditoria", motivo and "página Início" not in motivo, motivo[:300])
+
+
+def testar_auditoria_quebrada(T, E):
+    definicao = relatorio(T, {"Início": [], "Sobre": ["tableEx"]}, dicionario=True)
+    sem_posicao = arquivo(definicao / "pages" / "p0" / "visuals" / "x" / "visual.json",
+                          json.dumps({"visual": {"visualType": "card"}}))
+    chamar("inicio", {"session_id": "q1", "cwd": str(T), "source": "startup"}, E)
+    depois = os.path.getmtime(sem_posicao) + 3600
+    os.utime(sem_posicao, (depois, depois))
+    r = chamar("encerrar", {"session_id": "q1", "cwd": str(T), "stop_hook_active": False}, E)
+    conferir("conferência: auditoria que quebra não bloqueia vazio", r == (0, None), repr(r)[:300])
+
+
+def main():
+    T = pathlib.Path(tempfile.mkdtemp(prefix="porta-"))
+    try:
+        for nome, funcao in sorted((n, f) for n, f in globals().items() if n.startswith("testar_")):
+            try:
+                funcao(T / nome, T / (nome + "-estado"))
+            except Exception as erro:
+                conferir(nome + " interrompido", False, repr(erro))
+    finally:
+        shutil.rmtree(T, ignore_errors=True)
+    if falhas:
+        print(f"\n{len(falhas)} falha(s) em {total} casos")
+        sys.exit(1)
+    print(f"\nAutoteste aprovado: {total} casos")
+
+
+if __name__ == "__main__":
+    main()

@@ -2,6 +2,19 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.23.0 (10/12/2026)
+
+Num projeto novo, as regras passam a valer sem o usuário pedir. São hooks do Claude Code.
+
+- No início da sessão, em pasta com dados ou Power BI: uma página curta com o que não se negocia e qual
+  skill abrir antes de cada tarefa (`hooks/regras.md`).
+- Antes do primeiro `visual.json` sem as regras de visuais ou de layout abertas: recusa uma vez.
+- Antes de encerrar, se algum visual mudou: roda `auditar_visuais.py` e devolve as pendências, uma vez.
+  Em relatório criado na sessão, cobra também página Início, página Sobre e dicionário de dados.
+- Exigem `python` no caminho (no instalador do python.org, marque "Add python.exe to PATH"; sem isso aparece
+  "hook failed" e nada é conferido); para desligar, desative o plugin em `/plugin`.
+- Não coberto: Claude Desktop e claude.ai (não conferido); relatório gravado por script não passa pela trava.
+
 ## 2.22.0 (10/12/2026)
 
 Correções no manual técnico, no modo guiado, na `devolutiva` e na documentação do Background Builder.
