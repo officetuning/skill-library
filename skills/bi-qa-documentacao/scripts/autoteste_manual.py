@@ -256,7 +256,21 @@ def testar_tecnico(T):
     conferir("técnico: pasta no nível 2 e medida no nível 3",
              (2, "Vendas") in titulos and (3, "Faturado") in titulos, str(titulos))
     apendice = titulos.index((1, "Apêndice: medidas que desenham")) if (1, "Apêndice: medidas que desenham") in titulos else 10 ** 6
-    conferir("técnico: SVG só no apêndice", corpo.count("data:image/svg+xml") == 1 and (3, "Anel") in titulos[apendice:], str(titulos))
+    conferir("técnico: desenho listado uma vez, sem código nem apêndice", "data:image/svg+xml" not in corpo
+             and titulos.count((3, "Anel")) == 1 and apendice == 10 ** 6 and "--codigo-svg" in corpo
+             and "código no apêndice" not in corpo, str(titulos))
+    import manual_tecnico as mtec
+    coluna = mtec._coluna_de("'Caixa d''Água'.'Data d''Entrega'")
+    conferir("técnico: apóstrofo em relacionamento", coluna == "Caixa d'Água[Data d'Entrega]", coluna)
+    caso("técnico: com o código do desenho", "gerar_manual.py", args + ["--codigo-svg"], 0)
+    with zipfile.ZipFile(saida) as z:
+        com_svg = z.read("word/document.xml").decode("utf-8")
+    conferir("técnico: --codigo-svg inclui o código uma vez", com_svg.count("data:image/svg+xml") == 1)
+    caso("técnico: cor inválida recusada", "gerar_manual.py", args + ["--cor", "azul"], 2, ["--cor"])
+    import gerar_manual as gm
+    titulo = {"visualContainerObjects": {"title": [{"properties": {"text": {"expr": {"Literal": {"Value": "'Caixa d''Água'"}}}}}]}}
+    conferir("técnico: apóstrofo do título não duplica", gm.titulo_ou_campos(titulo) == "Caixa d'Água"
+             and gm.literal(titulo["visualContainerObjects"], "title", "text") == "Caixa d'Água")
     conferir("técnico: código formatado e colorido", "w:color w:val=\"0070C0\"" in corpo and ">SUM<" in corpo)
     conferir("técnico: formato e tabela da medida", "Tabela: Medidas" in corpo and "Formato: #,0.00" in corpo)
     conferir("técnico: cardinalidade e tabela oculta", "muitos para um" in corpo and "Oculta" in corpo)
@@ -314,6 +328,54 @@ def testar_codigo(T):
                             ("EVALUATE FILTER('T x', [a] IN {1,2} && NOT ISBLANK([b])) /* c */", "dax"), ("((", "dax"), ('"aberto', "m")):
         conferir("código: só espaços mudam em " + entrada[:25],
                  [t for t, _ in mc.tokens(mc.formatar(entrada, lingua), lingua)] == [t for t, _ in mc.tokens(entrada, lingua)])
+    def igual(nome, entrada, lingua, trecho):
+        r = mc.formatar(entrada, lingua)
+        conferir("código: " + nome, trecho in r, repr(r))
+
+    igual("M hexadecimal inteiro", "Character.FromNumber(0x1F600)", "m", "( 0x1F600 )")
+    igual("M número que começa com ponto", "x * .5", "m", "x * .5")
+    igual("DAX número que começa com ponto", "[x] * .5", "dax", "[x] * .5")
+    igual("DAX literal de data", 'DATEDIFF(dt"2020-01-01",[d],DAY)', "dax", 'dt"2020-01-01",')
+    igual("M campo opcional seguido de ??", "each [x]? ?? 0", "m", "[x]? ?? 0")
+    igual("M literal verbatim", 'a & #!"abc"', "m", '#!"abc"')
+    r = mc.formatar("[x // ver ]\n = 1]", "m")
+    conferir("código: comentário dentro de colchete não engole o resto", "// ver ]\n" in r, repr(r))
+    igual("DAX AND é função", "AND([a] > 1, [b] < 2)", "dax", "AND (\n    [a] > 1,\n    [b] < 2\n)")
+    igual("let depois de =>", "(x) => let a = x + 1, b = a * 2 in b", "m",
+          "( x ) =>\n    let\n        a = x + 1,\n        b = a * 2\n    in\n        b")
+    igual("let dentro de argumento", 'Table.AddColumn(Origem, "Nova", each let a = [x], b = a * 2 in b, type text)', "m",
+          "    each\n        let\n            a = [x],\n            b = a * 2\n        in\n            b,\n    type text")
+    igual("let dentro de let", "let a = 1, b = let c = 2, d = 3 in c + d in b", "m",
+          "    b =\n        let\n            c = 2,\n            d = 3\n        in\n            c + d\nin\n    b")
+    condicao = '[Departamento] <> null and [Colaborador] <> null'
+    igual("DAX: in minúsculo não junta argumentos", "CALCULATE([V], T[c] in {1,2}, T[d] = 1)", "dax",
+          "T[c] in { 1, 2 },\n    T[d] = 1")
+    junta = '"(" & vDDD & ") " & vInicio & "**-**" & vFim'
+    igual("quebra no operador de menor precedência", f"if {condicao} then {junta} else null", "m", "\n" + "then " + junta + "\n")
+
+    igual("M comentário antes da vírgula", "let a = 1 // c\n, b = 2 in b", "m", "a = 1 // c\n    ,\n    b = 2")
+    igual("DAX RETURN seguido de VAR", "VAR a = 1 RETURN VAR b = 2 RETURN b", "dax",
+          "VAR a = 1\nRETURN\n    VAR b = 2\n    RETURN\n        b")
+    igual("DAX dois menos não viram comentário", "IF(a,-1,- -2)", "dax", "- -2\n)")
+    igual("DAX ponto e vírgula separa argumentos", "CALCULATE([V]; T[c] = 0,5)", "dax", "CALCULATE (\n    [V];\n    T[c] = 0,5\n)")
+    igual("DAX NOT com função dentro quebra", "NOT(ISBLANK([a]))", "dax", "NOT (\n    ISBLANK ( [a] )\n)")
+    passo = 'let #"Navegação 1" = Origem{[Item = "TabDimMotivoDesligamento", Kind = "Sheet"]}[Data], b = 1 in b'
+    r = mc.formatar(passo, "m")
+    conferir("código: o que vem depois do grupo conta na largura", max(map(len, r.split("\n"))) <= 90, repr(r))
+    r = mc.formatar("let " + "a" * 40 + " = Table.Buffer(" + "b" * 26 + "), c = 1 in c", "m")
+    conferir("código: a vírgula do passo conta na largura", max(map(len, r.split("\n"))) <= 90, repr(r))
+    cor = dict(mc.colorir('VAR Order = 1 RETURN AND(Order, TRUE())', "dax"))
+    conferir("código: AND( e TRUE( são funções", cor["AND"] == "funcao" and cor["TRUE"] == "funcao", str(cor))
+    conferir("código: variável com nome de palavra reservada sem cor", cor["Order"] is None, str(cor))
+    cor = dict(mc.colorir('#"minha fn"(1)', "m"))
+    conferir("código: função de nome citado ganha cor", cor['#"minha fn"'] == "funcao", str(cor))
+
+    import time
+    inicio = time.time()
+    mc.formatar(" ".join(["f(a,b)"] * 3000), "dax")
+    gasto = time.time() - inicio
+    conferir("código: muitos grupos lado a lado não travam", gasto < 4, f"{gasto:.1f} s")
+
     cores = mc.colorir('IF([a], "x", 1) // c', "dax")
     conferir("código: categorias de cor",
              {("IF", "funcao"), ('"x"', "texto"), ("1", "numero"), ("// c", "comentario")} <= set(cores)

@@ -188,6 +188,7 @@ function Read-TabelaXlsx([string]$Completo, [string]$NomeAba, [int]$LinhaCabecal
                 if ($folha.TextosNaLinha($n) -ge $minimo) { $cabecalho = $n; break }
             }
         }
+        if ($cabecalho -lt 1 -or $cabecalho -gt $usadas[-1]) { throw "NAOLE: não existe a linha $cabecalho neste arquivo." }
         $originais = @(foreach ($i in $indices) { [string]$folha.Obter($cabecalho, $i).Valor })
         $nomes = @(Get-NomesColunas $originais $indices)
         $linhas = $folha.Montar($cabecalho + 1, $usadas[-1], [int[]]$indices)

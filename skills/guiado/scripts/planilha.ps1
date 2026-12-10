@@ -2,7 +2,8 @@
 # Uso: planilha.ps1 -Acao abas|examinar|conferir -Arquivo <caminho> [-Aba <nome>] [-LinhaCabecalho <n>]
 #      [-Separador <c>] [-Codificacao utf-8|windows-1252|utf-16] [-Registro <arquivo.json>]
 #      [-Pedidos <arquivo.json> -Saida <pasta>]
-# Saída: 0 = ok; 1 = algum total não bateu; 2 = não foi possível ler ou entrada inválida.
+# Saída: 0 = ok; 2 = não foi possível ler ou entrada inválida; 3 = algum total não bateu.
+# O 1 fica de fora: é com ele que o PowerShell sai quando nem chega a rodar o script.
 # Nunca grava no arquivo de origem. Não informa somas nem quantidade de linhas antes da conferência.
 param(
     [string]$Acao, [string]$Arquivo, [string]$Aba, [int]$LinhaCabecalho,
@@ -76,10 +77,17 @@ try {
 
     if ($Acao -eq 'examinar') {
         $resumo = @($achados | ForEach-Object {
+            # o que o registro já decidiu; "trocar" pede nova leitura e continua em aberto
+            $decisao = $null
+            foreach ($d in @(Get-Campo $anterior 'decisoes')) {
+                $escolha = [string](Get-Campo $d 'escolha')
+                if ($d -and (Get-Campo $d 'tipo') -eq $_.Tipo -and [string](Get-Campo $d 'coluna') -eq $_.Coluna -and
+                    $escolha -ne 'trocar' -and $_.Escolhas -contains $escolha) { $decisao = $escolha }
+            }
             [ordered]@{
                 tipo = $_.Tipo; coluna = $_.Coluna; quantidade = $_.Quantidade
                 linhas = @($_.Linhas | Select-Object -First $maximoDeLinhas); valores = @($_.Valores)
-                escolhas = @($_.Escolhas); padrao = $_.Padrao
+                escolhas = @($_.Escolhas); padrao = $_.Padrao; decisao = $decisao
             }
         })
         Write-Resposta ([ordered]@{
@@ -119,7 +127,7 @@ try {
         }
     })
     $faltam = @($dados.Pendentes | ForEach-Object { [ordered]@{ tipo = $_.Tipo; coluna = $_.Coluna } })
-    $codigo = if (@($resultados | Where-Object { $_.Situacao -eq 'nao-bateu' }).Count) { 1 } else { 0 }
+    $codigo = if (@($resultados | Where-Object { $_.Situacao -eq 'nao-bateu' }).Count) { 3 } else { 0 }
     Write-Resposta ([ordered]@{ ok = $true; resultados = $saidaResultados; pendentes = $faltam; documento = $documento; registro = $registroNovo }) $codigo
 }
 catch {
