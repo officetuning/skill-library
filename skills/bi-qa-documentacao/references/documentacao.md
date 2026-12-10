@@ -71,7 +71,7 @@ Manual técnico (só Python; seções fixas, texto escrito por você):
 
 ```bash
 python scripts/gerar_manual.py tecnico "VendasAurora.pbip" --texto manual-tecnico.md --capturas <pasta> --saida manual-tecnico.docx --esqueleto
-# preencha as seções de manual-tecnico.md e rode de novo sem --esqueleto (--cor RRGGBB do tema)
+# preencha as seções de manual-tecnico.md e rode de novo sem --esqueleto (--cor RRGGBB do tema; --codigo-svg inclui no apêndice o código das medidas que desenham)
 ```
 
 RLS não sai no manual gerado: descreva os papéis em "Operação e atualização", sem valores literais.

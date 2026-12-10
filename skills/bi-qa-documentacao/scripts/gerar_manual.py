@@ -10,6 +10,7 @@ e com 2 se não conseguir ler a entrada.
 """
 import argparse
 import json
+import re
 import pathlib
 import sys
 
@@ -43,12 +44,19 @@ def pastas(pbip):
     return relatorio, relatorio / ref["byPath"]["path"] / "definition"
 
 
+def texto_literal(valor):
+    """Texto de um Literal do PBIR: sem as aspas de fora; '' vale um apóstrofo."""
+    if len(valor) > 1 and valor[0] == valor[-1] == "'":
+        return valor[1:-1].replace("''", "'")
+    return valor
+
+
 def titulo_ou_campos(visual):
     """Título escrito no visual; sem ele, os nomes dos campos."""
     try:
         valor = visual["visualContainerObjects"]["title"][0]["properties"]["text"]["expr"]["Literal"]["Value"]
-        if valor.strip("'"):
-            return valor.strip("'")
+        if texto_literal(valor):
+            return texto_literal(valor)
     except (KeyError, IndexError):
         pass
     refs = []
@@ -58,7 +66,7 @@ def titulo_ou_campos(visual):
 
 def literal(objetos, nome, prop):
     try:
-        return objetos[nome][0]["properties"][prop]["expr"]["Literal"]["Value"].strip("'")
+        return texto_literal(objetos[nome][0]["properties"][prop]["expr"]["Literal"]["Value"])
     except (KeyError, IndexError):
         return ""
 
@@ -164,6 +172,12 @@ def montar_usuario(doc, texto, paginas, capturas):
         secao(titulo)
 
 
+def cor(valor):
+    if not re.fullmatch(r"#?[0-9a-fA-F]{6}", valor):
+        raise argparse.ArgumentTypeError(f"cor inválida: {valor} (use 6 dígitos, como 1F4E79)")
+    return valor.lstrip("#")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("tipo", choices=["usuario", "tecnico"])
@@ -172,7 +186,9 @@ def main():
     ap.add_argument("--capturas", type=pathlib.Path)
     ap.add_argument("--saida", type=pathlib.Path, required=True)
     ap.add_argument("--esqueleto", action="store_true")
-    ap.add_argument("--cor", default="1F4E79")
+    ap.add_argument("--cor", default="1F4E79", type=cor, help="cor dos títulos, 6 dígitos hexadecimais")
+    ap.add_argument("--codigo-svg", action="store_true",
+                    help="inclui no apêndice o código das medidas que desenham SVG")
     a = ap.parse_args()
     try:
         relatorio, modelo = pastas(a.projeto)
@@ -205,7 +221,7 @@ def main():
     if usuario:
         montar_usuario(doc, texto, paginas, a.capturas)
     else:
-        montar_tecnico(doc, texto, modelo, paginas, blocos, a.capturas)
+        montar_tecnico(doc, texto, modelo, paginas, blocos, a.capturas, a.codigo_svg)
     try:
         doc.salvar(a.saida)
     except OSError as erro:

@@ -14,7 +14,7 @@ def _coluna_de(ref):
     return f"{tabela}[{coluna}]"
 
 
-def montar_tecnico(doc, texto, modelo, paginas, blocos, capturas):
+def montar_tecnico(doc, texto, modelo, paginas, blocos, capturas, codigo_svg=False):
     tabelas = modelo["tabelas"]
 
     def secao(titulo):
@@ -111,5 +111,8 @@ def montar_tecnico(doc, texto, modelo, paginas, blocos, capturas):
     secao("Pendências e histórico")
     if desenhos:
         doc.titulo(APENDICE, 1)
+        if not codigo_svg:
+            doc.paragrafo("O código destas medidas é extenso e fica no projeto; para incluí-lo, "
+                          "gere o manual com --codigo-svg.")
         for m in desenhos:
-            medida(m)
+            medida(m, com_codigo=codigo_svg)

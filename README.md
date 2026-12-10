@@ -97,6 +97,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.22.0 (10/12/2026)
+
+O formatador de DAX e M dos manuais deixou de alterar código em casos raros, o manual técnico ficou
+menor e o Background Builder passa a ser lido pelo `layout.json`. Detalhe no [CHANGELOG](CHANGELOG.md).
+
 ### 2.21.0 (10/12/2026)
 
 Digite "devolutiva" ao terminar um trabalho: o plugin grava um arquivo, sem dados sensíveis, com o
