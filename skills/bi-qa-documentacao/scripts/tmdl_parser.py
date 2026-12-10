@@ -56,6 +56,51 @@ def _indent(line: str) -> int:
     return spaces // 4
 
 
+def _codigo(lines: list[str], i: int, resto: str, limite: int) -> str:
+    """Código que começa depois do `=` na linha `i`: na mesma linha, entre ``` ou indentado além de `limite`."""
+    resto = resto.strip()
+    if resto and resto != "```":
+        return resto
+    corpo = []
+    for raw in lines[i + 1:]:
+        if resto == "```":
+            if raw.strip() == "```":
+                break
+        elif raw.strip() and _indent(raw) <= limite:
+            break
+        corpo.append(raw)
+    corte = min((len(r) - len(r.lstrip()) for r in corpo if r.strip()), default=0)
+    return "\n".join(r[corte:] for r in corpo).strip()
+
+
+def _fontes(lines: list[str]) -> list[str]:
+    """Corpo do `source =` de cada partição."""
+    fontes, em_particao = [], False
+    for i, raw in enumerate(lines):
+        stripped = raw.strip()
+        if stripped and _indent(raw) == 1:
+            em_particao = stripped.startswith("partition ")
+        elif em_particao and _indent(raw) == 2 and re.match(r"source\s*=", stripped):
+            fontes.append(_codigo(lines, i, stripped.split("=", 1)[1], 2))
+    return fontes
+
+
+def parse_expressions(definition_dir: pathlib.Path) -> list[dict]:
+    """Consultas e parâmetros de `expressions.tmdl`: nome, grupo e código M."""
+    caminho = pathlib.Path(definition_dir) / "expressions.tmdl"
+    if not caminho.exists():
+        return []
+    lines = caminho.read_text(encoding="utf-8-sig").splitlines()
+    saida = []
+    for i, raw in enumerate(lines):
+        m = re.match(r"expression\s+(?P<nome>'(?:[^']|'')+'|[^\s=]+)\s*=(?P<resto>.*)$", raw)
+        if m:
+            saida.append({"nome": _unquote(m["nome"]), "grupo": None, "codigo": _codigo(lines, i, m["resto"], 1)})
+        elif saida and _indent(raw) == 1 and raw.strip().startswith("queryGroup:"):
+            saida[-1]["grupo"] = _unquote(raw.split(":", 1)[1])
+    return saida
+
+
 def parse_table_file(path: pathlib.Path) -> dict:
     lines = path.read_text(encoding="utf-8-sig").splitlines()
     table: dict = {"nome": None, "descricao": None, "colunas": [], "medidas": [], "oculta": False, "modo": None,
@@ -155,6 +200,8 @@ def parse_table_file(path: pathlib.Path) -> dict:
         grupo = p.get("props", {}).get("queryGroup")
         if grupo:
             table["grupo"] = _unquote(grupo)
+    table["fontes"] = _fontes(lines)
+    table["calculada"] = any(re.match(r"\s*partition .*=\s*calculated\s*$", linha) for linha in lines)
     table["oculta"] = table.get("props", {}).get("isHidden") == "true"
     table.pop("props", None)
     return table
@@ -249,7 +296,7 @@ def parse_model(definition_dir: str | pathlib.Path) -> dict:
     tabelas = [parse_table_file(p) for p in sorted(tables_dir.glob("*.tmdl"))]
     relacionamentos = parse_relationships(d / "relationships.tmdl")
     classificar_papeis(tabelas, relacionamentos)
-    return {"tabelas": tabelas, "relacionamentos": relacionamentos}
+    return {"tabelas": tabelas, "relacionamentos": relacionamentos, "expressoes": parse_expressions(d)}
 
 
 def model_fields(model: dict) -> set[tuple[str, str]]:
