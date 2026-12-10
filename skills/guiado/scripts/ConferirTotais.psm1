@@ -40,6 +40,26 @@ function ConvertTo-Data([string]$Texto, [string]$Formato) {
     $null
 }
 
+# o documento é lido pela pessoa: sem o nome técnico do achado nem o código da escolha
+$script:NomeAchado = @{
+    'varias-abas' = 'Mais de uma aba com informações'; 'varias-tabelas' = 'Mais de uma tabela na mesma aba'
+    'csv-formato' = 'Formato do arquivo de texto'; 'oculto' = 'Linhas, colunas ou abas escondidas'
+    'cabecalho' = 'Linha com os nomes das colunas'; 'mesclada' = 'Células mescladas'; 'vazio' = 'Linhas ou colunas em branco'
+    'linha-total' = 'Linha de total da própria planilha'; 'numero-texto' = 'Número gravado como texto'
+    'decimal-misto' = 'Vírgula e ponto misturados'; 'data-texto' = 'Data gravada como texto'
+    'erro-formula' = 'Erro de fórmula'; 'sem-valor' = 'Fórmula sem resultado gravado'; 'repetida' = 'Linhas repetidas'
+    'grafias' = 'Mesmo nome escrito de jeitos diferentes'; 'vazio-somavel' = 'Célula vazia em coluna de números'
+    'numero-longo' = 'Número com mais de 15 dígitos'; 'horas' = 'Horas ou durações'; 'coluna-mudou' = 'Colunas diferentes das do mês anterior'
+}
+$script:NomeEscolha = @{
+    'usar-esta' = 'usar esta aba'; 'trocar' = 'ler de outro jeito'; 'seguir-assim' = 'é uma tabela só'; 'confirmar' = 'está certo'
+    'incluir' = 'contar'; 'excluir' = 'deixar fora da conta'; 'manter' = 'deixar como está'; 'repetir-valor' = 'repetir o valor'
+    'manter-vazio' = 'deixar vazio'; 'ignorar' = 'ignorar'; 'converter' = 'transformar em número'
+    'virgula' = 'a vírgula separa os centavos'; 'ponto' = 'o ponto separa os centavos'
+    'dia-mes' = 'o primeiro número é o dia'; 'mes-dia' = 'o primeiro número é o mês'; 'ciente' = 'ciente'
+    'remover-copias' = 'deixar só a primeira'; 'unir' = 'juntar'; 'ajustar' = 'rever as decisões'
+}
+
 function Invoke-Decisoes {
     param([Parameter(Mandatory)]$Tabela, [object[]]$Achados = @(), $Registro)
     $pendentes = @(foreach ($a in $Achados) {
@@ -316,7 +336,9 @@ function New-DocumentoConferencia {
         $linhas = if ($a.Linhas.Count) { " (linhas $(($a.Linhas | Select-Object -First 20) -join ', ')$(if ($a.Linhas.Count -gt 20) { ' e outras' }))" } else { '' }
         $escolha = Get-Escolha $Registro $a.Tipo $a.Coluna
         if (-not $escolha) { $escolha = 'sem decisão' }
-        $d.Add("- $($a.Tipo)$onde, $($a.Quantidade)$linhas. Decisão: $escolha")
+        $nome = if ($script:NomeAchado.Contains($a.Tipo)) { $script:NomeAchado[$a.Tipo] } else { $a.Tipo }
+        if ($script:NomeEscolha.Contains($escolha)) { $escolha = $script:NomeEscolha[$escolha] }
+        $d.Add("- $nome$onde, $($a.Quantidade)$linhas. Decisão: $escolha")
     }
     if ($Dados) {
         $d.Add(''); $d.Add('## Linhas fora da conta'); $d.Add('')
