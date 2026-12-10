@@ -154,6 +154,21 @@ Desktop na máquina:
 
 Rode pelo PowerShell, como acima: com `powershell -File`, listas em `-Paginas` e `-Filtro` chegam como um texto só.
 
+**Política de execução bloqueou o script** ("a execução de scripts foi desabilitada",
+`PSSecurityException`): não contorne por conta própria e não desista calado. Diga à pessoa que, sem
+liberar, as telas não saem; mostre o comando; e **só rode depois do sim dela**:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -Command "& '<pasta da skill>\scripts\capturar_relatorio.ps1' -Projeto '<Projeto>.pbip' -Saida '<pasta>'"
+```
+
+Explique em linguagem simples: vale só para essa execução, não muda a configuração do Windows e roda
+o script do plugin sem a trava. Em computador de empresa a regra pode ser da TI: se ela não puder
+autorizar, ou se o bloqueio continuar com o parâmetro, pare e relate que o relatório não foi
+conferido na tela. O mesmo vale para os outros `.ps1` do plugin. Se o agente roda em ambiente
+restrito, abrir o Desktop também pode exigir aprovação dela. **[verificado: o bloqueio e a captura
+com o parâmetro, Windows 11, dez/2026]**
+
 Abre uma **cópia** (o original não é tocado), percorre as páginas sem mouse nem teclado, salva um PNG
 da área do relatório por página (Dica e Detalhe inclusive) e encerra só o Desktop que abriu. **Abra
 cada PNG e olhe**: arquivo gerado não é tela conferida. `-Filtro` mostra Dica e Detalhe com um item;
