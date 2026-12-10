@@ -89,11 +89,17 @@ Para cada visual criado ou alterado, nesta ordem:
 | Passo | Feito quando |
 |---|---|
 | 1. Abrir a referência do tipo (`cartoes-e-titulos`, `tabelas-matrizes-e-cores-fixas`, `segmentacoes-padrao`, `imagens-e-icones`, `exibir-unidades-nenhum`; Dica e Detalhe em `powerbi-detalhe-dica`) | você cita a regra aplicada |
-| 2. Partir de um visual **salvo pelo Desktop**, deste ou de outro projeto | a estrutura foi copiada, não deduzida |
+| 2. Partir de um visual **salvo pelo Desktop**, deste ou de outro projeto; sem um, copie o modelo de `references/modelos/` | a estrutura foi copiada, não deduzida |
 | 3. Rodar `bi-qa-documentacao/scripts/auditar_visuais.py` e `check_visual_bindings.py` | sem pendência nova |
 | 4. Pedir PDF ou captura ao autor (Dica e Detalhe: captura ou teste) | alguém viu a página renderizada |
 
 Sem o passo 4, relate "aplicado, ainda não visto".
+
+**Modelos prontos** (`references/modelos/`): `tabela.json`, `segmentacao-suspensa.json` e
+`cartao-atualizacao.json`. Copie, troque `NOME_UNICO` (igual ao nome da pasta), `TABELA`, `CAMPO`,
+`MEDIDA`, os textos e a posição, e acrescente o texto alternativo. A segmentação traz Pesquisar ligado e sem barra de destaque (`references/segmentacoes-padrao.md`). Coluna de texto longo (URL, sinopse,
+descrição, título extenso) pede largura em `columnWidth` com `autoSizeColumnWidth false`; aí defina
+**todas** as colunas, somando a largura do visual, como no dicionário.
 
 ## Referência rápida
 
