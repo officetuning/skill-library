@@ -47,7 +47,8 @@ Escolhido: **C**, em três camadas (aprovado pelo autor em 10/12).
    `PostToolUse` em `Read` e `Skill`, leitura de `powerbi-visuais` nem de `dashboard-layout`, recusa com a lista do
    que ler. Recusa **uma vez por sessão**, para nunca prender o agente.
 3. **Antes de encerrar** (`Stop`): se algum `visual.json` mudou, roda `auditar_visuais.py` e devolve
-   as pendências fixas ao agente, uma vez. A conferência já existe; hoje ela só não é chamada.
+   as pendências fixas ao agente, uma vez. A conferência já existe; hoje ela só não é chamada. Em
+   relatório criado na sessão (nenhum visual anterior a ela), cobra também Início, Sobre e o dicionário.
 
 ## O que não cobre
 

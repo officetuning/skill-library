@@ -7,10 +7,12 @@ Um defeito aqui nunca pode prender a sessão: qualquer erro sai com código 0 e 
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 
 PASTA = pathlib.Path(__file__).resolve().parent
 CAMPOS = ("inicio", "leu", "recusou", "conferiu")
@@ -108,23 +110,65 @@ def mudados(pasta, desde):
                 yield definicao
 
 
+def simples(texto):
+    return "".join(c for c in unicodedata.normalize("NFD", texto) if not unicodedata.combining(c)).strip().lower()
+
+
+def ler_json(caminho):
+    try:
+        return json.loads(caminho.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return {}
+
+
+def faltas(definicao):
+    """O que um relatório novo precisa ter e não tem: Início, Sobre e dicionário de dados."""
+    paginas = {simples(ler_json(p).get("displayName", "")): p.parent for p in definicao.glob("pages/*/page.json")}
+    faltando = [f"- Falta a página {nome}." for nome in ("Início", "Sobre") if simples(nome) not in paginas]
+    tabela = any(re.search(r"^table '?Dicionário'?\s*$", t.read_text(encoding="utf-8-sig", errors="replace"), re.M)
+                 for t in definicao.parents[1].glob("*.SemanticModel/definition/tables/*.tmdl"))
+    sobre = paginas.get("sobre")
+    visuais = [ler_json(v).get("visual", {}) for v in sobre.glob("visuals/*/visual.json")] if sobre else []
+    na_sobre = any(v.get("visualType") == "tableEx" and "Dicionário" in json.dumps(v, ensure_ascii=False)
+                   for v in visuais)
+    if not (tabela and na_sobre):
+        faltando.append("- Falta o dicionário de dados: tabela `Dicionário` no modelo e visual de tabela na Sobre.")
+    return faltando
+
+
+def relatorio_novo(definicao, desde):
+    """Novo na sessão: nenhum visual é anterior a ela. Ajuste em relatório antigo não conta."""
+    return all(v.stat().st_mtime > desde for v in definicao.glob("pages/*/visuals/*/visual.json"))
+
+
 def encerrar(dados):
     sessao, pasta = dados["session_id"], dados.get("cwd")
     anotado = ler_estado(sessao)
     if dados.get("stop_hook_active") or anotado.get("conferiu") or "inicio" not in anotado or not pasta:
         return None
-    relatorios = []
+    relatorios, estrutura = [], []
     for definicao in mudados(pasta, anotado["inicio"]):
+        if relatorio_novo(definicao, anotado["inicio"]) and (faltando := faltas(definicao)):
+            estrutura.append("\n".join([definicao.parent.name, *faltando]))
         r = subprocess.run([sys.executable, str(AUDITORIA), str(definicao)], capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=60,
                            env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"})
-        if r.returncode == 1:
+        if r.returncode == 1 and r.stdout.strip():  # quebra também sai com 1, sem relatório
             relatorios.append(f"{definicao.parent.name}\n{r.stdout}")
-    if not relatorios:
+    partes = []
+    if estrutura:  # vem primeiro: o corte por tamanho não pode escondê-las
+        partes.append("Relatório novo precisa de Início, Sobre e dicionário de dados. Siga "
+                      "`dashboard-layout/references/pagina-inicial-e-sobre.md` e "
+                      "`bi-qa-documentacao/references/dicionario-de-dados.md`. Se o relatório já existia ou a "
+                      "pessoa não quer essas páginas, pergunte ou diga isso a ela em vez de criar.\n\n"
+                      + "\n".join(estrutura))
+    if relatorios:
+        partes.append("A conferência do relatório apontou o abaixo. Corrija o que não estiver marcado [decidir]; "
+                      "o que estiver, pergunte ao usuário.\n\n" + "\n".join(relatorios))
+    if not partes:
         return None
     guardar(sessao, conferiu=True)
-    return {"decision": "block", "reason": "A conferência do relatório apontou o abaixo. Corrija o que não estiver "
-            "marcado [decidir]; o que estiver, pergunte ao usuário.\n\n" + "\n".join(relatorios)[:6000]}
+    return {"decision": "block", "reason": "\n\n".join(partes)[:6000]}
 
 
 EVENTOS = {"inicio": inicio, "leitura": leitura, "gravar": gravar, "encerrar": encerrar}
