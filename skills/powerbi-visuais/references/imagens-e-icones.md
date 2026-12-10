@@ -8,13 +8,15 @@ cartão de perfil) e se quer mostrar a imagem dela (estampa, vendedor, canal,
 produto), use o visual `image` dinâmico**, não uma tabela de uma linha (a tabela
 traz "Filtrar (0)", rolagem e cabeçalho).
 - `objects.image[0].properties`: `sourceType 'imageData'`; `sourceField =
-  Aggregation ( Function 3 ) da coluna Imagem…`; `fit 'Fill'` (use `'Fit'` se
-  distorcer a proporção).
+  Aggregation ( Function 3 ) da coluna Imagem…`; `fit 'Fit'` (mantém a
+  proporção; `'Fill'` só quando o recorte é desejado). A proporção mora em `objects.image.fit`, **não**
+  em `objects.imageScaling`, que estica a imagem. Faça a caixa na proporção das imagens da fonte.
+  Modelo: `modelos/imagem.json`.
 - A coluna precisa ter `dataCategory: ImageUrl`.
 - Sem borda nem fundo; `altText` ("Imagem da <entidade> selecionada.").
 - Tabela/matriz com várias linhas continua com **coluna de imagem**: cabeçalho
   curto ("Imagem", "Foto"), tamanho em `objects.grid[0].properties.imageHeight`
-  e `imageWidth` (40 px cabem 6 linhas em 464 px).
+  e `imageWidth` (48 px, coluna centralizada; ver `tabelas-matrizes-e-cores-fixas.md`).
 
 ## Ícones nos cartões
 - Objeto `image` por medida: `selector.metadata = queryRef`, `show true`,
