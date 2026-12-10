@@ -7,6 +7,7 @@ Um defeito aqui nunca pode prender a sessão: qualquer erro sai com código 0 e 
 import json
 import os
 import pathlib
+import subprocess
 import sys
 import tempfile
 import time
@@ -14,6 +15,7 @@ import time
 PASTA = pathlib.Path(__file__).resolve().parent
 EXTENSOES = {".pbip", ".pbix", ".pbit", ".xlsx", ".xlsm", ".csv"}
 PULAR = {".git", "node_modules", "AppData"}
+AUDITORIA = PASTA.parent / "skills/bi-qa-documentacao/scripts/auditar_visuais.py"
 
 
 def estado(sessao):
@@ -74,8 +76,9 @@ RECUSA = ("Antes do primeiro visual, abra as skills `powerbi-visuais` (e a refer
 
 def leitura(dados):
     entrada = dados.get("tool_input", {})
-    alvo = f"{entrada.get('skill', '')} {entrada.get('file_path', '')}".replace("\\", "/")
-    if any(f":{nome} " in alvo or f"/skills/{nome}/" in alvo for nome in REGRAS_DE_VISUAL):
+    skill = entrada.get("skill", "").rsplit(":", 1)[-1]
+    caminho = entrada.get("file_path", "").replace("\\", "/")
+    if skill in REGRAS_DE_VISUAL or any(f"/skills/{nome}/" in caminho for nome in REGRAS_DE_VISUAL):
         guardar(dados["session_id"], leu=True)
 
 
@@ -90,7 +93,35 @@ def gravar(dados):
                                    "permissionDecisionReason": RECUSA}}
 
 
-EVENTOS = {"inicio": inicio, "leitura": leitura, "gravar": gravar}
+def mudados(pasta, desde):
+    """Definições de relatório com algum visual.json gravado depois do início da sessão."""
+    for item in entradas(pasta):
+        if item.name.lower().endswith(".report") and item.is_dir():
+            definicao = pathlib.Path(item.path) / "definition"
+            if any(v.stat().st_mtime > desde for v in definicao.glob("pages/*/visuals/*/visual.json")):
+                yield definicao
+
+
+def encerrar(dados):
+    sessao, pasta = dados["session_id"], dados.get("cwd")
+    anotado = ler_estado(sessao)
+    if dados.get("stop_hook_active") or anotado.get("conferiu") or "inicio" not in anotado or not pasta:
+        return None
+    relatorios = []
+    for definicao in mudados(pasta, anotado["inicio"]):
+        r = subprocess.run([sys.executable, str(AUDITORIA), str(definicao)], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=60,
+                           env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"})
+        if r.returncode == 1:
+            relatorios.append(f"{definicao.parent.name}\n{r.stdout}")
+    if not relatorios:
+        return None
+    guardar(sessao, conferiu=True)
+    return {"decision": "block", "reason": "A conferência do relatório apontou o abaixo. Corrija o que não estiver "
+            "marcado [decidir]; o que estiver, pergunte ao usuário.\n\n" + "\n".join(relatorios)[:6000]}
+
+
+EVENTOS = {"inicio": inicio, "leitura": leitura, "gravar": gravar, "encerrar": encerrar}
 
 
 def main():
