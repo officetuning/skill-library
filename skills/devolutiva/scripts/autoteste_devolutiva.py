@@ -34,8 +34,39 @@ CASOS = [
 ]
 
 
+# (nome, texto, tipo, o que o trecho acusado precisa conter)
+INTEIROS = [
+    ("nome com espaço sai inteiro", r'"C:\Users\Maria Silva\Documents\x.pbix"', "caminho", r"Silva\Documents\x.pbix"),
+    ("pasta com nome de empresa", r"C:\Users\fulano\OneDrive - Acme Ltda\v.xlsx", "caminho", "Acme Ltda"),
+    ("Git Bash", "/c/Users/fulano/x", "caminho", "fulano"),
+    ("WSL", "em /mnt/c/Users/fulano", "caminho", "fulano"),
+    ("relativo com Users", r"..\Users\fulano\x", "caminho", "fulano"),
+    ("relativo de dados", r"Dados\Clientes\Acme\vendas.xlsx", "caminho", "Acme"),
+    ("relativo com barra comum", "Dados/Clientes/Acme/vendas.xlsx", "caminho", "Acme"),
+    ("SharePoint", "https://empresa-acme.sharepoint.com/sites/x", "caminho", "empresa-acme"),
+    ("negativo", "R$ -1.234", "valor", "1.234"),
+    ("contábil", "R$ (1.234)", "valor", "1.234"),
+    ("sem símbolo", "Erro: valor 1.234.567,89 fora do intervalo", "valor", "1.234.567,89"),
+    ("sem milhar", "Valor: 1234567,89", "valor", "1234567,89"),
+    ("sigla", "BRL 1.234,56 e USD 1,000", "valor", "1.234,56"),
+    ("por extenso", "faltaram 1,2 milhão", "valor", "1,2"),
+    ("reais", "são 350 reais", "valor", "350"),
+]
+PASSAM = ["skills/bi-qa-documentacao/scripts/gerar_manual.py", "1920×1080 no Desktop 2.160.1233.0, 14 de 14 páginas",
+          "margem de 41,9% e fonte 10,5", "ver https://github.com/officetuning/skill-library"]
+
+
 def main():
     falhas = 0
+    for nome, texto, tipo, dentro in INTEIROS:
+        r = achados(texto)
+        ok = any(t == tipo and dentro in trecho for _, t, trecho in r)
+        falhas += not ok
+        print(f"{'OK   ' if ok else 'FALHA'}  {nome}" + ("" if ok else f": {r}"))
+    for texto in PASSAM:
+        r = achados(texto)
+        falhas += bool(r)
+        print(f"{'FALHA' if r else 'OK   '}  passa: {texto[:40]}" + (f": {r}" if r else ""))
     for nome, texto, esperado in CASOS:
         tipos = [t for _, t, _ in achados(texto)]
         ok = tipos == esperado
@@ -56,7 +87,7 @@ def main():
             ok = r.returncode == saida
             falhas += not ok
             print(f"{'OK   ' if ok else 'FALHA'}  {nome}" + ("" if ok else f": {r.returncode} {r.stderr}"))
-    total = len(CASOS) + 4
+    total = len(CASOS) + len(INTEIROS) + len(PASSAM) + 4
     print(f"\n{falhas} falha(s) em {total} casos" if falhas else f"\nAutoteste aprovado: {total} casos")
     sys.exit(1 if falhas else 0)
 

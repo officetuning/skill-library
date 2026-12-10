@@ -1,12 +1,15 @@
 ---
 name: devolutiva
-description: Gera a devolutiva de um trabalho — um arquivo escrito de IA para IA, sem dados sensíveis, com o que o plugin data-analyst-advisor pode aprender com este projeto, para o aluno revisar e enviar ao autor. Use quando o usuário digitar "devolutiva", pedir o retorno ou as lições do projeto para o autor do plugin, ou quiser sugerir melhoria no plugin a partir do que viveu.
+description: Gera a devolutiva de um trabalho — um arquivo escrito de IA para IA, sem dados sensíveis, com o que o plugin data-analyst-advisor pode aprender com este projeto, para o aluno revisar e enviar ao autor. Use quando o usuário digitar só "devolutiva", pedir o retorno ou as lições do projeto para o autor do plugin, ou quiser sugerir melhoria no plugin a partir do que viveu. Não use quando "devolutiva" for pedido de avaliação do relatório ou do trabalho do próprio usuário.
 ---
 
 # Devolutiva
 
 Quem usou o plugin conta o que aprendeu; o autor estuda e melhora. Você escreve para **outra IA**,
 que não viu esta conversa nem este projeto: cada lição precisa se entender sozinha.
+
+**Duas devolutivas diferentes.** Esta é sobre o **plugin**, para o autor. "Me dá uma devolutiva do
+meu relatório" é pedido de avaliação do trabalho: não grave o arquivo. Na dúvida, pergunte qual é.
 
 ## Regras
 
@@ -28,8 +31,10 @@ que não viu esta conversa nem este projeto: cada lição precisa se entender so
 3. **Grave** `devolutiva-AAAA-MM-DD.md` na pasta do projeto, no modelo abaixo. Se o arquivo já
    existir, não sobrescreva: use o sufixo `-2`, `-3`.
 4. **Confira**: `python scripts/checar_devolutiva.py <arquivo>` (caminho relativo a esta skill).
-   Corrija os achados e rode até sair limpo. Depois **releia atrás de nomes** de empresa, pessoa,
-   produto e unidade, que o script não detecta.
+   Use caminhos completos para o script e para o arquivo. Substitua o **caminho inteiro**, não só o
+   trecho antes de um espaço, e rode até sair limpo. Depois **releia atrás de nomes** de empresa,
+   pessoa, produto e unidade e de **números do negócio dentro de mensagens de erro**, que o script
+   pode não detectar.
 5. **Mostre um resumo** (uma linha por lição), diga onde está o arquivo e peça que o aluno o leia
    inteiro antes de enviar ao autor.
 
