@@ -124,6 +124,5 @@ da série ao valor e `fill` em `ThemeDataColor`.
 
 ## O que a auditoria por arquivo não vê
 Corte de texto, rolagem dentro do visual, nível escondido de uma árvore estreita e
-sobreposição de cor passam com **0 pendências**. Peça PDF ou captura antes de dar a
-página por pronta. O PDF **não inclui páginas ocultas**: Dica e Detalhe pedem
-captura ou teste do autor.
+sobreposição de cor passam com **0 pendências**. Capture as páginas com
+`scripts/capturar_relatorio.ps1` (Dica e Detalhe inclusive) e olhe cada uma antes de dar por pronta.

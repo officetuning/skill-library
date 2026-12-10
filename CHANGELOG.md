@@ -2,6 +2,18 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.18.0 (09/12/2026)
+
+Regra do autor: não pedir ao usuário o que a IA consegue fazer para conferir ou documentar.
+
+- `capturar_relatorio.ps1` (novo): abre uma cópia no Desktop, navega pelas abas por acessibilidade do
+  Windows e salva um PNG por página; `-Filtro` mostra Dica e Detalhe com um item.
+- Skills que mandavam pedir captura ou conferência ao autor passam a mandar fazer.
+- Não coberto: passar o mouse, clique, botão direito e painel Formatar.
+- Executado: 14 de 14 páginas do Atlas Sales, no Desktop 2.160 (Windows 11, tela única). O navegador
+  ajustado pelo `aplicar_tema_base.py` foi visto sem corte.
+- `autoteste_qa.py` com o Desktop fechado, 88 de 88.
+
 ## 2.17.0 (09/12/2026)
 
 Retorno de uso de um projeto de aluno, mais o tema base que ficava pendente de aplicação.
