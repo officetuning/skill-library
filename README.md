@@ -97,6 +97,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.27.0 (10/12/2026)
+
+Tabela com "Filtrar (0)", imagem esticada e modelo que não abre passam a ser acusados antes de você ver.
+
 ### 2.26.0 (10/12/2026)
 
 A auditoria passa a reprovar segmentação esmagada, menu com caixa por cima do cabeçalho e texto com barra de rolagem.

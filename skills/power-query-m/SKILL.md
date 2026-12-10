@@ -8,6 +8,11 @@ description: Boas práticas de Power Query M no Power BI — Query Folding, cons
 Camada entre a origem dos dados e o modelo semântico. Metade dos problemas de
 refresh lento nasce aqui e ninguém olha primeiro.
 
+## Não filtre outra consulta linha a linha
+Em fonte de arquivo, `Table.SelectRows` sobre outra consulta dentro de cada linha reavalia o arquivo a
+cada vez: poucas centenas de linhas travaram a atualização. Agrupe uma vez com `Table.Group` (ou
+`Table.NestedJoin`) e use `Table.Buffer` na consulta reaproveitada. [verificado]
+
 ## Pergunta central
 
 > Essa transformação pode ser feita na fonte, ou precisa mesmo acontecer aqui?

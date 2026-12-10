@@ -81,6 +81,9 @@ dimensões:
 - Visuais R e Python: descontinuados em **maio de 2027**; não crie novos
   (`references/catalogo-visuais.md`).
 
+**Duas séries com valores por extenso** (unidade Nenhum): colunas agrupadas perdem rótulos por
+sobreposição; use barras agrupadas horizontais. [verificado]
+
 ## Antes de dizer que um visual está pronto
 
 Ler este resumo não basta: as medidas, objetos e armadilhas estão nas referências.
@@ -96,10 +99,11 @@ Para cada visual criado ou alterado, nesta ordem:
 Sem o passo 4, relate "aplicado, ainda não visto".
 
 **Modelos prontos** (`references/modelos/`): `tabela.json`, `segmentacao-suspensa.json` e
-`cartao-atualizacao.json`. Copie, troque `NOME_UNICO` (igual ao nome da pasta), `TABELA`, `CAMPO`,
+`cartao-atualizacao.json` (e `imagem.json`, para imagem dinâmica). Copie, troque `NOME_UNICO` (igual ao nome da pasta), `TABELA`, `CAMPO`,
 `MEDIDA`, os textos e a posição, e acrescente o texto alternativo. A segmentação traz Pesquisar ligado e sem barra de destaque (`references/segmentacoes-padrao.md`). Coluna de texto longo (URL, sinopse,
 descrição, título extenso) pede largura em `columnWidth` com `autoSizeColumnWidth false`; aí defina
-**todas** as colunas, somando a largura do visual, como no dicionário.
+**todas** as colunas, com a soma abaixo da largura do visual (folga de 60 a 100 px). `actionButtonSection` e `visualHeader`
+ficam com `show` false (senão aparece "Filtrar (0)").
 
 ## Referência rápida
 

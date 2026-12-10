@@ -79,6 +79,8 @@ def visual(tipo="textbox", papeis=None, largura=400, alt=True, sem_consulta=Fals
          "visualContainerObjects": {"general": [{"properties": {"altText": lit("'texto'")}}]} if alt else {}}
     if tipo == "pageNavigator":
         v["visualContainerObjects"].update({k: [{"properties": {"show": lit("false")}}] for k in ("background", "border")})
+    if tipo in ("tableEx", "pivotTable"):
+        v["visualContainerObjects"].update({k: [{"properties": {"show": lit("false")}}] for k in ("actionButtonSection", "visualHeader")})
     if not sem_consulta:
         v["query"] = {"queryState": papeis or {}}
     return {"position": {"x": 0, "y": 0, "width": largura, "height": 168}, "visual": v, **(extra or {})}
@@ -496,6 +498,31 @@ def testar_telas_e_modelos(T):
     caso("tela: texto que não cabe reprova", "auditar_visuais.py", [relatorio(T / "rola", [texto])], 1, [msg])
     texto["position"]["height"] = 80
     caso("tela: texto que cabe passa", "auditar_visuais.py", [relatorio(T / "rola_ok", [texto])], 0, [], [msg])
+
+
+    tabela = visual("tableEx")
+    del tabela["visual"]["visualContainerObjects"]["actionButtonSection"]
+    msg = "tabela ou matriz com botões de ação ligados"
+    caso("devolutiva: tabela com botões reprova", "auditar_visuais.py", [relatorio(T / "botoes", [tabela])], 1, [msg])
+
+    cols = {"Values": {"projections": [{"field": {"Column": {"Expression": {"SourceRef": {"Entity": "V"}}, "Property": n}}, "queryRef": f"V.{n}"} for n in ("A", "B")]}}
+    tabela = visual("tableEx", cols)
+    tabela["visual"]["objects"] = {"columnHeaders": [{"properties": {"autoSizeColumnWidth": lit("false")}}],
+        "columnWidth": [{"properties": {"value": lit("200D")}, "selector": {"metadata": f"V.{n}"}} for n in ("A", "B")]}
+    msg = "soma das larguras das colunas sem folga"
+    caso("devolutiva: colunas sem folga avisa", "auditar_visuais.py", [relatorio(T / "larg", [tabela])], 1, [msg])
+
+    img = visual("image", sem_consulta=True)
+    img["visual"]["objects"] = {"imageScaling": [{"properties": {"imageScalingType": lit("'Fit'")}}]}
+    msg = "imagem esticada"
+    caso("devolutiva: imageScaling sem fit reprova", "auditar_visuais.py", [relatorio(T / "img", [img])], 1, [msg])
+    img["visual"]["objects"]["image"] = [{"properties": {"fit": lit("'Fit'")}}]
+    caso("devolutiva: image.fit passa", "auditar_visuais.py", [relatorio(T / "img_ok", [img])], 0, [], [msg])
+
+    tmdl = "table V\n\n\tcolumn Mes\n\t\tsortByColumn: Ordem\n\n\tcolumn Ordem\n\t\tisHidden\n\t\tisAvailableInMdx: false\n"
+    m = modelo(T / "mdx", {"V": tmdl})
+    r = relatorio(T / "mdx_r", [visual()])
+    caso("devolutiva: ordenação sem MDX reprova", "check_visual_bindings.py", [m, r], 1, ["V[Ordem]"])
 
 
 def testar_uso_real(T):
