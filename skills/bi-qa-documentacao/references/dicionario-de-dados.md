@@ -19,6 +19,7 @@ projetos, só dois tinham; os outros dois não tinham a tabela nem as descriçõ
   y = cartão + 80 (o título do cartão), largura = cartão − 16, altura = cartão − 88. Cartão em
   (648, 576) 624×400 dá x656, y656, 608×312; cartão em (648, 512) 624×464 dá x656, y592,
   608×376. **Não copie a coordenada de outro projeto:** o cartão muda de altura entre coleções.
+  Para a tabela, esta conta vale no lugar do slot `dictionaryTable`, que começa mais abaixo.
   Confira na tela que não sobra vão entre o título do cartão e a tabela. Com texto alternativo e sem título próprio (o
   nicho já tem nome). Mostra 5 colunas, nesta ordem: **Campo/Medida, Tipo de
   Dados, Tipo, Tabela, Descrição**. Descrição da Tabela e Fórmula DAX ficam na

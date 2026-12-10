@@ -42,7 +42,7 @@ def tokens(codigo, lingua):
     return [(t["t"], t["k"]) for t in _lex(codigo, lingua)]
 
 
-def _arvore(lista):
+def _arvore(lista, lingua):
     """Agrupa por parênteses; grupo é dict com os itens separados por vírgula.
 
     A vírgula entre let e in separa passos, não argumentos."""
@@ -58,7 +58,7 @@ def _arvore(lista):
         elif t["t"] == "," and len(pilha) > 1 and not pilha[-1]["lets"]:
             pilha[-1]["itens"].append([])
         else:
-            if t["k"] == "nome" and t["t"] in ("let", "in"):
+            if lingua == "m" and t["k"] == "nome" and t["t"] in ("let", "in"):
                 pilha[-1]["lets"] += 1 if t["t"] == "let" else -1
             pilha[-1]["itens"][-1].append(t)
     return raiz["itens"][0]
@@ -247,7 +247,7 @@ def formatar(codigo, lingua):
     """Código reformatado; devolve o original se algum símbolo fosse mudar."""
     codigo = codigo.replace("\r\n", "\n")
     try:
-        saida = _Formatador(lingua).bloco(_arvore(list(_lex(codigo, lingua))), 0)
+        saida = _Formatador(lingua).bloco(_arvore(list(_lex(codigo, lingua)), lingua), 0)
     except (RecursionError, IndexError):
         return codigo
     return saida if tokens(saida, lingua) == tokens(codigo, lingua) else codigo
