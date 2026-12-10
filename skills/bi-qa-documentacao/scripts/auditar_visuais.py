@@ -30,7 +30,8 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   largura [decidir] · cartão de última atualização com rótulo ou preenchimento ·
   relatório sem Detalhe nem Dica [decidir] · telas capturadas ou não · Versão e Data da
   Sobre sem recuo de 8 no topo · `report.json` sem `settings` · segmentação suspensa esmagada por
-  título ou cabeçalho · menu com fundo ou borda · caixa de texto menor que o texto ·
+  título ou cabeçalho · menu com fundo ou borda · caixa de texto menor que o texto · tabela com botões de ação
+  ligados · colunas sem folga [decidir] · imagem com `imageScaling` e sem `fit` ·
   formatação com seletor órfão (`selector.metadata` que não é nenhum campo do visual) ·
   tabela/matriz sem título e/ou subtítulo [decidir], com sugestão de subtítulo ·
   tema base fora do Fluent 2 · Fluent 2 mais antigo que o do Desktop [decidir] · filtro de
@@ -365,6 +366,17 @@ def main():
                     if longas:
                         decidir["[decidir] coluna de texto longo sem largura definida (empurra as outras para fora da tela)"].append(
                             f"{tag} {', '.join(longas)}")
+                # sem os dois blocos o Desktop mostra "Filtrar (0)" e os botões do cabeçalho
+                if any(L(obj(c, k).get("show", {})) != "false" for k in ("actionButtonSection", "visualHeader")):
+                    achados["tabela ou matriz com botões de ação ligados (actionButtonSection e visualHeader com show false)"].append(tag)
+                larguras = {e.get("selector", {}).get("metadata"): L(e["properties"].get("value", {})) for e in o.get("columnWidth", [])}
+                nomes = [pr.get("queryRef") for pr in projecoes]
+                if (t == "tableEx" and not eh_dicionario and L(ch.get("autoSizeColumnWidth", {})) == "false"
+                        and nomes and all(larguras.get(n) for n in nomes)):
+                    soma = sum(float(larguras[n].rstrip("DL")) for n in nomes)
+                    if soma > pos["width"] - 60:
+                        decidir["[decidir] soma das larguras das colunas sem folga (rola de lado e corta a última)"].append(
+                            f"{tag} colunas {int(soma)} em {int(pos['width'])}")
                 if t == "pivotTable" and "backColor" not in obj(o, "rowHeaders"):
                     achados["cabeçalho de linha da matriz sem cor do tema"].append(tag)
             # cartão da última atualização: sem rótulo e sem preenchimento, senão a data é cortada
@@ -375,6 +387,9 @@ def main():
                 if (not sem_rotulo or any(L(margens.get(k, {})) != "0D" for k in ("top", "left", "right"))
                         or L(margens.get("bottom", {})) not in ("0D", "4D")):
                     achados["cartão de atualização fora do modelo (rótulo desligado e preenchimento 0)"].append(tag)
+            # proporção da imagem mora em image.fit; imageScaling estica sem manter a proporção
+            if t == "image" and "imageScaling" in o and "fit" not in obj(o, "image"):
+                achados["imagem esticada: use objects.image fit 'Fit' (imageScaling não mantém a proporção)"].append(tag)
             # segmentação suspensa com título ou cabeçalho precisa de altura para a caixa de escolha
             if (t == "slicer" and L(obj(o, "data").get("mode", {})) == "'Dropdown'" and pos["height"] < 88
                     and (L(obj(c, "title").get("show", {})) == "true" or L(obj(o, "header").get("show", {})) == "true")):

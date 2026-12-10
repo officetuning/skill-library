@@ -30,9 +30,13 @@ escrever em lote; não deduza o nome nem o valor.
   marcadas. **[verificado]**
 - **Coluna de texto longo** (URL, sinopse, descrição, título extenso): largura própria em
   `columnWidth` com `autoSizeColumnWidth false`. Só `growToFit` joga as outras para a rolagem
-  horizontal (problema **[verificado]**). Ao fixar larguras, defina todas as colunas, somando a
-  largura do visual.
-- **Imagens:** `grid.imageHeight`/`imageWidth` (40 px cabem 6 linhas em 464 px).
+  horizontal (problema **[verificado]**). Ao fixar larguras, defina todas as colunas, com a soma
+  **abaixo** da largura do visual, folga de 60 a 100 px: soma igual à largura rola de lado e corta a
+  última coluna. **[verificado]**
+- **Imagens na tabela:** coluna **centralizada** (`objects.columnFormatting` com `alignment 'Center'`,
+  `styleHeader` e `styleValues` ligados, `selector.metadata` da coluna) e imagem com cerca do dobro da
+  linha de texto (`grid.imageHeight`/`imageWidth` 48 px com texto 10 pt). A linha fica com uns 56 px:
+  recalcule a altura da tabela. [regra do autor]
 
 ## Gráficos por Sexo (cor fixa por valor)
 O mesmo valor tem a mesma cor em todas as páginas, mesmo quando a ordem das

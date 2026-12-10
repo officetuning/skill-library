@@ -90,6 +90,8 @@ Sem isso, relate "gerado, ainda não visto". Cartão baixo (uns 72 px) com títu
 Dica com rodapé são os pontos que mais cortam.
 
 ## Armadilhas verificadas
+- **Ficha de um único item é cartão de várias medidas, não tabela de uma linha:** com cerca de 96 px a
+  tabela mostrou só o cabeçalho. [verificado]
 - **Dica de 400×304 com cartão de 72 px corta os indicadores** [verificado no PDF e com o mouse, Atlas Sales, dez/2026]:
   o cartão único com título (medida de seleção) e três indicadores precisa de ~128 px. Geometria que funcionou em
   **600×456**: cartão 584×128 em (8, 8); gráfico 584×304 em (8, 144), ou 584×248 com rodapé; rodapé 584×48 em (8, 400),
