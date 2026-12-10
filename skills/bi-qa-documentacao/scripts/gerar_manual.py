@@ -159,7 +159,11 @@ def main():
         montar_usuario(doc, texto, paginas, a.capturas)
     else:
         montar_tecnico(doc, texto, modelo, paginas, blocos)
-    doc.salvar(a.saida)
+    try:
+        doc.salvar(a.saida)
+    except OSError as erro:
+        print(f"Não foi possível gravar {a.saida} (se estiver aberto, feche no Word): {erro}", file=sys.stderr)
+        return 2
     print(f"Gravado: {a.saida}")
     return 0
 
