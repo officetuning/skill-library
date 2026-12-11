@@ -578,6 +578,69 @@ def testar_uso_real(T):
     caso("tema: fonte diferente da Ficha reprova", "auditar_visuais.py", [definicao, "--tema", meu], 1, ["tamanhos de fonte"], env=env)
 
 
+def testar_licoes_da_devolutiva(T):
+    """Dicionário que ficou para trás, cabeçalho com nome técnico e captura com cache velho."""
+    import base64
+    import zlib
+
+    vendas = ("/// Vendas do mês.\ntable Vendas\n\n\t/// Data da venda.\n\tcolumn Data\n\t\tsourceColumn: Data\n\n"
+              "\t/// Soma o faturado.\n\tmeasure Faturado = SUM ( Vendas[Valor] )\n\t\tformatString: #,0\n")
+    certas = [["Vendas", "Vendas do mês.", "Campo", "Data", "", "Data da venda.", "Date"],
+              ["Vendas", "Vendas do mês.", "Medida", "Faturado", "SUM ( Vendas[Valor] )", "Soma o faturado.", "Number"]]
+
+    def dicionario(linhas):
+        c = zlib.compressobj(9, zlib.DEFLATED, -15)
+        b64 = base64.b64encode(c.compress(json.dumps(linhas, ensure_ascii=False).encode()) + c.flush()).decode()
+        return ("table Dicionário\n\n\tpartition Dicionário = m\n\t\tmode: import\n\t\tsource =\n"
+                f"\t\t\t\tTable.FromRows(Json.Document(Binary.Decompress(Binary.FromText(\"{b64}\", BinaryEncoding.Base64), "
+                "Compression.Deflate)))\n")
+
+    def variar(i, valor):
+        linhas = [list(x) for x in certas]
+        linhas[0 if i in (5,) else 1][i] = valor
+        return linhas
+
+    for nome, linhas, saida, tem in (
+        ("dicionário que confere passa", certas, 0, ["confere"]),
+        ("descrição diferente da /// reprova", variar(5, "Texto antigo."), 1, ["Descrição diferente em Vendas[Data]"]),
+        ("fórmula velha reprova", variar(4, "SUM ( Vendas[Outra] )"), 1, ["Fórmula diferente em Vendas[Faturado]"]),
+        ("linha que falta reprova", certas[:1], 1, ["Falta no dicionário: Vendas[Faturado]"]),
+        ("linha que sobra reprova", certas + [["Vendas", "Vendas do mês.", "Campo", "Velha", "", "x", "Text"]], 1,
+         ["Sobra no dicionário"]),
+    ):
+        m = modelo(T / f"dic {nome}", {"Vendas": vendas, "Dicionário": dicionario(linhas)})
+        caso(f"dicionário: {nome}", "conferir_dicionario.py", [m], saida, tem)
+    m = modelo(T / "dic sem tabela", {"Vendas": vendas})
+    caso("dicionário: sem a tabela Dicionário sai 2", "conferir_dicionario.py", [m], 2, ["não encontrada"])
+
+    # cabeçalho de tabela com o nome técnico da coluna
+    def tabela(nome_coluna, display=None):
+        pr = campo("Vendas", nome_coluna)
+        if display:
+            pr["displayName"] = display
+        return visual("tableEx", {"Values": {"projections": [pr]}}, largura=800)
+
+    n = 0
+
+    def auditar(nome, visuais, tem=(), nao_tem=()):
+        nonlocal n
+        n += 1
+        caso(f"cabeçalho: {nome}", "auditar_visuais.py", [relatorio(T / f"cab_tab{n}", visuais)], 1, tem, nao_tem)
+
+    msg_p = "nome técnico da coluna entre parênteses"
+    msg_o = "outra tabela a chama de outro nome"
+    auditar("parênteses sem displayName avisa", [tabela("Categoria (Clássica)")], tem=[msg_p])
+    auditar("parênteses com displayName não avisa", [tabela("Categoria (Clássica)", "Categoria")], nao_tem=[msg_p, msg_o])
+    auditar("nome diferente em outra tabela avisa", [tabela("Categoria (Clássica)", "Categoria"), tabela("Categoria (Clássica)")],
+            tem=[msg_o])
+    auditar("nome simples sem displayName não avisa", [tabela("Região"), tabela("Região")], nao_tem=[msg_p, msg_o])
+
+    # captura: o parâmetro que descarta o cache velho da cópia precisa existir
+    texto = (SCRIPTS / "capturar_relatorio.ps1").read_text(encoding="utf-8-sig")
+    conferir("captura: -Atualizar descarta o cache da cópia",
+             "[switch]$Atualizar" in texto and "Remove-Item -LiteralPath $cacheCopia" in texto)
+
+
 def testar_cabecalhos(T):
     """Cabeçalho inválido faz o Claude Code carregar a skill sem nome nem descrição."""
     repositorio = SCRIPTS.parents[2]
@@ -602,6 +665,7 @@ def main():
         testar_padrao_visual(T)
         testar_telas_e_modelos(T)
         testar_uso_real(T)
+        testar_licoes_da_devolutiva(T)
         testar_cabecalhos(T)
     finally:
         shutil.rmtree(real(T), ignore_errors=True)
