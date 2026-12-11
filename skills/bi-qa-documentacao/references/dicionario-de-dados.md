@@ -30,8 +30,12 @@ projetos, só dois tinham; os outros dois não tinham a tabela nem as descriçõ
   Tabela 68, Descrição 188. Depois de salvar no Desktop, rode a auditoria: em um caso o ajuste
   voltou como `fitToContent`.
 - **Regenerar** sempre que tabela, coluna ou medida for criada, renomeada ou
-  tiver a descrição alterada. Compare as linhas do dicionário com o modelo antes
-  de publicar.
+  tiver a descrição alterada. Antes de publicar, rode
+  `python scripts/conferir_dicionario.py "<Projeto>.SemanticModel/definition"`: ele decodifica a
+  tabela `Dicionário` e acusa linha que falta ou sobra, descrição diferente da `///` e fórmula
+  desatualizada. Sai 0 quando confere. [verificado: dez/2026] Num projeto real, campos novos entraram
+  com um texto mais curto que a `///` e uma linha antiga guardava a fórmula de uma medida já alterada;
+  só a comparação linha a linha mostrou.
 
 ## Como gerar
 1. Leia o modelo com o parser TMDL (`scripts/tmdl_parser.py`): descrições,

@@ -122,6 +122,13 @@ posições usadas e, nos gráficos com legenda, na captura de tela. Correção s
 no tema: `dataPoint` por valor, com `selector.data[0].scopeId` comparando a coluna
 da série ao valor e `fill` em `ThemeDataColor`.
 
+## Cabeçalho de tabela com o nome técnico da coluna
+`auditar_visuais.py` pergunta ([decidir]) quando uma coluna entra numa tabela ou matriz **sem
+`displayName`** e (a) o nome dela tem parênteses, ou (b) outra tabela ou matriz a chama por outro nome.
+Sem `displayName` o cabeçalho mostra o nome técnico (ex.: "Categoria (Clássica)"), diferente das outras
+telas. Correção: `displayName` e `nativeQueryRef` na projeção, como nos cartões (`powerbi-visuais`,
+`references/cartoes-e-titulos.md`). **[verificado: dez/2026]**
+
 ## O que a auditoria por arquivo não vê
 Corte de texto, rolagem dentro do visual, nível escondido de uma árvore estreita e
 sobreposição de cor passam com **0 pendências**. Capture as páginas com
