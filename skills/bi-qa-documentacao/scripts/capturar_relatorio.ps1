@@ -9,6 +9,11 @@
 .PARAMETER Filtro
   "Página::Tabela::Coluna::Valor": grava o item no filtro da página, na cópia, para ver Dica ou
   Detalhe com dados. É a página em si, não o passar do mouse sobre o visual.
+.PARAMETER Atualizar
+  Descarta o cache de dados da CÓPIA (o original não é tocado) e atualiza o modelo antes de capturar.
+  Use depois de mudar o modelo ou a fonte: com um `cache.abf` no projeto, o Desktop abre com os
+  dados de antes e as telas saem desatualizadas, sem aviso. Precisa do módulo SqlServer e da fonte
+  de dados acessível.
 .EXAMPLE
   powershell -File capturar_relatorio.ps1 -Projeto "C:\proj\Vendas.pbip" -Saida C:\temp\telas -Filtro "Detalhe do País::Loja::País da Loja::Brasil"
 #>
@@ -18,7 +23,8 @@ param(
     [string[]]$Paginas,
     [string[]]$Filtro,
     [int]$Espera = 240,
-    [switch]$Manter
+    [switch]$Manter,
+    [switch]$Atualizar
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing, UIAutomationClient, UIAutomationTypes
@@ -52,7 +58,12 @@ $nomeModelo = Split-Path $modelo -Leaf
 Copy-Item -LiteralPath $Projeto -Destination $copia
 Copy-Item -LiteralPath (Join-Path $origem $relatorio) -Destination $copia -Recurse
 Copy-Item -LiteralPath (Join-Path $origem "$relatorio\$modelo") -Destination (Join-Path $copia $nomeModelo) -Recurse
-$semDados = -not (Test-Path -LiteralPath (Join-Path $copia "$nomeModelo\.pbi\cache.abf"))
+$cacheCopia = Join-Path $copia "$nomeModelo\.pbi\cache.abf"
+if ($Atualizar -and (Test-Path -LiteralPath $cacheCopia)) { Remove-Item -LiteralPath $cacheCopia -Force }
+$semDados = -not (Test-Path -LiteralPath $cacheCopia)
+if (-not $semDados) {
+    Write-Host 'Aviso: o projeto tem cache de dados; as telas mostram os dados do cache. Se o modelo ou a fonte mudou, rode de novo com -Atualizar.'
+}
 
 # 2. páginas e filtros
 $def = Join-Path $copia "$relatorio\definition"

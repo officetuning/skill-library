@@ -2,6 +2,22 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.30.0 (11/12/2026)
+
+Lições de uma devolutiva de projeto, vistas no Desktop.
+
+- `capturar_relatorio.ps1`: parâmetro `-Atualizar` descarta o cache da **cópia** e atualiza o modelo antes
+  de capturar. Antes, com um `cache.abf` no projeto, as telas saíam com os dados antigos sem aviso; agora o
+  script também avisa que o projeto tem cache.
+- Novo `conferir_dicionario.py`: decodifica a tabela `Dicionário` e confere linhas, descrições (`///`) e
+  fórmulas DAX contra o modelo (exit 0, 1 ou 2).
+- `auditar_visuais.py`: pergunta [decidir] sobre cabeçalho de tabela ou matriz com o nome técnico da
+  coluna (sem `displayName` e com parênteses, ou com outro nome em outra tabela).
+- `dashboard-layout`: nota sobre os títulos da Sobre, que moram no PNG do fundo e só a captura mostra.
+- `autoteste_qa.py`: 15 casos novos (127 no total).
+
+Não incluído: cores lavadas em duas páginas de uma captura (hipótese, não reproduzida).
+
 ## 2.29.0 (11/12/2026)
 
 - `powerbi-visuais`: imagem como ícone condicional (SVG e PNG em data URI, vistos no Desktop), o corte

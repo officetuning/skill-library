@@ -9,6 +9,14 @@ Padrão sugerido pelo autor (convenção, não regra universal).
 - `activePageName` não deve apontar para página oculta (ver
   `tmdl-pbir/references/edicao-por-script-e-desktop.md`).
 
+## Texto que mora na imagem do fundo
+Os **títulos das seções da Sobre** (Aviso Legal, Fonte de Dados, Equipe Técnica, Dicionário, Versão)
+são desenhados no PNG do fundo, não em caixa de texto: uma busca nos arquivos da página não os acha.
+Ao acrescentar uma linha numa seção (por exemplo, uma observação sobre a fonte), a caixa vizinha precisa
+caber **antes** do título seguinte, e só a captura de tela mostra a folga. Use a posição do `layout.json`
+da coleção como limite, reduza o respiro de cima da caixa (preenchimento 0) e a fonte antes de aumentar
+a altura, e capture a Sobre de novo. **[verificado: dez/2026]**
+
 ## Versão e data na página Sobre
 - A página **Sobre** informa a **versão** e a **data** da última atualização do
   relatório.

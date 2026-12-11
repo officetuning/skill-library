@@ -154,6 +154,12 @@ Desktop na máquina:
 
 Rode pelo PowerShell, como acima: com `powershell -File`, listas em `-Paginas` e `-Filtro` chegam como um texto só.
 
+**Mudou o modelo ou a fonte? Acrescente `-Atualizar`.** Com um `.pbi\cache.abf` no projeto, o Desktop
+abre com os dados de antes e as telas saem desatualizadas, sem erro: colunas novas não aparecem e os
+números são os velhos. `-Atualizar` descarta o cache **da cópia** (o original não é tocado) e atualiza o
+modelo antes de capturar; precisa do módulo `SqlServer` e da fonte acessível. Sem o parâmetro, o script
+avisa que o projeto tem cache. **[verificado: dez/2026, Desktop da Store]**
+
 **Política de execução bloqueou o script** ("a execução de scripts foi desabilitada",
 `PSSecurityException`): não contorne por conta própria e não desista calado. Diga à pessoa que, sem
 liberar, as telas não saem; mostre o comando; e **só rode depois do sim dela**:
@@ -187,6 +193,7 @@ Para quem usa o relatório e não é de BI (fontes, filtros, páginas, Dica e De
 |---|---|---|
 | `scripts/tmdl_parser.py` | Lê tabelas, colunas, medidas multilinha e relacionamentos do TMDL | Python 3.9+ |
 | `scripts/check_visual_bindings.py` | Camada 3; exit 1 se houver campo quebrado, 2 se o relatório não puder ser lido | Python 3.9+ |
+| `scripts/conferir_dicionario.py` | Decodifica a tabela `Dicionário` e confere linhas, descrições (`///`) e fórmulas DAX contra o modelo; exit 1 se divergir, 2 se não achar ou não ler a tabela | Python 3.9+ |
 | `scripts/auditar_visuais.py` | Audita segmentações, tabelas, cartões, eixo de tempo, grade de 8 px, tema registrado e formatação com seletor órfão; exit 1 se houver pendência fixa, 2 se o relatório não puder ser lido | Python 3.9+ |
 | `scripts/gerar_manual.py` | Manual do usuário ou técnico `.docx` a partir do PBIP, de um texto Markdown e das capturas; reprova seção vazia, página sem imagem e, no do usuário, termo técnico | Python 3.9+ |
 | `scripts/extrair_modelo.py` | JSON intermediário para a documentação | Python 3.9+ |
