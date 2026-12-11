@@ -2,6 +2,12 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.28.0 (11/12/2026)
+
+- `powerbi-visuais`: referência dos ícones nativos por formatação condicional (69 nomes vistos no
+  Desktop, medida, JSON do PBIR; só tabela e matriz).
+- `capturar_relatorio.ps1`: relatório de **uma página** falhava logo ao abrir e deixava o Desktop aberto.
+
 ## 2.27.0 (10/12/2026)
 
 Lições de uma devolutiva, vistas no Desktop.
