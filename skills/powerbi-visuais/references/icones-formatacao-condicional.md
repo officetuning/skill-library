@@ -50,6 +50,27 @@ Em `visual.objects.values`, um item por coluna com ícone. `metadata` é o `quer
 }
 ```
 
+## Imagem como ícone: URL ou base64 (tabela e matriz)
+No mesmo **Valor do campo**, a medida pode devolver uma imagem em vez do nome do ícone. O JSON do
+PBIR é o mesmo. Isto vale para o ícone da formatação condicional; coluna de imagem, visual `image`
+e imagem em cartão estão em `imagens-e-icones.md`.
+
+| A medida devolve | Como ícone | Na coluna de imagem (`ImageUrl`) |
+|---|---|---|
+| `data:image/svg+xml;utf8,<svg …>` (cor com `%23`) | aparece **[verificado]** | aparece **[verificado]** |
+| `data:image/svg+xml;base64,…` | aparece **[verificado]** | **ficou em branco** **[verificado]** |
+| `data:image/png;base64,…` | aparece **[verificado]** | aparece **[verificado]** |
+| endereço `https://…` (BMP, JPG, GIF, PNG, SVG; acesso anônimo) | [documentação da Microsoft; não testado] | [documentação] |
+
+- Como ícone, funcionou **com e sem** `dataCategory: ImageUrl` na medida; a coluna de imagem
+  continua exigindo a categoria.
+- Imagem quebrada sai **em branco, sem erro**.
+- O ícone fica pequeno (cerca de 16 px na captura): desenhe forma simples.
+- **Base64 carregado numa coluna é cortado em 32.766 caracteres, sem aviso:** um PNG de 44.642
+  chegou ao modelo com 32.766 e apareceu incompleto. **[verificado]** Confira com `LEN` e reduza a
+  imagem antes de converter.
+- Testado no Power BI Desktop 2.160, com medida `SELECTEDVALUE` sobre coluna carregada por M.
+
 ## Cor pelo nome do tema
 Medida de cor (fundo ou fonte, também **Valor do campo**) pode devolver `"good"`, `"neutral"` ou
 `"bad"`: a cor acompanha o tema, sem Hexa. [documentação da Microsoft; não conferido na tela]
