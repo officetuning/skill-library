@@ -2,6 +2,11 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.29.0 (11/12/2026)
+
+- `powerbi-visuais`: imagem como ícone condicional (SVG e PNG em data URI, vistos no Desktop), o corte
+  de base64 em 32.766 caracteres e o SVG em base64 que não aparece em coluna de imagem.
+
 ## 2.28.0 (11/12/2026)
 
 - `powerbi-visuais`: referência dos ícones nativos por formatação condicional (69 nomes vistos no
