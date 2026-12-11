@@ -61,7 +61,8 @@ RETURN
 
 `#`, `%`, `<`, `>` e `"` quebram o data URI. Use aspas simples nos atributos e
 `%23` no lugar de `#` nas cores (como acima). Alternativa mais robusta e mais
-trabalhosa em DAX: `data:image/svg+xml;base64,`.
+trabalhosa em DAX: `data:image/svg+xml;base64,` (numa **coluna de imagem** de tabela ele ficou em
+branco no Desktop 2.160; como ícone condicional apareceu: ver `icones-formatacao-condicional.md`).
 
 ### Sparkline 12 meses
 

@@ -97,6 +97,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.29.0 (11/12/2026)
+
+Imagem em URL ou base64 como ícone de tabela e matriz, com os limites conferidos na tela.
+
 ### 2.28.0 (11/12/2026)
 
 Guia dos ícones nativos para tabelas e matrizes, e correção da captura de relatório com uma página só.
