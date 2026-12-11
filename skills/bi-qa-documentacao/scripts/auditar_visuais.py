@@ -43,7 +43,9 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   cartão de Dica sem um bloco por medida (`maxTiles` e colunas × linhas) ou fora da
   disposição em Grade (`orientation 0D`) ·
   Dica sem cartão com título por medida, ou com mais de um cartão · Dica estreita com
-  eixo de tempo [decidir] · botão Voltar com tela de fundo ou fronteira visual.
+  eixo de tempo [decidir] · botão Voltar com tela de fundo ou fronteira visual ·
+  cabeçalho de tabela com o nome técnico da coluna: sem `displayName` e com parênteses no nome,
+  ou com outro nome em outra tabela [decidir].
 
 Texto alternativo aceita texto fixo ou medida (formatação condicional).
 """
@@ -224,6 +226,17 @@ def main():
         paginas[pf.parent.name] = ler_json(pf)
     achados = collections.defaultdict(list)
     decidir = collections.defaultdict(list)
+    # nome de cabeçalho que outras tabelas ou matrizes dão a cada coluna do modelo
+    nomes_nas_tabelas = collections.defaultdict(set)
+    for pid in paginas:
+        for vf in (pages / pid).glob("visuals/*/visual.json"):
+            vv0 = ler_json(vf).get("visual") or {}
+            if vv0.get("visualType") in ("tableEx", "pivotTable"):
+                for r0 in vv0.get("query", {}).get("queryState", {}).values():
+                    for pr0 in r0.get("projections", []):
+                        k0, ent0, prop0 = _campo(pr0["field"])
+                        if k0 == "Column" and pr0.get("displayName"):
+                            nomes_nas_tabelas[(ent0, prop0)].add(pr0["displayName"])
 
     for pid, pj in paginas.items():
         pn = pj.get("displayName", pid)
@@ -354,6 +367,18 @@ def main():
                 projecoes = vv.get("query", {}).get("queryState", {}).get("Values", {}).get("projections", [])
                 if any(pr.get("active") is False for pr in projecoes):
                     achados["projeção com active:false (Desktop mostra só a 1ª coluna)"].append(tag)
+                # sem displayName o cabeçalho mostra o nome técnico da coluna (ex.: "Categoria (Clássica)")
+                for pr in projecoes:
+                    k_, ent_, prop_ = _campo(pr["field"])
+                    if k_ != "Column" or pr.get("displayName"):
+                        continue
+                    outros = nomes_nas_tabelas.get((ent_, prop_), set()) - {prop_}  # igual ao nome da coluna não diverge
+                    if outros:
+                        decidir["[decidir] cabeçalho de tabela com o nome técnico da coluna, enquanto outra tabela a chama de outro nome (acrescente displayName)"].append(
+                            f"{tag} {prop_} (em outra tabela: {', '.join(sorted(outros))})")
+                    elif "(" in str(prop_):
+                        decidir["[decidir] cabeçalho de tabela com o nome técnico da coluna entre parênteses (acrescente displayName)"].append(
+                            f"{tag} {prop_}")
                 marcadas = sum(pr.get("active") is True for pr in projecoes)
                 if t == "tableEx" and 0 < marcadas < len(projecoes):
                     achados["tabela com active:true em só parte das colunas (Desktop esconde as outras)"].append(
