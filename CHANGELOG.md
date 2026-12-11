@@ -14,7 +14,7 @@ Lições de uma devolutiva de projeto, vistas no Desktop.
 - `auditar_visuais.py`: pergunta [decidir] sobre cabeçalho de tabela ou matriz com o nome técnico da
   coluna (sem `displayName` e com parênteses, ou com outro nome em outra tabela).
 - `dashboard-layout`: nota sobre os títulos da Sobre, que moram no PNG do fundo e só a captura mostra.
-- `autoteste_qa.py`: 15 casos novos (127 no total).
+- `autoteste_qa.py`: 11 casos novos (127 no total).
 
 Não incluído: cores lavadas em duas páginas de uma captura (hipótese, não reproduzida).
 
