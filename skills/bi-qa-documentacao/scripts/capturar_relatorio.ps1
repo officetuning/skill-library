@@ -61,9 +61,10 @@ $marcador = Join-Path $PSScriptRoot 'marca_telas.py'
 $origemDef = Join-Path $origem "$relatorio\definition"
 $resumo = try { & python $marcador $origemDef } catch { $null }
 $ordem = (Read-Json "$def\pages\pages.json").pageOrder
-$lista = foreach ($id in $ordem) {
+# @(): com uma página só, sem isto não há .Count e a espera pelo Desktop é pulada
+$lista = @(foreach ($id in $ordem) {
     [pscustomobject]@{ Id = $id; Nome = (Read-Json "$def\pages\$id\page.json").displayName; Arquivo = "$def\pages\$id\page.json" }
-}
+})
 foreach ($f in $Filtro) {
     $parte = $f -split '::'
     if ($parte.Count -ne 4) { throw "Filtro deve ser Página::Tabela::Coluna::Valor: $f" }

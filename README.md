@@ -97,6 +97,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.28.0 (11/12/2026)
+
+Guia dos ícones nativos para tabelas e matrizes, e correção da captura de relatório com uma página só.
+
 ### 2.27.0 (10/12/2026)
 
 Tabela com "Filtrar (0)", imagem esticada e modelo que não abre passam a ser acusados antes de você ver.
