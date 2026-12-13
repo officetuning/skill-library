@@ -2,8 +2,8 @@
 .SYNOPSIS
   Converte cada página de um PDF em PNG usando o próprio Windows (Windows.Data.Pdf), sem instalar nada.
 .DESCRIPTION
-  Serve para conferir o PDF exportado do relatório e para ilustrar o manual do usuário. Exige Windows
-  PowerShell 5.1. Páginas ocultas do relatório (Detalhe e Dica) não saem na exportação do Power BI.
+  Serve para conferir o PDF exportado do relatório e para ilustrar o manual do usuário. Usa Windows
+  PowerShell 5.1 (no PowerShell 7 o script se reabre sozinho no 5.1, porque o PowerShell 7 não enxerga o Windows.Data.Pdf). Páginas ocultas do relatório (Detalhe e Dica) não saem na exportação do Power BI.
 .EXAMPLE
   powershell -File renderizar_pdf.ps1 -Pdf "C:\proj\Relatorio.pdf" -Saida "C:\temp\paginas" -Largura 1920
 #>
@@ -13,6 +13,11 @@ param(
     [int]$Largura = 1920,
     [string]$Prefixo = 'p'
 )
+# O PowerShell 7 não projeta as APIs do Windows (WinRT): reabre este mesmo script no Windows PowerShell 5.1.
+if ($PSVersionTable.PSEdition -eq 'Core') {
+    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -File $PSCommandPath -Pdf $Pdf -Saida $Saida -Largura $Largura -Prefixo $Prefixo
+    exit $LASTEXITCODE
+}
 $ErrorActionPreference = 'Stop'
 $Pdf = (Resolve-Path -LiteralPath $Pdf).Path
 New-Item -ItemType Directory -Force -Path $Saida | Out-Null

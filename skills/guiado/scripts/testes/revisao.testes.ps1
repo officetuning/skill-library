@@ -43,7 +43,7 @@ Test-Secao {
     $e = Get-Estudo $x
     $r = Compare-Total -Dados $e.Dados -Tipo distintos -Coluna 'Matrícula' -Esperado '4'
     Assert-Igual $r.Situacao 'nao-bateu' 'erros não contam como itens'
-    Assert-Igual $r.Calculado ([decimal]2) 'dois itens legíveis'
+    Assert-Igual $r.Calculado (D '2') 'dois itens legíveis'
     Assert-Igual $r.NaoLidas 2 'duas células não lidas avisadas'
     $r = Compare-Total -Dados $e.Dados -Tipo linhas -Esperado '1' -Filtro ([pscustomobject]@{ coluna = 'Matrícula'; valor = 'M1' })
     Assert-Igual $r.NaoLidas 2 'filtro em coluna com erro avisa'

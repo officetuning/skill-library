@@ -2,6 +2,21 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.5 (13/12/2026)
+
+Os scripts do plugin passam a funcionar no Windows PowerShell 5.1 e no PowerShell 7.
+
+- Modo guiado: no PowerShell 7, `[decimal]'1.234'` e `[decimal]1.234` passam por `double` e dão 1,2339999...; o 5.1
+  arredonda. Só os testes usavam esse molde, mas `ConvertTo-Informado` convertia direto o total que a pessoa envia como
+  número no pedido (`"esperado": 1234.56`). Agora o `double` passa pelo texto e dá o mesmo decimal nos dois.
+- `autoteste_guiado.ps1`: função `D` de decimal exato nos testes; o 5.1 aberto de dentro do `pwsh` volta aos caminhos de
+  módulos do Windows (antes perdia `Get-FileHash`). 515 casos aprovados nos dois (no 7 eram 25 diferentes).
+- `renderizar_pdf.ps1`: o PowerShell 7 não enxerga as APIs do Windows (WinRT), então o script se reabre sozinho no 5.1.
+- Rodados de verdade nos dois: autoteste do modo guiado, `testar_medidas.autoteste.ps1`, `renderizar_pdf.ps1` (8 páginas),
+  `capturar_relatorio.ps1` (9 telas do projeto 08) e `consulta_motor.ps1` (consulta `EVALUATE`). Só conferida a sintaxe, sem rodar
+  no 7: `criar_modelo_sintetico.ps1` (já trata o 7 ao carregar a biblioteca do Analysis Services).
+- Os testes do guiado chamam a CLI sempre pelo 5.1 (`powershell`), como a skill manda; o 7 roda o código dos módulos direto.
+
 ## 2.32.4 (13/12/2026)
 
 Investigação do teste instável do hook: 49 execuções do autoteste (25 em sequência, 24 em paralelo) passaram todas, então a

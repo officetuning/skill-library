@@ -187,7 +187,11 @@ function Get-IndiceColuna($Dados, [string]$Coluna) {
 # Número escrito pela pessoa: primeiro no padrão brasileiro, depois com ponto decimal.
 function ConvertTo-Informado($Valor, [string]$Nome = 'o total') {
     # número já escrito como número no pedido não passa pela leitura de texto
-    if ($Valor -is [int] -or $Valor -is [long] -or $Valor -is [decimal] -or $Valor -is [double]) { return [decimal]$Valor }
+    if ($Valor -is [int] -or $Valor -is [long] -or $Valor -is [decimal]) { return [decimal]$Valor }
+    if ($Valor -is [double]) {
+        # via texto: a conversão direta de double para decimal difere entre o PowerShell 5.1 e o 7
+        return [decimal]::Parse($Valor.ToString('R', $script:Inv), [Globalization.NumberStyles]::Float, $script:Inv)
+    }
     $texto = [string]$Valor
     $v = ConvertTo-Numero $texto ','
     if ($null -eq $v) { $v = ConvertTo-Numero $texto '.' }
