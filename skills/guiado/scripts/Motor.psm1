@@ -8,10 +8,17 @@ function Add-Motor {
     try {
         Add-Type -AssemblyName System.IO.Compression
         $codigo = [IO.File]::ReadAllText($Fonte)
-        Add-Type -TypeDefinition $codigo -Language CSharp -ReferencedAssemblies System.Xml
+        # o Windows PowerShell 5.1 traz Regex em System.dll; o PowerShell 7 pede o assembly à parte
+        $referencias = @('System.Xml')
+        if ($PSVersionTable.PSEdition -eq 'Core') {
+            $referencias = @('System.Text.RegularExpressions', 'System.Collections', 'System.Linq', 'System.Runtime', 'System.Xml.ReaderWriter', 'System.IO.Compression', 'System.Console')
+        }
+        Add-Type -TypeDefinition $codigo -Language CSharp -ReferencedAssemblies $referencias
     }
     catch {
-        throw 'NAOLE: este computador não deixou o programa preparar a leitura (pode ser uma proteção da empresa ou do antivírus). Não contorne a proteção: fale com o suporte.'
+        $detalhe = (($_.Exception.Message -split '\r?\n' | Where-Object { $_.Trim() } | Select-Object -First 1) -replace '\s+', ' ')
+        if ($detalhe.Length -gt 200) { $detalhe = $detalhe.Substring(0, 200) }
+        throw "NAOLE: este computador não deixou o programa preparar a leitura (pode ser uma proteção da empresa ou do antivírus). Não contorne a proteção: fale com o suporte. Detalhe técnico: $detalhe"
     }
 }
 

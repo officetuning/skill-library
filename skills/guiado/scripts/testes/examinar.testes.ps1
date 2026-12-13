@@ -82,6 +82,11 @@ Assert-Contem ($c.Valores -join ';') 'sem nome: Coluna B' 'nome vazio'
 Assert-Contem ($c.Valores -join ';') 'repetido: Valor' 'nome repetido'
 Assert-Achado $ac 'mesclada' 'Nome' 1 '5,6' 'mesclada nos dados'
 
+# cabeçalho escolhido numa linha de total: avisa que as linhas acima ficaram de fora
+$tot = New-TabelaFalsa -Colunas 'Total', 'Valor' -Cabecalho 4 -Linhas @(@('x', 1), @('y', 2))
+$ct = Get-Achado @(Find-Achados -Tabela $tot) 'cabecalho'
+Assert-Contem ($ct.Valores -join ';') 'parece uma linha de total, não um nome: Total' 'cabeçalho em linha de total'
+
 $ocu = New-TabelaFalsa -Colunas 'A', 'B', 'Coluna C' -Originais 'A', 'B', '' -ColunasOcultas 'B' -Linhas @(@('x', 1, $null), @('y', 2, $null))
 $ao = @(Find-Achados -Tabela $ocu -Abas @([pscustomobject]@{ Nome = 'Plan1'; Oculta = $false; Linhas = 3; Colunas = 2 },
         [pscustomobject]@{ Nome = 'Outra'; Oculta = $true; Linhas = 4; Colunas = 2 }, [pscustomobject]@{ Nome = 'Nada'; Oculta = $false; Linhas = 0; Colunas = 0 }))
