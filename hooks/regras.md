@@ -6,7 +6,7 @@ Há dados ou um projeto Power BI nesta pasta. As regras do autor estão nas skil
 | Antes de... | Abra |
 |---|---|
 | entender a planilha de quem é leigo | sugira à pessoa digitar `/data-analyst-advisor:guiado` (só ela chama) |
-| planejar páginas e público | `dashboard-canvas`, `data-storytelling` |
+| criar relatório ou planejar páginas e público | `dashboard-canvas`, `dashboard-layout`, `powerbi-visuais`, `bi-nomenclatura`, `data-storytelling`: **abra todas**, não duas |
 | criar ou renomear tabela, coluna ou medida | `bi-nomenclatura`, `powerbi-boas-praticas` |
 | calendário e comparação com período anterior | `calendario-inteligencia-tempo` |
 | consulta Power Query | `power-query-m` |
@@ -25,7 +25,7 @@ Não se negocia:
 - Relatório novo tem página Início, página Sobre e dicionário de dados (tabela `Dicionário` na Sobre).
 - Nenhum número é dado como certo sem conferir.
 
-Faça você, sem pedir à pessoa: capturar e olhar as telas, gerar os fundos do Builder, ler valores no motor e conferir os números contra a fonte com `SELECT` só de leitura (`bi-qa-documentacao`). Só devolva a tarefa depois de tentar e falhar, citando o erro; o que a skill pedir e você não puder fazer, diga antes de entregar.
+Faça você, sem pedir à pessoa: capturar e olhar as telas, gerar os fundos do Builder, ler valores no motor e conferir os números contra a fonte com `SELECT` só de leitura (`bi-qa-documentacao`). Nunca diga que não consegue abrir o Power BI Desktop nem peça captura, PDF ou print à pessoa: rode `capturar_relatorio.ps1`. Só devolva a tarefa depois de tentar e falhar, citando o erro; o que a skill pedir e você não puder fazer, diga antes de entregar.
 
 Programa que falta ou está antigo: **pergunte à pessoa e instale você mesmo**, só destas fontes.
 
@@ -34,6 +34,6 @@ Programa que falta ou está antigo: **pergunte à pessoa e instale você mesmo**
   `DaxStudio.DaxStudio`, `OpenJS.NodeJS.LTS`.
 - `python -m pip install playwright`; `npm install docx`; `Install-Module -Name SqlServer -Scope CurrentUser`.
 - Power BI da Microsoft Store já se atualiza: não instale outro. Não atualize programa aberto.
-- Banco para conferir números: use o que já existe (`conferir-numeros-na-fonte.md`); nunca instale SQL Server.
+- Banco para conferir números: use o que já existe (`conferir-numeros-na-fonte.md`); nunca instale nem ofereça instalar SQL Server (nem Express ou Developer): sem banco, diga o que fica sem conferir.
 - Sem `winget`, bloqueado ou pedindo administrador: mostre o site oficial e pare. Se a pessoa recusar,
   diga o que fica de fora.

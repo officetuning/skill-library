@@ -97,6 +97,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.32.1 (13/12/2026)
+
+As regras do início da sessão corrigem os três pedidos que o agente fazia mal: ver a tela, abrir as skills ao criar um relatório e não oferecer instalar SQL Server.
+
 ### 2.32.0 (13/12/2026)
 
 Pedidos-padrão em `evals/`: medem se o agente faz sozinho o que deve (ver a tela, conferir números) ou devolve a tarefa à pessoa.
