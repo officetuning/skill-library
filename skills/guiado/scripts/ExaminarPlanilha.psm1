@@ -176,6 +176,7 @@ function Find-Cabecalho($Tabela, $Perfil) {
         if ($original) {
             $lido = [Guiado.Texto]::Ler($original)
             if ($lido.Indicio -or $lido.IndicioData) { $motivos += "parece um valor, não um nome: $original" }
+            elseif ($original -match '^\s*((sub[\s-]*)?(total|totais)|somas?)\s*:?\s*$') { $motivos += "parece uma linha de total, não um nome: $original" }
         }
     }
     if ($motivos.Count) { New-Achado $Tabela 'cabecalho' '' 1 @() $motivos }

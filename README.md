@@ -97,6 +97,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.32.3 (13/12/2026)
+
+Modo guiado avisa quando a linha de total foi escolhida como cabeçalho, e o erro de leitura no PowerShell 7 mostra a causa real.
+
 ### 2.32.2 (13/12/2026)
 
 Pedidos-padrão mais justos (o teste deixou de reprovar por culpa própria) e a regra de nunca instalar SQL Server, nem como plano, ficou em "Não se negocia".

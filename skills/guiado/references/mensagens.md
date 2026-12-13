@@ -32,8 +32,8 @@ efeito e as opções. Não mostre somas.
 
 ## `cabecalho`
 - **O que é:** a linha com os nomes das colunas não está na primeira linha, ocupa duas
-  linhas, tem nome vazio ou repetido, ou um nome parece um valor (número ou data). Neste
-  último caso, o arquivo pode não ter linha de nomes e a primeira informação ficaria de
+  linhas, tem nome vazio ou repetido, ou um nome parece um valor (número ou data) ou é só
+  "Total" ou "Soma" (linha de total escolhida como cabeçalho). Se for um valor, o arquivo pode não ter linha de nomes e a primeira informação ficaria de
   fora: peça que a pessoa confira e, se for isso, acrescente os nomes numa cópia.
 - **Efeito:** uma coluna pode ser confundida com outra.
 - **Escolhas:** os nomes estão certos (`confirmar`) ou indicar a linha certa (`trocar`,
