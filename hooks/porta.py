@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unicodedata
 
@@ -27,21 +28,39 @@ def estado(sessao, campo):
     return base / f"{''.join(c for c in sessao if c.isalnum() or c in '-_')}.{campo}"
 
 
+TENTATIVAS = 100  # no Windows, ler ou trocar um arquivo que outro hook está trocando falha por instantes
+ESPERA = 0.002
+
+
 def ler_estado(sessao):
     anotado = {}
     for campo in CAMPOS:
-        try:
-            anotado[campo] = json.loads(estado(sessao, campo).read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            pass
+        for _ in range(TENTATIVAS):
+            try:
+                anotado[campo] = json.loads(estado(sessao, campo).read_text(encoding="utf-8"))
+                break
+            except FileNotFoundError:
+                break
+            except (OSError, ValueError):
+                time.sleep(ESPERA)
     return anotado
 
 
 def guardar(sessao, **campos):
+    """Grava num arquivo à parte e troca de uma vez: quem lê nunca vê o arquivo pela metade."""
     for campo, valor in campos.items():
         arquivo = estado(sessao, campo)
         arquivo.parent.mkdir(parents=True, exist_ok=True)
-        arquivo.write_text(json.dumps(valor), encoding="utf-8")
+        rascunho = arquivo.with_name(f"{arquivo.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+        rascunho.write_text(json.dumps(valor), encoding="utf-8")
+        for _ in range(TENTATIVAS):
+            try:
+                os.replace(rascunho, arquivo)
+                break
+            except OSError:
+                time.sleep(ESPERA)
+        else:
+            rascunho.unlink(missing_ok=True)
 
 
 def entradas(pasta, nivel=0):

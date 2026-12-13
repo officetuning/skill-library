@@ -97,6 +97,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.32.4 (13/12/2026)
+
+O estado dos hooks (skills já abertas, conferência já cobrada) passa a ser gravado de forma atômica: dois hooks ao mesmo tempo não se atrapalham mais.
+
 ### 2.32.3 (13/12/2026)
 
 Modo guiado avisa quando a linha de total foi escolhida como cabeçalho, e o erro de leitura no PowerShell 7 mostra a causa real.

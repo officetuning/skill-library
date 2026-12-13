@@ -2,6 +2,21 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.4 (13/12/2026)
+
+Investigação do teste instável do hook: 49 execuções do autoteste (25 em sequência, 24 em paralelo) passaram todas, então a
+instabilidade não foi reproduzida. Em compensação, apareceu uma corrida real em `hooks/porta.py`.
+
+- `guardar()` regravava o arquivo de estado no próprio lugar e `ler_estado()` tratava leitura incompleta como "campo não
+  anotado". Dois hooks gravando o mesmo campo (duas leituras de skill em paralelo) podiam fazer um terceiro achar que a skill
+  não fora aberta: a trava recusava o visual por engano ou a conferência deixava de ser cobrada. Em teste de estresse, 38% das
+  leituras perdiam o valor.
+- Agora a gravação é atômica (arquivo à parte e `os.replace`) e leitura e troca repetem por instantes (até 100 × 2 ms), porque
+  no Windows ambas falham enquanto o arquivo é trocado.
+- `autoteste_porta.py` 79 casos: o novo "mesmo campo" tem dois escritores e um leitor por 2 s; no código antigo reprova
+  (1.208 de 3.103 leituras perdidas), no novo passa e não deixa rascunho.
+- Não está provado que essa corrida seja a causa do teste instável; é um defeito real que fica corrigido de qualquer forma.
+
 ## 2.32.3 (13/12/2026)
 
 Modo guiado: dois ajustes encontrados ao conferir o item 5 da revisão (cabeçalho inexistente).
