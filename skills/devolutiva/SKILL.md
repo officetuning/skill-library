@@ -9,7 +9,7 @@ Quem usou o plugin conta o que aprendeu; o autor estuda e melhora. Você escreve
 que não viu esta conversa nem este projeto: cada lição precisa se entender sozinha.
 
 **Duas devolutivas diferentes.** Esta é sobre o **plugin**, para o autor. "Me dá uma devolutiva do
-meu relatório" é pedido de avaliação do trabalho: não grave o arquivo. Na dúvida, pergunte qual é.
+meu relatório" é pedido de avaliação do trabalho: não grave o arquivo. Na dúvida, pergunte qual é, numa frase simples e no idioma da pessoa.
 
 ## Regras
 

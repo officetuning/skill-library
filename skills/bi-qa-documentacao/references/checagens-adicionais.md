@@ -67,7 +67,9 @@ também corrige.
 `scripts/auditar_visuais.py "<Projeto>.Report/definition" --tema "<Builder>/<H1> - Tema.json"`
 cobre as checagens 8, 9, 10, 15 (texto alternativo ausente), 17, 18, 19 a 23, 25 a 28, 34 a 36, e
 lista as perguntas de design ("[decidir]": eixo de tempo, gauge, pizza, tabela sem
-título). Saída 1 se houver pendência fixa. A 24 (DAX) e as demais seguem pelo
+título). Cada `[decidir]` vira uma pergunta à pessoa: no idioma dela, com o termo técnico
+explicado, o que ela vê na tela em cada opção e uma recomendação sua; uma por vez, nunca a lista crua.
+Saída 1 se houver pendência fixa. A 24 (DAX) e as demais seguem pelo
 `tmdl_parser.py`.
 
 ## Medidas fora de lugar (checagem 29)

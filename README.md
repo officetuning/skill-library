@@ -97,6 +97,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.32.7 (13/12/2026)
+
+As perguntas do agente à pessoa passam a ir no idioma dela e em palavras comuns, dizendo o que muda em cada opção.
+
 ### 2.32.6 (13/12/2026)
 
 `NOTICE` com os avisos de terceiros e seção "Aviso de uso" no README (sem mudança nas skills).

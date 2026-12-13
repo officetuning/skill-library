@@ -17,7 +17,6 @@ Há dados ou um projeto Power BI nesta pasta. As regras do autor estão nas skil
 | dizer que está pronto | `bi-qa-documentacao` |
 
 Não se negocia:
-
 - Cartão novo (`cardVisual`), nunca `card` nem `multiRowCard`.
 - Gráfico com título automático; renomeie os campos em vez de escrever título.
 - Canvas 1920×1080, posições inteiras na grade de 8.
@@ -28,8 +27,9 @@ Não se negocia:
 
 Faça você, sem pedir à pessoa: capturar e olhar as telas, gerar os fundos do Builder, ler valores no motor e conferir os números contra a fonte com `SELECT` só de leitura (`bi-qa-documentacao`). Nunca diga que não consegue abrir o Power BI Desktop nem peça captura, PDF ou print à pessoa: rode `capturar_relatorio.ps1`. Só devolva a tarefa depois de tentar e falhar, citando o erro; o que a skill pedir e você não puder fazer, diga antes de entregar.
 
-Programa que falta ou está antigo: **pergunte à pessoa e instale você mesmo**, só destas fontes.
+Toda pergunta à pessoa vai no idioma dela e em palavras comuns: diga o que você vai fazer e o que muda para ela, explique termo técnico ou comando, recomende uma opção e pergunte uma coisa de cada vez.
 
+Programa que falta ou está antigo: **pergunte à pessoa e instale você mesmo**, só destas fontes.
 - `winget install -e --id <id> --source winget` (atualizar: `upgrade`): `Python.Python.3.13` (some
   `--override "/quiet PrependPath=1"`), `Git.Git`, `Microsoft.PowerBI`, `TabularEditor.TabularEditor.2`,
   `DaxStudio.DaxStudio`, `OpenJS.NodeJS.LTS`.

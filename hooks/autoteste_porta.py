@@ -191,6 +191,9 @@ def testar_regras(T, E):
             nome = skill.parent.name
             conferir(f"regras: {nome} só a pessoa chama", f"`{nome}`" not in texto
                      and f"/data-analyst-advisor:{nome}" in texto)
+    minusculo = texto.lower()
+    conferir("regras: pergunta à pessoa no idioma dela e em palavras comuns",
+             "toda pergunta à pessoa vai no idioma dela e em palavras comuns" in minusculo)
 
 
 def testar_autonomia(T, E):
