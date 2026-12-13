@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 HOOKS = pathlib.Path(__file__).resolve().parent
 REGRAS = HOOKS / "regras.md"
@@ -31,6 +32,12 @@ def chamar(evento, dados, estado):
         return r.returncode, json.loads(r.stdout) if r.stdout.strip() else None
     except json.JSONDecodeError:
         return r.returncode, r.stdout
+
+
+def pausa_do_relogio():
+    """No Windows o horário de gravação do arquivo atrasa até ~15 ms em relação a time.time().
+    Sem esta pausa, um relatório gravado logo depois do início da sessão parecia anterior a ela."""
+    time.sleep(0.1)
 
 
 def arquivo(caminho, texto="x"):
@@ -203,6 +210,7 @@ def testar_estrutura(T, E):
         return r.get("reason", "") if isinstance(r, dict) else ""
 
     chamar("inicio", {"session_id": "n1", "cwd": str(T / "novo"), "source": "startup"}, E)
+    pausa_do_relogio()
     relatorio(T / "novo", {"Visão Geral": ["card"]})
     motivo = encerrar("n1", T / "novo")
     conferir("estrutura: relatório novo é cobrado antes da auditoria",
@@ -224,6 +232,7 @@ def testar_tela(T, E):
     projeto.mkdir(parents=True)
     chamar("inicio", {"session_id": "t1", "cwd": str(projeto), "source": "startup"}, E)
     chamar("inicio", {"session_id": "t2", "cwd": str(projeto), "source": "startup"}, E)
+    pausa_do_relogio()
     definicao = projeto / "R.Report/definition"
     arquivo(definicao / "pages/p/page.json", '{"displayName": "Sobre"}')
     arquivo(definicao / "pages/p/visuals/v/visual.json",

@@ -2,6 +2,19 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.30.2 (12/12/2026)
+
+Roteiro de conferência de números na fonte testado de ponta a ponta (SQL Server 2025 Developer local e base
+fictícia): o valor do motor do Desktop e o `SELECT` de leitura bateram no total e em 9 grupos.
+
+- `consulta_motor.ps1`: o refresh roda num job; depois de `-AvisoApos` segundos (60) avisa que o Desktop
+  provavelmente espera uma resposta da pessoa (credenciais do SQL Server e "Suporte a Criptografia") e traz a
+  janela para a tela, que pode abrir fora do monitor; aborta em `-Limite` segundos (600). Antes, esperava calado.
+- `conferir-numeros-na-fonte.md`: seção da primeira atualização, `-ApplicationIntent ReadOnly` no exemplo e
+  marca de verificado (ainda não em cliente).
+- `ler-resultado-no-motor.md`: nota sobre a fonte nova.
+- `autoteste_qa.py`: 2 casos novos (129 no total).
+
 ## 2.30.1 (12/12/2026)
 
 Correção de postura, vista num cliente que já usava o plugin: o agente pediu para a pessoa baixar as telas,

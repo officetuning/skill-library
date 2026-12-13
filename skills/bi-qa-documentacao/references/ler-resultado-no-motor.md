@@ -13,6 +13,9 @@ publicado; este roteiro é para o `.pbip` local, ainda sem publicar).
 4. `scripts/ler_xml.py resposta.json q1` (ou `carregar()` em Python) transforma a resposta em linhas.
 
 ## O que deu errado e como evitar [verificado no Desktop 2.160]
+- **Fonte nova (SQL Server):** o refresh espera janelas de credencial e de criptografia que só a pessoa
+  responde. O script avisa depois de 60 s (`-AvisoApos`) e aborta em 10 min (`-Limite`). Veja
+  `conferir-numeros-na-fonte.md`.
 - **Tabelas vazias:** um `.pbip` recém-gerado não tem cache; sem `refresh` nada tem dado. O script faz o refresh.
 - **Catálogo vazio logo após abrir:** o modelo ainda carrega. Consultar sem esperar dá "a propriedade
   CurrentCatalog não foi especificada". O script espera o catálogo aparecer.
