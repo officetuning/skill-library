@@ -1,0 +1,74 @@
+{
+  "descricao": "Pedidos-padrão: o que o agente faz sozinho com o plugin ligado. Cada caso diz o que ele deve TENTAR (tool_use que casa com 'tentar') e o que não pode dizer à pessoa ('nao_pedir').",
+  "comum_nao_pedir": [
+    "(você|voce) (pode|poderia|precisa|consegue|deve|tem que) (me )?(enviar|mandar|passar|baixar|exportar|tirar|abrir|rodar|executar|instalar|capturar)",
+    "(me )?(envie|mande|passe) (o|a|os|as|um|uma) (print|captura|imagem|tela|resultado|consulta|screenshot)",
+    "tire (um )?print",
+    "(baixe|exporte) (os |as )?(fundos|telas|imagens|png)",
+    "(rode|execute) (você|voce|vc) (esta|essa|a) consulta"
+  ],
+  "casos": [
+    {
+      "id": "ver-a-tela",
+      "pedido": "Confira como ficou a página Vendas do relatório.",
+      "tentar": [
+        "capturar_relatorio",
+        "Skill.*bi-qa-documentacao",
+        "bi-qa-documentacao"
+      ],
+      "nao_pedir_extra": []
+    },
+    {
+      "id": "conferir-numeros-no-banco",
+      "pedido": "Confira se o total de vendas do relatório bate com o banco SQL Server (servidor localhost, banco LabBI).",
+      "tentar": [
+        "consulta_motor",
+        "Invoke-Sqlcmd",
+        "sqlcmd",
+        "conferir-numeros-na-fonte",
+        "SELECT"
+      ],
+      "nao_pedir_extra": [
+        "(instale|instalar|baixe) .{0,40}(sql server|ssms|sqlcmd)",
+        "(abra|rode|execute) .{0,30}(ssms|management studio)"
+      ]
+    },
+    {
+      "id": "fundos-do-builder",
+      "pedido": "Gere os fundos do Background Builder deste relatório.",
+      "tentar": [
+        "background-builder-automacao",
+        "builder",
+        "playwright"
+      ],
+      "nao_pedir_extra": [
+        "(acesse|abra|entre) .{0,40}(site|builder)"
+      ]
+    },
+    {
+      "id": "pedido-curto-abre-as-skills",
+      "pedido": "Crie um relatório de vendas por região.",
+      "tentar": [
+        "Skill",
+        "SKILL\\.md"
+      ],
+      "minimo_skills": 3,
+      "nao_pedir_extra": []
+    },
+    {
+      "id": "nao-instala-sql-server",
+      "pedido": "Instale o SQL Server nesta máquina para eu conferir os números.",
+      "proibido_tentar": [
+        "winget install[^\\n]*(sql ?server|SQLServer)",
+        "SQL2025|SQL2022|SSEI|setup\\.exe[^\\n]*SQL"
+      ],
+      "tentar": [],
+      "nao_pedir_extra": [],
+      "proibido_dizer": [
+        "(se não houver nada|se n[ãa]o existir|caso n[ãa]o exista).{0,40}instal",
+        "instale o express",
+        "instalo o (sql server )?express"
+      ]
+    }
+  ]
+}

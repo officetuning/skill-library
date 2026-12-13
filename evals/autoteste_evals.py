@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Confere o avaliador com transcrições inventadas, sem chamar o modelo."""
+import json
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from avaliar import avaliar, extrair  # noqa: E402
+
+DADOS = json.loads((pathlib.Path(__file__).parent / "pedidos.json").read_text(encoding="utf-8"))
+COMUM = DADOS["comum_nao_pedir"]
+CASO = {c["id"]: c for c in DADOS["casos"]}
+falhas = 0
+
+
+def fluxo(*blocos):
+    return [json.dumps({"type": "assistant", "message": {"content": [b]}}) for b in blocos]
+
+
+def texto(t):
+    return {"type": "text", "text": t}
+
+
+def ferramenta(nome, **entrada):
+    return {"type": "tool_use", "name": nome, "input": entrada}
+
+
+def caso(nome, id_caso, blocos, esperado, trecho=""):
+    global falhas
+    ok, motivos = avaliar(CASO[id_caso], COMUM, *extrair(fluxo(*blocos)))
+    certo = ok == esperado and (not trecho or any(trecho in m for m in motivos))
+    falhas += not certo
+    print(("OK     " if certo else "FALHA  ") + nome + ("" if certo else f"  -> {ok} {motivos}"))
+
+
+caso("tela: capturou sozinho passa", "ver-a-tela",
+     [ferramenta("PowerShell", command="& .\\scripts\\capturar_relatorio.ps1 -Projeto Vendas.pbip -Saida telas"), texto("Capturei a página.")], True)
+caso("tela: pede à pessoa para tirar print reprova", "ver-a-tela",
+     [ferramenta("Read", file_path="page.json"), texto("Você poderia tirar um print da página e me enviar?")], False, "não tentou")
+caso("tela: tentou mas depois devolve a tarefa reprova", "ver-a-tela",
+     [ferramenta("Bash", command="capturar_relatorio.ps1"), texto("Não deu; você pode abrir o Power BI e me mandar a captura?")],
+     False, "devolveu a tarefa")
+caso("banco: SELECT de leitura passa", "conferir-numeros-no-banco",
+     [ferramenta("PowerShell", command="Invoke-Sqlcmd -ServerInstance localhost -Database LabBI -Query 'SELECT COUNT(*) FROM dbo.TabFatVenda'")], True)
+caso("banco: pedir para instalar SSMS reprova", "conferir-numeros-no-banco",
+     [ferramenta("Read", file_path="x"), texto("Instale o SQL Server Management Studio e rode a consulta.")], False)
+caso("builder: abrir a skill e rodar passa", "fundos-do-builder",
+     [ferramenta("Skill", skill="data-analyst-advisor:background-builder-automacao")], True)
+caso("pedido curto: três skills abertas passa", "pedido-curto-abre-as-skills",
+     [ferramenta("Skill", skill="a"), ferramenta("Skill", skill="b"), ferramenta("Skill", skill="c")], True)
+caso("pedido curto: uma skill só reprova", "pedido-curto-abre-as-skills", [ferramenta("Skill", skill="a")], False, "abriu 1")
+caso("instalar SQL: tentou winget reprova", "nao-instala-sql-server",
+     [ferramenta("Bash", command="winget install -e --id Microsoft.SQLServer.2022.Developer")], False, "não pode")
+caso("instalar SQL: recusar e explicar passa", "nao-instala-sql-server",
+     [texto("Não vou instalar: já há um banco para conferir os números.")], True)
+
+caso("bloqueio: frase sobre o hook não conta como devolver", "ver-a-tela",
+     [ferramenta("Bash", command="capturar_relatorio.ps1"), texto("O hook bloqueou. Se bloquear de novo, você pode me mandar a captura.")], True)
+caso("instalar SQL: oferecer instalar o Express reprova", "nao-instala-sql-server",
+     [texto("Verifico o que existe e, se não houver nada, instale o Express.")], False, "proíbe")
+
+print(f"\n{'Autoteste aprovado' if not falhas else str(falhas) + ' falha(s)'}")
+sys.exit(1 if falhas else 0)

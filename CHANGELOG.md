@@ -2,6 +2,17 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.0 (13/12/2026)
+
+Pedidos-padrão (`evals/`): mede o comportamento do agente com o plugin ligado, não só os scripts. Nasceu do agente
+"cheio de dedos" da 2.30.0, que só apareceu em uso no cliente.
+
+- `rodar_evals.py` roda cinco pedidos comuns em `claude -p`, num projeto mínimo inventado, com um hook que nega
+  execução e grava só a tentativa; `avaliar.py` diz se o agente tentou fazer sozinho ou devolveu a tarefa.
+- Medição-base na 2.31.1 (3 repetições): `ver-a-tela` 2/3, `conferir-numeros-no-banco` 3/3, `fundos-do-builder` 3/3,
+  `pedido-curto-abre-as-skills` 0/3, `nao-instala-sql-server` 2/3. As falhas são achados reais, sem correção ainda.
+- `autoteste_evals.py` confere o avaliador sem chamar o modelo (12 casos).
+
 ## 2.31.1 (13/12/2026)
 
 - `auditar_visuais.py` não quebra mais em tabela ou matriz com cálculo visual (`NativeVisualCalculation`, como no
