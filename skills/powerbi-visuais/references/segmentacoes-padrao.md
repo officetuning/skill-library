@@ -61,4 +61,4 @@ e as seleções gravadas se mantiveram. Se o autor redefinir:
    estética das versões recentes, que volta ligada ao padrão, e a regra do autor é
    desligada em todos os projetos;
 4. nas demais escolhas, replique o que ele decidiu manter e pergunte quando divergir
-   deste padrão.
+   deste padrão, dizendo o que a pessoa vê na tela em cada opção.

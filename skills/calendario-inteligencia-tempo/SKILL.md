@@ -36,8 +36,8 @@ Pare no primeiro passo que responder:
    calendário (`references/tmdl-calendario.md`) dentro de uma transação, ou na
    TMDL view. Aplicou sem erro → **modo calendário**. Erro dizendo que o objeto
    ou a propriedade não é reconhecida → desfaça e use o **modo clássico**.
-4. **Edição offline do PBIP sem como testar:** pergunte ao usuário uma vez se
-   a prévia está ligada. Sem resposta → **modo clássico**, que nunca quebra.
+4. **Edição offline do PBIP sem como testar:** pergunte ao usuário uma vez, no idioma
+   dele e em palavras comuns, se a prévia está ligada. Sem resposta → **modo clássico**, que nunca quebra.
 
 Ligar a prévia (o usuário faz): **Arquivo › Opções e configurações › Opções ›
 Recursos de visualização › Inteligência de tempo DAX aprimorada** e reiniciar

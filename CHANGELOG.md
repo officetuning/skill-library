@@ -2,6 +2,20 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.7 (13/12/2026)
+
+Perguntas à pessoa no idioma dela e em palavras comuns. Antes, só o modo guiado tinha essa regra.
+
+- `hooks/regras.md` (continua com 40 linhas): "Toda pergunta à pessoa vai no idioma dela e em palavras comuns: diga o que
+  você vai fazer e o que muda para ela, explique termo técnico ou comando, recomende uma opção e pergunte uma coisa de cada
+  vez." Vale para todos os projetos, inclusive a pergunta antes de instalar um programa.
+- Os pontos em que uma skill manda perguntar ganharam a mesma orientação: `calendario-inteligencia-tempo` (prévia ligada ou
+  não), `dashboard-html-ia` (etapa "Perguntar"), `powerbi-mcp` (erro que o agente não resolve), `devolutiva` (qual dos dois
+  pedidos) e `segmentacoes-padrao` (divergência do padrão).
+- `bi-qa-documentacao`: cada `[decidir]` da auditoria de visuais vira uma pergunta clara (termo explicado, o que a pessoa
+  vê em cada opção, recomendação; uma por vez), e não a lista crua.
+- `autoteste_porta.py` 80 casos (um novo garante que a regra continue no arquivo).
+
 ## 2.32.6 (13/12/2026)
 
 Avisos jurídicos. Nenhuma skill, script ou regra mudou.

@@ -109,7 +109,7 @@ para ler tudo, diga o que ficou de fora.
   corrige.
 - No máximo **duas novas tentativas** para a mesma operação, cada uma com uma
   mudança que responda ao erro. Depois pare, desfaça a transação aberta, mostre a
-  mensagem e pergunte.
+  mensagem, explique em palavras comuns o que ela quer dizer e o que a pessoa precisa decidir, e pergunte.
 - Falha de permissão, autenticação ou bloqueio de segurança: pare na primeira. Não
   contorne trocando de ferramenta ou de modo (`--readonly` não vira
   `--readwrite` por conta do agente).

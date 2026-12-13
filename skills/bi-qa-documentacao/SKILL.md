@@ -84,6 +84,8 @@ Killer. Versione o arquivo de regras e ajuste `paramMaxAllowedPageHeight` para
 - As três camadas antes de publicar.
 - Execução sem erro não prova valor certo: medida com regra de negócio (como o
   comparativo) leva teste de valor esperado.
+- Cada `[decidir]` da auditoria de visuais vira uma pergunta clara à pessoa: no idioma dela, com o termo
+  técnico explicado, o que ela vê na tela em cada opção e uma recomendação; uma por vez.
 - Rodar contra a pasta TMDL/PBIR versionada no Git, nunca contra "o que deveria estar".
 - Versionar o arquivo de regras do BPA no repositório.
 - Falhar o pipeline em regra de severidade Alta.

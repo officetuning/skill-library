@@ -28,7 +28,8 @@ quando a regra de negócio precisa ser única para todos.
 
 ## Fluxo em 6 etapas
 
-1. **Perguntar.** Antes de qualquer gráfico, escreva a pergunta de negócio, o
+1. **Perguntar.** Pergunte no idioma da pessoa e em palavras comuns, sem sigla de BI
+   sem explicar. Antes de qualquer gráfico, escreva a pergunta de negócio, o
    público e a decisão que o painel apoia. Para projeto maior, use os blocos de
    Descoberta do `dashboard-canvas`. Defina 3 a 5 KPIs com fórmula escrita
    (ex.: "Ticket médio = Receita ÷ Pedidos, só pedidos faturados").
