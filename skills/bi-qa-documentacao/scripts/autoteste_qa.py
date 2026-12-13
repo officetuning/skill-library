@@ -635,6 +635,14 @@ def testar_licoes_da_devolutiva(T):
             tem=[msg_o])
     auditar("nome simples sem displayName não avisa", [tabela("Região"), tabela("Região")], nao_tem=[msg_p, msg_o])
 
+    # motor: o refresh avisa quando o Desktop espera a pessoa
+    motor = (SCRIPTS / "consulta_motor.ps1").read_text(encoding="utf-8-sig")
+    fonte = (SCRIPTS.parent / "references/conferir-numeros-na-fonte.md").read_text(encoding="utf-8")
+    conferir("motor: avisa e limita a espera do refresh",
+             all(t in motor for t in ("$AvisoApos", "$Limite", "Wait-Job", "Suporte a Criptografia")))
+    conferir("fonte SQL: referência cita as duas janelas e a leitura só leitura",
+             all(t in fonte for t in ("Suporte a Criptografia", "Usar minhas credenciais atuais", "ApplicationIntent ReadOnly")))
+
     # captura: o parâmetro que descarta o cache velho da cópia precisa existir
     texto = (SCRIPTS / "capturar_relatorio.ps1").read_text(encoding="utf-8-sig")
     conferir("captura: -Atualizar descarta o cache da cópia",
