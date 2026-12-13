@@ -15,13 +15,13 @@ Assert-Igual $dados.NaoLidas[0].Numero 6 'valor não lido listado'
 
 $r = Compare-Total -Dados $dados -Tipo soma -Coluna 'Salário' -Esperado '6.000,60'
 Assert-Igual $r.Situacao 'bateu' 'soma ao centavo com total excluído'
-Assert-Igual $r.Calculado ([decimal]6000.60) 'sem resíduo'
+Assert-Igual $r.Calculado (D '6000.60') 'sem resíduo'
 Assert-Igual $r.NaoLidas 1 'bateu, mas avisa o que não foi lido'
 Assert-Igual (Compare-Total -Dados $dados -Tipo soma -Coluna 'Salário' -Esperado '6000.60').Situacao 'bateu' 'aceita ponto decimal'
 
 $e = Compare-Total -Dados $dados -Tipo soma -Coluna 'Salário' -Esperado '6000,61'
 Assert-Igual $e.Situacao 'nao-bateu' 'um centavo reprova'
-Assert-Igual $e.Diferenca ([decimal]-0.01) 'diferença = calculado - esperado'
+Assert-Igual $e.Diferenca (D '-0.01') 'diferença = calculado - esperado'
 Assert-Igual $e.Candidatas[0].Motivo 'valor não lido' 'candidata'
 Assert-Igual $e.Candidatas[1].Numero 5 'depois, a linha excluída'
 Assert-Igual (Compare-Total -Dados $dados -Tipo soma -Coluna 'Salário' -Esperado '6000,61' -Tolerancia 0.01).Situacao 'bateu' 'tolerância escolhida'
@@ -47,9 +47,9 @@ $g = New-TabelaFalsa -Colunas 'Nome', 'Setor', 'Dia', 'Valor' -Linhas @(
 $rg = Novo-Registro @((Nova-Decisao 'grafias' 'Setor' 'unir'), (Nova-Decisao 'data-texto' 'Dia' 'dia-mes'))
 $dg = Preparar $g $rg
 $d = Compare-Total -Dados $dg -Tipo distintos -Coluna 'Setor' -Esperado '2'
-Assert-Igual $d.Calculado ([decimal]2) 'distintos após unir grafias'
+Assert-Igual $d.Calculado (D '2') 'distintos após unir grafias'
 $f = Compare-Total -Dados $dg -Tipo linhas -Esperado '1' -Filtro @{ coluna = 'Dia'; de = '2026-03-01'; ate = '2026-03-31' }
-Assert-Igual $f.Calculado ([decimal]1) 'filtro por período'
+Assert-Igual $f.Calculado (D '1') 'filtro por período'
 Assert-Igual $f.LinhasFora 3 'linhas fora do filtro'
 $fv = Compare-Total -Dados $dg -Tipo soma -Coluna 'Valor' -Esperado '7' -Filtro ([pscustomobject]@{ coluna = 'Setor'; valor = 'RH' })
 Assert-Igual $fv.Situacao 'bateu' 'filtro por valor, vindo de JSON'

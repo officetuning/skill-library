@@ -12,7 +12,7 @@ function New-TabelaFalsa {
             elseif ($v -is [hashtable]) { $tipo = 'sem-valor'; $valor = $null }
             elseif ($v -is [string]) { $tipo = 'texto'; $valor = $v }
             elseif ($v -is [datetime]) { $tipo = 'data'; $valor = $v }
-            else { $tipo = 'numero'; $valor = [decimal]$v }
+            else { $tipo = 'numero'; $valor = D $v }
             [pscustomobject]@{ Tipo = $tipo; Valor = $valor; Bruto = [string]$valor }
         }
         [pscustomobject]@{ Numero = $n; Oculta = ($Ocultas -contains $n); Celulas = @($celulas) }

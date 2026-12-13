@@ -97,6 +97,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.32.5 (13/12/2026)
+
+Os scripts do plugin funcionam no Windows PowerShell 5.1 e no PowerShell 7 (a conversão de números e o PDF para imagem foram acertados).
+
 ### 2.32.4 (13/12/2026)
 
 O estado dos hooks (skills já abertas, conferência já cobrada) passa a ser gravado de forma atômica: dois hooks ao mesmo tempo não se atrapalham mais.

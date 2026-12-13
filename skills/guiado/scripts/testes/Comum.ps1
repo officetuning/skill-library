@@ -2,6 +2,10 @@
 $script:Total = 0
 $script:Falhas = New-Object System.Collections.Generic.List[string]
 
+# Decimal exato a partir de texto. O PowerShell 7 converte [decimal]'1.234' e [decimal]1.234 passando por double
+# (1.2339999...), o 5.1 arredonda; por isso os testes não usam esses moldes.
+function D($Texto) { [decimal]::Parse(([string]$Texto), [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture) }
+
 function Add-Falha([string]$Nome, [string]$Detalhe) {
     $script:Total++
     $script:Falhas.Add("$Nome :: $Detalhe")

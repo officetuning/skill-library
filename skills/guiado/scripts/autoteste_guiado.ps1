@@ -1,7 +1,11 @@
-﻿# Autoteste do modo guiado (Windows PowerShell 5.1, sem Pester, sem Excel).
-# Uso:  powershell -NoProfile -File autoteste_guiado.ps1
+﻿# Autoteste do modo guiado (Windows PowerShell 5.1 e PowerShell 7, sem Pester, sem Excel).
+# Uso:  powershell -NoProfile -File autoteste_guiado.ps1   (ou pwsh -NoProfile -File ...)
 # Cria arquivos inventados numa pasta temporária e a apaga no fim.
 Set-StrictMode -Version 2
+# O 5.1 aberto de dentro do pwsh herda os caminhos de módulos do 7 e perde cmdlets como Get-FileHash: volta aos do Windows.
+if ($PSVersionTable.PSEdition -eq 'Desktop') {
+    $env:PSModulePath = (@([Environment]::GetEnvironmentVariable('PSModulePath', 'User'), [Environment]::GetEnvironmentVariable('PSModulePath', 'Machine')) | Where-Object { $_ }) -join ';'
+}
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
 . (Join-Path $PSScriptRoot 'testes\Comum.ps1')

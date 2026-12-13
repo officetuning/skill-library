@@ -7,10 +7,10 @@ function Assert-Achado($Achados, [string]$Tipo, [string]$Coluna, [int]$Quantidad
 }
 
 # ---------- números em texto ----------
-Assert-Igual (ConvertTo-Numero 'R$ 84.310,00' ',') ([decimal]84310) 'moeda'
-Assert-Igual (ConvertTo-Numero '(1.234,56)' ',') ([decimal]-1234.56) 'negativo entre parênteses'
-Assert-Igual (ConvertTo-Numero '-1,00' ',') ([decimal]-1) 'sinal'
-Assert-Igual (ConvertTo-Numero '1,234.56' '.') ([decimal]1234.56) 'ponto decimal'
+Assert-Igual (ConvertTo-Numero 'R$ 84.310,00' ',') (D '84310') 'moeda'
+Assert-Igual (ConvertTo-Numero '(1.234,56)' ',') (D '-1234.56') 'negativo entre parênteses'
+Assert-Igual (ConvertTo-Numero '-1,00' ',') (D '-1') 'sinal'
+Assert-Igual (ConvertTo-Numero '1,234.56' '.') (D '1234.56') 'ponto decimal'
 Assert-Igual (ConvertTo-Numero '12%' ',') $null 'percentual não vira número'
 Assert-Igual (ConvertTo-Numero '-' ',') $null 'traço sozinho'
 Assert-Igual (ConvertTo-Numero '1.23,4' ',') $null 'milhar fora do lugar'
