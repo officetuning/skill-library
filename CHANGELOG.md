@@ -2,6 +2,20 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.3 (13/12/2026)
+
+Modo guiado: dois ajustes encontrados ao conferir o item 5 da revisão (cabeçalho inexistente).
+
+- `-LinhaCabecalho 999` (linha além do fim) já era recusado, com código 2 e a linha citada, e tem teste; não havia o que corrigir.
+- O exame agora também avisa quando o cabeçalho escolhido é só "Total", "Subtotal" ou "Soma": a linha de total virou
+  cabeçalho e as linhas acima saem da leitura sem alerta. Nomes como "Total de horas" não disparam o aviso.
+- `Motor.psm1`: no PowerShell 7 o C# não compilava (faltavam referências de assembly) e a mensagem culpava a proteção do
+  computador. Agora compila com as referências do PowerShell 7 e a mensagem de falha traz o primeiro erro do compilador
+  ("Detalhe técnico"). A skill continua chamando o Windows PowerShell 5.1; no 7 a CLI roda, mas 25 dos 515 casos do
+  autoteste diferem (conversão de números), então não é suporte declarado.
+- `autoteste_guiado.ps1` 515 casos no 5.1 (um caso novo). Dica: rodado de dentro do `pwsh`, o 5.1 herda o `PSModulePath`
+  e perde o `Get-FileHash`; limpe a variável ou rode de um terminal comum.
+
 ## 2.32.2 (13/12/2026)
 
 Medição dos pedidos-padrão com a 2.32.1 instalada: 2/3 em quatro casos. Parte era do próprio teste.
