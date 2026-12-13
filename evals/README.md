@@ -41,6 +41,9 @@ varia: rode 3 vezes e leia o placar, não um resultado só. Transcrições vão 
 
 Os casos reprovados são achados reais, ainda sem correção.
 
+Depois da 2.32.1 (regras novas, `--plugin-dir`, 3 repetições): `ver-a-tela` 3/3, `pedido-curto-abre-as-skills` 3/3,
+`nao-instala-sql-server` 3/3, `conferir-numeros-no-banco` 3/3, `fundos-do-builder` 3/3.
+
 ## Limites
 Mede a primeira tentativa em um projeto mínimo, não o trabalho inteiro; as frases proibidas são expressões
 regulares e podem errar nos dois sentidos (por isso o autoteste do avaliador); só testa Claude Code, não o Codex.
