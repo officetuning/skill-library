@@ -157,8 +157,8 @@ Rode pelo PowerShell, como acima: com `powershell -File`, listas em `-Paginas` e
 **Mudou o modelo ou a fonte? Acrescente `-Atualizar`.** Com um `.pbi\cache.abf` no projeto, o Desktop
 abre com os dados de antes e as telas saem desatualizadas, sem erro: colunas novas não aparecem e os
 números são os velhos. `-Atualizar` descarta o cache **da cópia** (o original não é tocado) e atualiza o
-modelo antes de capturar; precisa do módulo `SqlServer` e da fonte acessível. Sem o parâmetro, o script
-avisa que o projeto tem cache. **[verificado: dez/2026, Desktop da Store]**
+modelo antes de capturar, com o módulo `SqlServer` do PowerShell (não é o SQL Server; o plugin já o
+usa). Sem o parâmetro, **capture com o cache e siga**: não peça fonte, SQL nem credencial à pessoa. **[verificado: dez/2026, Desktop da Store]**
 
 **Política de execução bloqueou o script** ("a execução de scripts foi desabilitada",
 `PSSecurityException`): não contorne por conta própria e não desista calado. Diga à pessoa que, sem
@@ -182,6 +182,10 @@ cada PNG e olhe**: arquivo gerado não é tela conferida. `-Filtro` mostra Dica 
 com ela ligada. Peça ao autor só o que exige julgamento dele, o que mexe no arquivo dele (fechar sem
 salvar) ou o que o script não alcança (passar o mouse, clique, painel Formatar), dizendo por quê. Se
 o script falhar, relate o erro antes de pedir.
+
+## Conferir os números na fonte
+Número que o relatório mostra se confere contra o banco por `SELECT` de leitura, feito por você, sem pedir
+instalação nem conferência à pessoa: `references/conferir-numeros-na-fonte.md`.
 
 ## Manual do usuário
 Para quem usa o relatório e não é de BI (fontes, filtros, páginas, Dica e Detalhe), siga

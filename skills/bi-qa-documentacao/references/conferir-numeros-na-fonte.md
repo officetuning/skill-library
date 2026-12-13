@@ -1,0 +1,35 @@
+# Conferir os números do relatório contra a fonte (SELECT)
+
+"Nenhum número é dado como certo sem conferir." Quando a fonte é um banco SQL Server, a conferência é
+**sua**: rode você o `SELECT`, compare com o valor que o Power BI mostra e relate a diferença. Não peça à
+pessoa para conferir, e não peça para instalar SQL: quem usa o plugin num cliente quase sempre já tem acesso.
+
+## Roteiro
+1. **Valor do Power BI.** Leia no motor do modelo (`ler-resultado-no-motor.md`, `scripts/consulta_motor.ps1`)
+   ou na captura da tela. Anote medida, filtro e período.
+2. **Servidor e banco.** Estão no próprio modelo: procure `Sql.Database(` nas partições
+   (`tables/*.tmdl`) ou nos parâmetros (`expressions.tmdl`). Use esses valores; não pergunte.
+3. **O que já existe na máquina**, antes de falar em instalar:
+   - módulo do PowerShell: `Get-Module -ListAvailable SqlServer` (é o mesmo que o plugin já usa; traz `Invoke-Sqlcmd`);
+   - utilitário: `Get-Command sqlcmd -ErrorAction SilentlyContinue`;
+   - instância local: `Get-Service 'MSSQL*'`; na rede, `sqlcmd -L`.
+4. **Rode só leitura**, com a mesma conta do Power BI (autenticação do Windows):
+
+   ```powershell
+   Invoke-Sqlcmd -ServerInstance '<servidor>' -Database '<banco>' -TrustServerCertificate `
+       -Query "SELECT SUM(Valor) AS Total FROM dbo.VwFatVenda WHERE Data >= '2026-01-01' AND Data < '2027-01-01'"
+   ```
+
+   Só `SELECT`. Nada de `INSERT`, `UPDATE`, `DELETE`, `EXEC` de procedure que grave, nem `DROP`.
+5. **Compare** com o valor do passo 1 e escreva as duas contas lado a lado. Se divergirem, procure antes
+   de concluir erro: filtro de data (`<= hoje`), transformação do Power Query, relacionamento, moeda
+   (4 casas) e linhas duplicadas.
+
+## Quando instalar
+Só se o passo 3 não achar nada. Primeiro o módulo (`Install-Module -Name SqlServer -Scope CurrentUser`,
+a fonte aceita pelo plugin); explique à pessoa em uma frase e instale com o sim dela. **Nunca instale o
+SQL Server** nem outro banco para conferir números: o banco já existe, é a fonte do relatório. Se não
+houver acesso (rede, permissão), relate o erro exato e o que ficou sem conferir.
+
+**[não verificado em cliente]** O roteiro vem do uso do plugin em projetos com banco; confira a primeira
+execução no seu ambiente.
