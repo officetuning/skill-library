@@ -2,6 +2,22 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.30.1 (12/12/2026)
+
+Correção de postura, vista num cliente que já usava o plugin: o agente pediu para a pessoa baixar as telas,
+pediu para instalar SQL para conferir números e só agiu depois de ouvir "você já faz isso".
+
+- `hooks/regras.md`: lista o que o agente faz sozinho (capturar e olhar as telas, gerar os fundos do
+  Builder, ler valores no motor, conferir números na fonte com `SELECT` de leitura) e troca "diga ao usuário"
+  por "tente primeiro e cite o erro". Nunca instalar SQL Server.
+- Nova referência `bi-qa-documentacao/references/conferir-numeros-na-fonte.md`: servidor e banco vêm do
+  próprio modelo, detecta o que já existe antes de falar em instalar, só leitura. Ainda não verificada em
+  cliente.
+- `background-builder-automacao`: o caminho manual vira último recurso, depois de duas execuções que falharam.
+- `capturar_relatorio.ps1`: o aviso de cache não sugere mais mexer na fonte; a skill diz que "SqlServer" é
+  o módulo do PowerShell e que a captura segue com o cache.
+- `autoteste_porta.py`: casos que travam esses textos.
+
 ## 2.30.0 (11/12/2026)
 
 Lições de uma devolutiva de projeto, vistas no Desktop.
