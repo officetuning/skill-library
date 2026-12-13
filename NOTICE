@@ -1,0 +1,71 @@
+Avisos de terceiros — data-analyst-advisor (skill-library)
+
+O código e os textos deste repositório são licenciados sob a licença MIT (ver LICENSE, © 2026 OfficeTuning).
+Este arquivo lista o que é de terceiros. Nada aqui significa parceria, patrocínio ou aprovação por parte
+dos titulares citados.
+
+1. MATERIAL ADAPTADO DE PROJETOS MIT
+   Regras e orientações incorporadas (com adaptação e tradução) às skills. A licença MIT exige manter o aviso
+   de copyright e o texto da permissão; eles estão ao fim desta seção.
+
+   - Best Practice Rules do Analysis Services (regras de modelo semântico, seções 1 a 6 de
+     skills/powerbi-boas-praticas). Copyright (c) 2016 Microsoft.
+     https://github.com/microsoft/Analysis-Services/tree/master/BestPracticeRules
+   - PBI-Inspector, de Nat Van Gulck (regras de relatório 7.1 a 7.11). Copyright (c) 2023 Nat Van Gulck.
+     https://github.com/NatVanG/PBI-Inspector
+   - Orientação de modelagem de microsoft/skills-for-fabric (resumida em "Regras que valem sempre" de
+     skills/powerbi-boas-praticas). Copyright (c) 2026 Microsoft Corporation.
+     https://github.com/microsoft/skills-for-fabric
+
+   MIT License
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+   associated documentation files (the "Software"), to deal in the Software without restriction, including
+   without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+   following conditions:
+
+   The above copyright notice and this permission notice shall be included in all copies or substantial
+   portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+   LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+   EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+   USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+2. OBRAS CITADAS COMO FONTE (NÃO COBERTAS PELA LICENÇA MIT DESTE REPOSITÓRIO)
+   O plugin cita e resume ideias destas obras, com atribuição. O material original pertence aos autores e
+   às editoras; para o conteúdo completo, consulte a obra.
+
+   - "Storytelling com Dados" (Storytelling with Data), de Cole Nussbaumer Knaflic, Wiley, 2015: base da
+     skill data-storytelling e da seção 8 de powerbi-boas-praticas.
+   - "Information Dashboard Design", de Stephen Few: origem da regra 8.9.
+   - Best Practices Analyser do Measure Killer, de Gregor Brunner: origem das regras 7.12, 7.13, 7.14 e 2.2
+     e da severidade das regras de relatório. Ferramenta e conteúdo de seus titulares.
+   - DaxLib.SVG (https://github.com/EvaluationContext/daxlib.svg, MIT): apenas referenciada; seu código não
+     está neste repositório.
+   - Documentação da Microsoft (Microsoft Learn) e artigos do SQLBI: apenas links.
+
+3. FERRAMENTAS EXTERNAS (NÃO INCLUÍDAS)
+   O repositório não distribui nenhuma destas ferramentas. Quando o plugin sugere instalar uma, a pessoa
+   baixa da fonte oficial e aceita a licença de cada uma.
+
+   - Tabular Editor 2 (MIT). O Tabular Editor 3 e o CLI `te`, quando citados, têm licença própria da
+     Tabular Editor ApS.
+   - DAX Studio (Microsoft Reciprocal License, Ms-RL).
+   - PBI-Inspector (MIT).
+   - Playwright para Python (Apache-2.0) e o pacote npm "docx".
+   - Python, Node.js, Git, Windows PowerShell, módulo PowerShell SqlServer.
+   - Power BI Desktop e SQL Server (licenças da Microsoft; a edição Developer do SQL Server é para
+     desenvolvimento e teste, não para produção).
+
+4. MARCAS
+   Microsoft, Power BI, Power BI Desktop, Fabric, Excel, SQL Server, Windows e PowerShell são marcas da
+   Microsoft Corporation. Tabular Editor, DAX Studio, Measure Killer, SQLBI, Claude, Anthropic, Codex,
+   OpenAI, ChatGPT, Gemini, Copilot e demais nomes citados são marcas de seus respectivos titulares. São
+   usados só para identificar os produtos com que o plugin trabalha.
+
+5. EXEMPLOS E DADOS DE TESTE
+   Os nomes, números e arquivos usados em exemplos, testes e projetos de demonstração são inventados ou
+   públicos. Nenhum dado de cliente faz parte deste repositório.

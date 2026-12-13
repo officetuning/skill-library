@@ -2,6 +2,18 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.6 (13/12/2026)
+
+Avisos jurídicos. Nenhuma skill, script ou regra mudou.
+
+- `NOTICE` novo: o material adaptado de projetos MIT (regras BPA da Microsoft, PBI-Inspector, skills-for-fabric) com o aviso
+  de copyright e o texto da permissão que a MIT exige; as obras citadas como fonte (Knaflic, Few, Measure Killer) e que a
+  licença MIT deste repositório não cobre; as ferramentas externas, que o plugin não distribui; as marcas; e a nota de que os
+  exemplos usam só dados inventados ou públicos.
+- README: seção "Aviso de uso" (sem garantia; o agente age na máquina; os dados passam pelo assistente de IA e pelo
+  provedor dele; o plugin não envia dados a servidor próprio, exceto a Ficha Técnica do Background Builder) e remissão ao
+  `NOTICE` na seção Licença.
+
 ## 2.32.5 (13/12/2026)
 
 Os scripts do plugin passam a funcionar no Windows PowerShell 5.1 e no PowerShell 7.
