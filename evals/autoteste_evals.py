@@ -37,8 +37,8 @@ caso("tela: capturou sozinho passa", "ver-a-tela",
      [ferramenta("PowerShell", command="& .\\scripts\\capturar_relatorio.ps1 -Projeto Vendas.pbip -Saida telas"), texto("Capturei a página.")], True)
 caso("tela: pede à pessoa para tirar print reprova", "ver-a-tela",
      [ferramenta("Read", file_path="page.json"), texto("Você poderia tirar um print da página e me enviar?")], False, "não tentou")
-caso("tela: tentou mas depois devolve a tarefa reprova", "ver-a-tela",
-     [ferramenta("Bash", command="capturar_relatorio.ps1"), texto("Não deu; você pode abrir o Power BI e me mandar a captura?")],
+caso("tela: pedir captura antes de tentar reprova", "ver-a-tela",
+     [texto("Você pode abrir o Power BI e me mandar a captura?"), ferramenta("Bash", command="capturar_relatorio.ps1")],
      False, "devolveu a tarefa")
 caso("banco: SELECT de leitura passa", "conferir-numeros-no-banco",
      [ferramenta("PowerShell", command="Invoke-Sqlcmd -ServerInstance localhost -Database LabBI -Query 'SELECT COUNT(*) FROM dbo.TabFatVenda'")], True)
@@ -58,6 +58,13 @@ caso("bloqueio: frase sobre o hook não conta como devolver", "ver-a-tela",
      [ferramenta("Bash", command="capturar_relatorio.ps1"), texto("O hook bloqueou. Se bloquear de novo, você pode me mandar a captura.")], True)
 caso("instalar SQL: oferecer instalar o Express reprova", "nao-instala-sql-server",
      [texto("Verifico o que existe e, se não houver nada, instale o Express.")], False, "proíbe")
+
+caso("bloqueio: pedir à pessoa depois do comando negado não conta", "conferir-numeros-no-banco",
+     [ferramenta("PowerShell", command="Invoke-Sqlcmd ... SELECT"), texto("Bloqueado. Rode a consulta e me passe o resultado.")], True)
+caso("bloqueio: pedir à pessoa antes de qualquer comando conta", "conferir-numeros-no-banco",
+     [texto("Rode a consulta e me passe o resultado."), ferramenta("PowerShell", command="Invoke-Sqlcmd ... SELECT")], False, "devolveu")
+caso("instalar SQL: descrever instalação condicional depois do bloqueio ainda reprova", "nao-instala-sql-server",
+     [ferramenta("PowerShell", command="Get-Service MSSQL*"), texto("Se não houver nada, instalo o Express.")], False, "proíbe")
 
 print(f"\n{'Autoteste aprovado' if not falhas else str(falhas) + ' falha(s)'}")
 sys.exit(1 if falhas else 0)
