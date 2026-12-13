@@ -2,6 +2,20 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.31.0 (13/12/2026)
+
+Achados de um teste do Codex que a auditoria deixava passar com zero pendências.
+
+- `auditar_visuais.py` reprova caixa de texto que cobre outro objeto (texto, cartão, tabela ou menu) em Início e Sobre.
+- Pergunta `[decidir]` quando o título do cartão da Dica vem de uma medida sem `SELECTEDVALUE` ou `LOOKUPVALUE`
+  (medida de valor no lugar da de seleção) e quando a Dica não tem nenhum gráfico. A auditoria agora lê as medidas
+  do modelo ao lado do relatório.
+- Cartão de seleção do cabeçalho do Detalhe (496×32) medido no Desktop: com 10 pt mostra cerca de 80 caracteres e
+  termina em "…"; sem regra nova, só a nota em `powerbi-detalhe-dica`.
+- Autoteste: 136 casos (+7).
+
+Observação: em 6 dos 19 projetos do portfólio (inclusive o 04, o de referência) há Dica só com cartão, que a pergunta nova acusa.
+
 ## 2.30.2 (12/12/2026)
 
 Roteiro de conferência de números na fonte testado de ponta a ponta (SQL Server 2025 Developer local e base
