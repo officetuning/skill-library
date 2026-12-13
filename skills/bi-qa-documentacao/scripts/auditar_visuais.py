@@ -150,6 +150,8 @@ def _campo(fl):
     f = fl[k]
     if k == "Aggregation":
         return _campo(f["Expression"])
+    if k == "NativeVisualCalculation":  # cálculo visual: a expressão é texto DAX, sem tabela de origem
+        return k, None, f.get("Name")
     if k == "HierarchyLevel":
         h = (f.get("Expression") or {}).get("Hierarchy") or {}
         return k, (h.get("Expression") or {}).get("SourceRef", {}).get("Entity"), f.get("Level")

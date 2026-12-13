@@ -657,7 +657,7 @@ def testar_checagens_2310(T):
         v["position"] = {"x": x, "y": y, "width": w, "height": h}
         return v
 
-    def auditar(nome, visuais, pagina, tem=(), nao_tem=(), dax=None):
+    def auditar(nome, visuais, pagina, tem=(), nao_tem=(), dax=None, saida=None):
         nonlocal n
         n += 1
         base = T / f"c2310_{n}"
@@ -665,7 +665,7 @@ def testar_checagens_2310(T):
             escrever(base / "X.SemanticModel/definition/tables/Vendas.tmdl",
                      f"table Vendas\n\n\tmeasure Selecao = {dax}\n\t\tformatString: 0\n")
         caso(f"2.31.0: {nome}", "auditar_visuais.py", [relatorio(base, visuais, pasta="X.Report", pagina_json=pagina)],
-             1 if any("caixa de texto" in t for t in tem) else 0, tem, nao_tem)
+             saida if saida is not None else 1 if any("caixa de texto" in t for t in tem) else 0, tem, nao_tem)
 
     sobre = {"displayName": "Sobre"}
     msg = "caixa de texto sobre outro objeto"
@@ -689,6 +689,11 @@ def testar_checagens_2310(T):
     auditar("título de Dica por medida de valor pergunta", [cartao(), grafico], dica, tem=[t_valor], dax=valor)
     auditar("título de Dica por SELECTEDVALUE não pergunta", [cartao(), grafico], dica, nao_tem=[t_valor], dax=escolha)
     auditar("Dica só com cartão pergunta pelo gráfico", [cartao()], dica, tem=[t_grafico], dax=escolha)
+    calculo = visual("pivotTable", {"Values": {"projections": [
+        {"field": {"NativeVisualCalculation": {"Language": "dax", "Expression": "RUNNINGSUM([Valor])", "Name": "Acumulado"}},
+         "queryRef": "Acumulado"}]}}, largura=800)
+    auditar("cálculo visual (NativeVisualCalculation) não derruba a auditoria", [calculo], {"displayName": "Página 1"},
+            nao_tem=["Traceback", "AttributeError"], saida=1)
     auditar("Dica com cartão e gráfico não pergunta", [cartao(), grafico], dica, nao_tem=[t_grafico], dax=escolha)
 
 

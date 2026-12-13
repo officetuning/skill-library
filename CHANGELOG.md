@@ -2,6 +2,11 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.31.1 (13/12/2026)
+
+- `auditar_visuais.py` não quebra mais em tabela ou matriz com cálculo visual (`NativeVisualCalculation`, como no
+  projeto 13): antes, `'str' object has no attribute 'get'`. Caso novo no autoteste (137).
+
 ## 2.31.0 (13/12/2026)
 
 Achados de um teste do Codex que a auditoria deixava passar com zero pendências.
