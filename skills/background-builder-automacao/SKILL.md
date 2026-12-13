@@ -154,8 +154,9 @@ escolha pela primeira linha que se aplicar:
 | Tempo esgotado no download | Muitas páginas ou máquina lenta | Rodar de novo com `--visivel` para ver onde para |
 | `page.goto: Timeout 90000ms` | O site não respondeu | Conferir a conexão e o endereço. Esperando `networkidle` (script antigo): o site mantém conexões abertas; o script atual não depende disso |
 
-O caminho manual continua valendo sempre: o usuário abre a mesma ficha no
-Builder, clica em **Exportar coleção** e põe o ZIP na pasta do projeto.
+**Faça você.** Rode o script e instale o que faltar (Playwright, com o sim da pessoa) antes de pensar
+em devolver a tarefa. Só depois de duas execuções que falharam, e dizendo o erro, ofereça o caminho manual:
+a pessoa abre a mesma ficha no Builder, clica em **Exportar coleção** e põe o ZIP na pasta do projeto.
 
 ## Limites
 

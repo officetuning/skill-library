@@ -12,7 +12,7 @@
 .PARAMETER Atualizar
   Descarta o cache de dados da CÓPIA (o original não é tocado) e atualiza o modelo antes de capturar.
   Use depois de mudar o modelo ou a fonte: com um `cache.abf` no projeto, o Desktop abre com os
-  dados de antes e as telas saem desatualizadas, sem aviso. Precisa do módulo SqlServer e da fonte
+  dados de antes e as telas saem desatualizadas, sem aviso. Precisa do módulo SqlServer (do PowerShell) e da fonte
   de dados acessível.
 .EXAMPLE
   powershell -File capturar_relatorio.ps1 -Projeto "C:\proj\Vendas.pbip" -Saida C:\temp\telas -Filtro "Detalhe do País::Loja::País da Loja::Brasil"
@@ -62,7 +62,7 @@ $cacheCopia = Join-Path $copia "$nomeModelo\.pbi\cache.abf"
 if ($Atualizar -and (Test-Path -LiteralPath $cacheCopia)) { Remove-Item -LiteralPath $cacheCopia -Force }
 $semDados = -not (Test-Path -LiteralPath $cacheCopia)
 if (-not $semDados) {
-    Write-Host 'Aviso: o projeto tem cache de dados; as telas mostram os dados do cache. Se o modelo ou a fonte mudou, rode de novo com -Atualizar.'
+    Write-Host 'Projeto com cache: as telas saem com os dados do cache (normal). Só se o modelo mudou, rode de novo com -Atualizar.'
 }
 
 # 2. páginas e filtros
