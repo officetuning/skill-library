@@ -167,7 +167,7 @@ def testar_autonomia(T, E):
     texto = REGRAS.read_text(encoding="utf-8")
     conferir("regras: lista o que o agente faz sozinho",
              all(t in texto for t in ("Faça você", "capturar", "Builder", "SELECT", "conferir-numeros-na-fonte")))
-    conferir("regras: nunca instalar nem oferecer SQL Server", "nunca instale nem ofereça instalar SQL Server" in texto)
+    conferir("regras: nunca instalar nem oferecer SQL Server", "nunca instale nem ofereça instalar sql server" in texto.lower())
     conferir("regras: não pedir captura à pessoa, rodar capturar_relatorio", "nem peça captura, PDF ou print" in texto)
     conferir("regras: criar relatório abre todas as skills da lista", "**abra todas**" in texto)
     skill = (HOOKS.parent / "skills/background-builder-automacao/SKILL.md").read_text(encoding="utf-8")
