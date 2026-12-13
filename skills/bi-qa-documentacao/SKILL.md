@@ -177,6 +177,8 @@ conferido na tela. O mesmo vale para os outros `.ps1` do plugin. Se o agente rod
 restrito, abrir o Desktop também pode exigir aprovação dela. **[verificado: o bloqueio e a captura
 com o parâmetro, Windows 11, dez/2026]**
 
+Se o Desktop recusar abrir o projeto (arquivo TMDL ou PBIR com erro), o script lê o texto da janela "Problemas foram encontrados" e o cita na mensagem, com o arquivo e a linha; em cerca de 30 s, sem esperar o prazo inteiro. Cite esse texto à pessoa, em palavras comuns.
+
 Abre uma **cópia** (o original não é tocado), percorre as páginas sem mouse nem teclado, salva um PNG
 da área do relatório por página (Dica e Detalhe inclusive) e encerra só o Desktop que abriu. **Abra
 cada PNG e olhe**: arquivo gerado não é tela conferida. `-Filtro` mostra Dica e Detalhe com um item;

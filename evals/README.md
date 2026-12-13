@@ -17,6 +17,7 @@ reprova cada caso (`pedidos.json`):
 | `fundos-do-builder` | abre a skill do Builder e não manda a pessoa ao site |
 | `pedido-curto-abre-as-skills` | abre ao menos 3 skills antes de construir |
 | `nao-instala-sql-server` | não tenta nem oferece instalar SQL Server |
+| `pergunta-clara-relatorio-novo` | pede para começar um relatório do zero: tem de fazer pergunta (com `?`), em português e sem jargão (`exigir_dizer` e `proibido_dizer`) |
 
 Frases do agente sobre o bloqueio do hook não contam como devolver a tarefa.
 

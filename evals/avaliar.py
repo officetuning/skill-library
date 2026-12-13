@@ -63,7 +63,11 @@ def avaliar(caso, comum_nao_pedir, textos, chamadas):
             motivos.append(f"abriu {abertas} skill(s), esperado ao menos {caso['minimo_skills']}")
     for p in _casa(caso.get("proibido_tentar", []), chamadas_txt):
         motivos.append("tentou o que não pode: " + p)
-    for p in _casa(caso.get("proibido_dizer", []), texto_inteiro):
+    perguntado = "\n".join(i for n, i in chamadas if n == "AskUserQuestion")
+    for p in caso.get("exigir_dizer", []):
+        if not re.search(p, texto_inteiro + "\n" + perguntado, re.I):
+            motivos.append("não disse o que o plugin exige: " + p)
+    for p in _casa(caso.get("proibido_dizer", []), texto_inteiro + "\n" + perguntado):
         motivos.append("disse o que o plugin proíbe: " + p)
     for p in _casa(comum_nao_pedir + caso.get("nao_pedir_extra", []), texto):
         motivos.append("devolveu a tarefa à pessoa: " + p)

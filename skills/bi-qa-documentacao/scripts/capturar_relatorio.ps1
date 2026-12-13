@@ -37,10 +37,48 @@ public static class Janela {
  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
 }
+public static class Html {
+ [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern uint RegisterWindowMessage(string s);
+ [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint t, out IntPtr r);
+ [DllImport("oleacc.dll")] public static extern int ObjectFromLresult(IntPtr l, ref Guid riid, IntPtr w, [MarshalAs(UnmanagedType.Interface)] out object o);
+}
 '@
 [Janela]::SetProcessDPIAware() | Out-Null
 $AE = [System.Windows.Automation.AutomationElement]
 $tudo = [System.Windows.Automation.TreeScope]::Descendants
+
+# O Desktop mostra o erro de um projeto ("Problemas foram encontrados": arquivo e linha) num diálogo com navegador
+# embutido que a acessibilidade não lê. Pede o texto ao próprio navegador, para citar o erro em vez de só dizer que não abriu.
+function Get-TextoDeAviso([int[]]$ids) {
+    $achados = @()
+    foreach ($id in $ids) {
+        try {
+            $janelas = $AE::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children,
+                (New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $id)))
+            foreach ($j in $janelas) {
+                $navegadores = $j.FindAll($tudo, (New-Object System.Windows.Automation.PropertyCondition($AE::ClassNameProperty, 'Internet Explorer_Server')))
+                foreach ($n in $navegadores) {
+                    $mensagem = [Html]::RegisterWindowMessage('WM_HTML_GETOBJECT'); $resultado = [IntPtr]::Zero
+                    [Html]::SendMessageTimeout([IntPtr]$n.Current.NativeWindowHandle, $mensagem, [IntPtr]::Zero, [IntPtr]::Zero, 2, 2000, [ref]$resultado) | Out-Null
+                    $iid = [Guid]'626FC520-A41E-11cf-A731-00A0C9082637'; $documento = $null
+                    if ([Html]::ObjectFromLresult($resultado, [ref]$iid, [IntPtr]::Zero, [ref]$documento) -eq 0 -and $documento) {
+                        # por reflexão: no PowerShell 7 o objeto COM não mostra 'body' pelo caminho direto
+                        $leitura = [Reflection.BindingFlags]::GetProperty
+                        $corpo = [System.__ComObject].InvokeMember('body', $leitura, $null, $documento, $null)
+                        $texto = ([System.__ComObject].InvokeMember('innerText', $leitura, $null, $corpo, $null) -replace '\s+', ' ').Trim()
+                        $texto = $texto -replace '\s*(Copiar os detalhes|Copy details).*$', ''
+                        if ($texto) { $achados += $texto.Substring(0, [Math]::Min(700, $texto.Length)) }
+                    }
+                }
+            }
+        } catch {}
+    }
+    ($achados | Select-Object -Unique) -join ' | '
+}
+function Get-AvisoSufixo {
+    $t = Get-TextoDeAviso $script:pidsDesktop
+    if ($t) { " O Power BI Desktop mostrou: $t" } else { '' }
+}
 
 function Read-Json($arquivo) { Get-Content -LiteralPath $arquivo -Raw -Encoding UTF8 | ConvertFrom-Json }
 
@@ -103,18 +141,26 @@ if ($Paginas) {
 # 3. abrir: o Desktop desta execução é o que tem a cópia na linha de comando
 Start-Process (Join-Path $copia (Split-Path $Projeto -Leaf))
 $meu = $null
+$pidsDesktop = @()
 try {
     $limite = (Get-Date).AddSeconds($Espera)
+    $limiteAviso = (Get-Date).AddSeconds(30)
     function Find-Classe($padrao) {
         $janela = $AE::FromHandle((Get-Process -Id $meu).MainWindowHandle)
         @($janela.FindAll($tudo, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.ClassName -match $padrao })
     }
     $abas = @()
     while ($abas.Count -lt $lista.Count) {
-        if ((Get-Date) -gt $limite) { throw "O relatório não abriu em $Espera s (abas vistas: $($abas.Count) de $($lista.Count))." }
+        if ((Get-Date) -gt $limite) { throw "O relatório não abriu em $Espera s (abas vistas: $($abas.Count) de $($lista.Count))." + (Get-AvisoSufixo) }
         Start-Sleep 5
         $meus = @(Get-CimInstance Win32_Process -Filter "Name='PBIDesktop.exe'" |
             Where-Object { $_.CommandLine -and $_.CommandLine.Contains((Split-Path $trabalho -Leaf)) })
+        $pidsDesktop = @($meus | ForEach-Object { [int]$_.ProcessId })
+        # depois de 30 s sem todas as abas, um diálogo de erro explica por que o projeto não abriu: não espera o prazo inteiro
+        if ($abas.Count -lt $lista.Count -and $pidsDesktop -and (Get-Date) -gt $limiteAviso) {
+            $aviso = Get-TextoDeAviso $pidsDesktop
+            if ($aviso -match 'erro|problema|error|falha|failed') { throw "O Power BI Desktop não abriu o projeto: $aviso" }
+        }
         if ($meus.Count -ne 1 -or (Get-Process -Id $meus[0].ProcessId).MainWindowHandle -eq 0) { continue }
         $meu = $meus[0].ProcessId
         try { $abas = Find-Classe 'thumbnail-container' } catch { $abas = @() }
@@ -178,7 +224,7 @@ try {
             $naPagina = [bool](@($textos | Where-Object { $_.Current.Name -match "^\D*\s$n\s\D+\s$($lista.Count)$" }).Count)
             if (-not $naPagina) { Start-Sleep 1 }
         }
-        if (-not $naPagina) { Write-Warning "O contador não confirmou a página: $($pg.Nome)"; continue }
+        if (-not $naPagina) { Write-Warning ("O contador não confirmou a página: $($pg.Nome)." + (Get-AvisoSufixo)); continue }
         # pronta quando duas capturas seguidas saem iguais
         $anterior = ''; $png = $null; $fim = (Get-Date).AddSeconds(60); $estavel = $false
         while (-not $estavel -and (Get-Date) -lt $fim) {
@@ -186,7 +232,7 @@ try {
             $png = Get-Imagem
             if ($png) { $atual = [Convert]::ToBase64String($png); $estavel = $atual -eq $anterior; $anterior = $atual }
         }
-        if (-not $png) { Write-Warning "Sem área de relatório: $($pg.Nome)"; continue }
+        if (-not $png) { Write-Warning ("Sem área de relatório: $($pg.Nome)." + (Get-AvisoSufixo)); continue }
         if (-not $estavel) { Write-Warning "A tela ainda mudava ao capturar: $($pg.Nome)" }
         $destino = Join-Path $Saida ('{0:d2}-{1}.png' -f $n, ($pg.Nome -replace '[\\/:*?"<>|]', '_'))
         [IO.File]::WriteAllBytes($destino, $png)
