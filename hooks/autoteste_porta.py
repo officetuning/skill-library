@@ -155,6 +155,21 @@ def testar_regras(T, E):
                      and f"/data-analyst-advisor:{nome}" in texto)
 
 
+def testar_autonomia(T, E):
+    """O agente sabe o que faz sozinho e não devolve a tarefa cedo demais."""
+    texto = REGRAS.read_text(encoding="utf-8")
+    conferir("regras: lista o que o agente faz sozinho",
+             all(t in texto for t in ("Faça você", "capturar", "Builder", "SELECT", "conferir-numeros-na-fonte")))
+    conferir("regras: nunca instalar SQL Server", "nunca instale SQL Server" in texto)
+    skill = (HOOKS.parent / "skills/background-builder-automacao/SKILL.md").read_text(encoding="utf-8")
+    manual = skill.rindex("caminho manual") if "caminho manual" in skill else -1
+    conferir("builder: caminho manual só depois de falhas", manual > skill.index("Faça você") >= 0)
+    captura = (HOOKS.parent / "skills/bi-qa-documentacao/scripts/capturar_relatorio.ps1").read_text(encoding="utf-8-sig")
+    conferir("captura: aviso de cache não manda pedir fonte", "(normal)" in captura)
+    conferir("conferir números: referência existe",
+             (HOOKS.parent / "skills/bi-qa-documentacao/references/conferir-numeros-na-fonte.md").is_file())
+
+
 def relatorio(raiz, paginas, dicionario=False):
     """Projeto inventado; paginas = {nome: [tipos de visual]}. Devolve a pasta definition."""
     definicao = raiz / "Vendas.Report" / "definition"

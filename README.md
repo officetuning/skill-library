@@ -97,6 +97,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.30.1 (12/12/2026)
+
+O agente passa a fazer sozinho o que sempre soube fazer (telas, fundos do Builder, conferir números na fonte) e não devolve a tarefa à pessoa cedo demais.
+
 ### 2.30.0 (11/12/2026)
 
 Captura que atualiza os dados, dicionário conferido contra o modelo e cabeçalho de tabela com nome técnico acusado.
