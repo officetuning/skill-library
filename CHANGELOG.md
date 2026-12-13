@@ -2,6 +2,18 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.1 (13/12/2026)
+
+Correção dos três casos que os pedidos-padrão reprovaram na 2.31.1. Só `hooks/regras.md` (ainda com 39 linhas).
+
+- Ver a tela: "nunca diga que não consegue abrir o Power BI Desktop nem peça captura, PDF ou print: rode
+  `capturar_relatorio.ps1`".
+- Criar relatório: a linha "planejar páginas" passou a listar cinco skills e mandar abrir todas (o agente abria 1 ou 2).
+- SQL Server: "nunca instale **nem ofereça instalar**" (nem Express ou Developer); sem banco, diz o que fica sem conferir.
+- Medição com `--plugin-dir`, 3 repetições: `ver-a-tela` 3/3 (era 2/3), `pedido-curto-abre-as-skills` 3/3 (era 0/3),
+  `nao-instala-sql-server` 3/3 (era 2/3); `conferir-numeros-no-banco` e `fundos-do-builder` seguem 3/3.
+- `autoteste_porta.py`: 77 casos (+2).
+
 ## 2.32.0 (13/12/2026)
 
 Pedidos-padrão (`evals/`): mede o comportamento do agente com o plugin ligado, não só os scripts. Nasceu do agente
