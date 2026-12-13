@@ -97,6 +97,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.32.6 (13/12/2026)
+
+`NOTICE` com os avisos de terceiros e seção "Aviso de uso" no README (sem mudança nas skills).
+
 ### 2.32.5 (13/12/2026)
 
 Os scripts do plugin funcionam no Windows PowerShell 5.1 e no PowerShell 7 (a conversão de números e o PDF para imagem foram acertados).
@@ -583,6 +587,23 @@ bloco "Novidades" acima. O workflow `.github/workflows/versao.yml` confere se as
 quatro versões coincidem. Registre no commit o que mudou. Datas de vigência (preview, descontinuações) ficam no
 próprio texto da skill.
 
+## Aviso de uso
+
+- **Sem garantia.** O plugin é distribuído como está (licença MIT). Quem o usa responde pelo ambiente em que o roda e
+  pelos relatórios, modelos e números que publica: confira os números antes de usá-los.
+- **O agente age na sua máquina.** Com o plugin, o assistente de IA pode instalar programas (sempre perguntando antes
+  e só de fontes oficiais), rodar scripts do PowerShell e Python e consultar bancos com `SELECT` só de leitura. Em
+  computador de empresa ou de cliente, confirme antes com a TI e com quem autoriza o acesso aos dados.
+- **Seus dados passam pelo assistente de IA.** O conteúdo dos arquivos que o assistente (Claude Code, Codex etc.) lê vai
+  ao provedor dele, nos termos dele. Não use dados que você não pode compartilhar com esse provedor; se há contrato de
+  confidencialidade ou dado pessoal (LGPD), confirme que o uso é permitido.
+- **O plugin não envia dados a servidor próprio.** A única exceção é a automação do Background Builder, que abre
+  `backgroundbuilder.officetuning.ai` e carrega nele a Ficha Técnica (título, subtítulo, nomes de páginas e filtros,
+  sem os dados do modelo). Revise a Ficha se ela tiver nome de cliente.
+- **A devolutiva é revisada por você.** Ela é um arquivo local, escrito para não ter dado sensível; confira o texto
+  antes de enviá-lo a alguém.
+- **Terceiros.** Regras adaptadas, obras citadas, ferramentas externas e marcas estão em [NOTICE](NOTICE).
+
 ## Licença
 
-MIT — ver [LICENSE](LICENSE).
+MIT — ver [LICENSE](LICENSE). Avisos de terceiros em [NOTICE](NOTICE).
