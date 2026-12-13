@@ -17,7 +17,7 @@ pessoa para conferir, e não peça para instalar SQL: quem usa o plugin num clie
 
    ```powershell
    Invoke-Sqlcmd -ServerInstance '<servidor>' -Database '<banco>' -TrustServerCertificate `
-       -Query "SELECT SUM(Valor) AS Total FROM dbo.VwFatVenda WHERE Data >= '2026-01-01' AND Data < '2027-01-01'"
+       -ApplicationIntent ReadOnly -Query "SELECT SUM(Valor) AS Total FROM dbo.VwFatVenda WHERE Data >= '2026-01-01' AND Data < '2027-01-01'"
    ```
 
    Só `SELECT`. Nada de `INSERT`, `UPDATE`, `DELETE`, `EXEC` de procedure que grave, nem `DROP`.
@@ -25,11 +25,20 @@ pessoa para conferir, e não peça para instalar SQL: quem usa o plugin num clie
    de concluir erro: filtro de data (`<= hoje`), transformação do Power Query, relacionamento, moeda
    (4 casas) e linhas duplicadas.
 
+## Primeira atualização de uma fonte nova
+Na primeira vez que o Desktop atualiza uma fonte SQL, ele abre duas janelas que **só a pessoa** responde,
+e o `consulta_motor.ps1` fica esperando (depois de 60 s ele avisa e traz a janela para a tela):
+1. **Banco de dados SQL Server**: aba **Windows**, **Usar minhas credenciais atuais**, **Conectar**.
+2. **Suporte a Criptografia** (conexão sem criptografia, certificado próprio de servidor local): **OK**.
+Peça isso à pessoa de forma objetiva, uma vez; nas próximas atualizações as janelas não voltam.
+A janela do Desktop pode abrir fora do monitor; o script a traz para o centro.
+
 ## Quando instalar
 Só se o passo 3 não achar nada. Primeiro o módulo (`Install-Module -Name SqlServer -Scope CurrentUser`,
 a fonte aceita pelo plugin); explique à pessoa em uma frase e instale com o sim dela. **Nunca instale o
 SQL Server** nem outro banco para conferir números: o banco já existe, é a fonte do relatório. Se não
 houver acesso (rede, permissão), relate o erro exato e o que ficou sem conferir.
 
-**[não verificado em cliente]** O roteiro vem do uso do plugin em projetos com banco; confira a primeira
-execução no seu ambiente.
+**[verificado: 12/12/2026, SQL Server 2025 Developer local, base fictícia]** Do M do modelo ao `SELECT`:
+total e soma por grupo bateram com o motor do Desktop, com `-ApplicationIntent ReadOnly`. **Ainda não
+verificado em cliente** (rede, permissões, credenciais de outro domínio).

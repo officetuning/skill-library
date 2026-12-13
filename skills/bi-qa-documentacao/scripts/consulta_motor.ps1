@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Abre um .pbip no Power BI Desktop, atualiza os dados e roda consultas EVALUATE no motor local.
 .DESCRIPTION
@@ -9,7 +9,15 @@
 
     Segurança: aborta se já houver um Power BI Desktop aberto (não fecha o trabalho de ninguém).
     Ao terminar, fecha SÓ o Desktop que ele abriu, sem salvar, e o msmdsrv filho dele.
+    Primeira atualização de uma fonte nova (SQL Server, por exemplo): o Desktop abre janelas que SÓ A PESSOA
+    responde (credenciais; "Suporte a Criptografia") e o refresh espera por elas. Depois de -AvisoApos segundos
+    o script avisa e traz a janela do Desktop para a tela (ela pode abrir fora do monitor). Passado -Limite
+    segundos sem terminar, aborta e fecha o que abriu.
     Não testado em outras máquinas além da do autor; sem autoteste.
+.PARAMETER AvisoApos
+    Segundos de espera pelo refresh antes de avisar quais janelas responder (padrão 60).
+.PARAMETER Limite
+    Segundos máximos de espera pelo refresh (padrão 600).
 .EXAMPLE
     .\consulta_motor.ps1 -Pbip .\Projeto.pbip -Consultas .\consultas.dax -Saida .\resposta.json
 #>
@@ -17,7 +25,9 @@
 param(
     [Parameter(Mandatory = $true)] [string]$Pbip,
     [Parameter(Mandatory = $true)] [string]$Consultas,
-    [Parameter(Mandatory = $true)] [string]$Saida
+    [Parameter(Mandatory = $true)] [string]$Saida,
+    [int]$AvisoApos = 60,
+    [int]$Limite = 600
 )
 $ErrorActionPreference = 'Stop'
 if (Get-Process PBIDesktop -ErrorAction SilentlyContinue) { throw 'Power BI Desktop aberto: feche sem salvar e rode de novo.' }
@@ -54,7 +64,28 @@ try {
 
     # Um .pbip recém-gerado não tem cache: sem o refresh as tabelas vêm vazias.
     $res = [ordered]@{}
-    $res['refresh'] = Invoke-ASCmd -Server $srv -Database $cat -Query ('{"refresh":{"type":"full","objects":[{"database":"' + $cat + '"}]}}')
+    # O refresh roda num job para o script poder avisar se o Desktop estiver esperando uma resposta da pessoa.
+    $consultaRefresh = '{"refresh":{"type":"full","objects":[{"database":"' + $cat + '"}]}}'
+    $job = Start-Job -ArgumentList $srv, $cat, $consultaRefresh -ScriptBlock {
+        param($s, $c, $q)
+        Import-Module SqlServer
+        Invoke-ASCmd -Server $s -Database $c -Query $q
+    }
+    if (-not (Wait-Job $job -Timeout $AvisoApos)) {
+        Write-Warning ("O refresh passou de $AvisoApos s. Provavelmente o Power BI Desktop espera uma resposta SUA: " +
+            'janela "Banco de dados SQL Server" (aba Windows, "Usar minhas credenciais atuais", Conectar) ou ' +
+            '"Suporte a Criptografia" (aceite). Só aparece na primeira atualização da fonte.')
+        Add-Type -Namespace Win32 -Name Janela -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int a, bool r); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);'
+        $h = (Get-Process -Id $p.Id).MainWindowHandle
+        if ($h -ne [IntPtr]::Zero) {
+            [Win32.Janela]::ShowWindow($h, 9) | Out-Null
+            [Win32.Janela]::MoveWindow($h, 100, 60, 1600, 900, $true) | Out-Null
+            [Win32.Janela]::SetForegroundWindow($h) | Out-Null
+        }
+        if (-not (Wait-Job $job -Timeout ([Math]::Max(1, $Limite - $AvisoApos)))) { Stop-Job $job; throw "O refresh não terminou em $Limite s: responda as janelas do Desktop e rode de novo." }
+    }
+    $res['refresh'] = Receive-Job $job
+    Remove-Job $job -Force
     $n = 0
     foreach ($q in ((Get-Content $Consultas -Raw -Encoding UTF8) -split '(?m)^---\s*$')) {
         if ($q.Trim()) { $n++; $res["q$n"] = Invoke-ASCmd -Server $srv -Database $cat -Query $q }
