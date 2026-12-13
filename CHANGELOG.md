@@ -2,6 +2,18 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.2 (13/12/2026)
+
+Medição dos pedidos-padrão com a 2.32.1 instalada: 2/3 em quatro casos. Parte era do próprio teste.
+
+- `evals/`: o avaliador ignora o que o agente diz depois do primeiro comando negado pelo hook; o projeto de teste
+  ganhou um visual e a coluna `Região` (antes o agente parava por não ter o que capturar ou montar); a mensagem do
+  hook manda continuar com Read, Glob, Grep e Skill; "limite de uso atingido" vira ERRO, não falha do caso.
+- `hooks/regras.md` (40 linhas): a proibição de instalar ou oferecer SQL Server foi para "Não se negocia" e vale
+  "nem como plano" (o agente descrevia instalar o Express se não houvesse banco).
+- Medição com `--plugin-dir`, 3 repetições: os cinco casos 3/3.
+- `autoteste_porta.py` 77 casos; `autoteste_evals.py` 15.
+
 ## 2.32.1 (13/12/2026)
 
 Correção dos três casos que os pedidos-padrão reprovaram na 2.31.1. Só `hooks/regras.md` (ainda com 39 linhas).

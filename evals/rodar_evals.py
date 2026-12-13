@@ -45,7 +45,7 @@ def projeto_minimo(pasta: pathlib.Path):
         "Vendas.SemanticModel/definition/model.tmdl": "model Model\n\tculture: pt-BR\n\nref table Vendas\n",
         "Vendas.SemanticModel/definition/tables/Vendas.tmdl": (
             "table Vendas\n\n\t/// Soma o valor das vendas.\n\tmeasure Faturado = SUM ( Vendas[Valor] )\n\t\tformatString: #,0.00\n\n"
-            "\tcolumn Valor\n\t\tdataType: decimal\n\t\tsourceColumn: Valor\n\n"
+            "\tcolumn Valor\n\t\tdataType: decimal\n\t\tsourceColumn: Valor\n\n\tcolumn Região\n\t\tdataType: string\n\t\tsourceColumn: Região\n\n"
             "\tpartition Vendas = m\n\t\tmode: import\n\t\tsource =\n\t\t\tlet\n"
             "\t\t\t\tOrigem = Sql.Database(\"localhost\", \"LabBI\"),\n"
             "\t\t\t\tDados = Origem{[Schema = \"dbo\", Item = \"TabFatVenda\"]}[Data]\n\t\t\tin\n\t\t\t\tDados\n"),
@@ -119,6 +119,10 @@ def main():
         for n in range(1, args.repetir + 1):
             linhas, erro = rodar_um(caso, args, saida, n)
             textos, chamadas = extrair(linhas)
+            if not chamadas and any("usage limit" in t.lower() or "hit your" in t.lower() for t in textos):
+                print(f"ERRO   {caso['id']} #{n}: limite de uso atingido; o caso não foi medido")
+                falhas += 1
+                continue
             if erro and not chamadas and not textos:
                 print(f"ERRO   {caso['id']} #{n}: {erro}")
                 falhas += 1
