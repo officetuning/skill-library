@@ -57,7 +57,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from tmdl_parser import caminho_longo, visuais_ilegiveis  # noqa: E402
+from tmdl_parser import caminho_longo, visuais_ilegiveis, parse_model  # noqa: E402
 from aplicar_tema_base import edicao, fluent_mais_novo  # noqa: E402
 from marca_telas import conferidas  # noqa: E402
 
@@ -123,6 +123,17 @@ def texto_ligado(valor):
     if literal is not None:
         return literal != "''"
     return bool(valor.get("expr"))
+
+
+def medidas_do_modelo(definicao_relatorio):
+    """{(tabela, medida): DAX} do modelo ao lado do relatório; vazio se não achar."""
+    for pasta in definicao_relatorio.parent.parent.glob("*.SemanticModel"):
+        try:
+            modelo = parse_model(pasta / "definition")
+        except (SystemExit, OSError):
+            continue
+        return {(t["nome"], m["nome"]): m.get("expressao") or "" for t in modelo["tabelas"] for m in t["medidas"]}
+    return {}
 
 
 def por_medida(valor):
@@ -226,6 +237,7 @@ def main():
         paginas[pf.parent.name] = ler_json(pf)
     achados = collections.defaultdict(list)
     decidir = collections.defaultdict(list)
+    medidas = medidas_do_modelo(R)
     # nome de cabeçalho que outras tabelas ou matrizes dão a cada coluna do modelo
     nomes_nas_tabelas = collections.defaultdict(set)
     for pid in paginas:
@@ -478,6 +490,34 @@ def main():
                 achados["Dica sem cartão com título por medida"].append(pn)
             if len(cartoes) > 1:
                 achados["Dica com mais de um cartão"].append(f"{pn} ({len(cartoes)})")
+            for j in com_titulo:
+                m = obj(j["visual"].get("visualContainerObjects", {}), "title")["text"]["expr"]["Measure"]
+                dax = medidas.get((m["Expression"]["SourceRef"]["Entity"], m["Property"]))
+                if dax is not None and not re.search(r"SELECTEDVALUE|LOOKUPVALUE|SELECTEDMEASURE|HASONEVALUE|VALUES\s*\(|SELECTCOLUMNS|ISFILTERED", dax, re.I):
+                    decidir["[decidir] título da Dica vem de medida de valor, não de seleção (esperado SELECTEDVALUE ou LOOKUPVALUE)"].append(
+                        f"{pn} [{m['Property']}]")
+            if not any(j.get("visual", {}).get("visualType") in GRAFICOS for j in vs):
+                decidir["[decidir] Dica sem gráfico (o padrão é cartão + gráfico)"].append(pn)
+
+    # Início e Sobre: caixa de texto sobre outro objeto esconde um deles e a auditoria não via
+    for pid, pj in paginas.items():
+        pn = pj.get("displayName", pid)
+        if pn not in ("Início", "Sobre"):
+            continue
+        itens = []
+        for vf in sorted((pages / pid).glob("visuals/*/visual.json")):
+            jj = ler_json(vf)
+            if jj.get("visual") and jj["visual"].get("visualType") in ("textbox", "cardVisual", "tableEx", "pageNavigator"):
+                itens.append((jj["visual"]["visualType"], jj["name"][:6], jj["position"]))
+        for i, (t1, n1, p1) in enumerate(itens):
+            for t2, n2, p2 in itens[i + 1:]:
+                if "textbox" not in (t1, t2):
+                    continue
+                dx = min(p1["x"] + p1["width"], p2["x"] + p2["width"]) - max(p1["x"], p2["x"])
+                dy = min(p1["y"] + p1["height"], p2["y"] + p2["height"]) - max(p1["y"], p2["y"])
+                if dx > 4 and dy > 4:
+                    achados["caixa de texto sobre outro objeto na Início ou Sobre (um esconde o outro)"].append(
+                        f"{pn} / {t1} {n1} × {t2} {n2} ({int(dx)}×{int(dy)})")
 
     # filtro de Detalhe salvo com um item escolhido, e objetos a mais em Início e Sobre
     permitidos = {"Início": {"pageNavigator": 1, "cardVisual": 1},

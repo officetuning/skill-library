@@ -90,6 +90,10 @@ Sem isso, relate "gerado, ainda não visto". Cartão baixo (uns 72 px) com títu
 Dica com rodapé são os pontos que mais cortam.
 
 ## Armadilhas verificadas
+- **Nome longo no cartão de seleção do cabeçalho do Detalhe** [verificado no Desktop, projeto 18, dez/2026]: o cartão
+  de 496×32 com 10 pt mostrou cerca de 80 caracteres de um título de 152 e terminou em "…", em uma linha, sem cortar
+  na vertical. Nome acima disso é aceitável (o nome inteiro está no cartão da ficha); não aumente o cartão nem
+  baixe a fonte abaixo de 10 pt. Com 12 pt cabe menos (não medido).
 - **Ficha de um único item é cartão de várias medidas, não tabela de uma linha:** com cerca de 96 px a
   tabela mostrou só o cabeçalho. [verificado]
 - **Dica de 400×304 com cartão de 72 px corta os indicadores** [verificado no PDF e com o mouse, Atlas Sales, dez/2026]:

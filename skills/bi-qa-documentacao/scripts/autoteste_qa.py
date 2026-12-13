@@ -649,6 +649,49 @@ def testar_licoes_da_devolutiva(T):
              "[switch]$Atualizar" in texto and "Remove-Item -LiteralPath $cacheCopia" in texto)
 
 
+def testar_checagens_2310(T):
+    """Caixa de texto sobre objeto na Sobre, título da Dica por medida de valor e Dica sem gráfico."""
+    n = 0
+
+    def posicionar(v, x, y, w, h):
+        v["position"] = {"x": x, "y": y, "width": w, "height": h}
+        return v
+
+    def auditar(nome, visuais, pagina, tem=(), nao_tem=(), dax=None):
+        nonlocal n
+        n += 1
+        base = T / f"c2310_{n}"
+        if dax is not None:
+            escrever(base / "X.SemanticModel/definition/tables/Vendas.tmdl",
+                     f"table Vendas\n\n\tmeasure Selecao = {dax}\n\t\tformatString: 0\n")
+        caso(f"2.31.0: {nome}", "auditar_visuais.py", [relatorio(base, visuais, pasta="X.Report", pagina_json=pagina)],
+             1 if any("caixa de texto" in t for t in tem) else 0, tem, nao_tem)
+
+    sobre = {"displayName": "Sobre"}
+    msg = "caixa de texto sobre outro objeto"
+    caixa = lambda x, y: posicionar(visual("textbox"), x, y, 400, 168)
+    auditar("duas caixas de texto sobrepostas na Sobre reprovam", [caixa(0, 0), caixa(200, 80)], sobre, tem=[msg])
+    auditar("caixas lado a lado na Sobre não reprovam", [caixa(0, 0), caixa(400, 0)], sobre, nao_tem=[msg])
+    auditar("sobreposição fora de Início e Sobre não é cobrada", [caixa(0, 0), caixa(200, 80)], {"displayName": "Vendas"}, nao_tem=[msg])
+
+    dica = {"displayName": "Dica", "type": "Tooltip"}
+    titulo = {"expr": {"Measure": {"Expression": {"SourceRef": {"Entity": "Vendas"}}, "Property": "Selecao"}}}
+
+    def cartao():
+        v = visual("cardVisual", {"Data": {"projections": [campo("Vendas", "Selecao", "Measure")]}})
+        v["visual"]["visualContainerObjects"]["title"] = [{"properties": {"show": lit("true"), "text": titulo}}]
+        return v
+
+    grafico = visual("clusteredBarChart", {"Category": {"projections": [campo("Vendas", "Selecao", "Measure")]}})
+    valor, escolha = "SUM ( Vendas[Valor] )", 'SELECTEDVALUE ( Vendas[Nome], "Todos" )'
+    t_valor = "título da Dica vem de medida de valor"
+    t_grafico = "Dica sem gráfico"
+    auditar("título de Dica por medida de valor pergunta", [cartao(), grafico], dica, tem=[t_valor], dax=valor)
+    auditar("título de Dica por SELECTEDVALUE não pergunta", [cartao(), grafico], dica, nao_tem=[t_valor], dax=escolha)
+    auditar("Dica só com cartão pergunta pelo gráfico", [cartao()], dica, tem=[t_grafico], dax=escolha)
+    auditar("Dica com cartão e gráfico não pergunta", [cartao(), grafico], dica, nao_tem=[t_grafico], dax=escolha)
+
+
 def testar_cabecalhos(T):
     """Cabeçalho inválido faz o Claude Code carregar a skill sem nome nem descrição."""
     repositorio = SCRIPTS.parents[2]
@@ -674,6 +717,7 @@ def main():
         testar_telas_e_modelos(T)
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
+        testar_checagens_2310(T)
         testar_cabecalhos(T)
     finally:
         shutil.rmtree(real(T), ignore_errors=True)
