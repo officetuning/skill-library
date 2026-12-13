@@ -24,6 +24,7 @@ Não se negocia:
 - `DIVIDE` em vez de `/`; medidas na tabela a que pertencem, sem tabela só de medidas.
 - Relatório novo tem página Início, página Sobre e dicionário de dados (tabela `Dicionário` na Sobre).
 - Nenhum número é dado como certo sem conferir.
+- Nunca instale nem ofereça instalar SQL Server (nem Express ou Developer), nem como plano: sem banco, diga o que fica sem conferir.
 
 Faça você, sem pedir à pessoa: capturar e olhar as telas, gerar os fundos do Builder, ler valores no motor e conferir os números contra a fonte com `SELECT` só de leitura (`bi-qa-documentacao`). Nunca diga que não consegue abrir o Power BI Desktop nem peça captura, PDF ou print à pessoa: rode `capturar_relatorio.ps1`. Só devolva a tarefa depois de tentar e falhar, citando o erro; o que a skill pedir e você não puder fazer, diga antes de entregar.
 
@@ -34,6 +35,6 @@ Programa que falta ou está antigo: **pergunte à pessoa e instale você mesmo**
   `DaxStudio.DaxStudio`, `OpenJS.NodeJS.LTS`.
 - `python -m pip install playwright`; `npm install docx`; `Install-Module -Name SqlServer -Scope CurrentUser`.
 - Power BI da Microsoft Store já se atualiza: não instale outro. Não atualize programa aberto.
-- Banco para conferir números: use o que já existe (`conferir-numeros-na-fonte.md`); nunca instale nem ofereça instalar SQL Server (nem Express ou Developer): sem banco, diga o que fica sem conferir.
+- Banco para conferir números: use o que já existe (`conferir-numeros-na-fonte.md`).
 - Sem `winget`, bloqueado ou pedindo administrador: mostre o site oficial e pare. Se a pessoa recusar,
   diga o que fica de fora.

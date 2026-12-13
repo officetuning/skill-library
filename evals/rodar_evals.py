@@ -37,6 +37,10 @@ def projeto_minimo(pasta: pathlib.Path):
         "Vendas.Report/definition/report.json": '{"settings": {}}',
         "Vendas.Report/definition/pages/pages.json": '{"pageOrder": ["pagina1"], "activePageName": "pagina1"}',
         "Vendas.Report/definition/pages/pagina1/page.json": '{"name": "pagina1", "displayName": "Vendas", "width": 1920, "height": 1080}',
+        "Vendas.Report/definition/pages/pagina1/visuals/v0001/visual.json": json.dumps({
+            "name": "v0001", "position": {"x": 16, "y": 128, "width": 400, "height": 160, "z": 0, "tabOrder": 0},
+            "visual": {"visualType": "cardVisual", "query": {"queryState": {"Data": {"projections": [
+                {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "Vendas"}}, "Property": "Faturado"}}, "queryRef": "Vendas.Faturado"}]}}}}}),
         "Vendas.SemanticModel/definition.pbism": '{"version": "4.0"}',
         "Vendas.SemanticModel/definition/model.tmdl": "model Model\n\tculture: pt-BR\n\nref table Vendas\n",
         "Vendas.SemanticModel/definition/tables/Vendas.tmdl": (

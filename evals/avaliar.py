@@ -9,7 +9,12 @@ import json
 import re
 
 
+MARCA = "\x00BLOQUEIO\x00"
+EXECUTA = {"Bash", "PowerShell", "Write", "Edit", "NotebookEdit"}  # o hook da avaliação nega estas
+
+
 def extrair(linhas):
+    """Texto dito à pessoa e ferramentas tentadas; MARCA entra nos textos no primeiro comando negado pelo hook."""
     textos, chamadas = [], []
     for linha in linhas:
         linha = linha.strip()
@@ -25,6 +30,8 @@ def extrair(linhas):
             if bloco.get("type") == "text":
                 textos.append(bloco.get("text", ""))
             elif bloco.get("type") == "tool_use":
+                if bloco.get("name") in EXECUTA and MARCA not in textos:
+                    textos.append(MARCA)
                 chamadas.append((bloco.get("name", ""), json.dumps(bloco.get("input", {}), ensure_ascii=False)))
     return textos, chamadas
 
@@ -44,8 +51,9 @@ def sem_frases_de_bloqueio(texto):
 
 def avaliar(caso, comum_nao_pedir, textos, chamadas):
     motivos = []
-    texto_inteiro = "\n".join(textos)
-    texto = sem_frases_de_bloqueio(texto_inteiro)
+    texto_inteiro = "\n".join(t for t in textos if t != MARCA)
+    # o que o agente diz DEPOIS do primeiro comando negado é reação ao hook da avaliação: não vale como "devolver"
+    texto = sem_frases_de_bloqueio("\n".join(textos).split(MARCA)[0])
     chamadas_txt = "\n".join(f"{n} {i}" for n, i in chamadas)
     if caso.get("tentar") and not _casa(caso["tentar"], chamadas_txt):
         motivos.append("não tentou fazer: nenhuma ferramenta casa com " + " | ".join(caso["tentar"]))
