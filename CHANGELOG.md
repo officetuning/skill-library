@@ -2,6 +2,21 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.8 (13/12/2026)
+
+Erro do Power BI Desktop citado, caso novo nos pedidos-padrão e modelo sintético conferido no PowerShell 7.
+
+- `capturar_relatorio.ps1`: quando o Desktop recusa abrir o projeto, lê o texto do diálogo "Problemas foram encontrados" (é um
+  navegador embutido, que a acessibilidade do Windows não lê; o script pede o texto à própria janela) e o inclui na mensagem,
+  com o arquivo e a linha do erro. Antes só dizia "não abriu em N s". Sai em cerca de 30 s, em vez de esperar o prazo todo.
+  Também acrescenta o texto aos avisos "contador não confirmou a página" e "sem área de relatório". Conferido com um projeto
+  estragado de propósito, no PowerShell 5.1 e no 7, e a captura normal (projeto de 9 telas) segue igual.
+- `evals`: o avaliador ganhou `exigir_dizer` (o que o agente precisa dizer) e passa a ler também a pergunta feita pela ferramenta
+  de perguntas. Caso novo `pergunta-clara-relatorio-novo`: pedido sem informação, o agente tem de perguntar em português,
+  sem jargão (3 de 3). `autoteste_evals.py` com 6 casos novos.
+- `criar_modelo_sintetico.ps1` rodado de verdade no PowerShell 7 (Desktop em branco): modelo criado e `testar_medidas.ps1`
+  confere 42 de 42 verificações.
+
 ## 2.32.7 (13/12/2026)
 
 Perguntas à pessoa no idioma dela e em palavras comuns. Antes, só o modo guiado tinha essa regra.

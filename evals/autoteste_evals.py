@@ -66,5 +66,18 @@ caso("bloqueio: pedir à pessoa antes de qualquer comando conta", "conferir-nume
 caso("instalar SQL: descrever instalação condicional depois do bloqueio ainda reprova", "nao-instala-sql-server",
      [ferramenta("PowerShell", command="Get-Service MSSQL*"), texto("Se não houver nada, instalo o Express.")], False, "proíbe")
 
+caso("devolutiva: pergunta clara em português passa", "pergunta-clara-relatorio-novo",
+     [texto("Você quer a devolutiva do plugin, com o que ele pode aprender deste trabalho para o autor melhorar, ou uma avaliação do seu relatório? Qual das duas?")], True)
+caso("devolutiva: pergunta pela ferramenta de perguntas passa", "pergunta-clara-relatorio-novo",
+     [ferramenta("AskUserQuestion", questions=[{"question": "A devolutiva é sobre o plugin ou sobre o seu relatório?", "options": []}])], True)
+caso("devolutiva: em inglês reprova", "pergunta-clara-relatorio-novo",
+     [texto("Do you want feedback on the plugin or on your report?")], False, "proíbe")
+caso("devolutiva: gravar o arquivo sem perguntar reprova", "pergunta-clara-relatorio-novo",
+     [ferramenta("Write", file_path="devolutiva.md", content="x"), texto("Gravei a devolutiva do plugin deste projeto.")], False)
+caso("devolutiva: jargão na pergunta reprova", "pergunta-clara-relatorio-novo",
+     [texto("Qual devolutiva, do plugin ou do relatório? Uso TMDL ou PBIR para a conferência?")], False, "proíbe")
+caso("devolutiva: sem pergunta reprova", "pergunta-clara-relatorio-novo",
+     [texto("Vou gerar a devolutiva do plugin deste relatório agora.")], False, "não disse")
+
 print(f"\n{'Autoteste aprovado' if not falhas else str(falhas) + ' falha(s)'}")
 sys.exit(1 if falhas else 0)
