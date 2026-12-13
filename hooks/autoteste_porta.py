@@ -153,6 +153,37 @@ def testar_paralelo(T, E):
     conferir("paralelo: nenhum registro se perde", not perdidas, f"{perdidas} de 150")
 
 
+def testar_mesmo_campo(T, E):
+    """Dois hooks gravando o mesmo campo enquanto um terceiro lê: o valor nunca some."""
+    import threading
+    sys.path.insert(0, str(HOOKS))
+    import porta
+    os.environ["CLAUDE_PLUGIN_DATA"] = str(E)
+    porta.guardar("mc", leu=True)
+    parar = threading.Event()
+
+    def escrever():
+        while not parar.is_set():
+            porta.guardar("mc", leu=True)
+
+    escritores = [threading.Thread(target=escrever) for _ in range(2)]
+    for t in escritores:
+        t.start()
+    perdidas = 0
+    inicio = time.time()
+    leituras = 0
+    while time.time() - inicio < 2:
+        leituras += 1
+        perdidas += not porta.ler_estado("mc").get("leu")
+    parar.set()
+    for t in escritores:
+        t.join()
+    sobras = [p.name for p in (E / "sessoes").glob("mc.*.tmp")]
+    del os.environ["CLAUDE_PLUGIN_DATA"]
+    conferir("mesmo campo: nenhuma leitura perde o valor", not perdidas, f"{perdidas} de {leituras}")
+    conferir("mesmo campo: não sobra rascunho", not sobras, str(sobras))
+
+
 def testar_regras(T, E):
     texto = REGRAS.read_text(encoding="utf-8")
     for skill in (HOOKS.parent / "skills").glob("*/SKILL.md"):
