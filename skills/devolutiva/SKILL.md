@@ -26,17 +26,24 @@ meu relatório" é pedido de avaliação do trabalho: não grave o arquivo. Na d
 
 1. **Levante** o que deu errado, o que precisou ser refeito, o que o aluno corrigiu à mão e o que
    funcionou de primeira. Se houver pouco na conversa, olhe o projeto e o histórico do Git.
-2. **Confira nas skills do plugin** se cada lição já está coberta. Se estiver, diga onde, e se o
+2. **Antes de escrever, confirme o que for barato de confirmar.** Lição marcada `hipótese` que um teste de
+   um minuto resolve (rodar o parâmetro, repetir o comando) deve ser testada; só o que não deu para testar
+   fica como hipótese.
+3. **Confira nas skills do plugin** se cada lição já está coberta. Se estiver, diga onde, e se o
    problema foi a regra não ter sido seguida ou não ter sido encontrada.
-3. **Grave** `devolutiva-AAAA-MM-DD.md` na pasta do projeto, no modelo abaixo. Se o arquivo já
+4. **Separe pelo tipo** (campo **Tipo** de cada lição): `defeito do plugin` (o script ou o texto falhou),
+   `regra existe, não foi achada` (já coberto; diga por que não foi encontrada: skill pai aberta, caminho
+   antigo, termo diferente) ou `erro de quem usou` (só registre se a skill puder evitar). O que o plugin já
+   cobria e foi seguido sem problema vai em "O que funcionou bem", não em lição.
+5. **Grave** `devolutiva-AAAA-MM-DD.md` na pasta do projeto, no modelo abaixo. Se o arquivo já
    existir, não sobrescreva: use o sufixo `-2`, `-3`.
-4. **Confira**: `python "<pasta desta skill>/scripts/checar_devolutiva.py" "<caminho do arquivo>"`,
+6. **Confira**: `python "<pasta desta skill>/scripts/checar_devolutiva.py" "<caminho do arquivo>"`,
    com os dois caminhos completos. Saída 0 é limpo, 1 tem achado, 3 não leu a devolutiva; 2 é
    comando errado (script não encontrado ou argumento faltando). Substitua o **caminho inteiro**,
    não só o trecho antes de um espaço, e rode até sair limpo. Depois **releia atrás de nomes** de empresa,
    pessoa, produto e unidade e de **números do negócio dentro de mensagens de erro**, que o script
    pode não detectar.
-5. **Mostre um resumo** (uma linha por lição), diga onde está o arquivo e peça que o aluno o leia
+7. **Mostre um resumo** (uma linha por lição), diga onde está o arquivo e peça que o aluno o leia
    inteiro antes de enviar ao autor.
 
 ## Modelo do arquivo
@@ -54,12 +61,19 @@ meu relatório" é pedido de avaliação do trabalho: não grave o arquivo. Na d
 ## Lições
 
 ### 1. Título curto
+- **Tipo:** defeito do plugin | regra existe, não foi achada | erro de quem usou
 - **O que aconteceu:**
 - **Evidência:** mensagem de erro ou trecho genérico
+- **Reprodução mínima:** passos curtos e genéricos para refazer, ou "não reproduzido"
 - **O que resolveu:** ou "não resolvido"
 - **Certeza:** visto no Desktop | testado em arquivo | hipótese
+- **Ação sugerida:** corrigir script | acrescentar texto numa referência | checagem nova | nenhuma (só registro)
 - **Onde entra no plugin:** skill, referência ou script
 - **Já coberto?:** não | sim, em ... (e por que não bastou)
+
+## Conferência da versão anterior
+(Só em continuação de devolutiva: para cada correção entregue, diga se funcionou, onde e com que certeza.
+Lição nova vai em "Lições", não aqui.)
 
 ## O que funcionou bem
 - ...

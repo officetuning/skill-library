@@ -9,6 +9,7 @@ Lições da segunda parte da devolutiva de 14/12 (conferência da 2.32.12 com ce
 - `hooks/porta.py`: o contexto de início inclui o caminho da pasta de scripts da versão em uso (skills carregadas antes de atualizar o plugin citam a pasta antiga); `autoteste_porta.py` com um caso novo.
 - `bi-qa-documentacao/SKILL.md`: `-Filtro` serve também em página comum (testado: filtro de página gravado na cópia); nome da coluna é o do modelo e nome errado não dá erro; não usar clique por coordenada; tirar o mouse das abas antes de capturar à mão.
 - `powerbi-visuais/references/cena-svg-exemplo.md`: cena que ignora um filtro de propósito (avisar na imagem ou esvaziar; receita de DAX marcada como não testada).
+- `skills/devolutiva/SKILL.md`: confirmar antes de escrever o que for barato; campo **Tipo** (defeito do plugin, regra existe e não foi achada, erro de quem usou); **Reprodução mínima** e **Ação sugerida** em cada lição; seção "Conferência da versão anterior" para continuações. `checar_devolutiva.py` sem mudança (34 casos do autoteste passam).
 - Sem mudança: erro do "∞" no `capturar_relatorio.ps1` (não voltou; sem causa).
 
 ## 2.32.12 (14/12/2026)
