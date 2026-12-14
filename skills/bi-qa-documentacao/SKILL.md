@@ -181,8 +181,15 @@ Se o Desktop recusar abrir o projeto (arquivo TMDL ou PBIR com erro), o script l
 
 Abre uma **cópia** (o original não é tocado), percorre as páginas sem mouse nem teclado, salva um PNG
 da área do relatório por página (Dica e Detalhe inclusive) e encerra só o Desktop que abriu. **Abra
-cada PNG e olhe**: arquivo gerado não é tela conferida. `-Filtro` mostra Dica e Detalhe com um item;
-é a página, não o passar do mouse nem o botão direito. A grade de pontos aparece se o Desktop estiver
+cada PNG e olhe**: arquivo gerado não é tela conferida. `-Filtro` mostra Dica e Detalhe com um item
+e também **grava um filtro de página em qualquer página comum** [testado, dez/2026]: serve para ver o estado
+de uma cena ou de um visual com um valor (`-Filtro 'Lucro por Canal::TabDimCentroDeCusto::Centro de Custo::E-commerce'`).
+Use o nome da coluna **no modelo** (renomeada no Power Query vale o nome novo): nome errado não dá erro, o
+filtro só não faz efeito. É filtro de página, não segmentação marcada: filtro de página some em
+`REMOVEFILTERS` do mesmo jeito, mas o visual de segmentação não mostra o item. Não use clique por coordenada
+para isso: depende de resolução, zoom e posição. Se for conferir à mão no Desktop, **tire o mouse de cima
+das abas antes de capturar**: o balão da aba cobre o rodapé da página e parece defeito de layout. O passar
+do mouse sobre o visual e o botão direito continuam fora. A grade de pontos aparece se o Desktop estiver
 com ela ligada. Peça ao autor só o que exige julgamento dele, o que mexe no arquivo dele (fechar sem
 salvar) ou o que o script não alcança (passar o mouse, clique, painel Formatar), dizendo por quê. Se
 o script falhar, relate o erro antes de pedir.

@@ -358,6 +358,15 @@ com **perfil isolado** e sem matar o navegador (`imagens-e-icones.md`, "Ícones 
 padrão em uso, ele ficou preso por minutos, sem erro. `checar_svg.py` achou depois um `%` solto dentro de
 variável DAX de texto que o teste visual deixou passar: rode-o sempre.
 
+## Cena que ignora um filtro de propósito [visto no Desktop, dez/2026]
+Cena com `REMOVEFILTERS` numa tabela (para comparar com os demais) continua cheia quando um filtro da
+página e uma segmentação não se cruzam e os outros visuais ficam vazios ("--"): parece que a cena mostra
+dado que a página não mostra. Duas saídas: **escrever na própria imagem** o que ela ignora ("ignora o
+filtro de <campo>"), ou fazer a cena **esvaziar** (estado "sem dado") quando o contexto da página
+sem o `REMOVEFILTERS` não tem linhas, por exemplo `IF ( ISEMPTY ( <tabela com os filtros atuais> ), <cena vazia>, <cena> )` [sugestão da devolutiva, não testada].
+Teste a combinação com `-Filtro` (`bi-qa-documentacao`, "Ver a tela você mesmo"). Cena que ignora filtro de
+propósito pede aprovação do autor no esboço.
+
 ## Conferir
 ```dax
 EVALUATE ROW ( "Tamanho", LEN ( [Caminhão até a Meta] ) )
