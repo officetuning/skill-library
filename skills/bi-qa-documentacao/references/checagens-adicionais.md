@@ -27,6 +27,7 @@ pasta do relatório.
 | 26 | Gráfico com `title` ou `subTitle` próprio (exceto título por medida em Dica): perguntar ao autor | Títulos escritos por script que o autor teve de redefinir |
 | 27 | Dica sem cartão com título por medida, com mais de um cartão, ou de até 320 px com eixo de tempo | Dica só com gráfico, com rolagem lateral |
 | 28 | Botão Voltar sem `background.show` e `border.show` em `false` | Moldura sobre o botão desenhado no fundo |
+| 28b | Qualquer `actionButton` sem `visualLink` ligado e com `type` (`'Back'`, `'PageNavigation'`, `'Bookmark'`…), inclusive o botão sobre o Voltar desenhado no fundo do Detalhe | Botão que parece certo e não faz nada |
 | 29 | Medidas concentradas em tabela só de medidas (`checar_medidas.py`) | Contraria a orientação de distribuir as medidas pelas tabelas |
 | 30 | Cena em SVG por medida sem `ImageUrl`, com `#` ou `%` sem escape, vírgula decimal a conferir ou visual sem texto alternativo (`checar_svg.py`) | Imagem que quebra em silêncio, sobretudo em pt-BR, ou que o leitor de tela não descreve |
 | 31 | Script `.tmdl` avulso (pasta de scripts do projeto) diferente do PBIP: compare medidas, partições e fontes | Reaplicar o script desfaz mudança feita no modelo |

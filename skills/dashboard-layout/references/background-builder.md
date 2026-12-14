@@ -299,7 +299,7 @@ card de atualização no cabeçalho, barra lateral de filtros com cabeçalhos
 4. Páginas de corpo iguais às do Builder (nome e ordem) para o Navegador.
 5. Detalhe com o card da seleção personalizado (não `BLANK()`) e Voltar.
 6. Área de gráficos ocupada por inteiro (os cantos de ilustração podem ser cobertos); nenhum visual sobre o cabeçalho, o painel de filtros ou a faixa de marca. Depois de desagrupar visuais, indicadores atualizados e botões testados.
-7. Card de última atualização ligado a `[Última Atualização]` (fonte 12, centralizado, rótulo desligado), ausente na Detalhe.
+7. Card de última atualização ligado a `[Última Atualização]` (fonte 12, centralizado, rótulo desligado), ausente na Detalhe. Se o texto sair cortado com "…" em 160×32, fonte 10 e margens internas e do contêiner em 0 [verificado, dez/2026]; confira na captura.
 8. `Calendário` com linhas e `Idioma do Projeto` correto; nenhum nome antigo do Builder 1.031 (`TabInt…`, `TabDim…`, `VocêEstáVendo`) sobrando.
 9. Nenhuma fórmula DAX com tabela sem aspas simples (ex.: `Atualização[...]` em vez de `'Atualização'[...]`).
 10. Sobre com Equipe Técnica em nomes, tabela do dicionário e caixas de Versão e Data no padrão acima.

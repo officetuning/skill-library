@@ -68,6 +68,8 @@ JSON preparado pelo agente, **Exportar coleção**, salvar o ZIP. O script
    (`aplicar_tema_base.py`, em `bi-qa-documentacao/scripts`) e, na primeira vez, o `Script.TMDL`.
    Passo a passo e coordenadas em `dashboard-layout`
    (`references/background-builder-ciclo.md` e `background-builder-regeneracao.md`).
+   Depois de aplicar, rode `auditar_visuais.py` (o menu precisa ter fundo e borda do contêiner
+   desligados, e todo botão, inclusive o Voltar do Detalhe, precisa ter ação) e capture as telas.
 
 ## Regras para propor a coleção
 

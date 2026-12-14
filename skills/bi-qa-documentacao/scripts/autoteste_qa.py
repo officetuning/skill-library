@@ -505,6 +505,18 @@ def testar_telas_e_modelos(T):
     msg = "tabela ou matriz com botões de ação ligados"
     caso("devolutiva: tabela com botões reprova", "auditar_visuais.py", [relatorio(T / "botoes", [tabela])], 1, [msg])
 
+    msg = "botão de ação sem ação"
+    sem_acao = visual("actionButton", sem_consulta=True)
+    caso("botão: sem visualLink reprova", "auditar_visuais.py", [relatorio(T / "btn_sem", [sem_acao])], 1, [msg])
+    com_acao = visual("actionButton", sem_consulta=True)
+    com_acao["visual"]["visualContainerObjects"]["visualLink"] = [{"properties": {"show": lit("true"), "type": lit("'Back'")}}]
+    for grupo in ("background", "border"):
+        com_acao["visual"]["visualContainerObjects"][grupo] = [{"properties": {"show": lit("false")}}]
+    caso("botão: Voltar com ação passa", "auditar_visuais.py", [relatorio(T / "btn_com", [com_acao])], 0, [], [msg])
+    desligado = visual("actionButton", sem_consulta=True)
+    desligado["visual"]["visualContainerObjects"]["visualLink"] = [{"properties": {"show": lit("false"), "type": lit("'Back'")}}]
+    caso("botão: ação desligada reprova", "auditar_visuais.py", [relatorio(T / "btn_off", [desligado])], 1, [msg])
+
     cols = {"Values": {"projections": [{"field": {"Column": {"Expression": {"SourceRef": {"Entity": "V"}}, "Property": n}}, "queryRef": f"V.{n}"} for n in ("A", "B")]}}
     tabela = visual("tableEx", cols)
     tabela["visual"]["objects"] = {"columnHeaders": [{"properties": {"autoSizeColumnWidth": lit("false")}}],
