@@ -181,6 +181,15 @@ o painel *Formatar*; se não bater, peça ao autor para acertar à mão e salvar
   antiga e o aviso de arquivos alterados externamente, aplicar e salvar removeu o fundo de uma Dica que a
   página ainda citava (e reduziu três registros iguais a um em `report.json`). Olhe o `git status` depois de
   salvar; `auditar_visuais.py` acusa recurso citado e ausente; `git checkout` do arquivo resolve.
+- **O Desktop normaliza o TMDL ao salvar** [visto no Desktop, dez/2026, duas sessões]: depois de abrir e
+  salvar um projeto editado por script, o `git status` mostra arquivos do modelo alterados sem mudança de
+  significado: acrescenta `lineageTag` a cada medida sem ele; reescreve fórmula curta escrita em bloco de
+  código (três crases) em uma linha; reordena propriedades da coluna (`isKey`, `isHidden` passam para depois
+  de `dataType`); tira aspas de nome com barra (`Campo/Medida`); põe linha em branco no fim; arredonda posições
+  no `diagramLayout.json`; e pode trocar `activePageName` pela página aberta. Antes de commitar essa
+  normalização, rode `conferir_dicionario.py`, `check_visual_bindings.py` e `auditar_visuais.py` e olhe o
+  `git diff` ignorando fim de linha (`--ignore-cr-at-eol --ignore-space-at-eol`): o que sobrar além disso é
+  mudança de verdade (o Desktop já trocou o ajuste de coluna de uma tabela e desfez larguras fixas).
 - **Ordem das páginas:** `pages.json › pageOrder`; ao criar página, inclua o
   nome da pasta; `activePageName` não deve apontar para página oculta.
 - Nome de pasta de página/visual: hexadecimal aleatório de 20 caracteres;

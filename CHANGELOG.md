@@ -2,6 +2,13 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.14 (14/12/2026)
+
+Lição da terceira parte da devolutiva de 14/12, vista também no 12 Contábil.
+
+- `tmdl-pbir/references/edicao-por-script-e-desktop.md`: o Desktop normaliza o TMDL ao salvar (acrescenta `lineageTag`, reescreve fórmulas em bloco, reordena propriedades, tira aspas de nome com barra, arredonda o diagrama, troca a página ativa) e como conferir o diff antes de commitar. Só texto; nenhum script mudou.
+- Sem ação: hook de início sem argumento fica mudo de propósito; receita de cena vazia (`ISEMPTY`) segue sem teste.
+
 ## 2.32.13 (14/12/2026)
 
 Lições da segunda parte da devolutiva de 14/12 (conferência da 2.32.12 com cenas e filtros).
