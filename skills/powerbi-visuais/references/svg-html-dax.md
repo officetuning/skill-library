@@ -92,12 +92,38 @@ RETURN
 ⚠️ Ordene por uma coluna que ordene de fato no tempo. Se `Mês e Ano` for texto
 ("jan/2026"), use a coluna numérica de ordenação no argumento de ordem.
 
+### ⚠️ Armadilha 3 — medida de imagem vazia vira bloco cinza [verificado, dez/2026]
+
+Se a medida devolve `BLANK()` (o filtro não deixou dado), o visual `image` ligado a ela não fica vazio:
+mostra um bloco cinza com o texto "Selecionar Imagem no painel de formato em Estilo". Em cartão ou matriz
+o mesmo `BLANK()` simplesmente não desenha nada, então o erro só aparece no visual Imagem. Embrulhe o
+corpo da medida e devolva um SVG de aviso:
+
+```dax
+VAR vCena = <o SVG, que fica BLANK() sem dado>
+RETURN COALESCE ( vCena, "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='60'><text x='8' y='34' font-family='Segoe UI' font-size='14' fill='%23475569'>Sem dados para o filtro atual</text></svg>" )
+```
+
+### ⚠️ Armadilha 4 — rótulo "mil" em valor pequeno [verificado, dez/2026]
+
+`FORMAT ( v / 1000, "#,0" ) & " mil"` arredonda tudo abaixo de 500 para "0 mil" (e 700 para "1 mil"): ao lado de
+um rótulo de queda ou de total parece que não houve venda. Só abrevie quando couber, e some `+ 0` nos
+acumulados para o `BLANK()` virar "0":
+
+```dax
+IF ( ABS ( vValor ) >= 1000, FORMAT ( vValor / 1000, "#,0" ) & " mil", FORMAT ( vValor, "#,0" ) )
+```
+
+Para o formato do próprio campo (cartão, eixo), use a função `Formato.Escala` (skill `dax-udf`), que já
+escolhe a faixa pelo valor arredondado.
+
 ### Checklist SVG
 - [ ] Categoria de Dados = URL da Imagem
 - [ ] Todo número em atributo passou por `SUBSTITUTE(..., ",", ".")`
 - [ ] `#` escapado como `%23`
 - [ ] Testado com o relatório em pt-BR, não só na sua máquina
-- [ ] Testado com nulo e zero
+- [ ] Testado com nulo e zero (e, no visual Imagem, com o filtro que deixa a medida vazia: Armadilha 3)
+- [ ] Rótulo abreviado ("mil") testado com valor abaixo de 1.000 (Armadilha 4)
 - [ ] Custo avaliado: SVG por linha em tabela com mais de ~1.000 linhas visíveis pesa
 - [ ] Tamanho conferido (`EVALUATE ROW ( "Tamanho", LEN ( [Medida] ) )`) abaixo de 32.766
 - [ ] Texto alternativo e versão legível dos dados na página

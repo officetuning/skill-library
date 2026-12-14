@@ -20,6 +20,10 @@ pessoa para conferir, e não peça para instalar SQL: quem usa o plugin num clie
        -ApplicationIntent ReadOnly -Query "SELECT SUM(Valor) AS Total FROM dbo.VwFatVenda WHERE Data >= '2026-01-01' AND Data < '2027-01-01'"
    ```
 
+   No Git Bash, `sqlcmd -i arquivo.sql` já devolveu um erro enganoso ("-E e -U/-P são mutuamente exclusivos")
+   sem nenhuma opção `-U`/`-P` [visto em uma máquina, causa não investigada]; passe o texto:
+   `sqlcmd -E -C -Q "$(cat arquivo.sql)"`. O módulo `Invoke-Sqlcmd` acima não tem esse problema.
+
    Só `SELECT`. Nada de `INSERT`, `UPDATE`, `DELETE`, `EXEC` de procedure que grave, nem `DROP`.
 5. **Compare** com o valor do passo 1 e escreva as duas contas lado a lado. Se divergirem, procure antes
    de concluir erro: filtro de data (`<= hoje`), transformação do Power Query, relacionamento, moeda

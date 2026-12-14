@@ -18,6 +18,15 @@ traz "Filtrar (0)", rolagem e cabeçalho).
   curto ("Imagem", "Foto"), tamanho em `objects.grid[0].properties.imageHeight`
   e `imageWidth` (48 px, coluna centralizada; ver `tabelas-matrizes-e-cores-fixas.md`).
 
+## Imagem por medida dentro do cartão novo (`cardVisual`)
+O bloco de imagem de um tile do `cardVisual` **não** usa as propriedades do visual `image`
+(`sourceType`/`sourceField`). Pelos scripts do próprio Desktop (`desktop.CardVisual.min.js`), o objeto
+`image` do cartão usa `imageType` (valores `image`, `imageUrl`, `imageData`) e `imageData` (o campo). Para
+uma medida SVG (`dataCategory ImageUrl`): `imageType 'imageData'` e `imageData` = a medida, no
+`selector.metadata` do bloco; com `image` (arquivo) as setas SVG não aparecem. [visto no Desktop, dez/2026,
+uma máquina; os nomes vieram da leitura dos scripts, não da documentação pública]
+Medida vazia: ver `svg-html-dax.md`, Armadilha 3.
+
 ## Ícones nos cartões
 - Objeto `image` por medida: `selector.metadata = queryRef`, `show true`,
   `position 'Right'`, `scaling 'Fit'`, `imageAreaSize 20L`.
