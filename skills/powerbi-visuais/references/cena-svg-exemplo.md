@@ -1,5 +1,7 @@
 # Exemplo completo: caminhão até a meta
 
+**Neste arquivo:** O que a cena responde · Por que continua verdadeira com qualquer filtro · Script (TMDL view, relatório em branco) · Montar a página · Estados esperados · Autoria com conversor e teste no motor [visto no Desktop, dez/2026] · Cena que ignora um filtro de propósito [visto no Desktop, dez/2026] · Conferir
+
 Cena em SVG por medida, com **dados fictícios**. É referência de estrutura: cada
 relatório escolhe a própria analogia (`data-storytelling`), não copia este desenho.
 

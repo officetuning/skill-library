@@ -1,5 +1,7 @@
 # QA via linha de comando
 
+**Neste arquivo:** Camada 1 — Best Practice Analyzer (Tabular Editor 2 CLI) · Camada 2 — Testes de medidas via XMLA · Camada 3 — Binding visual × modelo · Pipeline de exemplo (GitHub Actions) · Checklist antes de publicar · Ferramentas
+
 ⚠️ Não existe um CLI oficial único da Microsoft que valide um PBIP de ponta a
 ponta. O padrão de mercado combina ferramentas comunitárias (Tabular Editor) e
 módulos oficiais não exclusivos do Power BI (`SqlServer` / `Invoke-ASCmd`).

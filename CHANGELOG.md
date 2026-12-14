@@ -2,6 +2,13 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.15 (14/12/2026)
+
+Revisão das skills (só estrutura, sem mudar regra).
+
+- Índice "Neste arquivo" no topo das quatro referências com mais de 300 linhas: `regras-bpa.md`, `cena-svg-exemplo.md`, `qa-pipeline.md` e `background-builder.md`.
+- `hooks/regras.md`: a tabela de início passa a citar `dax-udf`, `powerbi-mcp` e `dashboard-html-ia` (duas linhas foram agrupadas para continuar em 40 linhas).
+
 ## 2.32.14 (14/12/2026)
 
 Lição da terceira parte da devolutiva de 14/12, vista também no 12 Contábil.
