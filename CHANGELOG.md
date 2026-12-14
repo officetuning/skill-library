@@ -2,6 +2,13 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.11 (14/12/2026)
+
+Lição da validação de um relatório de portfólio: a auditoria só acusava unidade de exibição diferente de Nenhum quando escrita no arquivo; unidade **ausente** (automática, "mil", "Mi") passava.
+
+- `auditar_visuais.py`: nova pendência "unidade de exibição automática (ausente; deveria ser Nenhum)" para o visual KPI sem `indicatorDisplayUnits` e para gráficos de eixo numérico (barras, colunas, linhas, áreas, combo, faixas, cascata) com eixo de valores visível sem `labelDisplayUnits` 1D, ou com rótulos de dados ligados sem ele. Eixo de valores oculto não é cobrado. Cartão novo não entra (a auditoria não sabe se a medida é numérica).
+- `autoteste_qa.py`: cinco casos novos (145 no total); os moldes de linha com 6 e 7 campos agora trazem a unidade escrita.
+
 ## 2.32.10 (13/12/2026)
 
 Quatro lições da devolutiva de uma aplicação do kit do Background Builder em um relatório de portfólio.

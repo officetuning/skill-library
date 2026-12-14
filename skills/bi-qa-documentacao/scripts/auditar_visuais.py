@@ -82,6 +82,14 @@ def obj(o, k):
     return (o.get(k) or [{}])[0].get("properties", {})
 
 
+# gráficos com eixo de valores numérico (unidade de exibição)
+CARTESIANOS = {
+    "barChart", "columnChart", "clusteredBarChart", "clusteredColumnChart", "hundredPercentStackedBarChart",
+    "hundredPercentStackedColumnChart", "lineChart", "areaChart", "stackedAreaChart", "hundredPercentStackedAreaChart",
+    "lineClusteredColumnComboChart", "lineStackedColumnComboChart", "ribbonChart", "waterfallChart",
+}
+
+
 # visuais em que vale o título automático do Power BI
 GRAFICOS = {
     "barChart", "columnChart", "clusteredBarChart", "clusteredColumnChart", "hundredPercentStackedBarChart",
@@ -304,6 +312,15 @@ def main():
                     achados["unidade de exibição ≠ Nenhum"].append(f"{tag} {m.group(2)}")
             if t == "donutChart" and (not o.get("value") or L(obj(o, "value").get("labelDisplayUnits", {})) != "1D"):
                 achados["rosca: valor central sem unidade Nenhum"].append(tag)
+            # unidade AUSENTE = automática ("mil", "Mi"): a regra é 1D (Nenhum) escrita, não o padrão do Power BI
+            if t == "kpi" and L(obj(o, "indicator").get("indicatorDisplayUnits", {})) is None:
+                achados["unidade de exibição automática (ausente; deveria ser Nenhum)"].append(f"{tag} indicador")
+            if t in CARTESIANOS and any(f[0] in ("Y", "Y2", "Values") for f in campos(vv)):
+                eixo, rotulos = obj(o, "valueAxis"), obj(o, "labels")
+                if L(eixo.get("show", {})) != "false" and L(eixo.get("labelDisplayUnits", {})) is None:
+                    achados["unidade de exibição automática (ausente; deveria ser Nenhum)"].append(f"{tag} eixo de valores")
+                if L(rotulos.get("show", {})) == "true" and L(rotulos.get("labelDisplayUnits", {})) is None:
+                    achados["unidade de exibição automática (ausente; deveria ser Nenhum)"].append(f"{tag} rótulos de dados")
             if t in ("scriptVisual", "pythonVisual"):
                 achados["visual R/Python (descontinuado)"].append(tag)
             if t in ("gauge", "pieChart"):
