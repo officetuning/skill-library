@@ -93,6 +93,8 @@ def inicio(dados):
     if not pasta or not tem_dados(pasta):
         return None
     regras = (PASTA / "regras.md").read_text(encoding="utf-8")
+    # depois de atualizar o plugin, skills já carregadas citam a pasta da versão antiga: diga a da versão em uso
+    regras += "\nScripts da versão em uso (use este caminho, não o de skills carregadas antes de atualizar): " + str(PASTA.parent / "skills" / "bi-qa-documentacao" / "scripts") + "\n"
     return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": regras}}
 
 

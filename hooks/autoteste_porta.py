@@ -54,6 +54,7 @@ def testar_inicio(T, E):
     codigo, r = chamar("inicio", {"session_id": "s1", "cwd": str(T / "pbip ção"), "source": "startup"}, E)
     contexto = r["hookSpecificOutput"]["additionalContext"] if isinstance(r, dict) else ""
     conferir("início: pasta com pbip entrega as regras", codigo == 0 and "powerbi-visuais" in contexto, repr(r))
+    conferir("início: diz a pasta de scripts da versão em uso", "bi-qa-documentacao" in contexto and "scripts" in contexto, repr(r)[-200:])
     conferir("início: planilha dois níveis abaixo",
              chamar("inicio", {"session_id": "s2", "cwd": str(T / "fundo")}, E)[1] is not None)
     conferir("início: pasta de código fica quieta",
