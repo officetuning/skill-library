@@ -46,6 +46,10 @@ medida; para faixa etária, use a coluna e avise a data de atualização.
 - Medida acumulada: o ponto inicial é zero, não o saldo de abertura.
 - Medida que respeita ou ignora uma segmentação específica.
 
+## Armadilhas de DAX que o motor local mostrou [testado em arquivo, dez/2026]
+- **`CALCULATE ( [medida], FALSE () )` não testa o "sem dado".** O motor recusa: "A expressão True/False não especifica uma coluna". Para simular o contexto vazio, filtre uma coluna real por um valor que não existe, por exemplo `CALCULATE ( [medida], 'Tabela'[Situação] = "inexistente" )`.
+- **Mediana e percentil sobre coluna com vazios:** `MEDIANX` e `PERCENTILEX.INC` devolveram valores menores do que ao envolver a tabela em `FILTER ( ..., NOT ISBLANK ( coluna ) )` (a média saiu igual nas duas formas). A causa (vazios contados como zero) é **hipótese**. Filtre os vazios antes e confira contando as linhas até o resultado (a mediana deve deixar cerca de 50% delas). [hipótese na causa]
+
 ## Armadilha de nomes
 Medida com o mesmo nome de uma coluna ou tabela é aceita pelo motor, mas o
 padrão (`bi-nomenclatura`) não permite: o leitor da DAX e o Copilot confundem.

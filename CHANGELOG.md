@@ -2,6 +2,16 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.12 (14/12/2026)
+
+Lições de uma devolutiva (cenas SVG e dicionário), testadas ou vistas no Desktop pela outra sessão.
+
+- `consulta_motor.ps1`: se o módulo `SqlServer` não está no PowerShell 5.1 mas está no 7, o script roda de novo pelo `pwsh`; sem o módulo em nenhum dos dois, a mensagem diz o que instalar (antes parecia "módulo não instalado" mesmo com ele no 7).
+- `auditar_visuais.py`: nova pendência "recurso citado e ausente em StaticResources/RegisteredResources" (o Desktop apagou um PNG de fundo ao salvar); `autoteste_qa.py` com 2 casos novos (147).
+- `powerbi-boas-praticas/references/medidas-para-visuais.md`: armadilhas `CALCULATE ( [m], FALSE () )` (o motor recusa) e `MEDIANX`/`PERCENTILEX.INC` sobre coluna com vazios (causa em hipótese).
+- `powerbi-visuais/references/cena-svg-exemplo.md` e `svg-html-dax.md`: autoria com conversor `{{...}}`, teste no motor em três contextos e navegador com perfil isolado; `tmdl-pbir`: o Desktop pode apagar o PNG registrado ao salvar.
+- Não incluído: erro "∞" do `capturar_relatorio.ps1` (uma ocorrência, sem causa).
+
 ## 2.32.11 (14/12/2026)
 
 Lição da validação de um relatório de portfólio: a auditoria só acusava unidade de exibição diferente de Nenhum quando escrita no arquivo; unidade **ausente** (automática, "mil", "Mi") passava.

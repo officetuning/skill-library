@@ -31,6 +31,16 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 if (Get-Process PBIDesktop -ErrorAction SilentlyContinue) { throw 'Power BI Desktop aberto: feche sem salvar e rode de novo.' }
+# O módulo SqlServer pode existir só no PowerShell 7 (pwsh); no 5.1 o Import-Module falha como se não estivesse instalado.
+if (-not (Get-Module -ListAvailable SqlServer)) {
+    $pw = Get-Command pwsh -ErrorAction SilentlyContinue
+    if ($pw -and $PSVersionTable.PSEdition -eq 'Desktop' -and (& $pw.Source -NoProfile -Command 'if (Get-Module -ListAvailable SqlServer) { 1 }')) {
+        Write-Host 'Módulo SqlServer só no PowerShell 7: rodando de novo pelo pwsh.'
+        & $pw.Source -NoProfile -File $PSCommandPath -Pbip $Pbip -Consultas $Consultas -Saida $Saida -AvisoApos $AvisoApos -Limite $Limite
+        exit $LASTEXITCODE
+    }
+    throw 'Módulo SqlServer não encontrado nem no PowerShell 5.1 nem no 7. Instale: Install-Module -Name SqlServer -Scope CurrentUser'
+}
 Import-Module SqlServer
 
 # Store: listar WindowsApps pede permissão; o Get-AppxPackage informa a pasta sem ela.

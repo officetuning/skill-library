@@ -348,6 +348,16 @@ createOrReplace
 | Nenhuma linha (filtro de visual que não casa) | só o cenário e a pista | Sem entregas no período |
 | Sem filtro | caminhão antes do pórtico | 74% · 206 de 280 pedidos · faltam 74 pedidos |
 
+## Autoria com conversor e teste no motor [visto no Desktop, dez/2026]
+Escrever a cadeia DAX à mão é lento e erra aspas. Escreva o SVG num arquivo próprio com marcadores
+`{{expressão DAX}}` (valor ligado ao dado) e `{{#número}}` (número com ponto decimal) e converta por script:
+aspas duplicadas, `#` virando `%23`, `%` virando `%25`, ponto decimal. Teste cada cena no motor com
+`DEFINE MEASURE` + `EVALUATE ROW` em três contextos (base, filtrado, vazio; para o vazio, ver "Armadilhas de
+DAX" em `powerbi-boas-praticas/references/medidas-para-visuais.md`) e confira a imagem num navegador sem janela
+com **perfil isolado** e sem matar o navegador (`imagens-e-icones.md`, "Ícones por código"): com o perfil
+padrão em uso, ele ficou preso por minutos, sem erro. `checar_svg.py` achou depois um `%` solto dentro de
+variável DAX de texto que o teste visual deixou passar: rode-o sempre.
+
 ## Conferir
 ```dax
 EVALUATE ROW ( "Tamanho", LEN ( [Caminhão até a Meta] ) )

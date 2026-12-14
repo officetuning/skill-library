@@ -8,7 +8,7 @@ publicado; este roteiro é para o `.pbip` local, ainda sem publicar).
 ## Roteiro
 1. Conferir que **nenhum Desktop está aberto** (regra de `tmdl-pbir/references/edicao-por-script-e-desktop.md`).
 2. Escrever as consultas em um arquivo, uma `EVALUATE` por bloco, blocos separados por uma linha `---`.
-3. `scripts/consulta_motor.ps1 -Pbip ... -Consultas ... -Saida resposta.json`. Ele abre o projeto, espera
+3. (Se o módulo `SqlServer` existir só no PowerShell 7, o script se relança sozinho pelo `pwsh`.) `scripts/consulta_motor.ps1 -Pbip ... -Consultas ... -Saida resposta.json`. Ele abre o projeto, espera
    o modelo carregar, **atualiza** os dados, roda as consultas e fecha só o que abriu, sem salvar.
 4. `scripts/ler_xml.py resposta.json q1` (ou `carregar()` em Python) transforma a resposta em linhas.
 

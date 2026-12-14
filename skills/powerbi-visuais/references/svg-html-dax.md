@@ -160,6 +160,11 @@ com venda) e marcadores de evento (`<circle>`) entram por cima.
 mesmo valor recebem o mesmo `RANKX` e o acumulado deixa de ser monótono. Desempate pela chave:
 `RANKX ( t, [@V] + 'Dim'[Chave] / 1000000 )`.
 
+### Testar e pré-visualizar
+Fluxo de autoria com conversor, teste no motor em três contextos e navegador com perfil isolado:
+`cena-svg-exemplo.md` ("Autoria com conversor e teste no motor"). `PERCENTILEX.INC` e `MEDIANX` com
+vazios na coluna: filtre os vazios antes (`powerbi-boas-praticas/references/medidas-para-visuais.md`).
+
 ### Reuso: funções DAX do usuário
 Peça usada em **duas ou mais medidas** vira função (`Svg.Peca`; nível de compatibilidade
 1702, disponibilidade geral em jun/2026; skill `dax-udf`). Cena única fica numa medida só, e a

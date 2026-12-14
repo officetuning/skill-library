@@ -177,6 +177,10 @@ o painel *Formatar*; se não bater, peça ao autor para acertar à mão e salvar
   Para trocar, sobrescreva o arquivo já registrado (não mexe em `report.json`).
   Para um PNG novo, copie para `StaticResources/RegisteredResources` e acrescente
   `{ name, path, type: "Image" }` em `report.json › resourcePackages`.
+  **O Desktop pode apagar o PNG ao salvar** [visto no Desktop, dez/2026]: com o Desktop aberto numa versão
+  antiga e o aviso de arquivos alterados externamente, aplicar e salvar removeu o fundo de uma Dica que a
+  página ainda citava (e reduziu três registros iguais a um em `report.json`). Olhe o `git status` depois de
+  salvar; `auditar_visuais.py` acusa recurso citado e ausente; `git checkout` do arquivo resolve.
 - **Ordem das páginas:** `pages.json › pageOrder`; ao criar página, inclua o
   nome da pasta; `activePageName` não deve apontar para página oculta.
 - Nome de pasta de página/visual: hexadecimal aleatório de 20 caracteres;
