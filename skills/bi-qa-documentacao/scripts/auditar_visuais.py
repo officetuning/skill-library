@@ -44,6 +44,7 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   disposição em Grade (`orientation 0D`) ·
   Dica sem cartão com título por medida, ou com mais de um cartão · Dica estreita com
   eixo de tempo [decidir] · botão Voltar com tela de fundo ou fronteira visual ·
+  botão de ação sem `visualLink` ligado e com tipo (o Voltar que não volta) ·
   cabeçalho de tabela com o nome técnico da coluna: sem `displayName` e com parênteses no nome,
   ou com outro nome em outra tabela [decidir].
 
@@ -293,6 +294,11 @@ def main():
                 for grupo, nome_grupo in (("background", "tela de fundo"), ("border", "fronteira visual")):
                     if L(obj(c, grupo).get("show", {})) != "false":
                         achados["botão Voltar com tela de fundo ou fronteira visual"].append(f"{tag} {nome_grupo}")
+            # botão de ação sem ação: o Voltar da página de Detalhe chegou a ficar sem `visualLink`
+            if t == "actionButton":
+                vl = obj(c, "visualLink")
+                if not vl.get("type") or L(vl.get("show", {})) == "false":
+                    achados["botão de ação sem ação (visualLink ligado e com tipo)"].append(tag)
             for m in re.finditer(r'"(labelDisplayUnits|valueDisplayUnits|dataLabelDisplayUnits)": \{\s*"expr": \{\s*"Literal": \{\s*"Value": "([^"]+)"', s):
                 if m.group(2) != "1D":
                     achados["unidade de exibição ≠ Nenhum"].append(f"{tag} {m.group(2)}")

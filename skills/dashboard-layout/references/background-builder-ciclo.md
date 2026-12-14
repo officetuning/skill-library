@@ -37,7 +37,12 @@ regenerar o fundo.
 
 ## Menu e navegador
 O menu do PNG tem uma célula por item (Início + páginas de corpo + Sobre). O
-`pageNavigator` é invisível e precisa ficar **sobre as células**:
+`pageNavigator` é invisível e precisa ficar **sobre as células**. Para ser invisível, desligue
+`fill`, `outline` e `text` **e também o fundo e a borda do contêiner**
+(`visualContainerObjects.background.show` e `.border.show` em `false`). Só com os três primeiros, ao
+trocar o tema base (Fluent 2) ou aplicar o `Tema.json` novo, o menu passou a aparecer como uma caixa clara com
+rótulos quase apagados por cima do desenho do fundo [verificado, dez/2026]. Depois de aplicar kit ou tema,
+rode `auditar_visuais.py`: a pendência "menu de páginas com fundo ou borda" mostra o problema antes da captura.
 
 | Itens no menu | Célula | `x` | Largura | `y` / altura |
 |---|---|---|---|---|

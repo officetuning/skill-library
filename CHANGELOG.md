@@ -2,6 +2,17 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.10 (13/12/2026)
+
+Quatro lições da devolutiva de uma aplicação do kit do Background Builder em um relatório de portfólio.
+
+- `auditar_visuais.py`: nova pendência "botão de ação sem ação": qualquer `actionButton` sem `visualLink` ligado e com tipo
+  (o Voltar do Detalhe chegou a ficar sem ação e passava na auditoria). Três casos novos em `autoteste_qa.py` (140 no total).
+- `dashboard-layout`: tabela de como dividir o corpo (1528 e 1888 px) em 2 a 5 blocos com larguras múltiplas de 8, com a sobra
+  no último bloco; cartão de última atualização em fonte 10 com margens zeradas quando o texto não cabe em 160×32.
+- `background-builder-ciclo.md` e `background-builder-automacao`: o menu de páginas só é invisível com fundo e borda do contêiner
+  desligados, além de `fill`, `outline` e `text`; depois de aplicar kit ou tema, rodar `auditar_visuais.py` e capturar as telas.
+
 ## 2.32.9 (13/12/2026)
 
 Quatro lições da devolutiva do teste básico em um computador de cliente.

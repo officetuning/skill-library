@@ -137,6 +137,22 @@ Builder: skill `background-builder-automacao`.
   chamadas (`data-storytelling/references/storytelling-com-imagem.md`).
 - Margem de **16 px** até a borda direita do corpo (x=1904); larguras e alturas
   **simétricas** entre blocos da mesma linha; vão de 16.
+- **Dividir a largura do corpo mantendo a grade de 8** [verificado, dez/2026]. 1528 px (com painel) e
+  1888 px (sem painel) não se dividem em partes iguais múltiplas de 8 (por exemplo, quatro cartões com
+  vão de 16 pedem 370 px). Use larguras múltiplas de 8 que somem o espaço, com a sobra **no último**
+  bloco; o vão de 16 fica igual:
+
+  | Corpo | Blocos | Larguras | `x` |
+  |---|---|---|---|
+  | 376–1904 (1528) | 2 colunas | 752 · 760 | 376 · 1144 |
+  | | 3 | 496 · 496 · 504 | 376 · 888 · 1400 |
+  | | 4 | 368 · 368 · 368 · 376 | 376 · 760 · 1144 · 1528 |
+  | | 5 | 288 × 4 · 312 | 376 · 680 · 984 · 1288 · 1592 |
+  | 16–1904 (1888) | 2 colunas | 936 · 936 | 16 · 968 |
+  | | 3 | 616 · 616 · 624 | 16 · 648 · 1280 |
+  | | 4 | 456 · 456 · 456 · 472 | 16 · 488 · 960 · 1432 |
+
+  Confira a soma: larguras + vãos = largura do corpo.
 
 ## Bug: fuso horário em "última atualização"
 
@@ -150,7 +166,9 @@ Background Builder cria tudo isso (o 1.031 e anteriores com os nomes antigos:
 tabela de renomeação na referência). Até o 1.033, a medida `Data da Última
 Atualização` sai sem aspas na tabela (`Atualização[...]`) e dá erro: em DAX a
 tabela vai sempre entre aspas simples, `'Atualização'[...]`. O card fica com
-fonte 12, centralizado e sem rótulo. Estrutura
+fonte 12, centralizado e sem rótulo; se o texto da medida não couber em 160×32 (data com
+símbolo ou dia da semana aparece cortada com "…"), use fonte 10 e margens internas do cartão e do
+contêiner em 0, e confira na captura. Estrutura
 completa em `references/background-builder.md`.
 
 ## Antes de dizer que está pronto
