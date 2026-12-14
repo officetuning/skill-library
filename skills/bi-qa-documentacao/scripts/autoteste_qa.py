@@ -397,7 +397,9 @@ def testar_padrao_visual(T):
     msg = "visual com mais de 6 campos"
 
     def com_campos(n, tipo="lineChart"):
-        return visual(tipo, {"Y": {"projections": [campo("Vendas", f"M{i}", "Measure") for i in range(n)]}})
+        v = visual(tipo, {"Y": {"projections": [campo("Vendas", f"M{i}", "Measure") for i in range(n)]}})
+        v["visual"]["objects"] = {"valueAxis": [{"properties": {"labelDisplayUnits": lit("1D")}}]}
+        return v
 
     auditar("7 campos viram pergunta", com_campos(7), tem=["0 pendência", "[decidir] " + msg, "7 campos"], saida=0)
     auditar("6 campos passam", com_campos(6), tem=["0 pendência"], nao_tem=[msg], saida=0)
@@ -516,6 +518,23 @@ def testar_telas_e_modelos(T):
     desligado = visual("actionButton", sem_consulta=True)
     desligado["visual"]["visualContainerObjects"]["visualLink"] = [{"properties": {"show": lit("false"), "type": lit("'Back'")}}]
     caso("botão: ação desligada reprova", "auditar_visuais.py", [relatorio(T / "btn_off", [desligado])], 1, [msg])
+
+    # unidade de exibição ausente (automática) também reprova; 1D passa
+    msg = "unidade de exibição automática"
+    proj = {"Y": {"projections": [{"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "V"}}, "Property": "M"}}, "queryRef": "V.M"}]}}
+    kpi = visual("kpi", {"Indicator": proj["Y"]})
+    caso("unidade: KPI sem unidade reprova", "auditar_visuais.py", [relatorio(T / "u_kpi", [kpi])], 1, [msg])
+    kpi_ok = visual("kpi", {"Indicator": proj["Y"]})
+    kpi_ok["visual"]["objects"] = {"indicator": [{"properties": {"indicatorDisplayUnits": lit("1D")}}]}
+    caso("unidade: KPI com Nenhum passa", "auditar_visuais.py", [relatorio(T / "u_kpi_ok", [kpi_ok])], 0, [], [msg])
+    graf = visual("lineStackedColumnComboChart", proj)
+    caso("unidade: gráfico sem unidade no eixo reprova", "auditar_visuais.py", [relatorio(T / "u_graf", [graf])], 1, [msg])
+    graf_ok = visual("lineStackedColumnComboChart", proj)
+    graf_ok["visual"]["objects"] = {"valueAxis": [{"properties": {"labelDisplayUnits": lit("1D")}}]}
+    caso("unidade: gráfico com Nenhum no eixo passa", "auditar_visuais.py", [relatorio(T / "u_graf_ok", [graf_ok])], 0, [], [msg])
+    graf_off = visual("lineStackedColumnComboChart", proj)
+    graf_off["visual"]["objects"] = {"valueAxis": [{"properties": {"show": lit("false")}}]}
+    caso("unidade: eixo de valores oculto não reprova", "auditar_visuais.py", [relatorio(T / "u_graf_off", [graf_off])], 0, [], [msg])
 
     cols = {"Values": {"projections": [{"field": {"Column": {"Expression": {"SourceRef": {"Entity": "V"}}, "Property": n}}, "queryRef": f"V.{n}"} for n in ("A", "B")]}}
     tabela = visual("tableEx", cols)

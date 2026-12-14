@@ -97,6 +97,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.32.11 (14/12/2026)
+
+A auditoria passa a acusar unidade de exibição automática (ausente) em KPI e em eixo ou rótulo de gráfico, além da diferente de Nenhum.
+
 ### 2.32.10 (13/12/2026)
 
 A auditoria passa a acusar botão de ação sem ação (o Voltar que não volta). Guia para dividir o corpo em 2 a 5 blocos na grade de 8, cartão de atualização que não corta o texto e menu de páginas realmente invisível ao aplicar o kit.
