@@ -536,6 +536,16 @@ def testar_telas_e_modelos(T):
     graf_off["visual"]["objects"] = {"valueAxis": [{"properties": {"show": lit("false")}}]}
     caso("unidade: eixo de valores oculto não reprova", "auditar_visuais.py", [relatorio(T / "u_graf_off", [graf_off])], 0, [], [msg])
 
+    # recurso (PNG de fundo) citado pela página e ausente da pasta reprova; presente passa
+    msg = "recurso citado e ausente"
+    fundo = {"displayName": "Dica", "objects": {"background": [{"properties": {"image": {"image": {"url": {"expr": {"ResourcePackageItem": {
+        "PackageName": "RegisteredResources", "PackageType": 1, "ItemName": "fundo.png"}}}}}}}]}}
+    caso("recurso: PNG citado e ausente reprova", "auditar_visuais.py",
+         [relatorio(T / "rec_falta", [], pagina_json=fundo)], 1, [msg])
+    rel_ok = relatorio(T / "rec_ok", [], pagina_json=fundo)
+    escrever(rel_ok.parent / "StaticResources/RegisteredResources/fundo.png", "png")
+    caso("recurso: PNG presente passa", "auditar_visuais.py", [rel_ok], 0, [], [msg])
+
     cols = {"Values": {"projections": [{"field": {"Column": {"Expression": {"SourceRef": {"Entity": "V"}}, "Property": n}}, "queryRef": f"V.{n}"} for n in ("A", "B")]}}
     tabela = visual("tableEx", cols)
     tabela["visual"]["objects"] = {"columnHeaders": [{"properties": {"autoSizeColumnWidth": lit("false")}}],

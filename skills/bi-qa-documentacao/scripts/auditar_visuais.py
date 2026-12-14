@@ -603,6 +603,16 @@ def main():
             elif fontes(tr) != fontes(tf) or tr.get("visualStyles") != tf.get("visualStyles"):
                 achados["tema registrado no relatório ≠ Tema.json da Ficha"].append(f"{nome}: tamanhos de fonte ou estilos de visual")
 
+    # recurso (PNG de fundo) citado por página ou visual e ausente da pasta: o Desktop já apagou um ao salvar
+    pasta_rec = R.parent / "StaticResources/RegisteredResources"
+    citados = {}
+    for arq in R.rglob("*.json"):
+        for item in re.findall(r'"ItemName":\s*"([^"]+)"', arq.read_text(encoding="utf-8-sig")):
+            citados.setdefault(item, arq.parent.name)
+    ausentes = [f"{i} (citado em {onde})" for i, onde in sorted(citados.items()) if not (pasta_rec / i).is_file()]
+    if ausentes:
+        achados["recurso citado e ausente em StaticResources/RegisteredResources (restaure do Git ou copie o PNG)"].extend(ausentes)
+
     print(f"{len(paginas)} páginas auditadas\n")
     fixos = 0
     for k, v in achados.items():
