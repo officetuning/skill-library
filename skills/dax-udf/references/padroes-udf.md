@@ -127,6 +127,8 @@ EVALUATE
 -- Esperado em modelo pt-BR: 950,0 | 12,3 mil | 1,0 mi | 4,6 mi | 1,2 bi
 ```
 
+Rótulo **de texto** dentro de SVG (`FORMAT ( v / 1000, "#,0" ) & " mil"`) é outro caso: abaixo de 500 vira "0 mil"; veja `powerbi-visuais/references/svg-html-dax.md`, Armadilha 4.
+
 Uso em várias medidas, cada uma com **Formato → Dinâmico**:
 
 | Medida | Expressão de formato |

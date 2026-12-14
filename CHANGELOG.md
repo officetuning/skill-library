@@ -2,6 +2,18 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.9 (13/12/2026)
+
+Quatro lições da devolutiva do teste básico em um computador de cliente.
+
+- `powerbi-visuais/references/svg-html-dax.md`: Armadilha 3 (medida de imagem que devolve vazio vira, no visual Imagem, um bloco cinza
+  "Selecionar Imagem…"; embrulhar em `COALESCE` com um SVG de aviso) e Armadilha 4 (rótulo `FORMAT ( v / 1000 ) & " mil"` mostra
+  "0 mil" abaixo de 500; só abreviar a partir de 1.000). Dois itens novos no checklist SVG.
+- `powerbi-visuais/references/imagens-e-icones.md`: imagem por medida dentro do cartão novo usa `imageType` e `imageData`, não
+  `sourceType`/`sourceField` (nomes lidos nos scripts do Desktop e vistos funcionando em uma máquina).
+- `bi-qa-documentacao/references/conferir-numeros-na-fonte.md`: `sqlcmd -i arquivo` no Git Bash dá erro enganoso; usar `-Q "$(cat arquivo.sql)"`.
+- `dax-udf/references/padroes-udf.md`: remete ao caso do rótulo de texto "mil".
+
 ## 2.32.8 (13/12/2026)
 
 Erro do Power BI Desktop citado, caso novo nos pedidos-padrão e modelo sintético conferido no PowerShell 7.
