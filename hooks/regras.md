@@ -8,12 +8,12 @@ Há dados ou um projeto Power BI nesta pasta. As regras do autor estão nas skil
 | entender a planilha de quem é leigo | sugira à pessoa digitar `/data-analyst-advisor:guiado` (só ela chama) |
 | criar relatório ou planejar páginas e público | `dashboard-canvas`, `dashboard-layout`, `powerbi-visuais`, `bi-nomenclatura`, `data-storytelling`: **abra todas**, não duas |
 | criar ou renomear tabela, coluna ou medida | `bi-nomenclatura`, `powerbi-boas-praticas` |
-| calendário e comparação com período anterior | `calendario-inteligencia-tempo` |
-| consulta Power Query | `power-query-m` |
+| calendário e comparação com período anterior, ou consulta Power Query | `calendario-inteligencia-tempo`, `power-query-m` |
 | escolher ou formatar visual | `powerbi-visuais` e a referência que ela indicar |
 | posicionar na tela, fundo e páginas padrão | `dashboard-layout`, `background-builder-automacao` |
 | Detalhe e Dica | `powerbi-detalhe-dica` |
-| escrever TMDL ou PBIR | `tmdl-pbir` |
+| escrever TMDL ou PBIR, criar função DAX (UDF) ou alterar o modelo pelo Power BI Authoring MCP | `tmdl-pbir`, `dax-udf`, `powerbi-mcp` |
+| dashboard em HTML fora do Power BI | `dashboard-html-ia` |
 | dizer que está pronto | `bi-qa-documentacao` |
 
 Não se negocia:

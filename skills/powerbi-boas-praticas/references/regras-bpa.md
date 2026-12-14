@@ -1,5 +1,7 @@
 # Catálogo das 90 regras
 
+**Neste arquivo:** Seção 1 — Performance · Seção 2 — Expressões DAX · Seção 3 — Prevenção de erros · Seção 4 — Manutenção · Seção 5 — Nomenclatura · Seção 6 — Formatação · Apontamentos do BPA que conflitam com o padrão da casa · Seção 7 — Relatórios e visuais · Seção 8 — Storytelling e comunicação (revisão manual)
+
 Formato: **nº — regra** · severidade · por que importa · como aplicar.
 Severidade: Alta 🔴 · Média 🟠 · Baixa 🔵.
 

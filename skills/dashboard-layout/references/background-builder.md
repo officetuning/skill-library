@@ -1,5 +1,7 @@
 # Background Builder
 
+**Neste arquivo:** O que vem na coleção (`<Projeto> - Coleção.zip`) · layout.json: posições sem medir o PNG · Estrutura das páginas · Fundo das páginas · Cor dos nichos · Barra lateral de filtros · Tema, família e paleta · Templates · Ficha Técnica e ponte com o Canvas · Guia de montagem (13 passos) · Script TMDL e bug de fuso horário · Revisar um relatório feito com o Background Builder
+
 Web app ([backgroundbuilder.officetuning.ai](https://backgroundbuilder.officetuning.ai/))
 que gera o sistema visual de um relatório: fundos PNG 1920×1080 por página,
 PNG da Dica de Ferramenta, tema `.json`, script TMDL, ícones estatísticos, guia
