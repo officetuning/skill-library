@@ -104,8 +104,10 @@ Sem o passo 4, relate "aplicado, ainda não visto".
 `cartao-atualizacao.json` (e `imagem.json`, para imagem dinâmica). Copie, troque `NOME_UNICO` (igual ao nome da pasta), `TABELA`, `CAMPO`,
 `MEDIDA`, os textos e a posição, e acrescente o texto alternativo. A segmentação traz Pesquisar ligado e sem barra de destaque (`references/segmentacoes-padrao.md`). Coluna de texto longo (URL, sinopse,
 descrição, título extenso) pede largura em `columnWidth` com `autoSizeColumnWidth false`; aí defina
-**todas** as colunas, com a soma abaixo da largura do visual (folga de 60 a 100 px). `actionButtonSection` e `visualHeader`
-ficam com `show` false (senão aparece "Filtrar (0)").
+**todas** as colunas, com a soma abaixo da largura do visual (folga de 60 a 100 px). Botões de ação
+(`actionButtonSection`, que mostra "Filtrar (0)", e `visualHeader`): com o Desktop de dezembro de 2026 ficam
+**ligados** em tabelas, matrizes e gráficos de análise (o leitor filtra e ordena) e **desligados só na tabela
+do dicionário de dados** da Sobre, que é leitura fixa.
 
 ## Referência rápida
 

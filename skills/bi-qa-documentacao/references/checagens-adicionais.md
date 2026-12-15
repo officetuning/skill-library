@@ -28,6 +28,7 @@ pasta do relatório.
 | 27 | Dica sem cartão com título por medida, com mais de um cartão, ou de até 320 px com eixo de tempo | Dica só com gráfico, com rolagem lateral |
 | 28 | Botão Voltar sem `background.show` e `border.show` em `false` | Moldura sobre o botão desenhado no fundo |
 | 28b | Qualquer `actionButton` sem `visualLink` ligado e com `type` (`'Back'`, `'PageNavigation'`, `'Bookmark'`…), inclusive o botão sobre o Voltar desenhado no fundo do Detalhe | Botão que parece certo e não faz nada |
+| 28c | Dicionário da Sobre com botões de ação ligados, com fundo ou borda do contêiner, ou sem preenchimento 8 nos quatro lados; caixa de texto com `horizontalTextAlignment` fora de `left`, `center`, `right`, `justify` (o Desktop ignora `Center`) | Dicionário cola na borda do cartão; Versão e Data ficam à esquerda |
 | 29 | Medidas concentradas em tabela só de medidas (`checar_medidas.py`) | Contraria a orientação de distribuir as medidas pelas tabelas |
 | 30 | Cena em SVG por medida sem `ImageUrl`, com `#` ou `%` sem escape, vírgula decimal a conferir ou visual sem texto alternativo (`checar_svg.py`) | Imagem que quebra em silêncio, sobretudo em pt-BR, ou que o leitor de tela não descreve |
 | 31 | Script `.tmdl` avulso (pasta de scripts do projeto) diferente do PBIP: compare medidas, partições e fontes | Reaplicar o script desfaz mudança feita no modelo |
