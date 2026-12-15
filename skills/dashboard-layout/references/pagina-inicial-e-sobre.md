@@ -30,6 +30,14 @@ a altura, e capture a Sobre de novo. **[verificado: dez/2026]**
   posição do `layout.json` com preenchimento do contêiner **8 no topo** e 0 nos demais lados.
   **[verificado]** Versão com três casas depois do ponto (`1.001`, `1.002`...);
   data com dia da semana abreviado (`Ter 24/11/2026`).
+- Ao gravar o alinhamento por arquivo, use o valor **minúsculo** que o próprio Desktop grava:
+  `"horizontalTextAlignment": "center"` (também `left`, `right`, `justify`). `"Center"` com C
+  maiúsculo é ignorado em silêncio e o texto fica colado à esquerda. **[visto no Desktop 2.161,
+  dez/2026]** A auditoria acusa valor fora dessa lista.
+- **Tabela do dicionário** no nicho Dicionário: `visualContainerObjects.background` e `.border` com
+  `show = false` e `padding` **8 nos quatro lados** (sem isso a tabela cola na borda do cartão); sem
+  título (o nicho já nomeia) e com os botões de ação desligados (`actionButtonSection` e `visualHeader`
+  com `show = false`). **[visto no Desktop 2.161, dez/2026]** A auditoria confere os quatro itens.
 - Cartão Equipe Técnica com **nomes**: Idealização (idealizadores),
   Especificação de Negócio (especificadores de negócio) e Realização
   (realizadores).

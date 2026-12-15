@@ -41,7 +41,7 @@ em silêncio** e o visual continuou igual: não os use sem essa confirmação.
 
 | Efeito no Desktop | Onde gravar | Valor |
 |---|---|---|
-| Tabela/matriz **sem** os botões de filtro, foco e mais opções (inclusive "Filtrar (0)") | `visualContainerObjects.actionButtonSection` e `visualContainerObjects.visualHeader` | `show = false` nos dois; no `visualHeader` também `showFilterRestatementButton`, `showFocusModeButton` e `showOptionsMenu` = `false`. **`visualHeader` sozinho não bastou**: o botão continuou. |
+| Tabela/matriz **sem** os botões de filtro, foco e mais opções (inclusive "Filtrar (0)"); use só na tabela do dicionário, os demais visuais de análise ficam com os botões ligados | `visualContainerObjects.actionButtonSection` e `visualContainerObjects.visualHeader` | `show = false` nos dois; no `visualHeader` também `showFilterRestatementButton`, `showFocusModeButton` e `showOptionsMenu` = `false`. **`visualHeader` sozinho não bastou**: o botão continuou. |
 | Preenchimento da caixa de texto | `visualContainerObjects.padding` | `top`, `bottom`, `left`, `right` (números, `8L`) |
 | Título e subtítulo do próprio visual | `visualContainerObjects.title` / `.subTitle` | `show`, `text`, `fontSize`, `fontColor`, `alignment` |
 | Tela de fundo e fronteira desligadas | `visualContainerObjects.background` / `.border` | `show = false` |

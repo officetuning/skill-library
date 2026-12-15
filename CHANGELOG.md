@@ -2,6 +2,16 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.16 (15/12/2026)
+
+Lições da devolutiva do 21 Inventário de Emissões (15/12, continuação), conferidas no Desktop 2.161.
+
+- `auditar_visuais.py`: a regra "tabela ou matriz sem botões de ação" foi invertida. Os botões de ação (Filtrar, ordenar, foco) ficam **ligados** em tabelas, matrizes e gráficos de análise e a auditoria só exige que fiquem **desligados na tabela do dicionário** da Sobre. Novas pendências: dicionário com fundo ou borda do contêiner ou sem preenchimento 8 nos quatro lados, e caixa de texto com `horizontalTextAlignment` fora de `left`, `center`, `right`, `justify` (o Desktop ignora `Center`). `autoteste_qa.py` com 150 casos.
+- `powerbi-visuais/SKILL.md`, `tmdl-pbir/references/edicao-por-script-e-desktop.md` e `bi-qa-documentacao/references/checagens-adicionais.md` (item 28c) acompanham a nova regra.
+- `dashboard-layout/references/pagina-inicial-e-sobre.md`: valor literal `"center"` do alinhamento e o padrão do contêiner do dicionário.
+- `powerbi-visuais/references/svg-html-dax.md`: ordem do escape no SVG por medida (`%` antes de `#`) e o limite de caracteres vale para o resultado, não para o código.
+- Não incluído: campo `avisoLegal` na Ficha do Builder (limitação do site, fica como sugestão ao Builder); captura de uma página só saindo com a imagem errada (uma ocorrência, sem reprodução).
+
 ## 2.32.15 (14/12/2026)
 
 Revisão das skills (só estrutura, sem mudar regra).

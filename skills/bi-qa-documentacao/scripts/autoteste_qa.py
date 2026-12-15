@@ -294,6 +294,8 @@ def testar_padrao_visual(T):
         v = visual("tableEx", {"Values": {"projections": [campo("Dicionário", "Campo/Medida")]}})
         v["position"] = {"x": x, "y": y, "width": w, "height": h}
         v["visual"]["objects"]["columnHeaders"] = [{"properties": {"columnAdjustment": lit("'growToFit'"), "backColor": {}}}]
+        v["visual"]["visualContainerObjects"].update({k: [{"properties": {"show": lit("false")}}] for k in ("background", "border")})
+        v["visual"]["visualContainerObjects"]["padding"] = [{"properties": {k: lit("8D") for k in ("top", "bottom", "left", "right")}}]
         return com_titulos(v, stylePreset={"name": lit("'BoldHeader'")}, title={"show": lit("false")})
 
     sobre = {"displayName": "Sobre"}
@@ -502,10 +504,24 @@ def testar_telas_e_modelos(T):
     caso("tela: texto que cabe passa", "auditar_visuais.py", [relatorio(T / "rola_ok", [texto])], 0, [], [msg])
 
 
+    # Desktop dez/2026: botões de ação ligados em tabela e matriz de análise; só o dicionário os desliga
     tabela = visual("tableEx")
     del tabela["visual"]["visualContainerObjects"]["actionButtonSection"]
-    msg = "tabela ou matriz com botões de ação ligados"
-    caso("devolutiva: tabela com botões reprova", "auditar_visuais.py", [relatorio(T / "botoes", [tabela])], 1, [msg])
+    msg = "botões de ação ligados"
+    caso("botões: tabela de análise com botões passa", "auditar_visuais.py", [relatorio(T / "botoes", [tabela])], 1, [], [msg])
+    dic = visual("tableEx", {"Values": {"projections": [campo("Dicionário", "Campo/Medida")]}})
+    dic["position"] = {"x": 656, "y": 656, "width": 608, "height": 312}
+    dic["visual"]["visualContainerObjects"].update({k: [{"properties": {"show": lit("false")}}] for k in ("background", "border")})
+    dic["visual"]["visualContainerObjects"]["padding"] = [{"properties": {k: lit("8D") for k in ("top", "bottom", "left", "right")}}]
+    dic["visual"]["objects"]["columnHeaders"] = [{"properties": {"columnAdjustment": lit("'growToFit'"), "backColor": {}}}]
+    del dic["visual"]["visualContainerObjects"]["actionButtonSection"]
+    caso("botões: dicionário com botões reprova", "auditar_visuais.py", [relatorio(T / "botoes_dic", [dic], pagina_json={"displayName": "Sobre"})], 1, ["dicionário com botões de ação ligados"])
+
+    caixa = visual("textbox")
+    caixa["visual"]["objects"]["general"] = [{"properties": {"paragraphs": [{"textRuns": [{"value": "1.001"}], "horizontalTextAlignment": "Center"}]}}]
+    caso("texto: alinhamento com C maiúsculo reprova", "auditar_visuais.py", [relatorio(T / "alin", [caixa])], 1, ["alinhamento de texto com valor fora"])
+    caixa["visual"]["objects"]["general"][0]["properties"]["paragraphs"][0]["horizontalTextAlignment"] = "center"
+    caso("texto: alinhamento center passa", "auditar_visuais.py", [relatorio(T / "alin_ok", [caixa])], 0, [], ["alinhamento de texto com valor fora"])
 
     msg = "botão de ação sem ação"
     sem_acao = visual("actionButton", sem_consulta=True)

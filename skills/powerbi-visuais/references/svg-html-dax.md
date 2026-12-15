@@ -60,7 +60,12 @@ RETURN
 ### ⚠️ Armadilha 2 — caracteres reservados de URL
 
 `#`, `%`, `<`, `>` e `"` quebram o data URI. Use aspas simples nos atributos e
-`%23` no lugar de `#` nas cores (como acima). Alternativa mais robusta e mais
+`%23` no lugar de `#` nas cores (como acima). **Ordem do escape: `%` primeiro (`%25`) e `#` depois (`%23`)**;
+a ordem inversa transforma `%23` em `%2523`. Vale para todo texto que entra no SVG, inclusive o
+que sai de `IF` e `SWITCH` (cores condicionais) e de `FORMAT(x, "0%")`. O limite de caracteres do
+Power BI conta o **resultado calculado**, não o código da medida: código bem maior que o limite
+pode devolver um resultado abaixo dele e funcionar; meça o resultado. **[testado e visto no Desktop,
+dez/2026]** Alternativa mais robusta e mais
 trabalhosa em DAX: `data:image/svg+xml;base64,` (numa **coluna de imagem** de tabela ele ficou em
 branco no Desktop 2.160; como ícone condicional apareceu: ver `icones-formatacao-condicional.md`).
 

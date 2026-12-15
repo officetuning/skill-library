@@ -368,6 +368,12 @@ def main():
                 titulo_proprio = obj(c, "title")
                 if texto_ligado(titulo_proprio.get("text")) and L(titulo_proprio.get("show", {})) != "false":
                     achados["dicionário com título próprio (o nicho já nomeia)"].append(tag)
+                if any(L(obj(c, k).get("show", {})) != "false" for k in ("actionButtonSection", "visualHeader")):
+                    achados["dicionário com botões de ação ligados (actionButtonSection e visualHeader com show false)"].append(tag)
+                margens_dic = obj(c, "padding")
+                if (any(L(obj(c, k).get("show", {})) != "false" for k in ("background", "border"))
+                        or any(L(margens_dic.get(k, {})) != "8D" for k in ("top", "bottom", "left", "right"))):
+                    achados["dicionário com fundo ou borda do contêiner ou sem preenchimento 8 nos quatro lados"].append(tag)
             # cartão da Dica: um bloco por medida, em linha ou em coluna
             if dica and t == "cardVisual":
                 n_blocos = len(vv.get("query", {}).get("queryState", {}).get("Data", {}).get("projections", []))
@@ -428,9 +434,8 @@ def main():
                     if longas:
                         decidir["[decidir] coluna de texto longo sem largura definida (empurra as outras para fora da tela)"].append(
                             f"{tag} {', '.join(longas)}")
-                # sem os dois blocos o Desktop mostra "Filtrar (0)" e os botões do cabeçalho
-                if any(L(obj(c, k).get("show", {})) != "false" for k in ("actionButtonSection", "visualHeader")):
-                    achados["tabela ou matriz com botões de ação ligados (actionButtonSection e visualHeader com show false)"].append(tag)
+                # botões de ação (Filtrar, ordenar, foco): ligados nas tabelas e matrizes de análise (Desktop dez/2026);
+                # só o dicionário, que é leitura fixa, os desliga (regra do dicionário mais abaixo)
                 larguras = {e.get("selector", {}).get("metadata"): L(e["properties"].get("value", {})) for e in o.get("columnWidth", [])}
                 nomes = [pr.get("queryRef") for pr in projecoes]
                 if (t == "tableEx" and not eh_dicionario and L(ch.get("autoSizeColumnWidth", {})) == "false"
@@ -466,6 +471,11 @@ def main():
                 if linhas > 1 and altura > pos["height"] * 1.12:
                     achados["caixa de texto menor que o texto (ganha barra de rolagem)"].append(
                         f"{tag} altura {int(pos['height'])}, texto pede cerca de {int(altura)}")
+            # o Desktop ignora "Center": o valor gravado é minúsculo (left, center, right ou justify)
+            if t == "textbox":
+                for valor in set(re.findall(r'"horizontalTextAlignment":\s*"([^"]*)"', json.dumps(vv))):
+                    if valor not in ("left", "center", "right", "justify"):
+                        achados["alinhamento de texto com valor fora de left, center, right (o Desktop ignora)"].append(f"{tag} {valor}")
             # Versão e Data da Sobre: a caixa de texto não centraliza na altura; o recuo de 8 no topo faz isso
             if t == "textbox" and pn == "Sobre" and (round(pos["width"]), round(pos["height"])) == (200, 40):
                 if L(obj(c, "padding").get("top", {})) != "8D":
