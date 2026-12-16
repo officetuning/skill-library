@@ -5,7 +5,7 @@ Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente 
 ## 2.33.0 (16/12/2026)
 
 - Skill nova `checar-ambiente` (só por comando, `/data-analyst-advisor:checar-ambiente`): semáforo do Windows para Python, Git, Power BI Desktop, Git Bash, módulo SqlServer, Tabular Editor 2, DAX Studio, Node, Playwright, navegador e execução de scripts. Vermelho só para o que impede o uso básico. Só lê; não chama o `winget`. `autoteste_ambiente.ps1` com 23 casos.
-- Hooks: todos ganham `onFailure: continue`. Sem Git Bash, um `PreToolUse` que falha bloqueia a ferramenta, e um computador sem Python ficaria sem gravar nem rodar comando.
+- Hooks: todos ganham `onFailure: continue`. Pela documentação de hooks do Claude Code, sem Git Bash um `PreToolUse` que falha pode bloquear a ferramenta, o que atingiria um computador sem Python. Precaução: o bloqueio não foi reproduzido `[a confirmar]`.
 - Aviso de Python ausente: passa a rodar no PowerShell, sem shell intermediário. O anterior, em bash, disparava por engano quando o hook caía no PowerShell. Agora distingue Python ausente de Python escondido pelo atalho da Microsoft Store (`py -3` funciona) e, nesse caso, não manda instalar.
 - CI: os autotestes em Python, o do teste de medidas e o da checagem rodam no Windows. `autoteste_qa.py` deixa de quebrar em console cp1252 e de falhar com o Power BI Desktop aberto (162 casos); `ler_xml.py` escreve em UTF-8.
 - README guarda só as 5 versões mais recentes em "Novidades", e o CI confere o limite.

@@ -101,7 +101,7 @@ Conferidas na documentação oficial em 2026-09-23:
 ### 2.33.0 (16/12/2026)
 
 Comando novo `/data-analyst-advisor:checar-ambiente`, um semáforo do que o computador tem para usar o plugin.
-E um computador sem Python deixa de correr o risco de ter as ferramentas do Claude Code bloqueadas.
+E os hooks do plugin passam a seguir em frente quando falham, por exemplo num computador sem Python.
 
 ### 2.32.19 (15/12/2026)
 
