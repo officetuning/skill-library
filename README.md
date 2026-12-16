@@ -97,6 +97,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.32.19 (15/12/2026)
+
+A auditoria passa a ler no `layout.json` do Background Builder onde começa o cartão do dicionário na página
+Sobre, em vez de esperar sempre a mesma altura.
+
 ### 2.32.18 (15/12/2026)
 
 O cartão de "Última Atualização" passa a usar 8 de preenchimento embaixo, que centraliza a data, com fonte 12

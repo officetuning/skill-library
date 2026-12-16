@@ -311,6 +311,19 @@ def testar_padrao_visual(T):
     for nome, caixa in (("base errada", (656, 592, 608, 312)), ("largura errada", (656, 656, 560, 312)),
                         ("topo abaixo do padrão", (656, 700, 608, 268))):
         auditar(f"dicionário com {nome} reprova", dicionario(*caixa), tem=[msg], pagina_json=sobre)
+    # topo lido do layout.json da coleção cujo fundo da Sobre está registrado no relatório
+    for nome, fundo, y, tem, nao_tem in (
+            ("cartão do layout.json: topo certo não é perguntado", "PNG", 592, ["0 pendência"], [topo, msg]),
+            ("cartão do layout.json: topo errado é perguntado com o número", "PNG", 656, ["cartão do fundo + 80 = 592"], [msg]),
+            ("layout.json de outro fundo é ignorado", "outro", 592, [topo], ["cartão do fundo + 80 ="])):
+        n += 1
+        base = T / f"layout{n}"
+        definicao = relatorio(base, [dicionario(656, y, 608, 968 - y)], pagina_json=sobre)
+        escrever(base / "R/StaticResources/RegisteredResources/Sobre.png", "PNG")
+        escrever(base / "Background Builder/v1/X - Sobre.png", fundo)
+        escrever(base / "Background Builder/v1/X - layout.json", json.dumps({"pages": [{"type": "sobre", "png": "X - Sobre.png",
+                 "slots": [{"role": "dicionario", "x": 648, "y": 512, "w": 624, "h": 464}]}]}))
+        caso(f"padrão: {nome}", "auditar_visuais.py", [definicao], 0, tem, nao_tem)
     auditar("dicionário com título próprio reprova",
             com_titulos(dicionario(656, 656, 608, 312), title={"show": lit("true"), "text": lit("'Dicionário'")}),
             tem=["dicionário com título próprio"], pagina_json=sobre)

@@ -39,7 +39,8 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   gráfico com título ou subtítulo próprio [decidir] (exceto título por medida em Dica) ·
   segmentação ou cartão largo sem campo · cartão largo com subtítulo escrito ·
   dicionário da página Sobre fora do nicho (x 656, largura 608, base em y 968, topo até
-  y 656; topo diferente de 656 vira [decidir]) ou com título próprio ·
+  y 656; topo diferente do cartão do layout.json + 80, ou de 656 sem ele, vira [decidir])
+  ou com título próprio ·
   cartão de Dica sem um bloco por medida (`maxTiles` e colunas × linhas) ou fora da
   disposição em Grade (`orientation 0D`) ·
   Dica sem cartão com título por medida, ou com mais de um cartão · Dica estreita com
@@ -213,8 +214,29 @@ MAX_CAMPOS = 6
 COLUNA_LONGA = re.compile(r"url|sinopse|descri|observa|coment", re.I)
 
 # nicho "Dicionário de Dados" do fundo da Sobre (bi-qa-documentacao/references/dicionario-de-dados.md):
-# laterais e base são fixas; o topo acompanha o cartão do fundo, que o auditor não enxerga
+# laterais e base são fixas; o topo é o do cartão do fundo + 80, lido do layout.json da coleção quando ele
+# está na pasta do projeto; sem ele, só o topo 656 passa sem pergunta
 DICIONARIO_X, DICIONARIO_LARGURA, DICIONARIO_BASE, DICIONARIO_TOPO = 656, 608, 968, 656
+
+
+def topo_do_cartao(definicao):
+    """y do cartão do dicionário + 80, segundo o layout.json cujo PNG da Sobre é o registrado no relatório."""
+    relatorio = definicao.resolve().parent
+    try:
+        registrados = {f.read_bytes() for f in (relatorio / "StaticResources/RegisteredResources").glob("*.png")}
+        layouts = list(relatorio.parent.rglob("*- layout.json"))
+    except OSError:
+        return None
+    topos = set()
+    for arquivo in layouts:
+        try:
+            for pagina in json.loads(arquivo.read_text(encoding="utf-8-sig"))["pages"]:
+                if pagina.get("type") != "sobre" or (arquivo.parent / pagina["png"]).read_bytes() not in registrados:
+                    continue
+                topos.update(round(s["y"]) + 80 for s in pagina["slots"] if s.get("role") == "dicionario")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue  # arquivo que não é um layout do Builder
+    return topos.pop() if len(topos) == 1 else None
 
 
 def situacao_das_telas(definicao):
@@ -362,9 +384,14 @@ def main():
                 x, y, largura, altura = atual
                 if (x, largura, y + altura) != (DICIONARIO_X, DICIONARIO_LARGURA, DICIONARIO_BASE) or y > DICIONARIO_TOPO:
                     achados["dicionário fora do nicho (x 656, largura 608, base em y 968)"].append(f"{tag} {atual}")
-                elif y != DICIONARIO_TOPO:
-                    decidir["[decidir] topo do dicionário diferente de 656: confira se é o topo do cartão do fundo + 80"].append(
-                        f"{tag} y={y}")
+                else:
+                    cartao = topo_do_cartao(R)
+                    if cartao is not None and y != cartao:
+                        decidir[f"[decidir] topo do dicionário diferente do cartão do fundo + 80 = {cartao} (layout.json)"].append(
+                            f"{tag} y={y}")
+                    elif cartao is None and y != DICIONARIO_TOPO:
+                        decidir["[decidir] topo do dicionário diferente de 656: confira se é o topo do cartão do fundo + 80"].append(
+                            f"{tag} y={y}")
                 titulo_proprio = obj(c, "title")
                 if texto_ligado(titulo_proprio.get("text")) and L(titulo_proprio.get("show", {})) != "false":
                     achados["dicionário com título próprio (o nicho já nomeia)"].append(tag)
