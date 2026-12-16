@@ -36,6 +36,7 @@ public static class Janela {
  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint f);
  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+ [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr v);
 }
 public static class Html {
  [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern uint RegisterWindowMessage(string s);
@@ -43,7 +44,10 @@ public static class Html {
  [DllImport("oleacc.dll")] public static extern int ObjectFromLresult(IntPtr l, ref Guid riid, IntPtr w, [MarshalAs(UnmanagedType.Interface)] out object o);
 }
 '@
-[Janela]::SetProcessDPIAware() | Out-Null
+# por monitor (-4): com telas em escalas diferentes, o modo simples recorta o topo e a esquerda
+$porMonitor = $false
+try { $porMonitor = [Janela]::SetProcessDpiAwarenessContext([IntPtr](-4)) } catch {}
+if (-not $porMonitor) { [Janela]::SetProcessDPIAware() | Out-Null }
 $AE = [System.Windows.Automation.AutomationElement]
 $tudo = [System.Windows.Automation.TreeScope]::Descendants
 
@@ -196,7 +200,11 @@ try {
         $g = [System.Drawing.Graphics]::FromImage($b); $hdc = $g.GetHdc()
         [Janela]::PrintWindow($janela, $hdc, 2) | Out-Null; $g.ReleaseHdc($hdc); $g.Dispose()
         $corte = New-Object System.Drawing.Rectangle ([int]($a.X - $r.L)), ([int]($a.Y - $r.T)), ([int]$a.Width), ([int]$a.Height)
+        $pedido = $corte.Size
         $corte.Intersect((New-Object System.Drawing.Rectangle 0, 0, $b.Width, $b.Height))
+        if ([Math]::Abs($pedido.Width - $corte.Width) -gt 2 -or [Math]::Abs($pedido.Height - $corte.Height) -gt 2) {
+            Write-Warning 'O relatório não coube na janela e o PNG saiu cortado: ajuste o zoom à página ou aumente a janela e capture de novo.'
+        }
         $c = $b.Clone($corte, $b.PixelFormat); $b.Dispose()
         $m = New-Object IO.MemoryStream; $c.Save($m, [System.Drawing.Imaging.ImageFormat]::Png); $c.Dispose()
         , $m.ToArray()

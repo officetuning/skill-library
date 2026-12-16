@@ -61,7 +61,10 @@ RETURN
 
 `#`, `%`, `<`, `>` e `"` quebram o data URI. Use aspas simples nos atributos e
 `%23` no lugar de `#` nas cores (como acima). **Ordem do escape: `%` primeiro (`%25`) e `#` depois (`%23`)**;
-a ordem inversa transforma `%23` em `%2523`. Vale para todo texto que entra no SVG, inclusive o
+a ordem inversa transforma `%23` em `%2523`.
+**Desenho todo preto** costuma ser um `%` cru em outro ponto do texto: o data URI deixa de ser
+decodificado e nenhum `%23` vira `#` **[verificado, visual de imagem]**. Corrija o `%`; a auditoria do
+relatório acusa. Vale para todo texto que entra no SVG, inclusive o
 que sai de `IF` e `SWITCH` (cores condicionais) e de `FORMAT(x, "0%")`. O limite de caracteres do
 Power BI conta o **resultado calculado**, não o código da medida: código bem maior que o limite
 pode devolver um resultado abaixo dele e funcionar; meça o resultado. **[testado e visto no Desktop,

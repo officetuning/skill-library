@@ -2,6 +2,14 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.33.1 (16/12/2026)
+
+- `capturar_relatorio.ps1`: escala de tela lida por monitor. Com monitores em escalas diferentes (125% e 100%), o PNG saía sem o topo e a esquerda; conferido em 9 páginas. Novo aviso quando o relatório não cabe na janela **[a confirmar]**: o aviso não foi disparado em teste.
+- `auditar_visuais.py`: roda o `checar_svg.py` nas medidas do modelo; acusa cartão com título sem recuo, fundo, borda ou `cellPadding 16`; e pergunta sobre cores repetidas no tema (172 casos no autoteste).
+- `powerbi-visuais`: modelo `cartao-grandes-numeros.json`; desenho SVG todo preto aponta para `%` cru.
+- `background-builder-automacao`: perguntar pelo logotipo, pela cor da marca e pelo crédito antes de exportar, e antes de reaproveitar Ficha vizinha; filtro de uma página só também vai no painel.
+- `bi-qa-documentacao`: conferir a contagem antes de dizer "nenhum" ou "todos".
+
 ## 2.33.0 (16/12/2026)
 
 - Skill nova `checar-ambiente` (só por comando, `/data-analyst-advisor:checar-ambiente`): semáforo do Windows para Python, Git, Power BI Desktop, Git Bash, módulo SqlServer, Tabular Editor 2, DAX Studio, Node, Playwright, navegador e execução de scripts. Vermelho só para o que impede o uso básico. Só lê; não chama o `winget`. `autoteste_ambiente.ps1` com 23 casos.
