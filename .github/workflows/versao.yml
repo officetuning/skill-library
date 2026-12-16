@@ -26,6 +26,15 @@ jobs:
           fi
           echo "Versões coincidem: $v_plugin"
 
+      - name: Limitar o bloco Novidades do README
+        run: |
+          n=$(awk '/^## Novidades/{f=1;next} f && /^## /{exit} f && /^### [0-9]+\./{c++} END{print c+0}' README.md)
+          echo "blocos em Novidades: $n"
+          if [ "$n" -gt 5 ]; then
+            echo "::error::Deixe em Novidades só as 5 versões mais recentes; o histórico fica no CHANGELOG.md."
+            exit 1
+          fi
+
       - name: Conferir o cabeçalho de cada SKILL.md
         run: python3 .github/scripts/checar_cabecalhos.py .
 

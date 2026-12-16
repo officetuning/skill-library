@@ -108,7 +108,7 @@ No Team e no Enterprise, a skill enviada fica visível só para você até ser c
 
 ### Claude Code
 
-Instala as 16 de uma vez, como plugin:
+Instala todas de uma vez, como plugin:
 
 ```text
 /plugin marketplace add officetuning/skill-library
