@@ -2,6 +2,10 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.19 (15/12/2026)
+
+- `auditar_visuais.py`: o topo esperado do dicionário da Sobre passa a vir do cartão do fundo (`layout.json` cujo PNG da Sobre é o registrado no relatório, cartão + 80). Antes comparava com 656 fixo e perguntava à toa nos fundos com cartão em 512, onde o certo é 592. Sem `layout.json`, segue como antes. `autoteste_qa.py` com 160 casos.
+
 ## 2.32.18 (15/12/2026)
 
 - Cartão de "Última Atualização": o preenchimento do contêiner embaixo passa a **8** (antes 4), que centraliza o texto na altura, e o modelo `cartao-atualizacao.json` passa a usar fonte 12, como a referência já pedia (10 só se o texto sair cortado).
