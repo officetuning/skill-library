@@ -1,6 +1,6 @@
 ---
 name: checar-ambiente
-description: "Semáforo do que o computador tem para usar o plugin: Python, Git, Power BI Desktop, módulo SqlServer, Tabular Editor 2, DAX Studio, Node, Playwright e execução de scripts. Só lê, não instala. Só começa quando a pessoa chama este comando."
+description: "Semáforo do que o computador tem para usar o plugin: Python, Git, Power BI Desktop, módulo SqlServer, Tabular Editor 2, DAX Studio, Node, Playwright e execução de scripts, com o aviso de privacidade (/privacy-settings). Só lê, não instala. Só começa quando a pessoa chama este comando."
 disable-model-invocation: true
 ---
 
@@ -32,6 +32,11 @@ Repita o semáforo em lista curta, um item por linha, e o resultado geral:
 - **Amarelo:** só faz falta para o recurso citado em "Serve para". Se a pessoa não vai usar o recurso,
   não precisa fazer nada.
 - **Verde:** pronto.
+- **Aviso:** o uso das conversas para treinar os modelos. Sempre mostre e peça para conferir pelo caminho
+  do plano (`/privacy-settings` só existe em Pro, Max e Ultra); não muda o resultado geral. O valor vem de um registro local sem documentação,
+  que pode estar desatualizado: não o apresente como certo, não mude a opção e não abra o
+  `.claude.json` para olhar outra coisa. Com dados de cliente, lembre que o que o agente lê é enviado
+  mesmo com o treino desligado.
 
 A checagem diz o que foi encontrado, não se a versão é a mais nova.
 

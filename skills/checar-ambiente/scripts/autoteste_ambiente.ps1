@@ -27,7 +27,7 @@ function Get-Item1($Lista, [string]$Id) { $Lista | Where-Object { $_.id -eq $Id 
 # Tudo presente
 $r = @(Get-Semaforo (New-Fatos))
 Test-Caso 'tudo presente: geral verde' ((Get-Resultado $r) -eq 'verde')
-Test-Caso 'tudo presente: nada a resolver' (-not ($r | Where-Object { $_.resolver }))
+Test-Caso 'tudo presente: nada a resolver' (-not ($r | Where-Object { $_.resolver -and $_.cor -ne 'aviso' }))
 
 # Python ausente
 $r = @(Get-Semaforo (New-Fatos @{ Python = $null; PyLauncher = $null }))
@@ -63,6 +63,36 @@ foreach ($politica in 'Restricted', 'AllSigned') {
     $item = Get-Item1 @(Get-Semaforo (New-Fatos @{ Politica = $politica })) 'politica'
     Test-Caso "política $politica`: amarelo" ($item.cor -eq 'amarelo')
 }
+
+# Privacidade: é aviso, sempre com a orientação, e não muda o resultado geral
+foreach ($caso in @(@($true, 'ligado'), @($false, 'desligado'), @($null, 'não deu para ler'))) {
+    $priv = if ($null -eq $caso[0]) { $null } else { @{ ligada = $caso[0]; data = '25/11/2026' } }
+    $r = @(Get-Semaforo (New-Fatos @{ Privacidade = $priv }))
+    $item = Get-Item1 $r 'privacidade'
+    Test-Caso "privacidade $($caso[1]): aviso com o texto certo" ($item.cor -eq 'aviso' -and $item.achado -like "*$($caso[1])*") "$($item.cor) $($item.achado)"
+    Test-Caso "privacidade $($caso[1]): orienta o /privacy-settings" ($item.resolver -like '*/privacy-settings*')
+    Test-Caso "privacidade $($caso[1]): cobre Free e empresa" ($item.resolver -like '*Free*data-privacy-controls*' -and $item.resolver -like '*Team*administrador*') $item.resolver
+    Test-Caso "privacidade $($caso[1]): não afirma como certo" ($null -eq $caso[0] -or $item.achado -like 'o registro local indica*') $item.achado
+    Test-Caso "privacidade $($caso[1]): não muda o resultado" ((Get-Resultado $r) -eq 'verde')
+}
+
+# Leitura do registro local, com contas inventadas
+$pasta = Join-Path ([IO.Path]::GetTempPath()) ("priv-" + [guid]::NewGuid().ToString('N'))
+$null = New-Item -ItemType Directory -Path $pasta
+$arquivo = Join-Path $pasta '.claude.json'
+function Set-Registro([string]$Texto) { [IO.File]::WriteAllText($arquivo, $Texto) }
+$conta = '"oauthAccount": {"emailAddress": "aluno@exemplo.com", "accountUuid": "aaaa-1111"}'
+$chaves = '"projects": {"C:/x": {}, "c:/x": {}}'
+foreach ($valor in 'true', 'false') {
+    Set-Registro "{ $chaves, $conta, ""groveConfigCache"": {""bbbb-2222"": {""grove_enabled"": $(if ($valor -eq 'true') { 'false' } else { 'true' }), ""timestamp"": 1}, ""aaaa-1111"": {""grove_enabled"": $valor, ""timestamp"": 1795621162011}} }"
+    $lido = Get-Privacidade $arquivo
+    Test-Caso "registro $valor`: lê a conta em uso" ("$($lido.ligada)" -eq $valor -and $lido.data -like '??/??/2026') "$($lido.ligada) $($lido.data)"
+}
+Set-Registro "{ $conta, ""groveConfigCache"": {""bbbb-2222"": {""grove_enabled"": true, ""timestamp"": 1}} }"
+Test-Caso 'registro só de outra conta: não afirma nada' ($null -eq (Get-Privacidade $arquivo))
+Set-Registro "{ $conta }"
+Test-Caso 'registro sem o campo: não afirma nada' ($null -eq (Get-Privacidade $arquivo))
+Test-Caso 'registro ausente: não afirma nada' ($null -eq (Get-Privacidade (Join-Path $pasta 'nao-existe.json')))
 
 # Os identificadores do winget são os mesmos da trava de instalação e das regras
 $repositorio = Split-Path (Split-Path (Split-Path $PSScriptRoot))
@@ -104,6 +134,17 @@ $semPython = ($env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path (Joi
 $sem = Invoke-Checagem $semPython
 $p = $sem.dados.itens | Where-Object { $_.id -eq 'python' }
 Test-Caso 'sem Python no PATH: responde e marca vermelho' ($sem.codigo -eq 0 -and $p.cor -eq 'vermelho') "$($p.cor) $($p.achado)"
+
+Set-Registro "{ $conta, ""groveConfigCache"": {""aaaa-1111"": {""grove_enabled"": true, ""timestamp"": 1795621162011}} }"
+$antesConfig = $env:CLAUDE_CONFIG_DIR
+try {
+    $env:CLAUDE_CONFIG_DIR = $pasta
+    $saida = & $shell -NoProfile -ExecutionPolicy Bypass -File $script -Json | Out-String
+} finally { $env:CLAUDE_CONFIG_DIR = $antesConfig }
+$item = ($saida | ConvertFrom-Json).itens | Where-Object { $_.id -eq 'privacidade' }
+Test-Caso 'script inteiro: lê o registro da pasta de configuração' ($item.achado -like '*indica ligado*') "$($item.achado)"
+Test-Caso 'script inteiro: não mostra e-mail nem id da conta' ($saida -notmatch 'exemplo\.com|aaaa-1111')
+Remove-Item -LiteralPath $pasta -Recurse -Force
 
 $texto = & $shell -NoProfile -ExecutionPolicy Bypass -File $script | Out-String
 Test-Caso 'texto: tem o resultado geral' ($texto -match 'Resultado: (VERDE|AMARELO|VERMELHO)')
