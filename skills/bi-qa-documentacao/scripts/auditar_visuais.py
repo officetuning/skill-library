@@ -34,7 +34,8 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   ligados · colunas sem folga [decidir] · imagem com `imageScaling` e sem `fit` ·
   formatação com seletor órfão (`selector.metadata` que não é nenhum campo do visual) ·
   tabela/matriz sem título e/ou subtítulo [decidir], com sugestão de subtítulo ·
-  tema base fora do Fluent 2 · Fluent 2 mais antigo que o do Desktop [decidir] · filtro de
+  cartão com título sem recuo, fundo, borda ou vão · medida SVG com % ou # cru ou sem ImageUrl ·
+  cores repetidas no tema [decidir] · tema base fora do Fluent 2 · Fluent 2 mais antigo que o do Desktop [decidir] · filtro de
   Detalhe salvo com item escolhido [decidir] · objeto além do padrão em Início/Sobre [decidir] ·
   gráfico com título ou subtítulo próprio [decidir] (exceto título por medida em Dica) ·
   segmentação ou cartão largo sem campo · cartão largo com subtítulo escrito ·
@@ -144,6 +145,27 @@ def medidas_do_modelo(definicao_relatorio):
             continue
         return {(t["nome"], m["nome"]): m.get("expressao") or "" for t in modelo["tabelas"] for m in t["medidas"]}
     return {}
+
+
+def svg_do_modelo(definicao_relatorio):
+    """Erros do checar_svg nas medidas do modelo ao lado do relatório; vazio se não achar."""
+    from checar_svg import analisar_modelo  # aqui dentro: o checar_svg importa deste módulo
+    for pasta in definicao_relatorio.parent.parent.glob("*.SemanticModel"):
+        try:
+            return [(c, onde) for nivel, c, onde in analisar_modelo(pasta / "definition")[1] if nivel == "erro"]
+        except (SystemExit, OSError):
+            continue
+    return []
+
+
+def estilos_de_cartao_do_tema(definicao):
+    """Grupos que o tema personalizado define para o `cardVisual` (o Fluent 2 os zera só nele)."""
+    try:
+        nome = ler_json(definicao / "report.json")["themeCollection"]["customTheme"]["name"]
+        tema = ler_json(definicao.parent / "StaticResources/RegisteredResources" / nome)
+        return set(tema["visualStyles"]["cardVisual"]["*"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return set()
 
 
 def por_medida(valor):
@@ -271,6 +293,7 @@ def main():
     achados = collections.defaultdict(list)
     decidir = collections.defaultdict(list)
     medidas = medidas_do_modelo(R)
+    do_tema = estilos_de_cartao_do_tema(R)
     # nome de cabeçalho que outras tabelas ou matrizes dão a cada coluna do modelo
     nomes_nas_tabelas = collections.defaultdict(set)
     for pid in paginas:
@@ -508,6 +531,20 @@ def main():
             if t == "textbox" and pn == "Sobre" and (round(pos["width"]), round(pos["height"])) == (200, 40):
                 if L(obj(c, "padding").get("top", {})) != "8D":
                     achados["Versão ou Data da Sobre fora do centro do nicho (preenchimento do topo 8)"].append(tag)
+            # cartão com título: o Fluent 2 zera recuo, fundo e borda só no cardVisual
+            if (t == "cardVisual" and not dica and not sobre_arte and texto_ligado(obj(c, "title").get("text"))
+                    and L(obj(c, "title").get("show", {})) != "false"):
+                falta = []
+                # o que o tema próprio já dá ao cardVisual não precisa estar no visual
+                if "padding" not in do_tema and any(not L(obj(c, "padding").get(k, {})) for k in ("top", "bottom", "left", "right")):
+                    falta.append("recuo do contêiner (14/16/16/16)")
+                falta += [nome for grupo, nome in (("background", "tela de fundo"), ("border", "fronteira visual"))
+                          if grupo not in do_tema and L(obj(c, grupo).get("show", {})) != "true"]
+                blocos = len(vv.get("query", {}).get("queryState", {}).get("Data", {}).get("projections", []))
+                if blocos > 1 and not any(L(e.get("properties", {}).get("cellPadding", {})) == "16L" for e in o.get("layout", [])):
+                    falta.append("vão entre blocos (cellPadding 16)")
+                for nome in falta:
+                    achados[f"cartão com título sem {nome}"].append(tag)
             # cartões largos
             if t == "cardVisual" and pos["width"] >= 1500 and not campos(vv):
                 achados["cartão largo sem campo"].append(tag)
@@ -650,6 +687,25 @@ def main():
     ausentes = [f"{i} (citado em {onde})" for i, onde in sorted(citados.items()) if not (pasta_rec / i).is_file()]
     if ausentes:
         achados["recurso citado e ausente em StaticResources/RegisteredResources (restaure do Git ou copie o PNG)"].extend(ausentes)
+
+    # SVG que sai preto ou em branco: o checar_svg roda junto, para não depender de alguém lembrar
+    nomes_svg = {"porcento": "medida SVG com % cru (o data URI não é decodificado: cor em %23 sai preta; use %25)",
+                 "cerquilha": "medida SVG com # cru (use %23)",
+                 "sem-imageurl": "medida SVG sem dataCategory ImageUrl"}
+    for codigo, onde in svg_do_modelo(R):
+        achados[nomes_svg.get(codigo, f"medida SVG: {codigo}")].append(onde)
+
+    # duas posições do tema com a mesma cor: séries saem iguais, sem erro
+    nome_tema = colecao.get("customTheme", {}).get("name")
+    arq_tema = R.parent / "StaticResources/RegisteredResources" / (nome_tema or "-")
+    if arq_tema.is_file():
+        posicoes = collections.defaultdict(list)
+        for i, cor in enumerate(ler_json(arq_tema).get("dataColors", [])[:8]):
+            posicoes[str(cor).upper()].append(i + 1)
+        for cor, onde in posicoes.items():
+            if len(onde) > 1:
+                decidir["[decidir] cores repetidas no tema (séries podem sair iguais; compare accent e navy do Builder)"].append(
+                    f"{cor} nas posições {', '.join(map(str, onde))}")
 
     acentuados = sorted(f.name for f in (R.parent / "StaticResources").rglob("*") if f.is_file() and not f.name.isascii())
     if acentuados:

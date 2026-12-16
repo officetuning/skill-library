@@ -47,6 +47,9 @@ pasta do relatório.
 | 44 | Filtro de Detalhe salvo com item escolhido, como [decidir] | Quem abre a página direto vê esse item |
 | 45 | Objeto além do padrão em Início ou Sobre, como [decidir] | O autor precisa pedir a retirada |
 | 46 | Arquivo com acento no nome em `StaticResources` (`auditar_visuais.py`; o tema é renomeado por `aplicar_tema_base.py`) | O Publicar e o Salvar como .pbix falham |
+| 47 | `cardVisual` com título sem recuo do contêiner, tela de fundo, fronteira ou `cellPadding 16` (`auditar_visuais.py`) | Título colado na borda e blocos apertados |
+| 48 | Erros do `checar_svg.py` dentro da auditoria do relatório: `%` ou `#` cru e falta de `ImageUrl` | Desenho preto ou em branco, sem erro |
+| 49 | Cores repetidas nas 8 primeiras posições do tema, como [decidir] | Duas séries com a mesma cor |
 
 ## Ordem sugerida
 Bindings (camada 3) → Tabular Editor 2 carregando a pasta TMDL → checagens 1 a 33

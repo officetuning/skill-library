@@ -4,6 +4,9 @@
 **sua**: rode você o `SELECT`, compare com o valor que o Power BI mostra e relate a diferença. Não peça à
 pessoa para conferir, e não peça para instalar SQL: quem usa o plugin num cliente quase sempre já tem acesso.
 
+Com qualquer fonte (banco ou planilha): antes de dizer "nenhum" ou "todos", confira a **contagem**.
+Um percentual arredondado para 0% ou 100% esconde poucos casos.
+
 ## Roteiro
 1. **Valor do Power BI.** Leia no motor do modelo (`ler-resultado-no-motor.md`, `scripts/consulta_motor.ps1`)
    ou na captura da tela. Anote medida, filtro e período.

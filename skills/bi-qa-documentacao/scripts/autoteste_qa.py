@@ -438,6 +438,67 @@ def testar_padrao_visual(T):
     auditar("campos de dica de ferramenta contam", dois_papeis, tem=[msg, "7 campos"], saida=0)
 
 
+def testar_cartao_cores_svg(T):
+    """Cartão sem recuo, cores de série repetidas e SVG que sai preto."""
+    def props(**p):
+        return [{"properties": p}]
+
+    medidas = {"Data": {"projections": [campo("Vendas", f"M{i}", "Measure") for i in range(2)]}}
+    recuo = props(top=lit("14D"), bottom=lit("16D"), left=lit("16D"), right=lit("16D"))
+    ligado = props(show=lit("true"))
+
+    def cartao(completo=False, titulo=True, largura=600):
+        v = visual("cardVisual", medidas, largura=largura)
+        c = v["visual"]["visualContainerObjects"]
+        if titulo:
+            c["title"] = props(show=lit("true"), text=lit("'Resumo'"))
+        if completo:
+            c.update(padding=recuo, background=ligado, border=ligado)
+            v["visual"]["objects"]["layout"] = props(cellPadding=lit("16L"))
+        return v
+
+    msg = "cartão com título sem"
+    for i, (nome, v, tem, nao_tem) in enumerate((
+            ("cartão com título só com o preenchimento interno reprova", cartao(), [msg + " recuo", msg + " tela de fundo", msg + " fronteira", "cellPadding"], []),
+            ("cartão com título completo passa", cartao(completo=True), [], [msg]),
+            ("cartão sem título não é acusado", cartao(titulo=False), [], [msg]),
+            ("cartão estreito sobre a arte não é acusado", cartao(largura=300), [], [msg]))):
+        caso(f"devolutiva: {nome}", "auditar_visuais.py", [relatorio(T / f"cartao{i}", [v])], 1 if tem else 0, tem, nao_tem)
+    modelo_cartao = json.loads(ler(SCRIPTS.parents[1] / "powerbi-visuais/references/modelos/cartao-grandes-numeros.json"))
+    caso("devolutiva: o modelo de Grandes Números passa na regra do cartão", "auditar_visuais.py",
+         [relatorio(T / "cartao_modelo", [modelo_cartao])], 1, [], [msg])
+
+    definicao = relatorio(T / "cartao_tema", [cartao()])
+    escrever(definicao / "report.json", json.dumps({
+        "settings": {"useStylableVisualContainerHeader": True},
+        "themeCollection": {"customTheme": {"name": "tema.json"}}}))
+    escrever(definicao.parent / "StaticResources/RegisteredResources/tema.json", json.dumps({"visualStyles": {"cardVisual": {"*": {
+        "background": [{"show": True}], "border": [{"show": True}], "padding": [{"top": 14}]}}}}))
+    caso("devolutiva: tema que estiliza o cardVisual dispensa gravar no visual", "auditar_visuais.py", [definicao], 1,
+         ["cellPadding"], [msg + " recuo", msg + " tela de fundo", msg + " fronteira"])
+
+    repetidas = "cores repetidas no tema"
+    for i, (nome, cores, tem, nao_tem) in enumerate((
+            ("tema com duas posições na mesma cor pergunta", ["#112233", "#445566", "#112233"], ["[decidir] " + repetidas], []),
+            ("tema com cores distintas não pergunta", ["#112233", "#445566", "#778899"], [], [repetidas]))):
+        definicao = relatorio(T / f"cores{i}", [visual()])
+        escrever(definicao / "report.json", json.dumps({
+            "settings": {"useStylableVisualContainerHeader": True},
+            "themeCollection": {"customTheme": {"name": "tema.json"}}}))
+        escrever(definicao.parent / "StaticResources/RegisteredResources/tema.json", json.dumps({"dataColors": cores}))
+        caso(f"devolutiva: {nome}", "auditar_visuais.py", [definicao], 0, tem, nao_tem)
+
+    preto = "medida SVG com % cru"
+    for i, (nome, formato, tem, nao_tem) in enumerate((
+            ("% cru no SVG reprova na auditoria", 'FORMAT ( 0.5, "0%" )', [preto], []),
+            ("% escapado no SVG passa", 'SUBSTITUTE ( FORMAT ( 0.5, "0%" ), "%", "%25" )', [], [preto]))):
+        definicao = relatorio(T / f"svg{i}", [visual()])
+        escrever(T / f"svg{i}" / "M.SemanticModel/definition/tables/T.tmdl",
+                 "table T\n\n\tmeasure Cena = \"data:image/svg+xml;utf8,<svg><text>\" & " + formato
+                 + " & \"</text></svg>\"\n\t\tdataCategory: ImageUrl\n")
+        caso(f"devolutiva: {nome}", "auditar_visuais.py", [definicao], 1 if tem else 0, tem, nao_tem)
+
+
 def testar_telas_e_modelos(T):
     """Falhas vistas num relatório gerado por outro agente: passavam com zero pendências."""
     def tabela(marcas, nomes=("A", "B")):
@@ -857,6 +918,7 @@ def main():
         testar(T)
         testar_padrao_visual(T)
         testar_telas_e_modelos(T)
+        testar_cartao_cores_svg(T)
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)

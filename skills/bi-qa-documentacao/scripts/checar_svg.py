@@ -234,19 +234,10 @@ def visuais_sem_alt(relatorio: pathlib.Path, nomes: set[str]) -> list[str]:
     return saida
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("modelo")
-    ap.add_argument("relatorio", nargs="?")
-    a = ap.parse_args()
-    if a.relatorio:
-        pages = tp.caminho_longo(a.relatorio) / "pages"
-        if not pages.is_dir():
-            raise SystemExit(f"Pasta 'pages' não encontrada em {a.relatorio}. Aponte para <Projeto>.Report/definition.")
-        if ilegiveis := tp.visuais_ilegiveis(pages):
-            raise SystemExit(f"Pasta de visual sem visual.json em {a.relatorio}: {', '.join(ilegiveis)}")
-    modelo = tp.parse_model(pathlib.Path(a.modelo))
-    funcoes = ler_funcoes(a.modelo)
+def analisar_modelo(pasta):
+    """(nomes das medidas SVG, [(nível, código, onde)]) do modelo TMDL em `pasta`."""
+    modelo = tp.parse_model(pathlib.Path(pasta))
+    funcoes = ler_funcoes(pasta)
     desenham, devolvem_uri = classificar_funcoes(funcoes)
     nomes, achados, usadas = set(), [], set()
     for tabela in modelo["tabelas"]:
@@ -267,6 +258,21 @@ def main():
         if not f.startswith("DaxLib."):
             achados += [(n, c, f"função {f}") for n, c in
                         analisar_medida(funcoes[f], {"dataCategory": "ImageUrl"}, pedaco=True)]
+    return nomes, achados
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("modelo")
+    ap.add_argument("relatorio", nargs="?")
+    a = ap.parse_args()
+    if a.relatorio:
+        pages = tp.caminho_longo(a.relatorio) / "pages"
+        if not pages.is_dir():
+            raise SystemExit(f"Pasta 'pages' não encontrada em {a.relatorio}. Aponte para <Projeto>.Report/definition.")
+        if ilegiveis := tp.visuais_ilegiveis(pages):
+            raise SystemExit(f"Pasta de visual sem visual.json em {a.relatorio}: {', '.join(ilegiveis)}")
+    nomes, achados = analisar_modelo(a.modelo)
     if a.relatorio:
         achados += [("erro", "sem-alt", v) for v in visuais_sem_alt(pathlib.Path(a.relatorio), nomes)]
     else:

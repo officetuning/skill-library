@@ -23,6 +23,11 @@ arquivo gravado pelo Desktop; **[regra do autor]** = decisão de projeto.
   contêiner 14 (topo) / 16 / 16 / 16, `cellPadding 16` e vão de 16 entre cartões;
   **altura padrão do cartão de Grandes Números: 160 sem etiquetas de referência
   e 240 com** (seção abaixo).
+- **Cartão com título grava o contêiner inteiro**: o Fluent 2 zera recuo, tela
+  de fundo e fronteira só no `cardVisual`, e a frase acima, sozinha, deixa o
+  título colado na borda. Em script, parta de
+  `modelos/cartao-grandes-numeros.json` e acrescente os ícones do projeto (a auditoria
+  acusa o que faltar).
 - **Cartão de nicho ou segmentação sobre fundo do Builder:** tela de fundo,
   fronteira visual, efeitos, cabeçalho e título **desligados**. Cartão de
   storytelling (sobre a imagem): sem título, fundo, borda nem rótulo.

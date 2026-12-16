@@ -51,7 +51,7 @@ aprovadas na verificação de pixels.
 | `avisoLegal` | texto | 1200 | **Opcional, Builder 1.036 ou mais novo.** Aviso Legal da Sobre; ausente ou igual ao padrão = texto padrão do idioma. Ver "Aviso Legal" abaixo |
 | `idealizacao`, `especificacaoNegocio`, `realizacao` | texto | 300 | Página Sobre, cartão Equipe Técnica: **nomes** dos idealizadores, dos especificadores de negócio e dos realizadores. Até o Builder 1.033, `especificacaoNegocio` aceitava 4000 caracteres de descrição; a partir da 1.034, nomes, cortados em 300 |
 | `pageBackground` | chave | `paper` `white` `ice` `lightgray` `tint` `charcoal` `slate` `navy` `darktint` | Ausente = `paper` |
-| `customAccent`, `customNavy` | `#RRGGBB` | | Marca do cliente |
+| `customAccent`, `customNavy` | `#RRGGBB` | | Marca do cliente. Use cores **diferentes**: iguais, a 1ª e a 3ª cor do tema coincidem e duas séries saem iguais |
 | `customDataColors` | lista de 8 | `""` ou `#RRGGBB` | Posições 0 e 2 sempre `""` |
 | `customGood`, `customNeutral`, `customBad`, `customMaximum`, `customCenter`, `customMinimum` | `#RRGGBB` | | Sentimento e escala divergente |
 | `customSlot` | `#RRGGBB` | | Cor dos nichos, só nos PNGs |

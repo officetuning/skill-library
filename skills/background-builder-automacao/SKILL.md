@@ -23,6 +23,10 @@ JSON preparado pelo agente, **Exportar coleção**, salvar o ZIP. O script
    (`<H1> - Background Builder.md`, que vem no ZIP), partir dela: ela é o estado
    atual do Builder.
 2. **Propor a coleção.** Identidade, páginas e filtros pelas regras abaixo.
+   **Antes de exportar, pergunte pelo logotipo, pela cor da marca e se o crédito
+   lateral fica.**
+   Havendo Ficha em projeto vizinho, **pergunte antes de reaproveitar** o
+   `headerIcon` ou as cores dela: pode ser a marca de outro cliente.
    Mostrar ao usuário a proposta em tabela (o que muda e por quê) e **esperar o
    ok**: mudar H1, página ou filtro obriga a regenerar e substituir os fundos de
    todas as páginas.
@@ -93,6 +97,9 @@ lista. A ordem da lista é a ordem do menu.
 corpo**:
 - Só os campos que mais recortam os dados e que fazem sentido em **todas** as
   páginas; toda medida precisa responder a todos eles.
+- **Filtro de uma página só também vai no painel, não no corpo** [regra do
+  autor]: gere uma segunda Ficha com o filtro a mais, exporte para outra pasta e
+  use dela **só o PNG dessa página**.
 - Um filtro de **data ou período** (nome começando por "Data" ou "Período") vira
   segmentação de intervalo: sempre largura inteira e mais alta (296×120). Partes
   de data como Ano e Mês são listas compactas (1/3 sugerido).
