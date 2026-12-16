@@ -102,7 +102,7 @@ páginas de Dica e, no `filterButton`, `action`, `label` e `iconOnly`.
 | Slot | Posição e tamanho | Conteúdo |
 |---|---|---|
 | Ícone de relógio | (1696, 48) 24×32 | Só ícone, sem rótulo escrito |
-| Última atualização | (1728, 48) 160×32 | Card transparente com a medida `[Última Atualização]`: fonte tamanho 12, valor centralizado e rótulo (rótulo da categoria) desligado; preenchimento 0 e **4 embaixo** para centrar na altura (modelo em `powerbi-visuais/references/modelos`) |
+| Última atualização | (1728, 48) 160×32 | Card transparente com a medida `[Última Atualização]`: fonte tamanho 12, valor centralizado e rótulo (rótulo da categoria) desligado; preenchimento 0 e **8 embaixo** para centrar na altura (modelo em `powerbi-visuais/references/modelos`) |
 | Ícone de olho (Detalhe) | (1200, 48) 24×32 | Só ícone, sem rótulo "Você está vendo:" escrito |
 | Seleção (Detalhe) | (1232, 48) 496×32 | Card com a medida de seleção (`Você Está Vendo` especializada) |
 | Voltar (Detalhe) | (1744, 40) 144×48 | Botão Voltar |
@@ -310,7 +310,7 @@ card de atualização no cabeçalho, barra lateral de filtros com cabeçalhos
 4. Páginas de corpo iguais às do Builder (nome e ordem) para o Navegador.
 5. Detalhe com o card da seleção personalizado (não `BLANK()`) e Voltar.
 6. Área de gráficos ocupada por inteiro (os cantos de ilustração podem ser cobertos); nenhum visual sobre o cabeçalho, o painel de filtros ou a faixa de marca. Depois de desagrupar visuais, indicadores atualizados e botões testados.
-7. Card de última atualização ligado a `[Última Atualização]` (fonte 12, centralizado, rótulo desligado), ausente na Detalhe. Se o texto sair cortado com "…" em 160×32, fonte 10 e margens internas e do contêiner em 0 [verificado, dez/2026]; confira na captura.
+7. Card de última atualização ligado a `[Última Atualização]` (fonte 12, centralizado, rótulo desligado, preenchimento 0 e 8 embaixo), ausente na Detalhe. Com 0 embaixo o texto fica cerca de 3 px abaixo do centro e com 4, 1,5 px [verificado, Desktop 2.161, dez/2026]. Fonte 10 só se o texto sair cortado com "…" em 160×32; margens internas em 0; confira na captura.
 8. `Calendário` com linhas e `Idioma do Projeto` correto; nenhum nome antigo do Builder 1.031 (`TabInt…`, `TabDim…`, `VocêEstáVendo`) sobrando.
 9. Nenhuma fórmula DAX com tabela sem aspas simples (ex.: `Atualização[...]` em vez de `'Atualização'[...]`).
 10. Sobre com Equipe Técnica em nomes, tabela do dicionário e caixas de Versão e Data no padrão acima.

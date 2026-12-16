@@ -167,9 +167,9 @@ Background Builder cria tudo isso (o 1.031 e anteriores com os nomes antigos:
 tabela de renomeação na referência). Até o 1.033, a medida `Data da Última
 Atualização` sai sem aspas na tabela (`Atualização[...]`) e dá erro: em DAX a
 tabela vai sempre entre aspas simples, `'Atualização'[...]`. O card fica com
-fonte 12, centralizado e sem rótulo; se o texto da medida não couber em 160×32 (data com
-símbolo ou dia da semana aparece cortada com "…"), use fonte 10 e margens internas do cartão e do
-contêiner em 0, e confira na captura. Estrutura
+fonte 12, centralizado e sem rótulo, com margens internas em 0 e o contêiner em 0, menos
+embaixo, que leva 8 para centrar o texto na altura; se a data sair cortada com "…" em 160×32,
+use fonte 10. Confira na captura. Estrutura
 completa em `references/background-builder.md`.
 
 ## Antes de dizer que está pronto

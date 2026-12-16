@@ -446,14 +446,15 @@ def main():
                             f"{tag} colunas {int(soma)} em {int(pos['width'])}")
                 if t == "pivotTable" and "backColor" not in obj(o, "rowHeaders"):
                     achados["cabeçalho de linha da matriz sem cor do tema"].append(tag)
-            # cartão da última atualização: sem rótulo e sem preenchimento, senão a data é cortada
+            # cartão da última atualização: sem rótulo e sem preenchimento, senão a data é cortada;
+            # só embaixo cabe preenchimento (8 centraliza o texto; 0 e 4 seguem aceitos)
             if t == "cardVisual" and any(f[1] == "Measure" and f[3] == "Última Atualização" for f in campos(vv)):
                 sem_rotulo = any(e.get("selector", {}).get("id") == "default" and L(e["properties"].get("show", {})) == "false"
                                  for e in o.get("label", []))
                 margens = obj(c, "padding")
                 if (not sem_rotulo or any(L(margens.get(k, {})) != "0D" for k in ("top", "left", "right"))
-                        or L(margens.get("bottom", {})) not in ("0D", "4D")):
-                    achados["cartão de atualização fora do modelo (rótulo desligado e preenchimento 0)"].append(tag)
+                        or L(margens.get("bottom", {})) not in ("0D", "4D", "8D")):
+                    achados["cartão de atualização fora do modelo (rótulo desligado; preenchimento 0 e até 8 embaixo)"].append(tag)
             # proporção da imagem mora em image.fit; imageScaling estica sem manter a proporção
             if t == "image" and "imageScaling" in o and "fit" not in obj(o, "image"):
                 achados["imagem esticada: use objects.image fit 'Fit' (imageScaling não mantém a proporção)"].append(tag)

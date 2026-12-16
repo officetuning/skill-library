@@ -97,6 +97,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.32.18 (15/12/2026)
+
+O cartão de "Última Atualização" passa a usar 8 de preenchimento embaixo, que centraliza a data, com fonte 12
+no modelo, e a auditoria deixa de acusar esse valor.
+
 ### 2.32.17 (15/12/2026)
 
 Nome de tema com acento deixa de quebrar o Publicar, a auditoria acusa recurso com acento, o corpo passa a usar
@@ -503,8 +508,8 @@ Correções vindas do uso do Background Builder, junto com o Builder 1.034.
   não exige aspas" vale só para a declaração TMDL, não para a fórmula DAX.
   `dashboard-layout` traz a correção para quem usou o 1.033, e a
   `background-builder-automacao` confere as aspas no `Script.TMDL`.
-- **Card de última atualização:** fonte 12, valor centralizado e rótulo
-  desligado.
+- **Card de última atualização:** fonte 12, valor centralizado, rótulo
+  desligado e preenchimento 8 só embaixo.
 - **Página Sobre:** Equipe Técnica com nomes (Idealização, Especificação de
   Negócio, Realização; `especificacaoNegocio` passa a 300 caracteres na Ficha);
   Dicionário de Dados como visual Tabela com Campo/Medida, Tipo de Dados, Tipo
