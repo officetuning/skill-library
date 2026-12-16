@@ -97,6 +97,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.32.17 (15/12/2026)
+
+Nome de tema com acento deixa de quebrar o Publicar, a auditoria acusa recurso com acento, o corpo passa a usar
+a área livre inteira (não as posições sugeridas) e o Aviso Legal do Builder 1.036 entra na Ficha.
+
 ### 2.32.16 (15/12/2026)
 
 Lições da devolutiva do 21 Inventário de Emissões (15/12, continuação), conferidas no Desktop 2.161.
@@ -647,8 +652,8 @@ próprio texto da skill.
   ao provedor dele, nos termos dele. Não use dados que você não pode compartilhar com esse provedor; se há contrato de
   confidencialidade ou dado pessoal (LGPD), confirme que o uso é permitido.
 - **O plugin não envia dados a servidor próprio.** A única exceção é a automação do Background Builder, que abre
-  `backgroundbuilder.officetuning.ai` e carrega nele a Ficha Técnica (título, subtítulo, nomes de páginas e filtros,
-  sem os dados do modelo). Revise a Ficha se ela tiver nome de cliente.
+  `backgroundbuilder.officetuning.ai` e carrega nele a Ficha Técnica (título, subtítulo, nomes de páginas e filtros e, se houver,
+  aviso legal, sem os dados do modelo). Revise a Ficha se ela tiver nome de cliente.
 - **A devolutiva é revisada por você.** Ela é um arquivo local, escrito para não ter dado sensível; confira o texto
   antes de enviá-lo a alguém.
 - **Terceiros.** Regras adaptadas, obras citadas, ferramentas externas e marcas estão em [NOTICE](NOTICE).

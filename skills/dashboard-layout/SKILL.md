@@ -108,7 +108,8 @@ Relatório "torto" = visual fora da área reservada. Três mudanças:
 
 **Cabeçalho e painel de filtros são reservados; a área de gráficos é ocupada por
 inteiro**, até as bordas, inclusive sobre os cantos ilustrados, com vão de 16 px e
-grade de 8 px. [regra do autor]
+grade de 8 px. [regra do autor] Use a `freeArea` do `layout.json`, **não** os slots `suggested`, e ponha os
+KPIs em **um** cartão de Grandes Números, não em cartões soltos.
 
 O que vem na coleção, estrutura das páginas, slots do cabeçalho, barra lateral,
 paleta, script TMDL, guia de montagem em 13 passos e

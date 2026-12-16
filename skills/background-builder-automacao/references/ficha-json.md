@@ -48,6 +48,7 @@ aprovadas na verificação de pixels.
 | `filterAutoApply` | booleano | padrão `true` | `false` = botões Aplicar + Limpar |
 | `dicaSizes` | lista | `single` `multi` `mini` (até 3) | Ausente = `multi` (400×304) |
 | `dataSources` | texto | 4000 | Uma fonte por linha (`\n`) |
+| `avisoLegal` | texto | 1200 | **Opcional, Builder 1.036 ou mais novo.** Aviso Legal da Sobre; ausente ou igual ao padrão = texto padrão do idioma. Ver "Aviso Legal" abaixo |
 | `idealizacao`, `especificacaoNegocio`, `realizacao` | texto | 300 | Página Sobre, cartão Equipe Técnica: **nomes** dos idealizadores, dos especificadores de negócio e dos realizadores. Até o Builder 1.033, `especificacaoNegocio` aceitava 4000 caracteres de descrição; a partir da 1.034, nomes, cortados em 300 |
 | `pageBackground` | chave | `paper` `white` `ice` `lightgray` `tint` `charcoal` `slate` `navy` `darktint` | Ausente = `paper` |
 | `customAccent`, `customNavy` | `#RRGGBB` | | Marca do cliente |
@@ -58,6 +59,20 @@ aprovadas na verificação de pixels.
 
 **Só de saída** (o Builder ignora ao abrir; o script remove): `_appVersion`,
 `resolvedPalette`, `filtrosForaDoPainel`.
+
+## Aviso Legal
+
+Conferido no Builder 1.036 (só este campo; o restante do contrato segue o conferido na 1.032, e a versão do
+contrato continua 1.028).
+
+- **Só grave `avisoLegal` quando a pessoa pedir um aviso diferente do padrão.** Se o padrão claramente não
+  combinar com o relatório (ele fala em pagamentos e remunerações), **avise** e pergunte; não altere por conta
+  própria. Texto legal é aprovado pela pessoa ou pelo jurídico do cliente.
+- Linha em branco separa parágrafos; `**texto**` fica em negrito. O texto vale como escrito, sem tradução.
+- O cartão mostra até **6 linhas** e corta o resto com "…", mesmo dentro dos 1200 caracteres. O exportador não
+  informa o corte: **abra o PNG da Sobre** depois de exportar.
+- Builder anterior à 1.036 descarta o campo sem avisar: confira `versaoBuilder` na saída do exportador.
+- Ficha que já traz `avisoLegal` mantém o campo ao editar; não o apague sem a pessoa pedir.
 
 ## Regras de lista
 
