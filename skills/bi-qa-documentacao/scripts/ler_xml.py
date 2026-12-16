@@ -39,5 +39,6 @@ def carregar(caminho):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # redirecionado no Windows, o padrão é cp1252
     dados = carregar(sys.argv[1])
     print(json.dumps(dados[sys.argv[2]] if len(sys.argv) > 2 else dados, ensure_ascii=False, indent=1))

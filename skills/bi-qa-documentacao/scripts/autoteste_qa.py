@@ -7,8 +7,8 @@ Uso:
 Cria os projetos numa pasta temporária e a apaga no fim. Confere se cada script lê o que
 deve, aprova o que está certo e reprova o que não leu. Os casos de caminho com 260
 caracteres ou mais só provam algo no Windows. Não abre o Power BI Desktop: não prova que
-o projeto gerado carrega. Com o Desktop aberto, o `mover_medidas.py` recusa gravar e os
-casos dele falham: feche antes.
+o projeto gerado carrega. Roda com o Desktop aberto: os scripts que recusam gravar nesse caso
+recebem uma lista de processos simulada, e a recusa tem caso próprio.
 """
 import json
 import os
@@ -23,6 +23,19 @@ ENV = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
 PREFIXO = "\\\\?\\"
 falhas: list[str] = []
 total = 0
+TRAVADOS = ("mover_medidas.py", "aplicar_tema_base.py")  # recusam gravar com o Desktop aberto
+# troca só o `tasklist` pelo conteúdo de AUTOTESTE_TASKLIST: o resultado não depende do que está aberto
+SEM_DESKTOP = """
+import os, runpy, subprocess, sys
+real = subprocess.run
+falso = os.environ.get("AUTOTESTE_TASKLIST", "").encode()
+subprocess.run = lambda a, *x, **k: subprocess.CompletedProcess(a, 0, falso, b"") if a == ["tasklist"] else real(a, *x, **k)
+sys.argv = sys.argv[1:]
+sys.path.insert(0, os.path.dirname(sys.argv[0]))
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+for fluxo in (sys.stdout, sys.stderr):  # console ou CI do Windows em cp1252 não imprime Δ
+    fluxo.reconfigure(encoding="utf-8", errors="replace")
 
 
 def real(p) -> str:
@@ -43,8 +56,9 @@ def ler(p):
 
 
 def rodar(script, *args, env=ENV):
-    r = subprocess.run([sys.executable, str(SCRIPTS / script), *map(str, args)], capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", env=env)
+    programa = ["-c", SEM_DESKTOP] if script in TRAVADOS else []
+    r = subprocess.run([sys.executable, *programa, str(SCRIPTS / script), *map(str, args)], capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", env=env)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -818,6 +832,25 @@ def testar_cabecalhos(T):
         caso("cabeçalhos: " + nome, script, [base], esperado)
 
 
+def testar_console_sem_utf8(T):
+    """Windows redireciona a saída em cp1252: nome de medida com Δ não pode derrubar o script."""
+    resposta = T / "console" / "r.json"
+    escrever(resposta, json.dumps({"q1": '<r xmlns="urn:x"><row><Nome>Faturado Δ</Nome></row></r>'}))
+    caso("console cp1252: ler_xml imprime nome com Δ", "ler_xml.py", [resposta, "q1"], 0, ["Faturado Δ"],
+         env=dict(ENV, PYTHONIOENCODING="cp1252"))
+
+
+def testar_trava_do_desktop(T):
+    """mover_medidas.py não grava com o Desktop aberto (a trava só existe no Windows)."""
+    if os.name != "nt":
+        print("PULADO trava do Desktop (só no Windows)")
+        return
+    mapa = T / "trava" / "mapa.json"
+    escrever(mapa, "{}")
+    caso("trava: Desktop aberto recusa gravar", "mover_medidas.py", [T, T, mapa, "--aplicar"], 1,
+         ["Power BI Desktop aberto"], env=dict(ENV, AUTOTESTE_TASKLIST="PBIDesktop.exe"))
+
+
 def main():
     T = pathlib.Path(tempfile.mkdtemp(prefix="qa-"))
     try:
@@ -828,6 +861,8 @@ def main():
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)
         testar_cabecalhos(T)
+        testar_console_sem_utf8(T)
+        testar_trava_do_desktop(T)
     finally:
         shutil.rmtree(real(T), ignore_errors=True)
     if falhas:

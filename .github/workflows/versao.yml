@@ -40,3 +40,46 @@ jobs:
       - name: Autoteste do modo guiado (Windows PowerShell 5.1)
         shell: powershell
         run: powershell -NoProfile -File skills/guiado/scripts/autoteste_guiado.ps1
+
+  autotestes:
+    runs-on: windows-latest  # onde o plugin é usado: console cp1252, caminhos longos e PowerShell 5.1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Instalar o Playwright dos dois exportadores (usam o Edge da máquina)
+        run: |
+          python -m pip install playwright
+          npm install --prefix "$env:USERPROFILE\.bb-automacao" playwright
+
+      - name: Autoteste dos hooks
+        run: python hooks/autoteste_porta.py
+
+      - name: Autoteste dos scripts de QA
+        run: python skills/bi-qa-documentacao/scripts/autoteste_qa.py
+
+      - name: Autoteste dos manuais
+        run: python skills/bi-qa-documentacao/scripts/autoteste_manual.py
+
+      - name: Autoteste da devolutiva
+        run: python skills/devolutiva/scripts/autoteste_devolutiva.py
+
+      - name: Autoteste da avaliação
+        run: python evals/autoteste_evals.py
+
+      - name: Autoteste dos exportadores (nenhum pode ser pulado)
+        run: |
+          $saida = python skills/background-builder-automacao/scripts/autoteste_exportadores.py
+          $codigo = $LASTEXITCODE
+          $saida
+          if ($codigo -ne 0 -or ($saida -match "PULADO")) { exit 1 }
+
+      - name: Autoteste do teste de medidas (Windows PowerShell 5.1)
+        shell: powershell
+        run: powershell -NoProfile -File skills/bi-qa-documentacao/scripts/testar_medidas.autoteste.ps1
+
+      - name: Autoteste do teste de medidas (PowerShell 7)
+        run: pwsh -NoProfile -File skills/bi-qa-documentacao/scripts/testar_medidas.autoteste.ps1
