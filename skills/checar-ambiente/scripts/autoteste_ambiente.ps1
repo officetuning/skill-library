@@ -64,6 +64,29 @@ foreach ($politica in 'Restricted', 'AllSigned') {
     Test-Caso "política $politica`: amarelo" ($item.cor -eq 'amarelo')
 }
 
+# Playwright em Python: o plugin manda instalar num ambiente virtual, que o python do PATH não enxerga
+$perfil = Join-Path ([IO.Path]::GetTempPath()) ("perfil-" + [guid]::NewGuid().ToString('N'))
+$null = New-Item -ItemType Directory -Path (Join-Path $perfil '.bb-automacao')
+Test-Caso 'ambiente virtual sem o pacote: não encontrado' (-not (Test-PlaywrightVenv $perfil))
+$null = New-Item -ItemType Directory -Path (Join-Path $perfil '.bb-automacao\venv\Lib\site-packages\playwright')
+Test-Caso 'ambiente virtual com o pacote: encontrado' (Test-PlaywrightVenv $perfil)
+$resolver = (Get-Item1 @(Get-Semaforo (New-Fatos @{ Node = $null; PlaywrightNpm = $false })) 'playwright').resolver
+Test-Caso 'sem Node: manda instalar no ambiente virtual padrão' ($resolver -like '*-m venv*.bb-automacao\venv*pip install playwright*') $resolver
+$porta = Join-Path (Split-Path (Split-Path (Split-Path $PSScriptRoot))) 'hooks'
+if ((Test-Path -LiteralPath (Join-Path $porta 'porta.py')) -and (Get-Command python -ErrorAction SilentlyContinue)) {
+    $env:COMANDO_TESTE = $resolver
+    $veredito = & python -I -c "import sys,os; sys.path.insert(0, sys.argv[1]); import porta; r = porta.fonte(os.environ['COMANDO_TESTE']); print(r and r[0])" $porta
+    Test-Caso 'o comando de instalação passa pela trava' ("$veredito" -eq 'True') "$veredito"
+}
+$antesPerfil = $env:USERPROFILE
+try {
+    $env:USERPROFILE = $perfil
+    $saida = & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'checar_ambiente.ps1') -Json | Out-String
+} finally { $env:USERPROFILE = $antesPerfil }
+$item = ($saida | ConvertFrom-Json).itens | Where-Object { $_.id -eq 'playwright' }
+Test-Caso 'script inteiro: acha o ambiente virtual' ($item.cor -eq 'verde') "$($item.achado)"
+Remove-Item -LiteralPath $perfil -Recurse -Force
+
 # Privacidade: é aviso, sempre com a orientação, e não muda o resultado geral
 foreach ($caso in @(@($true, 'ligado'), @($false, 'desligado'), @($null, 'não deu para ler'))) {
     $priv = if ($null -eq $caso[0]) { $null } else { @{ ligada = $caso[0]; data = '25/11/2026' } }

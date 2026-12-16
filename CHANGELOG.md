@@ -2,6 +2,11 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.33.3 (16/12/2026)
+
+- `checar-ambiente`: acha o Playwright instalado no ambiente virtual `%USERPROFILE%\.bb-automacao\venv`. Antes dizia "não encontrado" a quem já tinha instalado.
+- `background-builder-automacao`: essa pasta passa a ser o lugar padrão do ambiente em Python, em vez de uma pasta temporária.
+
 ## 2.33.2 (16/12/2026)
 
 - `checar-ambiente`: aviso de privacidade. Mostra se o uso das conversas para treinar os modelos aparece ligado ou desligado e orienta a conferir em `/privacy-settings`. A leitura usa um campo interno do Claude Code, sem documentação **[a confirmar]**: conferido em uma máquina, com a opção desligada; sem o campo, diz que não deu para ler. Não entra no resultado geral do semáforo.

@@ -80,6 +80,8 @@ $bash = Test-Caminho @(
     (Join-Path $env:LOCALAPPDATA 'Programs\Git\bin\bash.exe')
 )
 
+if (-not $comPlaywright) { $comPlaywright = Test-PlaywrightVenv $env:USERPROFILE }
+
 $sql = [bool](Get-Module -ListAvailable SqlServer)
 if (-not $sql -and $PSVersionTable.PSEdition -eq 'Desktop') {
     $sql = [bool](Invoke-Sonda 'pwsh' '-NoProfile -NonInteractive -Command "if (Get-Module -ListAvailable SqlServer) { 1 }"' 30)
