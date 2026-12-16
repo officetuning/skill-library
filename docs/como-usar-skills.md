@@ -1,9 +1,9 @@
 # Como usar as skills do Data Analyst Advisor no Claude, ChatGPT, Gemini e Copilot
 
-> Atualizado em 23/09/2026. Recursos de IA mudam rápido: plano, menu e status de
-> preview citados aqui valem para essa data. Na dúvida, confira o link oficial
-> no fim de cada seção. Os nomes de menu podem aparecer em inglês, conforme o
-> idioma da sua conta.
+> Conferido em 16/12/2026 nas páginas oficiais. O que está marcado com `[a confirmar]` não pôde ser
+> reconferido. Recursos de IA mudam rápido: plano, menu e status de preview valem para essa data.
+> Na dúvida, confira o link no fim de cada seção. Os nomes de menu podem aparecer em inglês,
+> conforme o idioma da sua conta.
 
 As skills do **Data Analyst Advisor** ensinam a IA a trabalhar do jeito
 OfficeTuning: nomenclatura alinhada ao padrão oficial da Microsoft (prefixo no
@@ -82,6 +82,9 @@ Get-ChildItem skills -Directory | ForEach-Object {
 }
 ```
 
+Para o **Gemini** e o **Microsoft 365 Copilot**, o `SKILL.md` vai na raiz do `.zip`. Troque
+`-Path $_.FullName` por `-Path "$($_.FullName)\*"`.
+
 ⚠️ Não renomeie a pasta: o nome dela tem que ser igual ao `name` do `SKILL.md`.
 
 ---
@@ -90,17 +93,18 @@ Get-ChildItem skills -Directory | ForEach-Object {
 
 ### Claude no navegador, desktop e celular
 
-**Plano:** Free, Pro, Max, Team e Enterprise. Exige **Execução de código e
-criação de arquivos** ligada.
+**Plano:** Free, Pro, Max, Ultra, Team e Enterprise. Exige **Execução de código e
+criação de arquivos** ligada (em alguns layouts, **Criar e editar arquivos**).
 
 1. Ligue a execução de código:
-   - Free, Pro e Max: **Configurações → Capacidades**.
-   - Team e Enterprise: o admin libera em **Configurações da organização →
-     Plugins e skills**.
-2. Vá em **Personalizar → Skills**.
-3. Clique em **+ → Criar skill → Enviar uma skill** e escolha o `.zip` (ex.:
-   `power-query-m.zip`). Repita para cada skill.
-4. Confira se a chave da skill está ligada.
+   - Planos individuais: **Configurações → Recursos**.
+   - Team e Enterprise: **Configurações da organização → Plugins e habilidades**, aba
+     **Política**. No Team vem ligado por padrão.
+2. Clique em **Plugins** na barra lateral (ou abra [claude.ai/plugins](https://claude.ai/plugins)).
+3. Clique em **Adicionar → Fazer upload do plugin** e envie o `.zip` de uma skill (ex.:
+   `power-query-m.zip`). Repita para cada skill. Ela aparece em **Seus plugins**.
+4. Se a barra lateral ainda mostrar **Personalizar**: **Personalizar → Habilidades → + →
+   Criar habilidade → Fazer upload de uma habilidade**.
 
 **Teste:** "Meu refresh ficou lento depois que adicionei uma coluna
 personalizada. Como descubro o passo que quebrou o Query Folding?"
@@ -155,24 +159,24 @@ processado fora do seu computador: use dados de empresa ou de pessoas só com au
 
 ## ChatGPT
 
-### Com skills (Business, Enterprise, Edu e Healthcare)
+### Com skills (Business, Enterprise, Healthcare e Edu)
 
-Skills estão em **beta** e **desligadas por padrão**. O dono do workspace
-precisa ativá-las nas configurações do workspace.
+A ajuda oficial cita só esses planos de workspace. O administrador controla as permissões
+**Habilitar habilidades** e **Habilitar o carregamento de habilidades**.
 
-1. Na barra lateral, abra **Plugins → Skills**.
-2. Clique em **Criar → Enviar do computador** e escolha a skill.
+1. Na barra lateral, abra **Plugins** e, no diretório de plugins, a aba **Habilidades**.
+2. Clique em **Adicionar → Enviar do computador** e escolha a skill.
 3. Instale. O ChatGPT passa a usar a skill sozinho quando ela ajuda.
-4. Para forçar, mencione a skill com **@** na conversa.
+4. Para forçar, mencione a skill com **@** na conversa `[a confirmar]`.
 
-Skill compartilhada por um colega: **Skills → Compartilhadas comigo → ••• → Instalar**.
+Skill compartilhada por um colega: **Habilidades → Compartilhadas comigo → ••• → Instalar**.
 
 📎 [Skills no ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)
 
-### Sem skills (Free e Plus): GPT personalizado
+### Sem a aba Habilidades: GPT personalizado
 
-Nos planos individuais não há skills. A alternativa é um **GPT personalizado**,
-que usa as skills como base de conhecimento:
+Se a sua conta (Free ou Plus, por exemplo) não mostrar a aba **Habilidades**, a alternativa é um
+**GPT personalizado**, que usa as skills como base de conhecimento:
 
 1. **Explorar GPTs → Criar → Configurar**.
 2. Em **Instruções**, cole o texto abaixo do cabeçalho `---` de uma ou duas
@@ -187,8 +191,9 @@ nomenclatura, como nomeio...").
 
 ### Codex
 
-O agente de código da OpenAI também lê skills no mesmo formato. Catálogo e
-instruções: [openai/skills](https://github.com/openai/skills).
+O agente de código da OpenAI também usa skills no mesmo formato, hoje distribuídas em plugins.
+Exemplos: [openai/plugins](https://github.com/openai/plugins). O catálogo antigo, `openai/skills`, foi
+descontinuado.
 
 ---
 
@@ -196,31 +201,35 @@ instruções: [openai/skills](https://github.com/openai/skills).
 
 ### App Gemini (gemini.google.com)
 
-**Plano:** Google AI Pro ou Ultra, com **conta pessoal** Google (não funciona com
-conta de trabalho ou escola), maior de 18 anos e **Atividade** ligada.
-Disponível no Brasil; indisponível no Espaço Econômico Europeu, Reino Unido,
-Suíça e Nigéria.
+**Requisitos:** ter 18 anos ou mais e estar conectado. Funciona no app web, no app de celular e no
+app para Mac, e não depende de **Manter atividade**. A ajuda de skills não pede assinatura, e o menu
+**Personalizar** chegou a todos os planos em 13/10/2026. Conta de trabalho ou escola: `[a confirmar]`.
 
 1. Abra [gemini.google.com](https://gemini.google.com) → barra lateral →
-   **Switch to Spark → Skills**.
-2. Escolha **Enviar arquivo** e selecione o `SKILL.md` ou o `.zip` da skill
-   (até 100 MB). O `.zip` precisa ter o `SKILL.md` na raiz.
-3. Ligue a skill.
-4. O Gemini usa a skill sozinho pelo contexto. Para escolher manualmente,
-   digite **/** na conversa.
+   **Personalizar → Habilidades**.
+2. Clique em **Criar → Fazer upload** e selecione o `SKILL.md` ou o `.zip` da skill
+   (até 100 MB). O `SKILL.md` precisa estar na raiz do `.zip`.
+3. O Gemini usa a skill sozinho pelo contexto. Para escolher manualmente,
+   digite **/** (ou **@**) na conversa.
 
-⚠️ O app Gemini **não aceita** PDF, DOCX, XLSX nem imagens dentro da skill. As
-skills do Data Analyst Advisor são só texto (`.md`, `.py`, `.js`) e funcionam.
+⚠️ O Gemini recusa alguns tipos de código, como `.cs`, e não roda script que precise de internet. Das
+nossas skills, a `guiado` tem arquivo `.cs` (e é feita para o Claude Code). A ajuda não diz se `.ps1`,
+`.psm1` e `.cjs` são aceitos `[a confirmar]`.
 
 📎 [Criar e gerenciar skills no Gemini](https://support.google.com/gemini/answer/17094296)
 
-### Sem skills (conta de trabalho ou plano sem skills): Gem
+### Se o menu Habilidades não aparecer: Gem
+
+O Google avisa que as skills vão substituir os Gems. Enquanto isso:
 
 1. **Gems → Novo Gem**.
 2. Em **Instruções**, cole o corpo do `SKILL.md` principal.
 3. Em **Conhecimento**, envie os demais `SKILL.md` e `references/`.
 
 ### Gemini CLI (terminal)
+
+Desde 18/06/2026, o Gemini CLI foi substituído pelo Antigravity CLI no plano gratuito e para quem
+assina o Google One.
 
 ```bash
 # Instala a partir da pasta local, para todos os projetos
@@ -242,7 +251,7 @@ Ou copie as pastas para `~/.gemini/skills/` (usuário) ou `.gemini/skills/`
 "Copilot" é o nome de vários produtos. Skills funcionam no **GitHub Copilot** e
 no **Copilot Studio**.
 
-### GitHub Copilot (VS Code, Visual Studio, CLI e cloud agent)
+### GitHub Copilot (VS Code, CLI, app, revisão de código e cloud agent)
 
 Copie as pastas das skills para uma destas pastas:
 
@@ -273,16 +282,27 @@ próprio repositório.
 
 ### Copilot Studio
 
-Agentes do Copilot Studio movidos pelo harness do GitHub Copilot aceitam upload
-de `SKILL.md` ou `.zip` na configuração do agente. O uso consome Copilot Credits.
+Agentes do Copilot Studio movidos pelo harness do Microsoft Copilot aceitam upload de um `.md` com
+cabeçalho YAML ou de um `.zip` com `SKILL.md`, em **Build → Skills → Add skill → Upload a skill**.
+O uso pode consumir Copilot Credits.
 
-📎 [Skills para agentes no Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/skills-overview)
+📎 [Skills para agentes no Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/skills-add-existing)
 
 ### Microsoft 365 Copilot (chat do Office)
 
-Na data deste guia, a Microsoft não documenta upload de skills no chat do
-Microsoft 365 Copilot. A alternativa é criar um **agente** e anexar os
-`SKILL.md` como conhecimento, como no GPT personalizado e no Gem.
+O chat aceita skills, mas só para quem tem **Microsoft Copilot (Premium)**: não vale para o Copilot
+Chat (Basic) nem para organizações que usam Information Barriers.
+
+1. No Microsoft 365 Copilot, selecione **Plugins**.
+2. Selecione **Add → Upload** e escolha o `SKILL.md` ou o `.zip`, com o `SKILL.md` na raiz e sem
+   pasta em volta.
+
+⚠️ Os scripts aceitos são `.py`, `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.sh` e `.bash`, sem acesso à
+rede. Skills com PowerShell ou C# (`bi-qa-documentacao`, `checar-ambiente`, `guiado`) podem ser
+recusadas ou não rodar. Sem o plano Premium, crie um **agente** e anexe os `SKILL.md` como
+conhecimento, como no GPT personalizado e no Gem.
+
+📎 [Skills no Microsoft 365 Copilot Chat](https://learn.microsoft.com/en-us/plugins/build-copilot-chat-skills)
 
 ---
 
@@ -303,18 +323,18 @@ O Copilot também lê `.claude/skills/` no projeto.
 
 | IA | Skills nativas | Plano | Como instalar | Plano B |
 |---|---|---|---|---|
-| Claude | ✔️ | Free em diante | Upload do `.zip` ou plugin no Claude Code | — |
-| ChatGPT | ✔️ (beta) | Business, Enterprise, Edu | Plugins → Skills → Enviar | GPT personalizado |
-| Gemini | ✔️ | AI Pro ou Ultra, conta pessoal | Spark → Skills → Enviar arquivo | Gem |
+| Claude | ✔️ | Free em diante | Plugins → Adicionar, ou plugin no Claude Code | — |
+| ChatGPT | ✔️ | Business, Enterprise, Healthcare, Edu | Plugins → Habilidades → Adicionar | GPT personalizado |
+| Gemini | ✔️ | Sem assinatura exigida na ajuda, 18+ | Personalizar → Habilidades | Gem |
 | GitHub Copilot | ✔️ | Qualquer plano do Copilot | Copiar para `.github/skills/` ou `gh skill install` | — |
-| Microsoft 365 Copilot | Não documentado | — | — | Agente com conhecimento |
+| Microsoft 365 Copilot | ✔️ | Copilot (Premium) | Plugins → Add → Upload | Agente com conhecimento |
 
 ## Problemas comuns
 
 | Sintoma | Causa provável | Solução |
 |---|---|---|
 | Upload recusado: nome não confere | Pasta renomeada | O nome da pasta deve ser igual ao `name` do `SKILL.md` |
-| Upload recusado: falta `SKILL.md` | O `.zip` foi feito com os arquivos soltos ou com pasta a mais | Compacte a pasta da skill (Claude) ou deixe o `SKILL.md` na raiz (Gemini) |
+| Upload recusado: falta `SKILL.md` | O `.zip` foi feito com os arquivos soltos ou com pasta a mais | Compacte a pasta da skill (Claude) ou deixe o `SKILL.md` na raiz (Gemini e Microsoft 365) |
 | A skill nunca é usada | Skill desligada ou pergunta vaga | Confira a chave; use termos da tabela "As 18 skills" |
 | Menu Skills não aparece | Plano sem o recurso ou recurso desligado pelo admin | Veja o plano de cada IA acima |
 | Resposta diferente do padrão OfficeTuning | Skill antiga | Baixe a versão mais recente do repositório e reenvie |
