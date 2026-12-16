@@ -98,6 +98,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.33.2 (16/12/2026)
+
+O `checar-ambiente` passa a avisar sobre privacidade: mostra o que consegue ler da opção de treino e orienta
+a conferir em `/privacy-settings`.
+
 ### 2.33.1 (16/12/2026)
 
 A captura de tela deixa de sair cortada em computador com telas em escalas diferentes, e a auditoria
@@ -117,11 +122,6 @@ Sobre, em vez de esperar sempre a mesma altura.
 
 O cartão de "Última Atualização" passa a usar 8 de preenchimento embaixo, que centraliza a data, com fonte 12
 no modelo, e a auditoria deixa de acusar esse valor.
-
-### 2.32.17 (15/12/2026)
-
-Nome de tema com acento deixa de quebrar o Publicar, a auditoria acusa recurso com acento, o corpo passa a usar
-a área livre inteira (não as posições sugeridas) e o Aviso Legal do Builder 1.036 entra na Ficha.
 
 Versões anteriores: [CHANGELOG.md](CHANGELOG.md).
 

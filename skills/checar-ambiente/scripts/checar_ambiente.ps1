@@ -105,10 +105,14 @@ $navegador = [bool](Test-Caminho @(
         (Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe')
     ))
 
+$pastaConfig = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { $env:USERPROFILE }
+$privacidade = Get-Privacidade (Join-Path $pastaConfig '.claude.json')
+
 $itens = @(Get-Semaforo @{
         Python = $python; PyLauncher = $py; Git = ($git -replace '^git version ', ''); GitBash = [bool]$bash
         Desktop = (Get-Desktop); SqlServer = $sql; TabularEditor = $tabular; DaxStudio = $daxStudio; Node = $node
         PlaywrightNpm = $playwrightNpm; PlaywrightPython = $comPlaywright; Navegador = $navegador; Politica = (Get-Politica)
+        Privacidade = $privacidade
     })
 $resultado = Get-Resultado $itens
 
@@ -120,7 +124,8 @@ foreach ($i in $itens) {
     '{0,-11} {1}: {2}' -f "[$($i.cor.ToUpper())]", $i.nome, $i.achado
     if ($i.cor -ne 'verde') {
         "            Serve para: $($i.paraQue)"
-        "            Resolver: $($i.resolver)"
+        $rotulo = if ($i.cor -eq 'aviso') { 'Conferir' } else { 'Resolver' }
+        "            ${rotulo}: $($i.resolver)"
     }
 }
 $frase = @{ verde = 'tudo pronto'; amarelo = 'dá para usar; falta o que só alguns recursos pedem'; vermelho = 'falta o que impede o uso básico' }

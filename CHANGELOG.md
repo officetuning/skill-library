@@ -2,6 +2,10 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.33.2 (16/12/2026)
+
+- `checar-ambiente`: aviso de privacidade. Mostra se o uso das conversas para treinar os modelos aparece ligado ou desligado e orienta a conferir em `/privacy-settings`. A leitura usa um campo interno do Claude Code, sem documentação **[a confirmar]**: conferido em uma máquina, com a opção desligada; sem o campo, diz que não deu para ler. Não entra no resultado geral do semáforo.
+
 ## 2.33.1 (16/12/2026)
 
 - `capturar_relatorio.ps1`: escala de tela lida por monitor. Com monitores em escalas diferentes (125% e 100%), o PNG saía sem o topo e a esquerda; conferido em 9 páginas. Novo aviso quando o relatório não cabe na janela **[a confirmar]**: o aviso não foi disparado em teste.

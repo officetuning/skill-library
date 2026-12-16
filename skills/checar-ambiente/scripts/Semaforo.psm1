@@ -1,4 +1,4 @@
-﻿# Transforma o que foi encontrado no computador em semáforo. Não sonda nada: recebe os fatos prontos.
+﻿# Transforma o que foi encontrado no computador em semáforo. Get-Semaforo não sonda nada: recebe os fatos prontos.
 # Vermelho só para o que impede o uso básico do plugin; o resto, quando falta, é amarelo e diz para que serve.
 
 function New-Winget([string]$Id, [string]$Extra = '') {
@@ -13,6 +13,23 @@ function New-Item1([string]$Id, [string]$Nome, [string]$Cor, [string]$Achado, [s
 function Get-Programa($Id, $Nome, $Versao, $CorSeFalta, $ParaQue, $Resolver) {
     if ($Versao) { New-Item1 $Id $Nome 'verde' "$Versao" $ParaQue '' }
     else { New-Item1 $Id $Nome $CorSeFalta 'não encontrado' $ParaQue $Resolver }
+}
+
+# Opção de usar as conversas para treinar os modelos, pelo registro que o Claude Code guarda no computador.
+# É um campo interno, sem documentação: se o formato mudar, devolve nada. Só sai daqui ligado/desligado e a data.
+function Get-Privacidade([string]$Arquivo) {
+    try {
+        $texto = [IO.File]::ReadAllText($Arquivo)
+        $conta = [regex]::Match($texto, '(?s)"oauthAccount"\s*:\s*\{.*?"accountUuid"\s*:\s*"([0-9a-zA-Z-]+)"').Groups[1].Value
+        if (-not $conta) { return $null }
+        $bloco = [regex]::Match($texto, '"groveConfigCache"\s*:\s*\{(?:\s*"[^"]*"\s*:\s*\{[^{}]*\}\s*,?)*?\s*"' +
+            [regex]::Escape($conta) + '"\s*:\s*\{([^{}]*)\}').Groups[1].Value
+        $valor = [regex]::Match($bloco, '"grove_enabled"\s*:\s*(true|false)').Groups[1].Value
+        if (-not $valor) { return $null }
+        $carimbo = [regex]::Match($bloco, '"timestamp"\s*:\s*(\d+)').Groups[1].Value
+        $data = if ($carimbo) { [DateTimeOffset]::FromUnixTimeMilliseconds([long]$carimbo).ToLocalTime().ToString('dd/MM/yyyy', [Globalization.CultureInfo]::InvariantCulture) } else { '' }
+        @{ ligada = ($valor -eq 'true'); data = $data }
+    } catch { $null }
 }
 
 function Get-Semaforo {
@@ -58,6 +75,15 @@ function Get-Semaforo {
     } else {
         New-Item1 'politica' 'Execução de scripts' 'verde' "$($Fatos.Politica)" $paraScripts ''
     }
+
+    # aviso: é escolha da pessoa, não falta de programa, por isso não entra no resultado geral
+    $privacidade = $Fatos.Privacidade
+    $estado = if (-not $privacidade) { 'não deu para ler neste computador' }
+    else {
+        'o registro local indica ' + $(if ($privacidade.ligada) { 'ligado' } else { 'desligado' }) + $(if ($privacidade.data) { " ($($privacidade.data))" })
+    }
+    New-Item1 'privacidade' 'Uso das conversas para treino' 'aviso' $estado 'saber o que acontece com os dados antes de usar os de um cliente' `
+        'Pro, Max e Ultra: digite /privacy-settings no Claude Code. Free: claude.ai/settings/data-privacy-controls. Team, Enterprise e API: a regra é do administrador. Desligar o treino não impede o envio do que o agente lê.'
 }
 
 function Get-Resultado($Itens) {
@@ -65,4 +91,4 @@ function Get-Resultado($Itens) {
     if ($cores -contains 'vermelho') { 'vermelho' } elseif ($cores -contains 'amarelo') { 'amarelo' } else { 'verde' }
 }
 
-Export-ModuleMember -Function Get-Semaforo, Get-Resultado
+Export-ModuleMember -Function Get-Semaforo, Get-Resultado, Get-Privacidade
