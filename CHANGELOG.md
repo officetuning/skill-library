@@ -2,6 +2,11 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.18 (15/12/2026)
+
+- Cartão de "Última Atualização": o preenchimento do contêiner embaixo passa a **8** (antes 4), que centraliza o texto na altura, e o modelo `cartao-atualizacao.json` passa a usar fonte 12, como a referência já pedia (10 só se o texto sair cortado).
+- `auditar_visuais.py`: aceita 8 embaixo, além de 0 e 4. `autoteste_qa.py` com 157 casos.
+
 ## 2.32.17 (15/12/2026)
 
 - `aplicar_tema_base.py`: o nome do tema registrado perde acentos (antes mantinha "á", "õ" e o Publicar e o Salvar como .pbix falhavam); tema já registrado com acento é renomeado, com ou sem `--tema`, e o arquivo antigo é apagado.

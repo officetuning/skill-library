@@ -434,6 +434,11 @@ def testar_telas_e_modelos(T):
     cartao["visual"]["visualContainerObjects"]["padding"] = [{"properties": {k: lit("0D") for k in ("top", "bottom", "left", "right")}}]
     caso("tela: cartão de atualização no modelo passa", "auditar_visuais.py",
          [relatorio(T / "cartao_ok", [cartao])], 0, ["0 pendência"], [msg])
+    for n, baixo, saida, tem, nao_tem in (("8 embaixo (texto centralizado) passa", "8D", 0, ["0 pendência"], [msg]),
+                                          ("6 embaixo reprova", "6D", 1, [msg], [])):
+        cartao["visual"]["visualContainerObjects"]["padding"][0]["properties"]["bottom"] = lit(baixo)
+        caso(f"tela: cartão de atualização com {n}", "auditar_visuais.py",
+             [relatorio(T / f"cartao_{baixo}", [cartao])], saida, tem, nao_tem)
 
     r = relatorio(T / "paginas", [visual("clusteredBarChart")])
     segunda = r / "pages" / ("q" * 20)
