@@ -98,6 +98,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.33.3 (16/12/2026)
+
+O `checar-ambiente` passa a achar o Playwright instalado para o Python, e o plugin instala sempre na
+mesma pasta.
+
 ### 2.33.2 (16/12/2026)
 
 O `checar-ambiente` passa a avisar sobre privacidade: mostra o que consegue ler da opção de treino e orienta
@@ -117,11 +122,6 @@ E os hooks do plugin passam a seguir em frente quando falham, por exemplo num co
 
 A auditoria passa a ler no `layout.json` do Background Builder onde começa o cartão do dicionário na página
 Sobre, em vez de esperar sempre a mesma altura.
-
-### 2.32.18 (15/12/2026)
-
-O cartão de "Última Atualização" passa a usar 8 de preenchimento embaixo, que centraliza a data, com fonte 12
-no modelo, e a auditoria deixa de acusar esse valor.
 
 Versões anteriores: [CHANGELOG.md](CHANGELOG.md).
 

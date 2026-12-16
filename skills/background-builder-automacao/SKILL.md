@@ -143,8 +143,16 @@ escolha pela primeira linha que se aplicar:
 | Sem Node, com Python (`python --version`) e permissão para ambiente virtual | `exportar-colecao.py` |
 | Sem nenhum dos dois, ou instalação não permitida | caminho manual (abaixo) |
 
-- Para o Python: crie um ambiente virtual numa pasta temporária ou do usuário e rode
-  nele `python -m pip install playwright`. Usa o Edge instalado, sem baixar navegador.
+- Para o Python: use o ambiente virtual **`%USERPROFILE%\.bb-automacao\venv`**, não uma pasta
+  temporária, que some e obriga a instalar de novo. Antes de instalar, veja se ele já tem o
+  Playwright e, se tiver, só rode o script com o `python.exe` dele. Se não:
+
+  ```powershell
+  python -m venv "$env:USERPROFILE\.bb-automacao\venv"
+  & "$env:USERPROFILE\.bb-automacao\venv\Scripts\python.exe" -m pip install playwright
+  ```
+
+  Usa o Edge instalado, sem baixar navegador.
 - `--bloquear-envios` (só no `.py`) aborta tudo que não for GET, para a ficha não sair
   do navegador. Use quando a ficha tiver nomes ou outro conteúdo que não deva ser
   enviado; as contagens de uso do site também deixam de ir.

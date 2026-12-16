@@ -32,6 +32,11 @@ function Get-Privacidade([string]$Arquivo) {
     } catch { $null }
 }
 
+# Ambiente virtual padrão do exportador em Python, em <perfil>\.bb-automacao\venv: o python do PATH não o enxerga.
+function Test-PlaywrightVenv([string]$Perfil) {
+    [bool]($Perfil -and (Test-Path -LiteralPath (Join-Path $Perfil '.bb-automacao\venv\Lib\site-packages\playwright')))
+}
+
 function Get-Semaforo {
     param([Parameter(Mandatory)][hashtable]$Fatos)
 
@@ -62,7 +67,7 @@ function Get-Semaforo {
         (New-Winget 'OpenJS.NodeJS.LTS')
 
     $playwright = if ($Fatos.PlaywrightNpm) { 'instalado (Node)' } elseif ($Fatos.PlaywrightPython) { 'instalado (Python)' } else { $null }
-    $comando = if ($Fatos.Node) { 'npm install --prefix "$env:USERPROFILE\.bb-automacao" playwright' } else { 'python -m pip install playwright' }
+    $comando = if ($Fatos.Node) { 'npm install --prefix "$env:USERPROFILE\.bb-automacao" playwright' } else { 'python -m venv "$env:USERPROFILE\.bb-automacao\venv"; & "$env:USERPROFILE\.bb-automacao\venv\Scripts\python.exe" -m pip install playwright' }
     Get-Programa 'playwright' 'Playwright' $playwright 'amarelo' 'exportar fundos do Background Builder sem abrir o site' $comando
 
     $navegador = if ($Fatos.Navegador) { 'Edge ou Chrome presente' } else { $null }
@@ -91,4 +96,4 @@ function Get-Resultado($Itens) {
     if ($cores -contains 'vermelho') { 'vermelho' } elseif ($cores -contains 'amarelo') { 'amarelo' } else { 'verde' }
 }
 
-Export-ModuleMember -Function Get-Semaforo, Get-Resultado, Get-Privacidade
+Export-ModuleMember -Function Get-Semaforo, Get-Resultado, Get-Privacidade, Test-PlaywrightVenv
