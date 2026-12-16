@@ -86,6 +86,13 @@ jobs:
           $saida
           if ($codigo -ne 0 -or ($saida -match "PULADO")) { exit 1 }
 
+      - name: Autoteste da checagem de ambiente (Windows PowerShell 5.1)
+        shell: powershell
+        run: powershell -NoProfile -File skills/checar-ambiente/scripts/autoteste_ambiente.ps1
+
+      - name: Autoteste da checagem de ambiente (PowerShell 7)
+        run: pwsh -NoProfile -File skills/checar-ambiente/scripts/autoteste_ambiente.ps1
+
       - name: Autoteste do teste de medidas (Windows PowerShell 5.1)
         shell: powershell
         run: powershell -NoProfile -File skills/bi-qa-documentacao/scripts/testar_medidas.autoteste.ps1

@@ -27,6 +27,7 @@ de conhecimento `conhecimento-01` a `09` (v3.0, 2026-09-07).
 | [`dashboard-html-ia`](skills/dashboard-html-ia/SKILL.md) | Dashboard HTML fora do Power BI com IA a partir de CSV, Excel no OneDrive/SharePoint ou Google Sheets; qual IA usar (Copilot, Gemini, Claude, ChatGPT) | — | 1.4.0 |
 | [`background-builder-automacao`](skills/background-builder-automacao/SKILL.md) | Agente preenche o Background Builder a partir do PBIP e baixa o ZIP sozinho (ficha JSON + script Playwright) | — | 2.1.0 |
 | [`calendario-inteligencia-tempo`](skills/calendario-inteligencia-tempo/SKILL.md) | Comparativo com ano anterior, YTD/MTD/WTD, 12M; calendário da prévia (TMDL) ou tabela de data clássica, escolhidos sozinhos | — | 2.2.0 |
+| [`checar-ambiente`](skills/checar-ambiente/SKILL.md) | Só por comando: semáforo do que o computador tem para usar o plugin (Windows) | — | 2.33.0 |
 | [`guiado`](skills/guiado/SKILL.md) | Só por comando: examinar uma planilha Excel ou CSV e conferir os totais que a pessoa conhece (Windows) | — | 2.13.0 |
 
 **Origem:** número do arquivo da base `conhecimento-01` a `09` de que a skill foi
@@ -50,7 +51,7 @@ skill-library/
     └── <nome-da-skill>/
         ├── SKILL.md         # frontmatter (name, description) + instruções
         ├── references/      # conteúdo longo, lido só quando preciso
-        ├── scripts/         # código testado (bi-qa-documentacao, background-builder-automacao, guiado)
+        ├── scripts/         # código testado (bi-qa-documentacao, background-builder-automacao, checar-ambiente, guiado)
         └── assets/          # modelos prontos (template HTML em dashboard-html-ia)
 ```
 
@@ -97,6 +98,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.33.0 (16/12/2026)
+
+Comando novo `/data-analyst-advisor:checar-ambiente`, um semáforo do que o computador tem para usar o plugin.
+E um computador sem Python deixa de correr o risco de ter as ferramentas do Claude Code bloqueadas.
+
 ### 2.32.19 (15/12/2026)
 
 A auditoria passa a ler no `layout.json` do Background Builder onde começa o cartão do dicionário na página
@@ -121,13 +127,6 @@ Lições da devolutiva do 21 Inventário de Emissões (15/12, continuação), co
 - `dashboard-layout/references/pagina-inicial-e-sobre.md`: valor literal `"center"` do alinhamento e o padrão do contêiner do dicionário.
 - `powerbi-visuais/references/svg-html-dax.md`: ordem do escape no SVG por medida (`%` antes de `#`) e o limite de caracteres vale para o resultado, não para o código.
 - Não incluído: campo `avisoLegal` na Ficha do Builder (limitação do site, fica como sugestão ao Builder); captura de uma página só saindo com a imagem errada (uma ocorrência, sem reprodução).
-
-### 2.32.15 (14/12/2026)
-
-Revisão das skills (só estrutura, sem mudar regra).
-
-- Índice "Neste arquivo" no topo das quatro referências com mais de 300 linhas: `regras-bpa.md`, `cena-svg-exemplo.md`, `qa-pipeline.md` e `background-builder.md`.
-- `hooks/regras.md`: a tabela de início passa a citar `dax-udf`, `powerbi-mcp` e `dashboard-html-ia` (duas linhas foram agrupadas para continuar em 40 linhas).
 
 Versões anteriores: [CHANGELOG.md](CHANGELOG.md).
 

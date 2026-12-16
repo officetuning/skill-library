@@ -42,7 +42,7 @@ O formato é um **padrão aberto** ([Agent Skills](https://agentskills.io)). A
 mesma pasta funciona no Claude, no ChatGPT, no Gemini e no GitHub Copilot, sem
 conversão.
 
-## As 17 skills
+## As 18 skills
 
 | Skill | Dispara quando você pergunta sobre |
 |---|---|
@@ -62,6 +62,7 @@ conversão.
 | `dashboard-html-ia` | Dashboard em HTML com IA a partir de CSV, Excel no OneDrive ou Google Sheets; qual IA usar |
 | `background-builder-automacao` | Gerar ou atualizar os fundos do Background Builder sem abrir o site |
 | `calendario-inteligencia-tempo` | Ano anterior, acumulado no ano, tabela de datas, calendário |
+| `checar-ambiente` | Não dispara sozinha: só quando você chama o comando (veja [Checar o computador](#checar-o-computador-antes-de-começar)) |
 | `guiado` | Não dispara sozinha: só quando você chama o comando (veja [Modo guiado](#modo-guiado-conferir-uma-planilha)) |
 
 ## Primeiro passo (vale para todas as IAs)
@@ -119,6 +120,16 @@ Para usar só algumas, copie as pastas para `~/.claude/skills/` (todas as
 conversas) ou `.claude/skills/` dentro do projeto.
 
 📎 [Usar skills no Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+
+### Checar o computador antes de começar
+
+Para antes de uma aula ou consultoria, ou quando algo do plugin não roda. Mostra em verde,
+amarelo ou vermelho o que o computador tem, para que serve o que falta e como resolver. Só lê:
+nada é instalado sem você pedir. Só Windows, e não precisa de Python.
+
+```text
+/data-analyst-advisor:checar-ambiente
+```
 
 ### Modo guiado: conferir uma planilha
 
@@ -304,7 +315,7 @@ O Copilot também lê `.claude/skills/` no projeto.
 |---|---|---|
 | Upload recusado: nome não confere | Pasta renomeada | O nome da pasta deve ser igual ao `name` do `SKILL.md` |
 | Upload recusado: falta `SKILL.md` | O `.zip` foi feito com os arquivos soltos ou com pasta a mais | Compacte a pasta da skill (Claude) ou deixe o `SKILL.md` na raiz (Gemini) |
-| A skill nunca é usada | Skill desligada ou pergunta vaga | Confira a chave; use termos da tabela "As 17 skills" |
+| A skill nunca é usada | Skill desligada ou pergunta vaga | Confira a chave; use termos da tabela "As 18 skills" |
 | Menu Skills não aparece | Plano sem o recurso ou recurso desligado pelo admin | Veja o plano de cada IA acima |
 | Resposta diferente do padrão OfficeTuning | Skill antiga | Baixe a versão mais recente do repositório e reenvie |
 
