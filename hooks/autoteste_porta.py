@@ -343,23 +343,44 @@ def testar_instalacao(T, E):
         conferir("instalação: o resto passa", decidir(comando) == (None, ""), comando)
 
 
+def testar_hooks_sem_bloqueio(T, E):
+    """Sem Git Bash, um PreToolUse que falha bloqueia a ferramenta: Python ausente não pode travar a sessão."""
+    eventos = json.loads((HOOKS / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+    todos = [h for grupos in eventos.values() for g in grupos for h in g["hooks"]]
+    presos = [h["command"] for h in todos if h.get("onFailure") != "continue"]
+    conferir("bloqueio: todo hook segue em frente se falhar", not presos, repr(presos))
+    conferir("bloqueio: nenhum hook exige bash", not [h for h in todos if h.get("shell") == "bash"])
+
+
 def testar_aviso_python(T, E):
     grupos = json.loads((HOOKS / "hooks.json").read_text(encoding="utf-8"))["hooks"]["SessionStart"]
-    aviso = [g["hooks"][0] for g in grupos if "porta.py" not in g["hooks"][0]["command"]]
-    conferir("aviso: existe e roda em bash, sem depender do Python",
-             len(aviso) == 1 and aviso[0].get("shell") == "bash" and "winget install" in aviso[0]["command"])
-    bash = shutil.which("bash")
-    if os.name == "nt":  # o bash do Git, não o do WSL
-        git = shutil.which("git")
-        acima = pathlib.Path(git).parents if git else []
-        bash = next((str(p / "bin" / "bash.exe") for p in acima if (p / "bin" / "bash.exe").exists()), None)
-    if bash and aviso:
-        sem = subprocess.run([bash, "-c", "python() { return 49; }; " + aviso[0]["command"]],
-                             capture_output=True, text=True, encoding="utf-8", timeout=60)
-        com = subprocess.run([bash, "-c", "python() { return 0; }; " + aviso[0]["command"]],
-                             capture_output=True, text=True, encoding="utf-8", timeout=60)
-        conferir("aviso: sem python avisa", sem.returncode == 0 and "PrependPath=1" in sem.stdout, repr(sem))
-        conferir("aviso: com python fica quieto", com.returncode == 0 and not com.stdout.strip(), repr(com))
+    aviso = [h for g in grupos for h in g["hooks"] if "porta.py" not in h["command"]]
+    conferir("aviso: existe, sem shell e sem depender do Python",
+             len(aviso) == 1 and aviso[0]["command"] == "powershell" and "-Command" in aviso[0].get("args", []))
+    powershell = shutil.which("powershell") or shutil.which("pwsh")
+    if len(aviso) != 1 or "args" not in aviso[0]:
+        return  # o caso acima já reprovou
+    if not powershell:
+        print("PULADO aviso do Python (sem PowerShell)")
+        return
+    roteiro = aviso[0]["args"][-1]
+
+    def rodar(python, py):
+        """Troca `python` e `py` por funções que saem com o código dado; None imita comando inexistente."""
+        falsos = "".join(f"function {nome} {{ {'throw 1' if c is None else f'$global:LASTEXITCODE = {c}'} }}\n"
+                         for nome, c in (("python", python), ("py", py)))
+        r = subprocess.run([powershell, "-NoProfile", "-NonInteractive", "-Command", falsos + roteiro],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        return r.returncode, r.stdout.strip()
+
+    codigo, texto = rodar(None, None)
+    conferir("aviso: sem Python manda instalar", codigo == 0 and "PrependPath=1" in texto and "não" in texto, texto)
+    codigo, texto = rodar(49, None)
+    conferir("aviso: só o atalho da Store manda instalar", codigo == 0 and "PrependPath=1" in texto, texto)
+    codigo, texto = rodar(49, 0)
+    conferir("aviso: com py -3 não manda instalar", codigo == 0 and "py -3" in texto and "winget" not in texto
+             and "Aliases de execução" in texto, texto)
+    conferir("aviso: com python fica quieto", rodar(0, 0) == (0, ""), repr(rodar(0, 0)))
 
 
 def main():

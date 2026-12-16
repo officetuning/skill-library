@@ -1,0 +1,43 @@
+---
+name: checar-ambiente
+description: "Semáforo do que o computador tem para usar o plugin: Python, Git, Power BI Desktop, módulo SqlServer, Tabular Editor 2, DAX Studio, Node, Playwright e execução de scripts. Só lê, não instala. Só começa quando a pessoa chama este comando."
+disable-model-invocation: true
+---
+
+# Checar o ambiente
+
+Para antes de uma aula, de uma consultoria ou quando algo do plugin não roda. A checagem só lê o
+computador. Só existe para Windows: em Mac ou Linux, diga isso e pare.
+
+Fale no idioma da pessoa e em palavras comuns.
+
+## 1. Rodar
+
+```powershell
+powershell -NoProfile -File "<pasta desta skill>\scripts\checar_ambiente.ps1"
+```
+
+Não precisa de Python. Leva de alguns segundos a um minuto.
+
+**Se o Windows bloquear a execução de scripts:** explique que o computador está impedindo o programa
+de rodar e peça permissão para liberar **só esta execução** com `-ExecutionPolicy RemoteSigned`. Só
+use depois do sim. Se o bloqueio vier da empresa (`Get-ExecutionPolicy -List` mostra `MachinePolicy`
+ou `UserPolicy` definidos), não contorne: avise que é preciso falar com o suporte e pare.
+
+## 2. Mostrar
+
+Repita o semáforo em lista curta, um item por linha, e o resultado geral:
+
+- **Vermelho:** impede o uso básico. Resolver antes de começar.
+- **Amarelo:** só faz falta para o recurso citado em "Serve para". Se a pessoa não vai usar o recurso,
+  não precisa fazer nada.
+- **Verde:** pronto.
+
+A checagem diz o que foi encontrado, não se a versão é a mais nova.
+
+## 3. Resolver, se a pessoa quiser
+
+Ofereça primeiro os vermelhos, um de cada vez, e os amarelos apenas do que ela vai usar. Pergunte antes
+de cada instalação e use somente o comando mostrado em "Resolver", que aponta para a fonte oficial.
+Sem `winget`, bloqueado ou pedindo administrador: mostre o site oficial e pare. Depois de instalar,
+peça para reabrir o Claude Code e rode a checagem de novo.
