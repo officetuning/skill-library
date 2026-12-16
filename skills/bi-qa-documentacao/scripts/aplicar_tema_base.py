@@ -17,6 +17,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import unicodedata
 
 for _fluxo in (sys.stdout, sys.stderr):
     try:
@@ -68,6 +69,12 @@ def fluent_mais_novo():
         except OSError:
             pass
     return max(achados, key=lambda p: edicao(p.stem), default=None)
+
+
+def nome_seguro(nome):
+    """Nome de recurso sem acento nem espaço: com acento, o Publicar e o Salvar como .pbix falham."""
+    sem_acento = "".join(c for c in unicodedata.normalize("NFKD", nome) if not unicodedata.combining(c))
+    return re.sub(r"[^A-Za-z0-9_-]+", "_", sem_acento.removesuffix(".json")) + ".json"
 
 
 def ler(p):
@@ -149,13 +156,20 @@ def main():
     registrar(rel, "SharedResources", "BaseTheme", nome, f"BaseThemes/{nome}.json")
     gravar = {raiz / "StaticResources/SharedResources/BaseThemes" / f"{nome}.json": base.read_bytes()}
     print(f"tema base: {atual or '(nenhum)'} -> {nome}")
-    if a.tema:
-        origem = pathlib.Path(a.tema)
+    registrados = raiz / "StaticResources/RegisteredResources"
+    antigo = (custom or {}).get("name")
+    sobra = None  # arquivo de tema com acento, apagado depois de gravar o novo
+    origem = pathlib.Path(a.tema) if a.tema else None
+    if not origem and antigo and not antigo.isascii() and (registrados / antigo).is_file():
+        origem = registrados / antigo  # só troca o nome do tema já registrado
+    if origem:
         ler(origem)  # JSON inválido para aqui, antes de gravar qualquer coisa
-        alvo = (custom or {}).get("name") or (re.sub(r"[^\w-]+", "_", origem.stem) + ".json")
+        alvo = antigo if antigo and antigo.isascii() else nome_seguro(antigo or origem.name)
+        if antigo and antigo != alvo:
+            sobra = registrados / antigo
         colecao["customTheme"] = {"name": alvo, "reportVersionAtImport": versoes, "type": "RegisteredResources"}
         registrar(rel, "RegisteredResources", "CustomTheme", alvo, alvo)
-        gravar[raiz / "StaticResources/RegisteredResources" / alvo] = origem.read_bytes()
+        gravar[registrados / alvo] = origem.read_bytes()
         print(f"tema personalizado: {alvo} <- {origem.name}")
     elif custom:
         custom["reportVersionAtImport"] = versoes
@@ -176,6 +190,8 @@ def main():
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_bytes(conteudo)
     arquivo.write_bytes(saida.encode("utf-8"))
+    if sobra and sobra.is_file():
+        sobra.unlink()
     print("Gravado. Veja as telas com capturar_relatorio.ps1; a bolinha em Personalizar tema só se vê no Desktop.")
 
 

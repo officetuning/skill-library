@@ -634,6 +634,35 @@ def testar_uso_real(T):
     escrever(meu, '{"dataColors": ["#000000"], "textClasses": {"title": {"fontSize": 12}}}')
     caso("tema: fonte diferente da Ficha reprova", "auditar_visuais.py", [definicao, "--tema", meu], 1, ["tamanhos de fonte"], env=env)
 
+    # nome com acento em StaticResources quebra o Publicar e o Salvar como .pbix
+    acentuado = T / "temas/Inventário de Emissões - Tema.json"
+    escrever(acentuado, ler(meu))
+    for nome, antigo, args in (("tema novo com acento", None, ["--tema", acentuado]),
+                               ("tema já registrado com acento, sem --tema", "Emissões.json", []),
+                               ("tema já registrado com acento, com --tema", "Emissões.json", ["--tema", acentuado])):
+        d = relatorio(T / f"acento {nome}", [visual()])
+        registrados = d.parent / "StaticResources/RegisteredResources"
+        colecao = {"baseTheme": {"name": "CY24SU06"}}
+        if antigo:
+            colecao["customTheme"] = {"name": antigo, "type": "RegisteredResources"}
+            escrever(registrados / antigo, ler(meu))
+        escrever(d / "report.json", json.dumps({"themeCollection": colecao}))
+        codigo, texto = rodar("aplicar_tema_base.py", d.parent, *args, "--aplicar", env=env)
+        rel = json.loads(ler(d / "report.json"))
+        final = rel["themeCollection"].get("customTheme", {}).get("name", "")
+        arquivos = [a.name for a in registrados.glob("*")]
+        itens = [i["name"] for p in rel["resourcePackages"] for i in p["items"] if i["type"] == "CustomTheme"]
+        conferir(f"acento: {nome} vira nome sem acento, registrado e sem o arquivo antigo",
+                 codigo == 0 and final.isascii() and final.endswith(".json") and arquivos == [final] and itens == [final],
+                 f"{final} {arquivos} {itens} {texto}")
+
+    msg = "nome de arquivo com acento em StaticResources"
+    for nome, arquivo, saida in (("recurso com acento reprova", "Visão Geral.png", 1),
+                                 ("recurso sem acento passa", "Visao_Geral.png", 0)):
+        d = relatorio(T / f"rec {nome}", [visual()])
+        escrever(d.parent / "StaticResources/RegisteredResources" / arquivo, "png")
+        caso(f"acento: {nome}", "auditar_visuais.py", [d], saida, [msg] if saida else [], [] if saida else [msg])
+
 
 def testar_licoes_da_devolutiva(T):
     """Dicionário que ficou para trás, cabeçalho com nome técnico e captura com cache velho."""

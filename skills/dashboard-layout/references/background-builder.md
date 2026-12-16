@@ -14,7 +14,8 @@ cartão e botão real deve ficar. O guia de montagem traz as coordenadas.
 
 Esta referência foi conferida na coleção exportada pela versão **1.035** do
 Builder (campo `_appVersion` da Ficha Técnica). Se a versão do projeto for
-outra, valem o `layout.json` e o guia de montagem exportados com ele.
+outra, valem o `layout.json` e o guia de montagem exportados com ele. A 1.036 só acrescenta o Aviso Legal
+editável (`avisoLegal` na Ficha); geometria, tema e TMDL são os da 1.035.
 
 A Ficha guarda a versão do app que a gerou (`_appVersion`). O Builder só avisa
 "alguns campos podem não ter sido recuperados" quando a Ficha é mais antiga que
@@ -41,7 +42,8 @@ contrato.
 Pixels a partir do canto superior esquerdo. No topo: `layoutVersion`,
 `appVersion`, `units`, `origin`, `hiddenFilters` e `pages`. Cada página tem
 `name`, `type` (`inicio`, `body`, `sobre`, `detalhe`, `dica`), `png`, `width`,
-`height` e `slots`; cada slot tem `kind`, `x`, `y`, `w`, `h`.
+`height` e `slots`; cada slot tem `kind`, `x`, `y`, `w`, `h`. Também há `generator` no topo, `dicaSize` nas
+páginas de Dica e, no `filterButton`, `action`, `label` e `iconOnly`.
 
 | Página | `kind` dos slots |
 |---|---|
@@ -56,7 +58,13 @@ Pixels a partir do canto superior esquerdo. No topo: `layoutVersion`,
   `labels`.**
 - `category` vem em português (`quando`, `onde`, `quem`, `oque`, `como`...); na
   Ficha, `filterCategoryOverrides` usa `when`, `where`, `who`, `what`, `how`.
-- `suggested` é sugestão de arranjo dos visuais; os demais são reserva do PNG.
+- **Não monte os visuais pelos slots `suggested`: use a `freeArea` inteira** [regra do autor]. Eles ficam 16 px
+  para dentro da área livre e separam os KPIs em três cartões; o padrão é o corpo até as bordas e **um** cartão
+  de Grandes Números (`powerbi-visuais/references/cartoes-e-titulos.md`). Os demais slots são reserva do PNG.
+- Bordas conferidas em pixels no próprio Builder (15/12/2026, dados informados por ele): cabeçalho, painel,
+  segmentações, cartões, botões, caixas de Versão e Data e tamanho da Dica. **Não** medidos: `dictionaryTable`,
+  `hero`, `pillars`, `cover`, `freeArea`, `suggested` e o menu na vertical. O texto da Equipe passa 1 px acima
+  de `teamText`. A posição de visuais no Desktop por estas coordenadas não foi testada por essa conferência.
 - Coleção sem o arquivo é de versão antiga: aí valem o guia e a medição no PNG.
 
 ## Estrutura das páginas
@@ -105,6 +113,7 @@ A página Detalhe **não** leva o card de última atualização.
 
 | Cartão | Conteúdo |
 |---|---|
+| Aviso Legal | Já vem no PNG: texto padrão do idioma ou o `avisoLegal` da Ficha (1.036+), em até 6 linhas |
 | Equipe Técnica | Já vem no PNG: **Idealização:** nomes dos idealizadores; **Especificação de Negócio:** nomes dos especificadores de negócio; **Realização:** nomes dos realizadores (campos `idealizacao`, `especificacaoNegocio`, `realizacao` da Ficha; nomes, não descrição) |
 | Dicionário de Dados | Visual **Tabela** sobre o nicho, com as colunas Campo/Medida, Tipo de Dados, Tipo (Campo, Campo Calculado ou Medida), Tabela e Descrição. Tabela `Dicionário` em `bi-qa-documentacao` (`references/dicionario-de-dados.md`) |
 | Versão | Duas **caixas de texto** ao lado de "Versão:" e "Data:", fonte **Segoe UI Semibold**, tamanho **12**, centralizadas. Versão no formato `1.001`; data no formato `Ter 24/11/2026` (dia da semana abreviado + dd/mm/aaaa) |

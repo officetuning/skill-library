@@ -623,6 +623,10 @@ def main():
     if ausentes:
         achados["recurso citado e ausente em StaticResources/RegisteredResources (restaure do Git ou copie o PNG)"].extend(ausentes)
 
+    acentuados = sorted(f.name for f in (R.parent / "StaticResources").rglob("*") if f.is_file() and not f.name.isascii())
+    if acentuados:
+        achados["nome de arquivo com acento em StaticResources (o Publicar e o Salvar como .pbix falham)"].extend(acentuados)
+
     print(f"{len(paginas)} páginas auditadas\n")
     fixos = 0
     for k, v in achados.items():

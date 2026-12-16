@@ -46,6 +46,7 @@ pasta do relatório.
 | 43 | Letra fora de aspas em formato numérico, como `US$ #,0` (`checar_medidas.py`) | O cartão mostra `U%s$ #,0` |
 | 44 | Filtro de Detalhe salvo com item escolhido, como [decidir] | Quem abre a página direto vê esse item |
 | 45 | Objeto além do padrão em Início ou Sobre, como [decidir] | O autor precisa pedir a retirada |
+| 46 | Arquivo com acento no nome em `StaticResources` (`auditar_visuais.py`; o tema é renomeado por `aplicar_tema_base.py`) | O Publicar e o Salvar como .pbix falham |
 
 ## Ordem sugerida
 Bindings (camada 3) → Tabular Editor 2 carregando a pasta TMDL → checagens 1 a 33

@@ -5,6 +5,10 @@ nome. **[verificado]** = visto em arquivo gravado pelo Desktop ou na saída do
 Builder.
 
 ## Obrigatório
+- **Arquivo posto à mão em `StaticResources` leva nome sem acento** (por exemplo `Visao_Geral.png`): com
+  acento, o relatório abre, mas o Publicar e o Salvar como .pbix falham ("O URI da parte não é válido").
+  Os PNGs do Builder trazem o nome da página; renomeie antes de registrar. `aplicar_tema_base.py` já faz isso
+  com o tema e a auditoria acusa o resto. [verificado, dez/2026]
 - **Refazer a posição do navegador de páginas depois de toda regeneração.** A
   posição do menu no PNG depende do bloco da marca (H1 + H2) e da lista de
   páginas: H1 mais curto ou mais longo desloca todas as células. Num projeto o

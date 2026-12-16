@@ -2,6 +2,13 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.32.17 (15/12/2026)
+
+- `aplicar_tema_base.py`: o nome do tema registrado perde acentos (antes mantinha "á", "õ" e o Publicar e o Salvar como .pbix falhavam); tema já registrado com acento é renomeado, com ou sem `--tema`, e o arquivo antigo é apagado.
+- `auditar_visuais.py`: nova pendência para arquivo com acento no nome em `StaticResources` (item 46 das checagens adicionais). `autoteste_qa.py` com 155 casos.
+- `dashboard-layout`: montar pela `freeArea`, não pelos slots `suggested`; KPIs em um cartão de Grandes Números; campos do `layout.json` que faltavam e o que a conferência em pixels do Builder cobre.
+- `background-builder-automacao`: campo `avisoLegal` (Builder 1.036), gravado só quando a pessoa pedir.
+
 ## 2.32.16 (15/12/2026)
 
 Lições da devolutiva do 21 Inventário de Emissões (15/12, continuação), conferidas no Desktop 2.161.
