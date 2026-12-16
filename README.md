@@ -70,7 +70,7 @@ Guia completo para Claude, ChatGPT, Gemini e Copilot: [docs/como-usar-skills.md]
 
 **Claude (app web e desktop)**
 Compacte a pasta de uma skill (ex.: `skills/power-query-m/`) em `.zip` e envie
-na área de Skills das configurações.
+em **Plugins → Adicionar → Fazer upload do plugin**.
 
 **Outras IAs**
 Cada `SKILL.md` é Markdown puro. Dá para usar como arquivo de conhecimento em
