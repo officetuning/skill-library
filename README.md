@@ -98,6 +98,12 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.33.4 (17/12/2026)
+
+A auditoria passa a perguntar quando o espaço entre visuais vizinhos não é de 16 px e a checagem de SVG
+enxerga o `%` montado com `UNICHAR(37)`. A referência de SVG explica por que um fundo opaco esconde a
+moldura do visual de imagem.
+
 ### 2.33.3 (16/12/2026)
 
 O `checar-ambiente` passa a achar o Playwright instalado para o Python, e o plugin instala sempre na
@@ -117,13 +123,6 @@ acusa desenho SVG que sai preto, cartão sem recuo e cores repetidas no tema.
 
 Comando novo `/data-analyst-advisor:checar-ambiente`, um semáforo do que o computador tem para usar o plugin.
 E os hooks do plugin passam a seguir em frente quando falham, por exemplo num computador sem Python.
-
-### 2.32.19 (15/12/2026)
-
-A auditoria passa a ler no `layout.json` do Background Builder onde começa o cartão do dicionário na página
-Sobre, em vez de esperar sempre a mesma altura.
-
-Versões anteriores: [CHANGELOG.md](CHANGELOG.md).
 
 ## Versionamento
 

@@ -12,7 +12,7 @@ Um SUBSTITUTE só isenta o texto que passa por ele. Achados:
 
   erro      sem-imageurl  devolve data URI e não tem `dataCategory: ImageUrl`
   erro      cerquilha     `#` de cor ou `url(#` sem virar `%23`
-  erro      porcento      `%` sem virar `%25`
+  erro      porcento      `%` sem virar `%25` (`UNICHAR(37)` conta como `%`; `UNICHAR(37) & "25"` é o escape)
   conferir  virgula       FORMAT com casas decimais sem trocar a vírgula (em pt-BR quebra
                           o atributo do SVG; em texto visível pode ser intencional)
   erro      sem-alt       visual que usa a medida sem texto alternativo (pede a pasta do relatório)
@@ -45,6 +45,7 @@ TOKEN = re.compile(
 MARCA = re.compile(r"§(\d+)§")
 HEX = re.compile(r"#[0-9A-Fa-f]{3,8}(?![0-9A-Za-z])|url\(#")
 PORCENTO = re.compile(r"%(?![0-9A-Fa-f]{2})")
+UNICHAR_37 = re.compile(r"UNICHAR\s*\(\s*37\s*\)(\s*&\s*§(\d+)§)?", re.I)
 HTML = re.compile(r"<(div|span|br|p|table)\b", re.I)
 FUNCAO = re.compile(r"^\s*function\s+(?P<nome>'(?:[^']|'')+'|[^\s=]+)\s*=\s*(?P<corpo>.*?)\s*$")
 
@@ -62,6 +63,22 @@ def separar(expressao):
         return f"§{len(cadeias) - 1}§"
 
     return TOKEN.sub(troca, expressao or ""), cadeias
+
+
+def dobrar_unichar(codigo, cadeias):
+    """`UNICHAR(37)` vira a cadeia "%" (ou "%25..." quando seguido de uma cadeia que começa com 2 dígitos hex),
+    para as regras de porcento tratarem o `%` produzido em tempo de execução como um escrito no código."""
+    cadeias = list(cadeias)
+
+    def troca(m):
+        resto = cadeias[int(m[2])] if m[2] else ""
+        if m[2] and not re.match(r"[0-9A-Fa-f]{2}", resto):
+            cadeias.append("%")
+            return f"§{len(cadeias) - 1}§" + m[1]
+        cadeias.append("%" + resto)
+        return f"§{len(cadeias) - 1}§"
+
+    return UNICHAR_37.sub(troca, codigo), cadeias
 
 
 def chamadas(codigo, funcao):
@@ -179,6 +196,7 @@ def analisar_medida(expressao: str, props: dict, pedaco: bool = False) -> list[t
     codigo, cadeias = separar(expressao)
     if not (pedaco or e_svg(cadeias)):
         return []
+    codigo, cadeias = dobrar_unichar(codigo, cadeias)
     achados = []
     if any("data:image/svg+xml" in c for c in cadeias) and props.get("dataCategory") != "ImageUrl":
         achados.append(("erro", "sem-imageurl"))

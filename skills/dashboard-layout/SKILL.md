@@ -31,7 +31,9 @@ posições X/Y/Width/Height, que o `visual.json` do PBIR persiste em pixels.
 - Intenção e Cálculo de cada bloco herdados do Painel Visual do Canvas (skill
   `dashboard-canvas`). O wireframe decide **onde**, não **o quê**.
 - Margem e vão de **16 px** entre visuais, bordas, cabeçalho e painel;
-  posições `x`/`y`/`width`/`height` sempre **inteiras**.
+  posições `x`/`y`/`width`/`height` sempre **inteiras**. Posição múltipla de 8 não garante o vão: dois
+  visuais alinhados na grade podem ficar a 8 ou a 24 px. Meça a distância entre as bordas de cada par de
+  vizinhos (a auditoria pergunta quando for diferente de 16) e compense as alturas para manter a base em y=1064.
 - **Refazer a posição do navegador de páginas depois de toda regeneração do
   Builder**: o menu do PNG depende do H1 e a ordem das páginas pode mudar
   (`references/background-builder-regeneracao.md`).

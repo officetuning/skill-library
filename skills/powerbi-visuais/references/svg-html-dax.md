@@ -65,7 +65,10 @@ a ordem inversa transforma `%23` em `%2523`.
 **Desenho todo preto** costuma ser um `%` cru em outro ponto do texto: o data URI deixa de ser
 decodificado e nenhum `%23` vira `#` **[verificado, visual de imagem]**. Corrija o `%`; a auditoria do
 relatório acusa. Vale para todo texto que entra no SVG, inclusive o
-que sai de `IF` e `SWITCH` (cores condicionais) e de `FORMAT(x, "0%")`. O limite de caracteres do
+que sai de `IF` e `SWITCH` (cores condicionais) e de `FORMAT(x, "0%")`. O `%` montado em tempo de
+execução, `UNICHAR(37) & " dos casos"`, também quebra: a conferência do código não o enxerga a olho,
+mas o `checar_svg.py` trata `UNICHAR(37)` como `%` e acusa. A saída é
+`SUBSTITUTE ( texto, UNICHAR ( 37 ), UNICHAR ( 37 ) & "25" )` **[visto no Desktop, dez/2026]**. O limite de caracteres do
 Power BI conta o **resultado calculado**, não o código da medida: código bem maior que o limite
 pode devolver um resultado abaixo dele e funcionar; meça o resultado. **[testado e visto no Desktop,
 dez/2026]** Alternativa mais robusta e mais
@@ -111,6 +114,18 @@ corpo da medida e devolva um SVG de aviso:
 VAR vCena = <o SVG, que fica BLANK() sem dado>
 RETURN COALESCE ( vCena, "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='60'><text x='8' y='34' font-family='Segoe UI' font-size='14' fill='%23475569'>Sem dados para o filtro atual</text></svg>" )
 ```
+
+### ⚠️ Armadilha 3b — fundo opaco no SVG encobre a moldura do visual [visto no Desktop, dez/2026]
+
+O visual `image` tem duas camadas independentes: o **contêiner** (fundo e fronteira do tema) e o **SVG**.
+Um `<rect>` opaco em toda a área da cena pinta por cima do fundo do contêiner e a moldura igual à dos outros
+visuais some, mesmo com o fundo e a fronteira ligados. Regra:
+- cena **clara**: base transparente (sem `<rect>` de fundo), inclusive no SVG de "sem dados", e o contêiner com
+  fundo e fronteira do tema, como os demais visuais;
+- cena **escura** (painel colorido de propósito): o painel faz parte do desenho; mantenha a fronteira nativa
+  do contêiner e o fundo dele desligado;
+- ao trocar visuais sobrepostos por uma imagem dinâmica, **não** desligue fundo e fronteira do contêiner para
+  "limpar" o visual: a moldura é do contêiner, a ilustração é do SVG.
 
 ### ⚠️ Armadilha 4 — rótulo "mil" em valor pequeno [verificado, dez/2026]
 

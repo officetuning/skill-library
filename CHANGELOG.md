@@ -2,6 +2,14 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.33.4 (17/12/2026)
+
+Três lições da devolutiva do 01 Performance Comercial (17/12).
+
+- `checar_svg.py`: `UNICHAR(37)` passa a contar como `%`. O `%` montado em tempo de execução não era visto e o desenho saía quase todo preto no Desktop; `UNICHAR(37) & "25"` é o escape aceito.
+- `auditar_visuais.py`: nova pergunta [decidir] para visuais vizinhos com vão diferente de 16 px (grade de 8 certa com 8 ou 24 px entre os blocos). Ignora cabeçalho, segmentações, botões, caixas de texto, Dica e Início/Sobre; só olha pares sem outro visual entre eles. `autoteste_qa.py` com 181 casos.
+- `svg-html-dax` (armadilha 3b), `imagens-e-icones`, `dashboard-layout` e `checagens-adicionais` (itens 50 e 51): fundo opaco no SVG encobre a moldura do visual de imagem; moldura é do contêiner, cena clara com base transparente; como medir o vão.
+
 ## 2.33.3 (16/12/2026)
 
 - `checar-ambiente`: acha o Playwright instalado no ambiente virtual `%USERPROFILE%\.bb-automacao\venv`. Antes dizia "não encontrado" a quem já tinha instalado.
