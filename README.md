@@ -16,6 +16,7 @@ de conhecimento `conhecimento-01` a `09` (v3.0, 2026-09-07).
 | [`power-query-m`](skills/power-query-m/SKILL.md) | Query Folding, refresh lento no ETL, função M, Incremental Refresh | 03 | 1.0.0 |
 | [`bi-nomenclatura`](skills/bi-nomenclatura/SKILL.md) | Nomear tabela, view, consulta, grupo, coluna ou medida; (AV)/(AA)/(Δ)/(Δ%)/(Δi) | 04 | 1.0.0 |
 | [`data-storytelling`](skills/data-storytelling/SKILL.md) | Mensagem principal, Big Idea, poluição visual, apresentação executiva | 05 | 1.0.0 |
+| [`criar-relatorio`](skills/criar-relatorio/SKILL.md) | Criar o relatório do zero a partir dos dados (pasta, banco, SharePoint): plano aprovado e régua do que a revisão cobra, lida antes de cada fase | — | 2.34.0 |
 | [`dashboard-canvas`](skills/dashboard-canvas/SKILL.md) | Briefing, 12 blocos, 5W2H, escopo e cronograma antes do Desktop | 06 | 1.0.0 |
 | [`dashboard-layout`](skills/dashboard-layout/SKILL.md) | Wireframe, grid 8px, Background Builder, fuso horário da "última atualização" | 07 | 1.0.0 |
 | [`tmdl-pbir`](skills/tmdl-pbir/SKILL.md) | Script TMDL, `.pbip`, `visual.json`, rotina de Git, edição em lote na TMDL view | 08 | 1.0.0 |
@@ -98,6 +99,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.34.0 (17/12/2026)
+
+Skill nova, `criar-relatorio`: a partir de uma pasta de dados (ou banco, SharePoint), propõe o plano e espera o seu
+ok; depois monta por fases lendo antes o que a revisão final vai cobrar e conferindo depois de cada uma.
+
 ### 2.33.6 (17/12/2026)
 
 O plugin deixa de proibir a instalação do SQL Server: quando o banco é mesmo necessário, ele levanta o ambiente,
@@ -118,11 +124,6 @@ moldura do visual de imagem.
 
 O `checar-ambiente` passa a achar o Playwright instalado para o Python, e o plugin instala sempre na
 mesma pasta.
-
-### 2.33.2 (16/12/2026)
-
-O `checar-ambiente` passa a avisar sobre privacidade: mostra o que consegue ler da opção de treino e orienta
-a conferir em `/privacy-settings`.
 
 ## Versionamento
 
