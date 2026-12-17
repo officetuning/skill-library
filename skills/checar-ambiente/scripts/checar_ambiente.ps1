@@ -108,13 +108,17 @@ $navegador = [bool](Test-Caminho @(
     ))
 
 $pastaConfig = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { $env:USERPROFILE }
-$privacidade = Get-Privacidade (Join-Path $pastaConfig '.claude.json')
+$privacidade = Get-Privacidade (Join-Path $pastaConfig '.claude.json')  # só vale no Claude Code; no Codex o arquivo nem existe
 
 $itens = @(Get-Semaforo @{
         Python = $python; PyLauncher = $py; Git = ($git -replace '^git version ', ''); GitBash = [bool]$bash
         Desktop = (Get-Desktop); SqlServer = $sql; TabularEditor = $tabular; DaxStudio = $daxStudio; Node = $node
         PlaywrightNpm = $playwrightNpm; PlaywrightPython = $comPlaywright; Navegador = $navegador; Politica = (Get-Politica)
         Privacidade = $privacidade
+        Assistente = (Get-Assistente @{
+                CODEX_THREAD_ID = $env:CODEX_THREAD_ID; CODEX_SESSION_ID = $env:CODEX_SESSION_ID; CODEX_VERSION = $env:CODEX_VERSION
+                CLAUDECODE = $env:CLAUDECODE; CLAUDE_CODE_ENTRYPOINT = $env:CLAUDE_CODE_ENTRYPOINT
+            })
     })
 $resultado = Get-Resultado $itens
 

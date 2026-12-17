@@ -33,7 +33,9 @@ Repita o semáforo em lista curta, um item por linha, e o resultado geral:
   não precisa fazer nada.
 - **Verde:** pronto.
 - **Aviso:** o uso das conversas para treinar os modelos. Sempre mostre e peça para conferir pelo caminho
-  do plano (`/privacy-settings` só existe em Pro, Max e Ultra); não muda o resultado geral. O valor vem de um registro local sem documentação,
+  do plano (`/privacy-settings` só existe no Claude Code, em Pro, Max e Ultra). **No Codex** (o script lê as
+  variáveis `CODEX_*` e dá o Codex como assistente mesmo quando aberto de dentro do Claude Code) o aviso diz que a opção
+  não existe lá e manda conferir na conta; não mande digitar `/privacy-settings`. Não muda o resultado geral. O valor vem de um registro local sem documentação,
   que pode estar desatualizado: não o apresente como certo, não mude a opção e não abra o
   `.claude.json` para olhar outra coisa. Com dados de cliente, lembre que o que o agente lê é enviado
   mesmo com o treino desligado.
