@@ -126,7 +126,7 @@ Dica com rodapé são os pontos que mais cortam.
 
 | O quê | Onde |
 |---|---|
-| Página de detalhe | `page.json`: `filterConfig.filters[]` (`howCreated: "Drillthrough"`) + `pageBinding { type: "Drillthrough", parameters: [{ name, boundFilter, fieldExpr }] }` |
+| Página de detalhe | `page.json`: `filterConfig.filters[]` (`name`, `field`, `type: "Categorical"`, `howCreated: "Drillthrough"`, **sem `expression`**) + `pageBinding { name, type: "Drillthrough", acceptsFilterContext: "None", parameters: [{ name, boundFilter (= o name do filtro), fieldExpr }] }`; o molde pronto sai de `criar-relatorio/scripts/criar_esqueleto.py --detalhe "Tabela[Coluna]"` e a auditoria acusa os três erros que o Desktop recusa |
 | Página de dica | `page.json`: `type: "Tooltip"`, **sem `pageBinding`**, largura/altura da dica (com `pageBinding` o hover mostra o tooltip padrão) |
 | Visual que usa a dica | `visualContainerObjects.visualTooltip[0].properties = { show: true, section: '<id da página de dica>' }`, **sem `type`** |
 | Título do cartão = medida | `visualContainerObjects.title[0].properties.text = { expr: { Measure: … } }` |

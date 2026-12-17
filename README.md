@@ -99,6 +99,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.35.0 (17/12/2026)
+
+Novo `criar_esqueleto.py`: o projeto Power BI nasce de um molde que o Desktop abre de primeira (modelo, relatório,
+Detalhe e Dica), em vez de arquivos escritos de memória. A auditoria acusa os erros que o Desktop recusa.
+
 ### 2.34.1 (17/12/2026)
 
 A `criar-relatorio` passa a seguir "não improvise", a pedir um ícone próprio por indicador e uma cena por página
@@ -119,12 +124,6 @@ pede o seu sim e instala a versão estável compatível mais nova, confirmada na
 
 A checagem de ambiente reconhece o Codex e deixa de citar, no aviso de privacidade, um comando que só existe
 no Claude Code.
-
-### 2.33.4 (17/12/2026)
-
-A auditoria passa a perguntar quando o espaço entre visuais vizinhos não é de 16 px e a checagem de SVG
-enxerga o `%` montado com `UNICHAR(37)`. A referência de SVG explica por que um fundo opaco esconde a
-moldura do visual de imagem.
 
 ## Versionamento
 

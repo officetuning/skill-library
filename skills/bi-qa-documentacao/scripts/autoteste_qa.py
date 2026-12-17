@@ -546,6 +546,7 @@ def testar_projeto_que_abre(T):
         escrever(definicao / "pages/pages.json", json.dumps(paginas or {"pageOrder": ["a"], "activePageName": "b", "landingPageName": "a"}))
         if tabela is not None:
             escrever(base / "P.SemanticModel/definition/tables/Calendário.tmdl", tabela)
+            escrever(base / "P.SemanticModel/definition.pbism", "{}")
         return definicao
 
     msg_pbip, msg_versao = "arquivo .pbip com $schema fora do padrão", "version.json ausente ou com $schema"
@@ -584,6 +585,58 @@ def testar_projeto_que_abre(T):
     )):
         caso(f"cena: {nome}", "auditar_visuais.py", [projeto(f"cena{i}", visuais=visuais, pagina=pagina)],
              1 if pagina.get("type") == "Tooltip" else 0, tem, nao_tem)
+
+
+def testar_esqueleto(T):
+    """criar_esqueleto.py e as checagens de modelo e Detalhe (devolutiva do Copilot CLI, 17/12)."""
+    gerador = SCRIPTS.parents[1] / "criar-relatorio/scripts/criar_esqueleto.py"
+    msgs = {"pbism": "modelo sem definition.pbism", "param": "parâmetro em expressions.tmdl sem meta",
+            "cultura": "cultura TMDL com linguisticMetadata sem 'contentType: json'", "nome": "Detalhe com pageBinding sem name",
+            "bound": "Detalhe com boundFilter que não é o name de um filtro", "expr": "Detalhe com propriedade 'expression'"}
+
+    def gerar(nome):
+        base = T / nome
+        r = subprocess.run([sys.executable, str(gerador), "--pasta", str(base), "--nome", "Loja", "--detalhe", "Produto[Código]",
+                            "--paginas", "Visão Geral", "--parametro", "Caminho=C:\\Dados"], capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV)
+        return base, r
+
+    base, r = gerar("esq0")
+    conferir("esqueleto: gera o projeto e conta as páginas", r.returncode == 0 and '"ok": true' in r.stdout and "p04_detalhe" in r.stdout, r.stdout + r.stderr)
+    definicao = base / "Loja.Report/definition"
+    caso("esqueleto: nenhum metadado recusado pelo Desktop", "auditar_visuais.py", [definicao], 1,
+         ["Dica sem cartão"], list(msgs.values()) + ["version.json ausente", "landingPageName", "arquivo .pbip", "reportVersionAtImport"])
+    r2 = subprocess.run([sys.executable, str(gerador), "--pasta", str(base), "--nome", "Loja"], capture_output=True, text=True, encoding="utf-8")
+    conferir("esqueleto: não sobrescreve projeto existente", r2.returncode == 2 and "já existe" in json.loads(r2.stdout)["erro"], r2.stdout)
+    cultura = (base / "Loja.SemanticModel/definition/cultures/pt-BR.tmdl").read_bytes()
+    conferir("esqueleto: TMDL com CRLF e cultura com contentType json", b"\r\n" in cultura and b"contentType: json" in cultura)
+
+    def quebrar(nome, alterar):
+        b, _ = gerar(nome)
+        alterar(b)
+        return b / "Loja.Report/definition"
+
+    def sem_pbism(b): (b / "Loja.SemanticModel/definition.pbism").unlink()
+    def sem_meta(b):
+        a = b / "Loja.SemanticModel/definition/expressions.tmdl"
+        a.write_text(a.read_text(encoding="utf-8").replace(' meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]', ""), encoding="utf-8")
+    def sem_contenttype(b):
+        a = b / "Loja.SemanticModel/definition/cultures/pt-BR.tmdl"
+        a.write_bytes(a.read_bytes().replace(b"\t\tcontentType: json\r\n", b""))
+    def editar_detalhe(fn):
+        def f(b):
+            a = b / "Loja.Report/definition/pages/p04_detalhe/page.json"
+            d = json.loads(a.read_text(encoding="utf-8")); fn(d)
+            a.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        return f
+    def tirar_name(d): del d["pageBinding"]["name"]
+    def bound_errado(d): d["pageBinding"]["parameters"][0]["boundFilter"] = {"x": 1}
+    def com_expression(d): d["filterConfig"]["filters"][0]["expression"] = {}
+    for i, (nome, alterar, chave) in enumerate((
+            ("sem definition.pbism", sem_pbism, "pbism"), ("parâmetro sem meta", sem_meta, "param"),
+            ("cultura sem contentType", sem_contenttype, "cultura"), ("pageBinding sem name", editar_detalhe(tirar_name), "nome"),
+            ("boundFilter de tipo errado", editar_detalhe(bound_errado), "bound"),
+            ("propriedade expression no filtro", editar_detalhe(com_expression), "expr"))):
+        caso(f"esqueleto quebrado: {nome}", "auditar_visuais.py", [quebrar(f"esq{i + 1}", alterar)], 1, [msgs[chave]])
 
 
 def testar_telas_e_modelos(T):
@@ -1054,6 +1107,7 @@ def main():
         testar_cartao_cores_svg(T)
         testar_vaos(T)
         testar_projeto_que_abre(T)
+        testar_esqueleto(T)
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)

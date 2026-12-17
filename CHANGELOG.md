@@ -2,6 +2,15 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.35.0 (17/12/2026)
+
+Lições da devolutiva do 06 Logística (montado pelo GitHub Copilot CLI): o projeto não abriu no Desktop quatro vezes seguidas porque os arquivos de metadados foram escritos de memória.
+
+- **`criar_esqueleto.py` (novo, em `criar-relatorio`)**: cria `.pbip`, modelo (`definition.pbism`, parâmetro, cultura), relatório (`version.json`, `report.json`, `pages.json` com abertura) e as páginas Início, Sobre, Detalhe (com `pageBinding`) e Dica, no formato que o Desktop 2.161 salvou. O esqueleto gerado foi aberto no Desktop com as seis páginas, e achou na hora um erro meu (`contentType: json` na cultura). Não sobrescreve projeto existente.
+- `auditar_visuais.py`: modelo sem `definition.pbism`, parâmetro sem `meta [...]`, cultura sem `contentType: json`, e `page.json` do Detalhe fora do esquema (`pageBinding` sem `name`, `boundFilter` errado, `expression` no filtro). Nenhum alarme falso nos relatórios do portfólio.
+- `criar-relatorio` manda criar o esqueleto pelo script e abrir no Desktop em seguida; catálogo ganha a regra DD4 e amplia a FU3; `tmdl-pbir`, `powerbi-detalhe-dica` e `checagens-adicionais` (itens 56 e 57) documentam o formato. 220 casos no `autoteste_qa.py`.
+- `resumo_sessao.py` lê também o registro do GitHub Copilot CLI (eventos `skill.invoked`).
+
 ## 2.34.1 (17/12/2026)
 
 Lições da devolutiva do 07 Compras (montado pelo Codex CLI com a 2.34.0) e da pergunta "como fazer o pedido simples bastar".

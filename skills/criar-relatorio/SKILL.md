@@ -110,9 +110,13 @@ O recibo não prova que a regra foi cumprida: ele obriga a olhar cada uma. A pro
 ### 2. Fundação (modelo)
 
 Régua antes: `regua.py modelo`. Depois:
-1. **Pasta do projeto.** Sem `.pbip`, crie a estrutura (`<Nome>.pbip`, `<Nome>.SemanticModel`, `<Nome>.Report`)
-   pelo que `tmdl-pbir` descreve. Não escreva estilo que o tema já dá (veja
-   `tmdl-pbir/references/edicao-por-script-e-desktop.md`).
+1. **Pasta do projeto.** Sem `.pbip`, **crie o esqueleto com o script, nunca escrevendo os arquivos de memória**
+   (o Desktop recusa abrir por um arquivo faltando ou fora do padrão, e foi assim que montagens falharam quatro vezes):
+   `python criar_esqueleto.py --pasta <pasta> --nome "<Nome>" --detalhe "Tabela[Coluna]" --paginas "<páginas de corpo>" --parametro "Caminho=<pasta dos dados>"`
+   (`--fundos` e `--tema` quando o Builder já exportou). Ele grava `.pbip`, modelo (`definition.pbism`, parâmetro, cultura),
+   relatório (`version.json`, `report.json`, `pages.json` com abertura) e as páginas Início, Sobre, Detalhe e Dica no formato
+   que o Desktop 2.161 salvou. **Abra no Desktop em seguida** (`capturar_relatorio.ps1`) para ver que abre. Depois, tabelas e
+   medidas. Não escreva estilo que o tema já dá (veja `tmdl-pbir/references/edicao-por-script-e-desktop.md`).
 2. Consultas em camadas, modelo, relações, calendário (`power-query-m`, `calendario-inteligencia-tempo`), medidas
    com `///` (`bi-nomenclatura`, `powerbi-boas-praticas`), e a tabela `Dicionário`.
 3. Abra no Power BI Desktop, atualize e **salve**: ele regrava os arquivos do jeito que espera. Se uma janela pedir

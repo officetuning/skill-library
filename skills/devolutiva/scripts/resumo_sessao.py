@@ -35,7 +35,7 @@ LIMITE_DA_LINHA = 6000
 
 def assistente_pelo_caminho(caminho):
     baixo = str(caminho).replace("\\", "/").lower()
-    for chave, nome in ((".codex", "Codex CLI"), (".claude", "Claude Code"), ("copilot", "GitHub Copilot CLI")):
+    for chave, nome in ((".codex", "Codex CLI"), (".claude", "Claude Code"), ("copilot", "GitHub Copilot CLI"), ("session-state", "GitHub Copilot CLI")):
         if chave in baixo:
             return nome
     return "não identificado pelo caminho"
@@ -48,6 +48,11 @@ def resumir(caminho):
     total = max(len(linhas), 1)
     achados = {}
     for numero, linha in enumerate(linhas):
+        if '"skill.invoked"' in linha:  # o Copilot CLI registra a invocação da skill pelo nome, sem ler o arquivo
+            m = re.search(r'"(?:name|skillName)":\s*"([a-z0-9-]+)"', linha)
+            if m and m.group(1) in SKILLS:
+                c = achados.setdefault(("leitura", m.group(1)), [0, numero, numero]); c[0] += 1; c[2] = numero
+            continue
         if len(linha) > LIMITE_DA_LINHA:  # instruções injetadas e saídas enormes citam todos os nomes: não são uso
             continue
         baixo = linha.lower().replace("\\\\", "/").replace("\\", "/")
