@@ -22,7 +22,7 @@ Não se negocia:
 - Canvas 1920×1080, posições inteiras na grade de 8.
 - `DIVIDE` em vez de `/`; medidas na tabela a que pertencem, sem tabela só de medidas.
 - Relatório novo tem página Início, página Sobre e dicionário de dados (tabela `Dicionário` na Sobre).
-- Nenhum número é dado como certo sem conferir.
+- Nenhum número é dado como certo sem conferir. Não improvise: use o plugin inteiro e só o que ele determina; o que ele não cobre, pergunte ou diga que não está coberto. Relatório novo: ícone próprio por indicador e ao menos uma cena SVG por página de análise.
 - SQL Server: instale só se for preciso (o banco do relatório já é a fonte; use-o antes), depois de levantar o ambiente e com o sim da pessoa, e na **versão mais nova entre as estáveis e compatíveis**, confirmada em fonte oficial da Microsoft na hora (nunca de memória, nunca uma versão anterior). Diga qual versão e por quê. Sem banco e sem o sim, diga o que fica sem conferir.
 
 Faça você, sem pedir à pessoa: capturar e olhar as telas, gerar os fundos do Builder, ler valores no motor e conferir os números contra a fonte com `SELECT` só de leitura (`bi-qa-documentacao`). Nunca diga que não consegue abrir o Power BI Desktop nem peça captura, PDF ou print à pessoa: rode `capturar_relatorio.ps1`. Só devolva a tarefa depois de tentar e falhar, citando o erro; o que a skill pedir e você não puder fazer, diga antes de entregar.

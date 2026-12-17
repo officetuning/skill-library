@@ -45,6 +45,32 @@ def achados(texto):
     return saida
 
 
+RAIZ_DO_PLUGIN = pathlib.Path(__file__).resolve().parents[3]
+CITADAS = re.compile(r"\s*-\s*\*\*(?:Já coberto\?|Onde entra no plugin):\*\*")
+
+
+def referencias_inexistentes(texto, raiz=RAIZ_DO_PLUGIN):
+    """[(linha, tipo, trecho)] de arquivos e referências que "Já coberto?" e "Onde entra no plugin" citam e que não
+    existem no plugin. Quem escreve de memória diz "já coberto" sem ter procurado; aqui isso aparece."""
+    if not (raiz / "skills").is_dir():  # pasta copiada sozinha: nada a comparar
+        return []
+    arquivos = [f for f in raiz.rglob("*") if f.is_file() and ".git" not in f.parts]
+    nomes = {f.name.lower() for f in arquivos}
+    radicais = {f.stem.lower() for f in arquivos}
+    saida = []
+    for numero, linha in enumerate(texto.lstrip("\ufeff").splitlines(), 1):
+        if not CITADAS.match(linha):
+            continue
+        for m in re.finditer(r"[\w.-]+\.(?:md|py|ps1|psm1|json|cjs)\b", linha):
+            if m[0].lower() not in nomes:
+                saida.append((numero, "referência inexistente no plugin", m[0]))
+        for m in re.finditer(r"refer[êe]ncias?\s+`?([a-z0-9_]+(?:-[a-z0-9_]+)+(?:`?\s*(?:,|e)\s*`?[a-z0-9_]+(?:-[a-z0-9_]+)+)*)", linha, re.I):
+            for token in re.findall(r"[a-z0-9_]+(?:-[a-z0-9_]+)+", m[1].lower()):
+                if not any(r == token or r.startswith(token) for r in radicais):
+                    saida.append((numero, "referência inexistente no plugin", token))
+    return saida
+
+
 def main():
     for fluxo in (sys.stdout, sys.stderr):
         try:
@@ -59,11 +85,11 @@ def main():
     except (OSError, UnicodeError) as erro:
         print(f"Não foi possível ler: {erro}", file=sys.stderr)
         return 3
-    lista = achados(texto)
+    lista = sorted(achados(texto) + referencias_inexistentes(texto))
     for numero, tipo, trecho in lista:
         print(f"linha {numero}: {tipo}: {trecho}")
     print(f"{len(lista)} achado(s): corrija e rode de novo." if lista else
-          "Nenhum e-mail, caminho ou valor reconhecido. Releia atrás de nomes e de números do negócio.")
+          "Nenhum e-mail, caminho, valor nem referência inexistente. Releia atrás de nomes e de números do negócio.")
     return 1 if lista else 0
 
 

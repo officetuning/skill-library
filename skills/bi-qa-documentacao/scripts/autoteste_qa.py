@@ -526,6 +526,66 @@ def testar_vaos(T):
              [relatorio(T / f"vao{i}", visuais, pagina_json=pagina)], 0, tem, nao_tem)
 
 
+def testar_projeto_que_abre(T):
+    """Metadados que o Desktop recusa, abertura explícita, tabela de datas e cena por página (devolutiva do 07, 17/12)."""
+    pbip_ok = {"$schema": "https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json", "version": "1.0"}
+    versao_ok = {"$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/versionMetadata/1.0.0/schema.json",
+                 "version": "2.0.0"}
+    importacao = {"visual": "2.15.0", "report": "3.4.0", "page": "2.3.1"}
+
+    def projeto(nome, pbip=pbip_ok, versao=versao_ok, importacao=importacao, paginas=None, tabela=None, visuais=None, pagina=None):
+        base = T / nome
+        relatorio(base, visuais or [], pasta="P.Report", pagina_json=pagina or {"displayName": "Início"})
+        definicao = base / "P.Report/definition"
+        if pbip is not None:
+            escrever(base / "P.pbip", json.dumps(pbip))
+        if versao is not None:
+            escrever(definicao / "version.json", json.dumps(versao))
+        escrever(definicao / "report.json", json.dumps({"themeCollection": {"baseTheme": {"name": "Fluent2-CY26SU12",
+                 "reportVersionAtImport": importacao, "type": "SharedResources"}}, "settings": {"useStylableVisualContainerHeader": True}}))
+        escrever(definicao / "pages/pages.json", json.dumps(paginas or {"pageOrder": ["a"], "activePageName": "b", "landingPageName": "a"}))
+        if tabela is not None:
+            escrever(base / "P.SemanticModel/definition/tables/Calendário.tmdl", tabela)
+        return definicao
+
+    msg_pbip, msg_versao = "arquivo .pbip com $schema fora do padrão", "version.json ausente ou com $schema"
+    msg_import, msg_landing = "reportVersionAtImport sem visual, report e page", "pages.json sem landingPageName"
+    for i, (nome, args, tem, nao_tem) in enumerate((
+            ("projeto completo passa (aba ativa diferente da de abertura)", {}, [], [msg_pbip, msg_versao, msg_import, msg_landing]),
+            (".pbip com $schema errado", {"pbip": {"$schema": "https://x/pbip/schema.json"}}, [msg_pbip], []),
+            ("version.json ausente", {"versao": None}, [msg_versao], []),
+            ("version.json com $schema errado", {"versao": {"$schema": "https://x/versionMetadata.json"}}, [msg_versao], []),
+            ("importação sem a versão de page", {"importacao": {"visual": "2.15.0", "report": "3.4.0"}}, [msg_import], []),
+            ("importação como texto antigo passa", {"importacao": "5.0.0"}, [], [msg_import]),
+            ("sem landingPageName", {"paginas": {"pageOrder": ["a"], "activePageName": "a"}}, [msg_landing], []),
+    )):
+        caso(f"metadados: {nome}", "auditar_visuais.py", [projeto(f"meta{i}", **args)], 1 if tem else 0, tem, nao_tem)
+
+    marca = "tabela de datas sem"
+    tabela_ok = "table Calendário\n\tdataCategory: Time\n\n\tcolumn Data\n\t\tisKey\n\t\tsourceColumn: [Data]\n"
+    for i, (nome, tabela, tem, nao_tem) in enumerate((
+            ("categoria Time e chave passam", tabela_ok, [], [marca]),
+            ("sem categoria Time", tabela_ok.replace("\tdataCategory: Time\n", ""), ["dataCategory: Time"], []),
+            ("sem coluna-chave", tabela_ok.replace("\t\tisKey\n", ""), ["sem coluna-chave com isKey"], []),
+            ("calendário do modelo novo não se aplica", "table Calendário\n\tcalendar Gregoriano\n\n\tcolumn Data\n", [], [marca]),
+    )):
+        caso(f"calendário: {nome}", "auditar_visuais.py", [projeto(f"cal{i}", tabela=tabela)], 1 if tem else 0, tem, nao_tem)
+
+    cena = visual("image")
+    cena["visual"]["objects"] = {"image": [{"properties": {"sourceField": {"expr": {"Measure": {
+        "Expression": {"SourceRef": {"Entity": "T"}}, "Property": "Cena"}}}}}]}
+    msg_cena = "página sem cena SVG por medida"
+    for i, (nome, visuais, pagina, tem, nao_tem) in enumerate((
+            ("página de análise sem cena pergunta", [visual("clusteredBarChart")], {"displayName": "Visão Geral"}, [msg_cena], []),
+            ("página com imagem ligada a medida passa", [cena], {"displayName": "Visão Geral"}, [], [msg_cena]),
+            ("imagem parada não é cena", [visual("image")], {"displayName": "Visão Geral"}, [msg_cena], []),
+            ("Início e Sobre não precisam", [visual("textbox")], {"displayName": "Sobre"}, [], [msg_cena]),
+            ("Dica não precisa", [visual("cardVisual")], {"displayName": "Dica X", "type": "Tooltip"}, [], [msg_cena]),
+    )):
+        caso(f"cena: {nome}", "auditar_visuais.py", [projeto(f"cena{i}", visuais=visuais, pagina=pagina)],
+             1 if pagina.get("type") == "Tooltip" else 0, tem, nao_tem)
+
+
 def testar_telas_e_modelos(T):
     """Falhas vistas num relatório gerado por outro agente: passavam com zero pendências."""
     def tabela(marcas, nomes=("A", "B")):
@@ -936,6 +996,15 @@ def testar_catalogo(T):
     caso("régua: fase paginas lista o vão de 16", regua, ["paginas"], 0, ["PA2", "Vão de 16 px"])
     caso("régua: --plano junta as fases de construção", regua, ["--plano"], 0, ["## modelo", "## svg", "VI5"], ["## fechamento"])
     caso("régua: fase desconhecida reprova", regua, ["xx"], 2, ["Fase desconhecida"])
+    recibo = T / "recibo.md"
+    linhas_svg = [r["id"] for r in regras if r["fase"] == "svg"]
+    escrever(recibo, "\n".join(f"- {i}: conferido: captura da página, com filtro" for i in linhas_svg))
+    caso("régua: recibo completo passa", regua, ["--recibo", "svg", recibo], 0, ["completo"])
+    escrever(recibo, f"- {linhas_svg[0]}: conferido: ok\n- {linhas_svg[1]}: conferido:\n- XX9: conferido: nada\n")
+    caso("régua: recibo com linha sem o como, ou faltando regra, reprova", regua, ["--recibo", "svg", recibo], 1, ["Faltam", linhas_svg[1]])
+    escrever(recibo, "\n".join(f"- {i}: não se aplica: relatório sem cena nesta página" for i in linhas_svg))
+    caso("régua: não se aplica com motivo vale", regua, ["--recibo", "svg", recibo], 0, ["completo"])
+    caso("régua: recibo inexistente sai 2", regua, ["--recibo", "svg", T / "nao-existe.md"], 2, ["não encontrado"])
     velhos = [a for a in prefixos if not any(m.startswith(a) for m in mensagens)]
     conferir("catálogo: nenhuma regra cita mensagem que não existe mais", not velhos, "; ".join(velhos))
 
@@ -984,6 +1053,7 @@ def main():
         testar_telas_e_modelos(T)
         testar_cartao_cores_svg(T)
         testar_vaos(T)
+        testar_projeto_que_abre(T)
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)

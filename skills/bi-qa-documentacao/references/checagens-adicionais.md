@@ -52,6 +52,10 @@ pasta do relatório.
 | 49 | Cores repetidas nas 8 primeiras posições do tema, como [decidir] | Duas séries com a mesma cor |
 | 50 | Vão entre visuais vizinhos diferente de 16 (`auditar_visuais.py`, como [decidir]; ignora cabeçalho, segmentações, botões, caixas de texto, Dica e Início/Sobre) | Grade de 8 certa com blocos colados ou soltos |
 | 51 | `%` montado com `UNICHAR(37)` no SVG sem `& "25"` (`checar_svg.py`) | Desenho quase todo preto no Desktop, sem erro na conferência |
+| 52 | `.pbip` sem `$schema` pbipProperties, `version.json` sem `$schema` versionMetadata ou tema sem `visual`, `report` e `page` em `reportVersionAtImport` (`auditar_visuais.py`, só em projeto de verdade) | O Power BI Desktop recusa abrir o projeto |
+| 53 | `pages.json` sem `landingPageName` (`auditar_visuais.py`; `activePageName` pode ser outra página) | O relatório abre na última aba e não no Início |
+| 54 | Tabela de datas no modo clássico sem `dataCategory: Time` ou sem coluna com `isKey` (`auditar_visuais.py`; calendário do modelo novo não entra) | Inteligência de tempo sem tabela de datas marcada |
+| 55 | Página de análise sem cena SVG por medida, como [decidir] (`auditar_visuais.py`; Início, Sobre e Dica ficam de fora) | Página só com gráficos nativos |
 
 ## Ordem sugerida
 Bindings (camada 3) → Tabular Editor 2 carregando a pasta TMDL → checagens 1 a 33

@@ -210,6 +210,8 @@ def testar_autonomia(T, E):
     conferir("regras: não proíbe mais instalar SQL Server", "nunca instale nem ofereça instalar sql server" not in baixo)
     conferir("regras: não pedir captura à pessoa, rodar capturar_relatorio", "nem peça captura, PDF ou print" in texto)
     conferir("regras: criar relatório abre todas as skills da lista", "**abra todas**" in texto)
+    conferir("regras: não improvise, ícone próprio e cena por página", all(t in baixo for t in (
+        "não improvise", "ícone próprio por indicador", "cena svg por página")))
     conferir("regras: criar relatório começa pela skill criar-relatorio", "`criar-relatorio` (o caminho inteiro" in texto)
     skill = (HOOKS.parent / "skills/background-builder-automacao/SKILL.md").read_text(encoding="utf-8")
     manual = skill.rindex("caminho manual") if "caminho manual" in skill else -1

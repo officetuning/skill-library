@@ -118,6 +118,17 @@ aviso *Apply external changes*. Ele não recarrega o `cache.abf`.
 Estrutura de pastas, tabela de propriedades que são expressão, API .NET
 (`TmdlSerializer`), exceções e fontes: `references/tmdl.md`.
 
+## Os três arquivos que o Desktop recusa se estiverem fora do padrão [visto no Desktop, dez/2026]
+
+Antes da primeira abertura de um projeto montado à mão, confira (a auditoria `auditar_visuais.py` também acusa):
+- `<Projeto>.pbip`: `$schema` terminando em `/fabric/pbip/pbipProperties/1.0.0/schema.json`.
+- `<Projeto>.Report/definition/version.json`: `$schema` terminando em `/fabric/item/report/definition/versionMetadata/1.0.0/schema.json` e `"version": "2.0.0"`.
+- `report.json`: em cada tema de `themeCollection` (`baseTheme` e `customTheme`), `reportVersionAtImport` com os três membros
+  `visual`, `report` e `page` (por exemplo `{"visual": "2.15.0", "report": "3.4.0", "page": "2.3.1"}`).
+- `pages/pages.json`: `landingPageName` (página de abertura) e `activePageName` (última aba aberta) são campos diferentes; só o
+  primeiro é regra.
+Copie os valores de um projeto salvo pelo Desktop da mesma versão em vez de escrevê-los de memória.
+
 ## PBIR essencial
 
 ```
