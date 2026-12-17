@@ -6,7 +6,7 @@ Há dados ou um projeto Power BI nesta pasta. As regras do autor estão nas skil
 | Antes de... | Abra |
 |---|---|
 | entender a planilha de quem é leigo, ou algo do plugin não rodar no computador | sugira à pessoa digitar `/data-analyst-advisor:guiado` ou `/data-analyst-advisor:checar-ambiente` (só ela chama) |
-| criar relatório ou planejar páginas e público | `dashboard-canvas`, `dashboard-layout`, `powerbi-visuais`, `bi-nomenclatura`, `data-storytelling`: **abra todas**, não duas |
+| criar relatório a partir de dados (pasta, planilha, banco) ou planejar páginas e público | `criar-relatorio` (o caminho inteiro, com plano aprovado e régua por fase), e as skills que ela manda abrir: `dashboard-canvas`, `dashboard-layout`, `powerbi-visuais`, `bi-nomenclatura`, `data-storytelling`: **abra todas**, não duas |
 | criar ou renomear tabela, coluna ou medida | `bi-nomenclatura`, `powerbi-boas-praticas` |
 | calendário e comparação com período anterior, ou consulta Power Query | `calendario-inteligencia-tempo`, `power-query-m` |
 | escolher ou formatar visual | `powerbi-visuais` e a referência que ela indicar |

@@ -2,6 +2,15 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.34.0 (17/12/2026)
+
+Nova skill `criar-relatorio`: o pedido simples "estude os dados desta pasta e crie um relatório" passa a seguir um caminho com plano aprovado, e cada fase do trabalho começa lendo o que a revisão final vai cobrar.
+
+- `criar-relatorio`: lê os dados (pasta, banco, SharePoint ou outra fonte, pedindo à pessoa o que faltar), propõe o plano e **espera o ok**; monta por fases (modelo, fundos do Builder, páginas e visuais, Detalhe e Dica) com a régua da fase antes e auditoria, captura e conferência de totais depois. Funciona sem relatório existente e diz em qual assistente roda (Claude Code ou Codex). `scripts/regua.py` mostra as regras de cada fase.
+- `bi-qa-documentacao/references/regras-por-fase.json`: catálogo do que a revisão cobra, por fase. O `autoteste_qa.py` falha se o auditor emitir uma mensagem que nenhuma regra conhece (ou se uma regra citar mensagem que não existe mais), então a régua não envelhece. 187 casos.
+- `hooks/regras.md`: a linha "criar relatório" abre primeiro a `criar-relatorio`.
+- Ainda não existe gerador automático do esqueleto do projeto: a skill manda criar a estrutura pelo que `tmdl-pbir` descreve e abrir no Desktop.
+
 ## 2.33.6 (17/12/2026)
 
 - SQL Server: a regra "nunca instale nem ofereça instalar" foi revogada por decisão do autor. O erro que ela tentava evitar era instalar uma **versão anterior à última**, não instalar. Agora: só se for preciso e se o banco do relatório não servir, depois de levantar o ambiente, com o sim da pessoa e na **versão mais nova entre as estáveis e compatíveis**, confirmada em fonte oficial da Microsoft na hora. `hooks/regras.md`, `autoteste_porta.py`, `conferir-numeros-na-fonte.md` e o pedido-padrão de `evals` (agora `sql-server-checa-antes-de-instalar`).

@@ -13,6 +13,7 @@ recebem uma lista de processos simulada, e a recusa tem caso próprio.
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -902,6 +903,43 @@ def testar_checagens_2310(T):
     auditar("Dica com cartão e gráfico não pergunta", [cartao(), grafico], dica, nao_tem=[t_grafico], dax=escolha)
 
 
+def mensagens_do_auditor():
+    """Começo (parte fixa) de cada mensagem de achado de auditar_visuais.py, lido do código."""
+    fonte = (SCRIPTS / "auditar_visuais.py").read_text(encoding="utf-8")
+    achadas = []
+    for m in re.finditer(r'(?:achados|decidir)\[(f?)"((?:[^"\\]|\\.)*)"(?:\]|\s*\+)', fonte):
+        achadas.append(m[2].split("{")[0] if m[1] else m[2])
+    achadas += re.findall(r'"(medida SVG[^"{]*)', fonte)
+    return sorted(set(achadas))
+
+
+def testar_catalogo(T):
+    """O catálogo de regras por fase cobre toda mensagem do auditor, e só cita mensagem que existe."""
+    arquivo = SCRIPTS.parent / "references/regras-por-fase.json"
+    catalogo = json.loads(arquivo.read_text(encoding="utf-8"))
+    regras, fases = catalogo["regras"], catalogo["fases"]
+    ids = [r["id"] for r in regras]
+    conferir("catálogo: ids únicos", len(ids) == len(set(ids)), str(sorted(i for i in ids if ids.count(i) > 1)))
+    conferir("catálogo: toda regra tem fase conhecida, texto e como conferir",
+             all(r["fase"] in fases and r["regra"].strip() and r["confere"].strip() for r in regras),
+             str([r["id"] for r in regras if r["fase"] not in fases or not r["regra"].strip() or not r["confere"].strip()]))
+    raiz = SCRIPTS.parents[1]
+    conferir("catálogo: a skill citada em cada regra existe", all((raiz / r["skill"] / "SKILL.md").is_file() for r in regras),
+             str([r["skill"] for r in regras if not (raiz / r["skill"] / "SKILL.md").is_file()]))
+    conferir("catálogo: toda fase tem ao menos uma regra", all(any(r["fase"] == f for r in regras) for f in fases),
+             str([f for f in fases if not any(r["fase"] == f for r in regras)]))
+    prefixos = [a for r in regras for a in r["acusa"]]
+    mensagens = mensagens_do_auditor()
+    sem_regra = [m for m in mensagens if not any(m.startswith(a) for a in prefixos)]
+    conferir("catálogo: toda mensagem do auditor tem regra (acrescente em regras-por-fase.json)", not sem_regra, "; ".join(sem_regra))
+    regua = SCRIPTS.parents[1] / "criar-relatorio/scripts/regua.py"
+    caso("régua: fase paginas lista o vão de 16", regua, ["paginas"], 0, ["PA2", "Vão de 16 px"])
+    caso("régua: --plano junta as fases de construção", regua, ["--plano"], 0, ["## modelo", "## svg", "VI5"], ["## fechamento"])
+    caso("régua: fase desconhecida reprova", regua, ["xx"], 2, ["Fase desconhecida"])
+    velhos = [a for a in prefixos if not any(m.startswith(a) for m in mensagens)]
+    conferir("catálogo: nenhuma regra cita mensagem que não existe mais", not velhos, "; ".join(velhos))
+
+
 def testar_cabecalhos(T):
     """Cabeçalho inválido faz o Claude Code carregar a skill sem nome nem descrição."""
     repositorio = SCRIPTS.parents[2]
@@ -949,6 +987,7 @@ def main():
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)
+        testar_catalogo(T)
         testar_cabecalhos(T)
         testar_console_sem_utf8(T)
         testar_trava_do_desktop(T)
