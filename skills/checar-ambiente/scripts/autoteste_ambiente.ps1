@@ -173,11 +173,12 @@ $p = $sem.dados.itens | Where-Object { $_.id -eq 'python' }
 Test-Caso 'sem Python no PATH: responde e marca vermelho' ($sem.codigo -eq 0 -and $p.cor -eq 'vermelho') "$($p.cor) $($p.achado)"
 
 Set-Registro "{ $conta, ""groveConfigCache"": {""aaaa-1111"": {""grove_enabled"": true, ""timestamp"": 1795621162011}} }"
-$antesConfig = $env:CLAUDE_CONFIG_DIR
+# o script decide o assistente pelas variáveis de ambiente: aqui o teste se declara Claude Code (e não Codex)
+$antesConfig = $env:CLAUDE_CONFIG_DIR; $antesClaude = $env:CLAUDECODE; $antesCodex = $env:CODEX_THREAD_ID
 try {
-    $env:CLAUDE_CONFIG_DIR = $pasta
+    $env:CLAUDE_CONFIG_DIR = $pasta; $env:CLAUDECODE = '1'; $env:CODEX_THREAD_ID = $null
     $saida = & $shell -NoProfile -ExecutionPolicy Bypass -File $script -Json | Out-String
-} finally { $env:CLAUDE_CONFIG_DIR = $antesConfig }
+} finally { $env:CLAUDE_CONFIG_DIR = $antesConfig; $env:CLAUDECODE = $antesClaude; $env:CODEX_THREAD_ID = $antesCodex }
 $item = ($saida | ConvertFrom-Json).itens | Where-Object { $_.id -eq 'privacidade' }
 Test-Caso 'script inteiro: lê o registro da pasta de configuração' ($item.achado -like '*indica ligado*') "$($item.achado)"
 Test-Caso 'script inteiro: não mostra e-mail nem id da conta' ($saida -notmatch 'exemplo\.com|aaaa-1111')
