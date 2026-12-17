@@ -15,6 +15,14 @@ function Get-Programa($Id, $Nome, $Versao, $CorSeFalta, $ParaQue, $Resolver) {
     else { New-Item1 $Id $Nome $CorSeFalta 'não encontrado' $ParaQue $Resolver }
 }
 
+# Em que assistente o plugin está rodando. O Codex aberto de dentro do Claude Code herda as variáveis do Claude,
+# por isso as do Codex vêm primeiro. Recebe as variáveis de ambiente prontas (hashtable) para poder ser testado.
+function Get-Assistente([hashtable]$Variaveis) {
+    if ($Variaveis['CODEX_THREAD_ID'] -or $Variaveis['CODEX_SESSION_ID'] -or $Variaveis['CODEX_VERSION']) { return 'codex' }
+    if ($Variaveis['CLAUDECODE'] -or $Variaveis['CLAUDE_CODE_ENTRYPOINT']) { return 'claude' }
+    return 'outro'
+}
+
 # Opção de usar as conversas para treinar os modelos, pelo registro que o Claude Code guarda no computador.
 # É um campo interno, sem documentação: se o formato mudar, devolve nada. Só sai daqui ligado/desligado e a data.
 function Get-Privacidade([string]$Arquivo) {
@@ -83,12 +91,23 @@ function Get-Semaforo {
 
     # aviso: é escolha da pessoa, não falta de programa, por isso não entra no resultado geral
     $privacidade = $Fatos.Privacidade
-    $estado = if (-not $privacidade) { 'não deu para ler neste computador' }
-    else {
-        'o registro local indica ' + $(if ($privacidade.ligada) { 'ligado' } else { 'desligado' }) + $(if ($privacidade.data) { " ($($privacidade.data))" })
+    $paraQue = 'saber o que acontece com os dados antes de usar os de um cliente'
+    $assistente = if ($Fatos.Assistente) { $Fatos.Assistente } else { 'claude' }
+    if ($assistente -eq 'codex') {
+        # o /privacy-settings e o registro do Claude Code não existem aqui: não mostre nenhum dos dois
+        New-Item1 'privacidade' 'Uso das conversas para treino' 'aviso' 'o Codex não tem a opção /privacy-settings do Claude Code' $paraQue `
+            'Confira na conta com a qual você entrou no Codex (ChatGPT ou chave de API) e, em empresa, com o administrador. Desligar o treino não impede o envio do que o agente lê.'
+    } elseif ($assistente -eq 'outro') {
+        New-Item1 'privacidade' 'Uso das conversas para treino' 'aviso' 'não deu para saber em qual assistente o plugin está rodando' $paraQue `
+            'Confira nas configurações de dados do assistente que você usa, e com o administrador em empresa. No Claude Code, Pro, Max e Ultra: /privacy-settings. Desligar o treino não impede o envio do que o agente lê.'
+    } else {
+        $estado = if (-not $privacidade) { 'não deu para ler neste computador' }
+        else {
+            'o registro local indica ' + $(if ($privacidade.ligada) { 'ligado' } else { 'desligado' }) + $(if ($privacidade.data) { " ($($privacidade.data))" })
+        }
+        New-Item1 'privacidade' 'Uso das conversas para treino' 'aviso' $estado $paraQue `
+            'Pro, Max e Ultra: digite /privacy-settings no Claude Code. Free: claude.ai/settings/data-privacy-controls. Team, Enterprise e API: a regra é do administrador. Desligar o treino não impede o envio do que o agente lê.'
     }
-    New-Item1 'privacidade' 'Uso das conversas para treino' 'aviso' $estado 'saber o que acontece com os dados antes de usar os de um cliente' `
-        'Pro, Max e Ultra: digite /privacy-settings no Claude Code. Free: claude.ai/settings/data-privacy-controls. Team, Enterprise e API: a regra é do administrador. Desligar o treino não impede o envio do que o agente lê.'
 }
 
 function Get-Resultado($Itens) {
@@ -96,4 +115,4 @@ function Get-Resultado($Itens) {
     if ($cores -contains 'vermelho') { 'vermelho' } elseif ($cores -contains 'amarelo') { 'amarelo' } else { 'verde' }
 }
 
-Export-ModuleMember -Function Get-Semaforo, Get-Resultado, Get-Privacidade, Test-PlaywrightVenv
+Export-ModuleMember -Function Get-Assistente, Get-Semaforo, Get-Resultado, Get-Privacidade, Test-PlaywrightVenv

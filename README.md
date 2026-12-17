@@ -98,6 +98,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.33.5 (17/12/2026)
+
+A checagem de ambiente reconhece o Codex e deixa de citar, no aviso de privacidade, um comando que só existe
+no Claude Code.
+
 ### 2.33.4 (17/12/2026)
 
 A auditoria passa a perguntar quando o espaço entre visuais vizinhos não é de 16 px e a checagem de SVG
@@ -118,11 +123,6 @@ a conferir em `/privacy-settings`.
 
 A captura de tela deixa de sair cortada em computador com telas em escalas diferentes, e a auditoria
 acusa desenho SVG que sai preto, cartão sem recuo e cores repetidas no tema.
-
-### 2.33.0 (16/12/2026)
-
-Comando novo `/data-analyst-advisor:checar-ambiente`, um semáforo do que o computador tem para usar o plugin.
-E os hooks do plugin passam a seguir em frente quando falham, por exemplo num computador sem Python.
 
 ## Versionamento
 

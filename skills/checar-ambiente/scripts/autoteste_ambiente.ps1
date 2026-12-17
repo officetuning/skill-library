@@ -16,7 +16,7 @@ function New-Fatos([hashtable]$Troca = @{}) {
         Python = '3.13.1'; PyLauncher = '3.13.1'; Git = '2.50.0'; GitBash = $true
         Desktop = '2.150.0.0'; SqlServer = $true; TabularEditor = '2.27.0'; DaxStudio = '3.4.0'
         Node = 'v22.0.0'; PlaywrightNpm = $true; PlaywrightPython = $false; Navegador = $true
-        Politica = 'RemoteSigned'
+        Politica = 'RemoteSigned'; Assistente = 'claude'
     }
     foreach ($k in $Troca.Keys) { $f[$k] = $Troca[$k] }
     return $f
@@ -86,6 +86,20 @@ try {
 $item = ($saida | ConvertFrom-Json).itens | Where-Object { $_.id -eq 'playwright' }
 Test-Caso 'script inteiro: acha o ambiente virtual' ($item.cor -eq 'verde') "$($item.achado)"
 Remove-Item -LiteralPath $perfil -Recurse -Force
+
+# Qual assistente: o Codex aberto de dentro do Claude herda as variáveis do Claude, e o Codex vence
+Test-Caso 'assistente: só variáveis do Claude é claude' ((Get-Assistente @{ CLAUDECODE = '1' }) -eq 'claude')
+Test-Caso 'assistente: variáveis do Codex é codex' ((Get-Assistente @{ CODEX_THREAD_ID = 'abc' }) -eq 'codex')
+Test-Caso 'assistente: Codex dentro do Claude é codex' ((Get-Assistente @{ CLAUDECODE = '1'; CODEX_THREAD_ID = 'abc'; CODEX_VERSION = '0.1' }) -eq 'codex')
+Test-Caso 'assistente: nenhuma variável é outro' ((Get-Assistente @{ CLAUDECODE = ''; CODEX_THREAD_ID = '' }) -eq 'outro')
+foreach ($caso in @(@('codex', 'não tem a opção'), @('outro', 'não deu para saber'))) {
+    $r = @(Get-Semaforo (New-Fatos @{ Assistente = $caso[0]; Privacidade = @{ ligada = $true; data = '25/11/2026' } }))
+    $item = Get-Item1 $r 'privacidade'
+    Test-Caso "privacidade no $($caso[0]): aviso sem afirmar o registro do Claude" ($item.cor -eq 'aviso' -and $item.achado -like "*$($caso[1])*" -and $item.achado -notlike '*registro local*') $item.achado
+    Test-Caso "privacidade no $($caso[0]): não muda o resultado" ((Get-Resultado $r) -eq 'verde')
+}
+$r = @(Get-Semaforo (New-Fatos @{ Assistente = 'codex' }))
+Test-Caso 'privacidade no codex: não manda usar o /privacy-settings como caminho' ((Get-Item1 $r 'privacidade').resolver -notlike 'Pro, Max*')
 
 # Privacidade: é aviso, sempre com a orientação, e não muda o resultado geral
 foreach ($caso in @(@($true, 'ligado'), @($false, 'desligado'), @($null, 'não deu para ler'))) {
@@ -159,11 +173,12 @@ $p = $sem.dados.itens | Where-Object { $_.id -eq 'python' }
 Test-Caso 'sem Python no PATH: responde e marca vermelho' ($sem.codigo -eq 0 -and $p.cor -eq 'vermelho') "$($p.cor) $($p.achado)"
 
 Set-Registro "{ $conta, ""groveConfigCache"": {""aaaa-1111"": {""grove_enabled"": true, ""timestamp"": 1795621162011}} }"
-$antesConfig = $env:CLAUDE_CONFIG_DIR
+# o script decide o assistente pelas variáveis de ambiente: aqui o teste se declara Claude Code (e não Codex)
+$antesConfig = $env:CLAUDE_CONFIG_DIR; $antesClaude = $env:CLAUDECODE; $antesCodex = $env:CODEX_THREAD_ID
 try {
-    $env:CLAUDE_CONFIG_DIR = $pasta
+    $env:CLAUDE_CONFIG_DIR = $pasta; $env:CLAUDECODE = '1'; $env:CODEX_THREAD_ID = $null
     $saida = & $shell -NoProfile -ExecutionPolicy Bypass -File $script -Json | Out-String
-} finally { $env:CLAUDE_CONFIG_DIR = $antesConfig }
+} finally { $env:CLAUDE_CONFIG_DIR = $antesConfig; $env:CLAUDECODE = $antesClaude; $env:CODEX_THREAD_ID = $antesCodex }
 $item = ($saida | ConvertFrom-Json).itens | Where-Object { $_.id -eq 'privacidade' }
 Test-Caso 'script inteiro: lê o registro da pasta de configuração' ($item.achado -like '*indica ligado*') "$($item.achado)"
 Test-Caso 'script inteiro: não mostra e-mail nem id da conta' ($saida -notmatch 'exemplo\.com|aaaa-1111')

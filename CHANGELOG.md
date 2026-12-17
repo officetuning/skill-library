@@ -2,6 +2,10 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.33.5 (17/12/2026)
+
+- `checar-ambiente`: passa a saber em qual assistente roda (Claude Code, Codex ou outro). No Codex, o aviso de privacidade deixa de mandar usar o `/privacy-settings` e de ler o registro do Claude Code, que não existem lá, e manda conferir na conta usada para entrar. O Codex aberto de dentro do Claude Code é reconhecido como Codex.
+
 ## 2.33.4 (17/12/2026)
 
 Três lições da devolutiva do 01 Performance Comercial (17/12).
