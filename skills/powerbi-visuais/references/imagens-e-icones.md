@@ -107,6 +107,8 @@ Visual `image` com `sourceFile`: **ajuste Preencher** (`scaling 'Fill'`), com a 
 do visual do mesmo formato da arte (3:1 → 1008×336 ou 1528×509; 2:1 → 768×384). Em
 caixa de formato diferente o Preencher estica a arte e entorta aros e balões.
 Método completo: `data-storytelling/references/storytelling-com-imagem.md`.
+Imagem por medida: a moldura (fundo e fronteira) é do contêiner do visual, não do SVG; a cena clara tem
+base transparente (`svg-html-dax.md`, armadilha 3b).
 
 ## Cor por Hexa: seletores corretos
 Coluna `Hexa…` com a cor de cada valor, aplicada por `fill.solid.color.expr =

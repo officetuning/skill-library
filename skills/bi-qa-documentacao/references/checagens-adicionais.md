@@ -50,6 +50,8 @@ pasta do relatório.
 | 47 | `cardVisual` com título sem recuo do contêiner, tela de fundo, fronteira ou `cellPadding 16` (`auditar_visuais.py`) | Título colado na borda e blocos apertados |
 | 48 | Erros do `checar_svg.py` dentro da auditoria do relatório: `%` ou `#` cru e falta de `ImageUrl` | Desenho preto ou em branco, sem erro |
 | 49 | Cores repetidas nas 8 primeiras posições do tema, como [decidir] | Duas séries com a mesma cor |
+| 50 | Vão entre visuais vizinhos diferente de 16 (`auditar_visuais.py`, como [decidir]; ignora cabeçalho, segmentações, botões, caixas de texto, Dica e Início/Sobre) | Grade de 8 certa com blocos colados ou soltos |
+| 51 | `%` montado com `UNICHAR(37)` no SVG sem `& "25"` (`checar_svg.py`) | Desenho quase todo preto no Desktop, sem erro na conferência |
 
 ## Ordem sugerida
 Bindings (camada 3) → Tabular Editor 2 carregando a pasta TMDL → checagens 1 a 33
@@ -106,7 +108,7 @@ Migrar projeto existente só com aprovação do autor.
 |---|---|---|
 | `sem-imageurl` | erro | a medida devolve `data:image/svg+xml` e não tem `dataCategory: ImageUrl` |
 | `cerquilha` | erro | `#` de cor ou `url(#` sem virar `%23` |
-| `porcento` | erro | `%` sem virar `%25`, inclusive o que vem de `FORMAT(x, "0%")` |
+| `porcento` | erro | `%` sem virar `%25` (`UNICHAR(37)` conta como `%`; `UNICHAR(37) & "25"` é o escape), inclusive o que vem de `FORMAT(x, "0%")` |
 | `virgula` | conferir | `FORMAT` com casas decimais sem `SUBSTITUTE(..., ",", ".")` nem `"en-US"` |
 | `sem-alt` | erro | visual que usa a medida sem texto alternativo |
 

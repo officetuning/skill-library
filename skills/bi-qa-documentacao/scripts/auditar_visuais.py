@@ -34,7 +34,7 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   ligados · colunas sem folga [decidir] · imagem com `imageScaling` e sem `fit` ·
   formatação com seletor órfão (`selector.metadata` que não é nenhum campo do visual) ·
   tabela/matriz sem título e/ou subtítulo [decidir], com sugestão de subtítulo ·
-  cartão com título sem recuo, fundo, borda ou vão · medida SVG com % ou # cru ou sem ImageUrl ·
+  cartão com título sem recuo, fundo, borda ou vão · vão entre visuais diferente de 16 [decidir] · medida SVG com % ou # cru ou sem ImageUrl ·
   cores repetidas no tema [decidir] · tema base fora do Fluent 2 · Fluent 2 mais antigo que o do Desktop [decidir] · filtro de
   Detalhe salvo com item escolhido [decidir] · objeto além do padrão em Início/Sobre [decidir] ·
   gráfico com título ou subtítulo próprio [decidir] (exceto título por medida em Dica) ·
@@ -618,6 +618,40 @@ def main():
                 if dx > 4 and dy > 4:
                     achados["caixa de texto sobre outro objeto na Início ou Sobre (um esconde o outro)"].append(
                         f"{pn} / {t1} {n1} × {t2} {n2} ({int(dx)}×{int(dy)})")
+
+    # vão entre contêineres vizinhos: a grade de 8 passa com 8 ou 24 px onde o padrão é 16
+    for pid, pj in paginas.items():
+        pn = pj.get("displayName", pid)
+        if pn in ("Início", "Sobre") or pj.get("type") == "Tooltip":
+            continue
+        blocos = []
+        for vf in sorted((pages / pid).glob("visuals/*/visual.json")):
+            jj = ler_json(vf)
+            p = jj.get("position", {})
+            tipo = jj.get("visual", {}).get("visualType")
+            if (tipo and tipo not in ("slicer", "actionButton", "pageNavigator", "textbox", "shape", "bookmarkNavigator")
+                    and p.get("y", 0) >= 128 and p.get("width", 0) >= 160 and p.get("height", 0) >= 96):
+                blocos.append((tipo, jj["name"][:6], p["x"], p["y"], p["x"] + p["width"], p["y"] + p["height"]))
+        for i, (t1, n1, ax, ay, ax2, ay2) in enumerate(blocos):
+            for t2, n2, bx, by, bx2, by2 in blocos[i + 1:]:
+                faixa_y = (max(ay, by), min(ay2, by2))
+                faixa_x = (max(ax, bx), min(ax2, bx2))
+                if faixa_y[1] > faixa_y[0] and (ax2 <= bx or bx2 <= ax):
+                    vao, entre = (bx - ax2, lambda c: c[2] < bx and c[4] > ax2) if ax2 <= bx else (ax - bx2, lambda c: c[2] < ax and c[4] > bx2)
+                    banda = faixa_y
+                    cruza = lambda c: min(c[5], banda[1]) > max(c[3], banda[0])  # noqa: E731
+                elif faixa_x[1] > faixa_x[0] and (ay2 <= by or by2 <= ay):
+                    vao, entre = (by - ay2, lambda c: c[3] < by and c[5] > ay2) if ay2 <= by else (ay - by2, lambda c: c[3] < ay and c[5] > by2)
+                    banda = faixa_x
+                    cruza = lambda c: min(c[4], banda[1]) > max(c[2], banda[0])  # noqa: E731
+                else:
+                    continue
+                if vao == 16 or vao > 64:
+                    continue
+                if any(c[:2] not in ((t1, n1), (t2, n2)) and entre(c) and cruza(c) for c in blocos):
+                    continue
+                decidir["[decidir] vão entre visuais diferente de 16 (a grade de 8 não mede o espaço entre contêineres)"].append(
+                    f"{pn} / {t1} {n1} × {t2} {n2} ({int(vao)} px)")
 
     # filtro de Detalhe salvo com um item escolhido, e objetos a mais em Início e Sobre
     permitidos = {"Início": {"pageNavigator": 1, "cardVisual": 1},

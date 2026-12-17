@@ -491,12 +491,38 @@ def testar_cartao_cores_svg(T):
     preto = "medida SVG com % cru"
     for i, (nome, formato, tem, nao_tem) in enumerate((
             ("% cru no SVG reprova na auditoria", 'FORMAT ( 0.5, "0%" )', [preto], []),
-            ("% escapado no SVG passa", 'SUBSTITUTE ( FORMAT ( 0.5, "0%" ), "%", "%25" )', [], [preto]))):
+            ("% escapado no SVG passa", 'SUBSTITUTE ( FORMAT ( 0.5, "0%" ), "%", "%25" )', [], [preto]),
+            ("% de UNICHAR(37) no SVG reprova", 'UNICHAR ( 37 ) & " dos casos"', [preto], []),
+            ("UNICHAR(37) trocado por UNICHAR(37) e 25 passa",
+             'SUBSTITUTE ( UNICHAR ( 37 ) & " dos casos", UNICHAR ( 37 ), UNICHAR ( 37 ) & "25" )', [], [preto]),
+            ("UNICHAR(37) seguido de 25 passa", 'UNICHAR ( 37 ) & "25" & " dos casos"', [], [preto]))):
         definicao = relatorio(T / f"svg{i}", [visual()])
         escrever(T / f"svg{i}" / "M.SemanticModel/definition/tables/T.tmdl",
                  "table T\n\n\tmeasure Cena = \"data:image/svg+xml;utf8,<svg><text>\" & " + formato
                  + " & \"</text></svg>\"\n\t\tdataCategory: ImageUrl\n")
         caso(f"devolutiva: {nome}", "auditar_visuais.py", [definicao], 1 if tem else 0, tem, nao_tem)
+
+
+def testar_vaos(T):
+    """Grade de 8 certa com vão errado entre visuais vizinhos (devolutiva do 01, 17/12)."""
+    def bloco(x, y, w, h, tipo="clusteredBarChart"):
+        v = visual(tipo)
+        v["position"] = {"x": x, "y": y, "width": w, "height": h}
+        return v
+
+    msg = "vão entre visuais diferente de 16"
+    pagina = {"displayName": "Visão Geral"}
+    for i, (nome, visuais, tem, nao_tem) in enumerate((
+            ("vão de 16 passa", [bloco(376, 128, 752, 328), bloco(1144, 128, 760, 328)], [], [msg]),
+            ("vão de 8 pergunta", [bloco(376, 128, 752, 328), bloco(1136, 128, 768, 328)], [msg], []),
+            ("vão de 24 na vertical pergunta", [bloco(376, 128, 752, 328), bloco(376, 480, 752, 328)], [msg], []),
+            ("visual no meio: só os vizinhos contam",
+             [bloco(376, 128, 480, 328), bloco(872, 128, 480, 328), bloco(1368, 128, 536, 328)], [], [msg]),
+            ("blocos que não se enxergam não perguntam", [bloco(376, 128, 752, 200), bloco(1144, 400, 760, 328)], [], [msg]),
+            ("cartão do cabeçalho não conta", [bloco(1728, 48, 160, 32, "cardVisual"), bloco(376, 128, 752, 328)], [], [msg]),
+    )):
+        caso(f"vãos: {nome}", "auditar_visuais.py",
+             [relatorio(T / f"vao{i}", visuais, pagina_json=pagina)], 0, tem, nao_tem)
 
 
 def testar_telas_e_modelos(T):
@@ -919,6 +945,7 @@ def main():
         testar_padrao_visual(T)
         testar_telas_e_modelos(T)
         testar_cartao_cores_svg(T)
+        testar_vaos(T)
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)
