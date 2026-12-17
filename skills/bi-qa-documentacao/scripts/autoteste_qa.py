@@ -597,7 +597,7 @@ def testar_esqueleto(T):
     def gerar(nome):
         base = T / nome
         r = subprocess.run([sys.executable, str(gerador), "--pasta", str(base), "--nome", "Loja", "--detalhe", "Produto[Código]",
-                            "--paginas", "Visão Geral", "--parametro", "Caminho=C:\\Dados"], capture_output=True, text=True, encoding="utf-8")
+                            "--paginas", "Visão Geral", "--parametro", "Caminho=C:\\Dados"], capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV)
         return base, r
 
     base, r = gerar("esq0")
@@ -606,7 +606,7 @@ def testar_esqueleto(T):
     caso("esqueleto: nenhum metadado recusado pelo Desktop", "auditar_visuais.py", [definicao], 1,
          ["Dica sem cartão"], list(msgs.values()) + ["version.json ausente", "landingPageName", "arquivo .pbip", "reportVersionAtImport"])
     r2 = subprocess.run([sys.executable, str(gerador), "--pasta", str(base), "--nome", "Loja"], capture_output=True, text=True, encoding="utf-8")
-    conferir("esqueleto: não sobrescreve projeto existente", r2.returncode == 2 and "já existe" in r2.stdout, r2.stdout)
+    conferir("esqueleto: não sobrescreve projeto existente", r2.returncode == 2 and "já existe" in json.loads(r2.stdout)["erro"], r2.stdout)
     cultura = (base / "Loja.SemanticModel/definition/cultures/pt-BR.tmdl").read_bytes()
     conferir("esqueleto: TMDL com CRLF e cultura com contentType json", b"\r\n" in cultura and b"contentType: json" in cultura)
 

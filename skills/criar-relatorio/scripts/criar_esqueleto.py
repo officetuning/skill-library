@@ -84,17 +84,17 @@ def main():
     a = ap.parse_args()
 
     if not re.fullmatch(r"[^\\/:*?\"<>|]+", a.nome):
-        print(json.dumps({"ok": False, "erro": "nome com caracteres que o Windows não aceita"}, ensure_ascii=False))
+        print(json.dumps({"ok": False, "erro": "nome com caracteres que o Windows não aceita"}))
         return 2
     raiz = Path(a.pasta)
     if (raiz / (a.nome + ".pbip")).exists():
-        print(json.dumps({"ok": False, "erro": "já existe um projeto com esse nome nesta pasta; não sobrescrevo"}, ensure_ascii=False))
+        print(json.dumps({"ok": False, "erro": "já existe um projeto com esse nome nesta pasta; não sobrescrevo"}))
         return 2
     detalhe = None
     if a.detalhe:
         m = re.fullmatch(r"\s*'?([^\[\]']+)'?\[([^\]]+)\]\s*", a.detalhe)
         if not m:
-            print(json.dumps({"ok": False, "erro": "--detalhe precisa ser Tabela[Coluna]"}, ensure_ascii=False))
+            print(json.dumps({"ok": False, "erro": "--detalhe precisa ser Tabela[Coluna]"}))
             return 2
         detalhe = (m.group(1).strip(), m.group(2).strip())
 
@@ -216,7 +216,7 @@ def main():
 
     print(json.dumps({"ok": True, "pbip": str(raiz / (a.nome + ".pbip")),
                       "paginas": [p[0] for p in paginas],
-                      "sem_fundo": [p[0] for p in paginas if not p[2].get("png")]}, ensure_ascii=False))
+                      "sem_fundo": [p[0] for p in paginas if not p[2].get("png")]}))
     return 0
 
 
