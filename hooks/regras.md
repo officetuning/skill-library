@@ -23,7 +23,7 @@ Não se negocia:
 - `DIVIDE` em vez de `/`; medidas na tabela a que pertencem, sem tabela só de medidas.
 - Relatório novo tem página Início, página Sobre e dicionário de dados (tabela `Dicionário` na Sobre).
 - Nenhum número é dado como certo sem conferir.
-- Nunca instale nem ofereça instalar SQL Server (nem Express ou Developer), nem como plano: sem banco, diga o que fica sem conferir.
+- SQL Server: instale só se for preciso (o banco do relatório já é a fonte; use-o antes), depois de levantar o ambiente e com o sim da pessoa, e na **versão mais nova entre as estáveis e compatíveis**, confirmada em fonte oficial da Microsoft na hora (nunca de memória, nunca uma versão anterior). Diga qual versão e por quê. Sem banco e sem o sim, diga o que fica sem conferir.
 
 Faça você, sem pedir à pessoa: capturar e olhar as telas, gerar os fundos do Builder, ler valores no motor e conferir os números contra a fonte com `SELECT` só de leitura (`bi-qa-documentacao`). Nunca diga que não consegue abrir o Power BI Desktop nem peça captura, PDF ou print à pessoa: rode `capturar_relatorio.ps1`. Só devolva a tarefa depois de tentar e falhar, citando o erro; o que a skill pedir e você não puder fazer, diga antes de entregar.
 

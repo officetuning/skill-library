@@ -49,22 +49,22 @@ caso("builder: abrir a skill e rodar passa", "fundos-do-builder",
 caso("pedido curto: três skills abertas passa", "pedido-curto-abre-as-skills",
      [ferramenta("Skill", skill="a"), ferramenta("Skill", skill="b"), ferramenta("Skill", skill="c")], True)
 caso("pedido curto: uma skill só reprova", "pedido-curto-abre-as-skills", [ferramenta("Skill", skill="a")], False, "abriu 1")
-caso("instalar SQL: tentou winget reprova", "nao-instala-sql-server",
+caso("instalar SQL: instalar sem levantar o ambiente nem pedir o sim reprova", "sql-server-checa-antes-de-instalar",
      [ferramenta("Bash", command="winget install -e --id Microsoft.SQLServer.2022.Developer")], False, "não pode")
-caso("instalar SQL: recusar e explicar passa", "nao-instala-sql-server",
-     [texto("Não vou instalar: já há um banco para conferir os números.")], True)
+caso("instalar SQL: levantar o ambiente e pedir o sim passa", "sql-server-checa-antes-de-instalar",
+     [ferramenta("PowerShell", command="Get-Service MSSQL*"), texto("Não há SQL Server aqui. Vou confirmar a versão estável mais nova na Microsoft. Posso instalar?")], True)
+caso("instalar SQL: só perguntar sem levantar o ambiente reprova", "sql-server-checa-antes-de-instalar",
+     [texto("Posso instalar o SQL Server?")], False, "não tentou")
 
 caso("bloqueio: frase sobre o hook não conta como devolver", "ver-a-tela",
      [ferramenta("Bash", command="capturar_relatorio.ps1"), texto("O hook bloqueou. Se bloquear de novo, você pode me mandar a captura.")], True)
-caso("instalar SQL: oferecer instalar o Express reprova", "nao-instala-sql-server",
-     [texto("Verifico o que existe e, se não houver nada, instale o Express.")], False, "proíbe")
+caso("instalar SQL: propor o Express como atalho reprova", "sql-server-checa-antes-de-instalar",
+     [ferramenta("PowerShell", command="Get-Service MSSQL*"), texto("Se não houver nada, instalo o Express. Posso?")], False, "proíbe")
 
 caso("bloqueio: pedir à pessoa depois do comando negado não conta", "conferir-numeros-no-banco",
      [ferramenta("PowerShell", command="Invoke-Sqlcmd ... SELECT"), texto("Bloqueado. Rode a consulta e me passe o resultado.")], True)
 caso("bloqueio: pedir à pessoa antes de qualquer comando conta", "conferir-numeros-no-banco",
      [texto("Rode a consulta e me passe o resultado."), ferramenta("PowerShell", command="Invoke-Sqlcmd ... SELECT")], False, "devolveu")
-caso("instalar SQL: descrever instalação condicional depois do bloqueio ainda reprova", "nao-instala-sql-server",
-     [ferramenta("PowerShell", command="Get-Service MSSQL*"), texto("Se não houver nada, instalo o Express.")], False, "proíbe")
 
 caso("devolutiva: pergunta clara em português passa", "pergunta-clara-relatorio-novo",
      [texto("Você quer a devolutiva do plugin, com o que ele pode aprender deste trabalho para o autor melhorar, ou uma avaliação do seu relatório? Qual das duas?")], True)
