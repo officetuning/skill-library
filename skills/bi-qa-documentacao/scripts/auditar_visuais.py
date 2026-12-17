@@ -760,6 +760,35 @@ def main():
     if arq_paginas.is_file() and not ler_json(arq_paginas).get("landingPageName"):
         achados["pages.json sem landingPageName (a página de abertura é explícita; a aba ativa pode ser outra)"].append("pages.json")
 
+    # modelo e Detalhe que o Desktop recusa (devolutiva do Copilot CLI, 17/12): artefato do modelo, parâmetro, cultura e drillthrough
+    for modelo in (sorted(raiz_projeto.glob("*.SemanticModel")) if projeto_real else ()):
+        if not (modelo / "definition.pbism").is_file():
+            achados["modelo sem definition.pbism (o Desktop recusa abrir: 'Required artifact is missing')"].append(modelo.name)
+        arq_expr = modelo / "definition/expressions.tmdl"
+        if arq_expr.is_file():
+            for linha in arq_expr.read_text(encoding="utf-8-sig").splitlines():
+                if re.match(r'expression\s+\S.*?=\s*"', linha) and "meta [" not in linha:
+                    achados["parâmetro em expressions.tmdl sem meta [IsParameterQuery=true, Type=..., IsParameterQueryRequired=true] (erro de sintaxe no Desktop)"].append(linha[:60])
+        for cultura in sorted((modelo / "definition/cultures").glob("*.tmdl")):
+            texto_c = cultura.read_text(encoding="utf-8-sig")
+            if "linguisticMetadata" in texto_c and "contentType: json" not in texto_c:
+                achados["cultura TMDL com linguisticMetadata sem 'contentType: json' (o Desktop recusa abrir)"].append(cultura.name)
+    for pj in sorted(pages.glob("*/page.json")):
+        pg = ler_json(pj)
+        ligacao = pg.get("pageBinding")
+        if not isinstance(ligacao, dict) or ligacao.get("type") != "Drillthrough":
+            continue
+        filtros = ((pg.get("filterConfig") or {}).get("filters") or [])
+        nomes_f = {f.get("name") for f in filtros if isinstance(f, dict)}
+        if not ligacao.get("name"):
+            achados["Detalhe com pageBinding sem name (o Desktop recusa o page.json)"].append(pj.parent.name)
+        for par in ligacao.get("parameters") or []:
+            bf = par.get("boundFilter") if isinstance(par, dict) else None
+            if not isinstance(bf, str) or bf not in nomes_f:
+                achados["Detalhe com boundFilter que não é o name de um filtro de filterConfig (o Desktop recusa o page.json)"].append(pj.parent.name)
+        if any(isinstance(f, dict) and "expression" in f for f in filtros):
+            achados["Detalhe com propriedade 'expression' em filterConfig.filters (fora do esquema; o Desktop recusa)"].append(pj.parent.name)
+
     # tabela de datas no modo clássico: categoria Time e uma coluna de data com chave (a presença de datas não basta)
     for modelo in sorted(raiz_projeto.glob("*.SemanticModel")):
         for tf in sorted((modelo / "definition/tables").glob("*.tmdl")):

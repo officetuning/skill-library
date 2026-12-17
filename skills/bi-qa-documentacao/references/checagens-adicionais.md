@@ -56,6 +56,8 @@ pasta do relatório.
 | 53 | `pages.json` sem `landingPageName` (`auditar_visuais.py`; `activePageName` pode ser outra página) | O relatório abre na última aba e não no Início |
 | 54 | Tabela de datas no modo clássico sem `dataCategory: Time` ou sem coluna com `isKey` (`auditar_visuais.py`; calendário do modelo novo não entra) | Inteligência de tempo sem tabela de datas marcada |
 | 55 | Página de análise sem cena SVG por medida, como [decidir] (`auditar_visuais.py`; Início, Sobre e Dica ficam de fora) | Página só com gráficos nativos |
+| 56 | Modelo sem `definition.pbism`, parâmetro em `expressions.tmdl` sem `meta [IsParameterQuery=true...]` ou cultura sem `contentType: json` (`auditar_visuais.py`, só em projeto de verdade) | O Desktop recusa abrir o projeto |
+| 57 | `page.json` do Detalhe com `pageBinding` sem `name`, `boundFilter` que não é o `name` de um filtro ou `expression` em `filterConfig.filters` (`auditar_visuais.py`) | O Desktop recusa o `page.json` |
 
 ## Ordem sugerida
 Bindings (camada 3) → Tabular Editor 2 carregando a pasta TMDL → checagens 1 a 33

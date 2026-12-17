@@ -127,6 +127,13 @@ Antes da primeira abertura de um projeto montado à mão, confira (a auditoria `
   `visual`, `report` e `page` (por exemplo `{"visual": "2.15.0", "report": "3.4.0", "page": "2.3.1"}`).
 - `pages/pages.json`: `landingPageName` (página de abertura) e `activePageName` (última aba aberta) são campos diferentes; só o
   primeiro é regra.
+- `<Modelo>.SemanticModel/definition.pbism`: obrigatório (`"version": "4.2"`); sem ele o Desktop diz "Required artifact is missing".
+- Parâmetro em `expressions.tmdl`, numa linha só: `expression Caminho = "C:\\pasta" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]`
+  (sem o `meta [...]`: "Erro de sintaxe na expressão... esperava-se o token ';'").
+- `cultures/pt-BR.tmdl`: o bloco `linguisticMetadata` termina com `contentType: json` (sem ele: "does not comply with the Xml content-type").
+- `page.json` do Detalhe: `filterConfig.filters[]` com `name`, `field`, `type`, `howCreated` (nada de `expression`) e `pageBinding` com `name`,
+  `type`, `acceptsFilterContext` e `parameters[]` com `name`, `boundFilter` (o `name` do filtro, em texto) e `fieldExpr`.
+Quem cria projeto novo roda `criar-relatorio/scripts/criar_esqueleto.py`, que grava tudo isso [aberto no Desktop 2.161, 17/12/2026].
 Copie os valores de um projeto salvo pelo Desktop da mesma versão em vez de escrevê-los de memória.
 
 ## PBIR essencial
