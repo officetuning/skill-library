@@ -124,13 +124,6 @@ acusa desenho SVG que sai preto, cartão sem recuo e cores repetidas no tema.
 Comando novo `/data-analyst-advisor:checar-ambiente`, um semáforo do que o computador tem para usar o plugin.
 E os hooks do plugin passam a seguir em frente quando falham, por exemplo num computador sem Python.
 
-### 2.32.19 (15/12/2026)
-
-A auditoria passa a ler no `layout.json` do Background Builder onde começa o cartão do dicionário na página
-Sobre, em vez de esperar sempre a mesma altura.
-
-Versões anteriores: [CHANGELOG.md](CHANGELOG.md).
-
 ## Versionamento
 
 Edite a skill, suba a `version` em `.claude-plugin/plugin.json` **e em**
