@@ -99,6 +99,12 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.34.1 (17/12/2026)
+
+A `criar-relatorio` passa a seguir "não improvise", a pedir um ícone próprio por indicador e uma cena por página
+e a gravar um recibo de conferência ao fim de cada fase. A auditoria acusa projeto que o Desktop recusaria abrir.
+A `devolutiva` agora serve a qualquer assistente e mede o primeiro resultado do relatório.
+
 ### 2.34.0 (17/12/2026)
 
 Skill nova, `criar-relatorio`: a partir de uma pasta de dados (ou banco, SharePoint), propõe o plano e espera o seu
@@ -119,11 +125,6 @@ no Claude Code.
 A auditoria passa a perguntar quando o espaço entre visuais vizinhos não é de 16 px e a checagem de SVG
 enxerga o `%` montado com `UNICHAR(37)`. A referência de SVG explica por que um fundo opaco esconde a
 moldura do visual de imagem.
-
-### 2.33.3 (16/12/2026)
-
-O `checar-ambiente` passa a achar o Playwright instalado para o Python, e o plugin instala sempre na
-mesma pasta.
 
 ## Versionamento
 

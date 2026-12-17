@@ -11,7 +11,7 @@ import tempfile
 
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
-from checar_devolutiva import achados  # noqa: E402
+from checar_devolutiva import achados, referencias_inexistentes  # noqa: E402
 
 for _fluxo in (sys.stdout, sys.stderr):
     try:
@@ -87,7 +87,51 @@ def main():
             ok = r.returncode == saida
             falhas += not ok
             print(f"{'OK   ' if ok else 'FALHA'}  {nome}" + ("" if ok else f": {r.returncode} {r.stderr}"))
-    total = len(CASOS) + len(INTEIROS) + len(PASSAM) + 4
+    extras = 0
+    with tempfile.TemporaryDirectory() as pasta:
+        raiz = pathlib.Path(pasta) / "plugin"
+        (raiz / "skills/x/references").mkdir(parents=True)
+        (raiz / "skills/x/references/real-doc.md").write_text("x", encoding="utf-8")
+        (raiz / "skills/x/scripts").mkdir()
+        (raiz / "skills/x/scripts/real.py").write_text("x", encoding="utf-8")
+
+        def refs(texto, pasta_raiz=raiz):
+            return [trecho for _, _, trecho in referencias_inexistentes(texto, pasta_raiz)]
+        for nome, texto, esperado in (
+                ("arquivo que existe passa", "- **Já coberto?:** sim, em real.py", []),
+                ("arquivo que não existe é acusado", "- **Já coberto?:** sim, em fantasma.md", ["fantasma.md"]),
+                ("referência por nome sem extensão, existente, passa", "- **Onde entra no plugin:** referência real-doc", []),
+                ("referência por nome inexistente é acusada", "- **Onde entra no plugin:** referências real-doc e outra-coisa", ["outra-coisa"]),
+                ("outras linhas não são conferidas", "- **O que aconteceu:** abri fantasma.md e perdi tempo", []),
+                ("pasta sem skills não confere", "- **Já coberto?:** sim, em fantasma.md", None)):
+            r = refs(texto, pasta_raiz=raiz if esperado is not None else pathlib.Path(pasta) / "sozinha")
+            ok = r == (esperado or [])
+            falhas += not ok
+            extras += 1
+            print(f"{'OK   ' if ok else 'FALHA'}  referências: {nome}" + ("" if ok else f": {r}"))
+        log = pathlib.Path(pasta) / ".codex" / "sessao.jsonl"
+        log.parent.mkdir()
+        log.write_text("\n".join([
+            "x" * 7000 + " auditar_visuais.py skills/criar-relatorio/SKILL.md",
+            "ler skills/criar-relatorio/SKILL.md",
+            'cmd: python skills/bi-qa-documentacao/scripts/auditar_visuais.py "R"',
+            "texto que só cita regua.py sem rodar",
+            "python skills/criar-relatorio/scripts/regua.py paginas",
+        ]), encoding="utf-8")
+        r = subprocess.run([sys.executable, str(AQUI / "resumo_sessao.py"), str(log)], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        saida = r.stdout
+        for nome, condicao in (
+                ("saída 0", r.returncode == 0),
+                ("identifica o Codex pelo caminho", "Codex CLI" in saida),
+                ("leitura de skill contada uma vez (a linha enorme não conta)", "leitura   criar-relatorio" in saida and "1 linhas" in saida.split("criar-relatorio")[1][:60]),
+                ("execução do auditor contada", "execução  auditar_visuais.py" in saida),
+                ("execução da régua contada uma vez (citar sem rodar não conta)", "execução  regua.py" in saida and "1 linhas" in saida.split("regua.py")[1][:60]),
+                ("não imprime o conteúdo do registro", "texto que só cita" not in saida)):
+            falhas += not condicao
+            extras += 1
+            print(f"{'OK   ' if condicao else 'FALHA'}  resumo da sessão: {nome}" + ("" if condicao else f": {saida}"))
+    total = len(CASOS) + len(INTEIROS) + len(PASSAM) + 4 + extras
     print(f"\n{falhas} falha(s) em {total} casos" if falhas else f"\nAutoteste aprovado: {total} casos")
     sys.exit(1 if falhas else 0)
 

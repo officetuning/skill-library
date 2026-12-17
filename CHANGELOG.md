@@ -2,6 +2,17 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.34.1 (17/12/2026)
+
+Lições da devolutiva do 07 Compras (montado pelo Codex CLI com a 2.34.0) e da pergunta "como fazer o pedido simples bastar".
+
+- `auditar_visuais.py`: projeto que o Desktop recusaria abrir (`.pbip`, `version.json`, `reportVersionAtImport` sem `visual`, `report` e `page`), `pages.json` sem `landingPageName`, tabela de datas sem `dataCategory: Time` ou sem `isKey`, e página de análise sem cena SVG por medida (pergunta). Nos relatórios do portfólio só achou casos reais (08, 09 e 10 sem abertura explícita; 11, 13 e 21 com tabela de datas sem marcação).
+- `criar-relatorio`: "não improvise" como regra da própria skill; ícone próprio por indicador e uma cena por página de análise entram no plano e na entrega; **recibo por fase** (`regua.py --recibo`): uma linha por regra dizendo como foi conferida, e a fase não termina sem ele; abrir o projeto no Desktop logo depois do esqueleto.
+- Catálogo `regras-por-fase.json`: regras FU3, PA9, VI9 e SV2 novas e ajustes em MO2, PA5 e VI4. 210 casos no `autoteste_qa.py`.
+- `devolutiva`: serve a qualquer assistente (Claude Code, Codex CLI, GitHub Copilot CLI e outros): registra o assistente e como o plugin foi carregado; seção "Como a montagem seguiu o plugin" (primeiro resultado da auditoria, rodadas de correção); tabela de retoques pedidos pela pessoa; "já coberto" só com prova, e o `checar_devolutiva.py` acusa arquivo ou referência citados que não existem; novo `resumo_sessao.py` conta, sem copiar conteúdo, a ordem em que skills foram lidas e scripts executados.
+- `hooks/regras.md`: "não improvise" e a regra de ícone e cena, sem passar das 40 linhas.
+- `tmdl-pbir` e `checagens-adicionais`: os arquivos de metadados do projeto e os itens 52 a 55.
+
 ## 2.34.0 (17/12/2026)
 
 Nova skill `criar-relatorio`: o pedido simples "estude os dados desta pasta e crie um relatório" passa a seguir um caminho com plano aprovado, e cada fase do trabalho começa lendo o que a revisão final vai cobrar.

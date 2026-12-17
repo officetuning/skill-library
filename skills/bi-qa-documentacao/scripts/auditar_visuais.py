@@ -741,6 +741,52 @@ def main():
                 decidir["[decidir] cores repetidas no tema (séries podem sair iguais; compare accent e navy do Builder)"].append(
                     f"{cor} nas posições {', '.join(map(str, onde))}")
 
+    # arquivos de metadados do projeto: o Desktop recusa abrir com $schema ou versão de importação fora do padrão
+    raiz_projeto = R.parent.parent
+    projeto_real = (R.parent / "definition.pbir").is_file() or any(raiz_projeto.glob("*.pbip"))
+    for pbip in sorted(raiz_projeto.glob("*.pbip")):
+        esquema = ler_json(pbip).get("$schema", "")
+        if not re.search(r"/fabric/pbip/pbipProperties/\d+\.\d+\.\d+/schema\.json$", esquema):
+            achados["arquivo .pbip com $schema fora do padrão pbipProperties (o Desktop recusa abrir)"].append(pbip.name)
+    arq_versao = R / "version.json"
+    esquema = ler_json(arq_versao).get("$schema", "") if arq_versao.is_file() else ""
+    if projeto_real and not re.search(r"/report/definition/versionMetadata/\d+\.\d+\.\d+/schema\.json$", esquema):
+        achados["version.json ausente ou com $schema fora do padrão versionMetadata (o Desktop recusa abrir)"].append("version.json")
+    for papel, tema_ in (colecao.items() if projeto_real else ()):
+        versao = tema_.get("reportVersionAtImport") if isinstance(tema_, dict) else None
+        if not isinstance(versao, str) and not (isinstance(versao, dict) and {"visual", "report", "page"} <= set(versao)):
+            achados["report.json: reportVersionAtImport sem visual, report e page em um tema (o Desktop recusa abrir)"].append(papel)
+    arq_paginas = pages / "pages.json"
+    if arq_paginas.is_file() and not ler_json(arq_paginas).get("landingPageName"):
+        achados["pages.json sem landingPageName (a página de abertura é explícita; a aba ativa pode ser outra)"].append("pages.json")
+
+    # tabela de datas no modo clássico: categoria Time e uma coluna de data com chave (a presença de datas não basta)
+    for modelo in sorted(raiz_projeto.glob("*.SemanticModel")):
+        for tf in sorted((modelo / "definition/tables").glob("*.tmdl")):
+            if a.entidade_calendario.lower() not in tf.stem.lower():
+                continue
+            texto_tabela = tf.read_text(encoding="utf-8-sig")
+            if re.search(r"(?m)^\s*calendar\b", texto_tabela):  # calendário do modelo novo: outra marcação
+                continue
+            if not re.search(r"(?m)^\s*dataCategory:\s*Time\b", texto_tabela):
+                achados["tabela de datas sem dataCategory: Time (marque como tabela de data)"].append(tf.stem)
+            blocos = re.split(r"(?m)^\s*column ", texto_tabela)[1:]
+            if not any(re.search(r"(?m)^\s*isKey\s*$", b) for b in blocos):  # tabela calculada não escreve dataType
+                achados["tabela de datas sem coluna-chave com isKey (uma data por linha)"].append(tf.stem)
+
+    # ao menos uma cena SVG por página de análise (imagem ligada a uma medida)
+    for pid, pj in paginas.items():
+        pn = pj.get("displayName", pid)
+        if pn in ("Início", "Sobre") or pj.get("type") == "Tooltip":
+            continue
+        cenas = 0
+        for vf in (pages / pid).glob("visuals/*/visual.json"):
+            jv = ler_json(vf).get("visual", {})
+            campo_imagem = jv.get("objects", {}).get("image", [{}])[0].get("properties", {}).get("sourceField", {})
+            cenas += jv.get("visualType") == "image" and por_medida(campo_imagem)
+        if not cenas:
+            decidir["[decidir] página sem cena SVG por medida (o padrão é ao menos uma cena por página de análise)"].append(pn)
+
     acentuados = sorted(f.name for f in (R.parent / "StaticResources").rglob("*") if f.is_file() and not f.name.isascii())
     if acentuados:
         achados["nome de arquivo com acento em StaticResources (o Publicar e o Salvar como .pbix falham)"].extend(acentuados)

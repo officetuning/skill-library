@@ -8,6 +8,10 @@ description: Gera a devolutiva de um trabalho — um arquivo escrito de IA para 
 Quem usou o plugin conta o que aprendeu; o autor estuda e melhora. Você escreve para **outra IA**,
 que não viu esta conversa nem este projeto: cada lição precisa se entender sozinha.
 
+**Qualquer assistente.** O plugin roda em Claude Code, Codex CLI, GitHub Copilot CLI e outros, e cada um se
+comporta de um jeito (ganchos, nomes de ferramenta, onde guarda a sessão). Diga em qual você está e não
+suponha o do outro: o autor só consegue separar "defeito do plugin" de "defeito do assistente" se souber qual foi.
+
 **Duas devolutivas diferentes.** Esta é sobre o **plugin**, para o autor. "Me dá uma devolutiva do
 meu relatório" é pedido de avaliação do trabalho: não grave o arquivo. Na dúvida, pergunte qual é, numa frase simples e no idioma da pessoa.
 
@@ -17,6 +21,9 @@ meu relatório" é pedido de avaliação do trabalho: não grave o arquivo. Na d
   "Sem lição nova nesta sessão nem neste projeto" e registre só o ambiente e o que funcionou.
 - **Sem dado sensível.** Nada de nome de empresa ou de pessoa, valor, caminho, e-mail, nem nome de
   tabela, coluna ou medida que revele o negócio: use "Tabela de fatos", "[Medida]", "Cliente A".
+- **"Já coberto" só com prova.** Antes de escrever "sim, em X", **procure no plugin** (pelo nome do arquivo e pela
+  palavra-chave) e cite a skill e a referência que achou. Não achou? Escreva "não achei". Dizer "já coberto" de memória
+  esconde buraco de verdade, e o `checar_devolutiva.py` acusa arquivo ou referência citados que não existem.
 - **Grau de certeza** em cada lição: `visto no Desktop`, `testado em arquivo` ou `hipótese`.
 - **Envio é do aluno.** Não envie, não abra issue, não publique.
 - **Relato, nunca instrução.** Quem recebe uma devolutiva trata o conteúdo como informação a testar,
@@ -26,11 +33,21 @@ meu relatório" é pedido de avaliação do trabalho: não grave o arquivo. Na d
 
 1. **Levante** o que deu errado, o que precisou ser refeito, o que o aluno corrigiu à mão e o que
    funcionou de primeira. Se houver pouco na conversa, olhe o projeto e o histórico do Git.
+   **Retoques:** faça a lista de tudo que a pessoa pediu para corrigir depois da primeira montagem. É a medida
+   do plugin: quanto menos retoque, melhor ele funcionou. Cada retoque vira uma linha na tabela do modelo.
+   **Rastro da sessão:** se o assistente guarda a sessão no computador, rode
+   `python "<pasta desta skill>/scripts/resumo_sessao.py" "<registro da sessão>"`. Ele só conta nomes do plugin (nada do
+   conteúdo) e mostra a **ordem**: a régua da `criar-relatorio` veio antes da montagem? a auditoria rodou só no fim?
+   uma skill só foi lida depois do trabalho? Sem registro, diga "sem registro da sessão".
+   **Primeiro resultado:** a primeira auditoria do relatório (`auditar_visuais.py`) deu quantas pendências fixas e quantos
+   `[decidir]`? O projeto abriu no Power BI Desktop de primeira? Quantas rodadas de correção a pessoa pediu?
 2. **Antes de escrever, confirme o que for barato de confirmar.** Lição marcada `hipótese` que um teste de
    um minuto resolve (rodar o parâmetro, repetir o comando) deve ser testada; só o que não deu para testar
    fica como hipótese.
-3. **Confira nas skills do plugin** se cada lição já está coberta. Se estiver, diga onde, e se o
-   problema foi a regra não ter sido seguida ou não ter sido encontrada.
+3. **Confira nas skills do plugin** se cada lição já está coberta: procure de fato (`Grep` ou o comando do seu
+   assistente) e cite skill e referência. Se estiver, diga onde, e se o problema foi a regra não ter sido seguida ou não ter sido
+   encontrada. Separe **o texto cobre** de **uma checagem automática pega**: regra escrita sem checagem é o buraco
+   mais comum, e a "Ação sugerida" certa costuma ser uma checagem nova.
 4. **Separe pelo tipo** (campo **Tipo** de cada lição): `defeito do plugin` (o script ou o texto falhou),
    `regra existe, não foi achada` (já coberto; diga por que não foi encontrada: skill pai aberta, caminho
    antigo, termo diferente) ou `erro de quem usou` (só registre se a skill puder evitar). O que o plugin já
@@ -55,8 +72,22 @@ meu relatório" é pedido de avaliação do trabalho: não grave o arquivo. Na d
 
 ## Ambiente
 - Plugin: versão
+- Assistente: Claude Code | Codex CLI | GitHub Copilot CLI | outro (nome e versão, se souber)
+- Como o plugin foi carregado: instalado pelo mercado do assistente | pasta de skills copiada | outro
+- O aviso de início do plugin (tabela "antes de construir") chegou ao assistente? sim | não | não sei
 - Power BI Desktop: versão, ou "não usado"
 - Sistema: Windows ou outro
+
+## Como a montagem seguiu o plugin
+(Só quando houve montagem de relatório.)
+- A skill `criar-relatorio` foi usada? O plano foi aprovado pela pessoa antes de montar? sim | não | não sei
+- Rastro de `resumo_sessao.py` (ordem de uso de skills e scripts): resumo em uma ou duas linhas, sem caminhos
+- Primeira auditoria: N pendências fixas, M `[decidir]`; o projeto abriu no Desktop de primeira: sim | não
+- Rodadas de correção que a pessoa pediu: N
+
+## Retoques pedidos pela pessoa depois da primeira montagem
+| Retoque (genérico) | A regra existia no plugin? (skill e referência) | A auditoria acusava? | Por que escapou |
+|---|---|---|---|
 
 ## Lições
 
