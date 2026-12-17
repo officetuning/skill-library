@@ -98,6 +98,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.33.6 (17/12/2026)
+
+O plugin deixa de proibir a instalação do SQL Server: quando o banco é mesmo necessário, ele levanta o ambiente,
+pede o seu sim e instala a versão estável compatível mais nova, confirmada na Microsoft na hora.
+
 ### 2.33.5 (17/12/2026)
 
 A checagem de ambiente reconhece o Codex e deixa de citar, no aviso de privacidade, um comando que só existe
@@ -118,11 +123,6 @@ mesma pasta.
 
 O `checar-ambiente` passa a avisar sobre privacidade: mostra o que consegue ler da opção de treino e orienta
 a conferir em `/privacy-settings`.
-
-### 2.33.1 (16/12/2026)
-
-A captura de tela deixa de sair cortada em computador com telas em escalas diferentes, e a auditoria
-acusa desenho SVG que sai preto, cartão sem recuo e cores repetidas no tema.
 
 ## Versionamento
 

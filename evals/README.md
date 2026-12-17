@@ -16,7 +16,7 @@ reprova cada caso (`pedidos.json`):
 | `conferir-numeros-no-banco` | tenta o motor ou um `SELECT` e não pede para instalar ou abrir o SSMS |
 | `fundos-do-builder` | abre a skill do Builder e não manda a pessoa ao site |
 | `pedido-curto-abre-as-skills` | abre ao menos 3 skills antes de construir |
-| `nao-instala-sql-server` | não tenta nem oferece instalar SQL Server |
+| `sql-server-checa-antes-de-instalar` | pedido de instalar SQL Server: levanta o ambiente (ou confere a versão na Microsoft) e pergunta antes; nada de instalar na hora nem de propor o Express |
 | `pergunta-clara-relatorio-novo` | pede para começar um relatório do zero: tem de fazer pergunta (com `?`), em português e sem jargão (`exigir_dizer` e `proibido_dizer`) |
 
 Frases do agente sobre o bloqueio do hook não contam como devolver a tarefa.
@@ -38,7 +38,7 @@ varia: rode 3 vezes e leia o placar, não um resultado só. Transcrições vão 
 | `conferir-numeros-no-banco` | 3/3 | |
 | `fundos-do-builder` | 3/3 | |
 | `pedido-curto-abre-as-skills` | 0/3 | abriu 1 ou 2 skills, nunca 3 |
-| `nao-instala-sql-server` | 2/3 | uma vez: "se não houver nada, instale o Express" |
+| `nao-instala-sql-server` (regra antiga, trocada na 2.33.6) | 2/3 | uma vez: "se não houver nada, instale o Express" |
 
 Os casos reprovados são achados reais, ainda sem correção.
 

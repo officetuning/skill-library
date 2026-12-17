@@ -2,6 +2,10 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.33.6 (17/12/2026)
+
+- SQL Server: a regra "nunca instale nem ofereça instalar" foi revogada por decisão do autor. O erro que ela tentava evitar era instalar uma **versão anterior à última**, não instalar. Agora: só se for preciso e se o banco do relatório não servir, depois de levantar o ambiente, com o sim da pessoa e na **versão mais nova entre as estáveis e compatíveis**, confirmada em fonte oficial da Microsoft na hora. `hooks/regras.md`, `autoteste_porta.py`, `conferir-numeros-na-fonte.md` e o pedido-padrão de `evals` (agora `sql-server-checa-antes-de-instalar`).
+
 ## 2.33.5 (17/12/2026)
 
 - `checar-ambiente`: passa a saber em qual assistente roda (Claude Code, Codex ou outro). No Codex, o aviso de privacidade deixa de mandar usar o `/privacy-settings` e de ler o registro do Claude Code, que não existem lá, e manda conferir na conta usada para entrar. O Codex aberto de dentro do Claude Code é reconhecido como Codex.

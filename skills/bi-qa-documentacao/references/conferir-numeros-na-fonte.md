@@ -42,9 +42,22 @@ A janela do Desktop pode abrir fora do monitor; o script a traz para o centro.
 
 ## Quando instalar
 Só se o passo 3 não achar nada. Primeiro o módulo (`Install-Module -Name SqlServer -Scope CurrentUser`,
-a fonte aceita pelo plugin); explique à pessoa em uma frase e instale com o sim dela. **Nunca instale o
-SQL Server** nem outro banco para conferir números: o banco já existe, é a fonte do relatório. Se não
-houver acesso (rede, permissão), relate o erro exato e o que ficou sem conferir.
+a fonte aceita pelo plugin); explique à pessoa em uma frase e instale com o sim dela.
+
+**Banco (SQL Server)**, só quando a conferência precisa dele e não há nenhum acessível. O banco do relatório já é
+a fonte: use-o antes de pensar em instalar outro. Se for mesmo preciso:
+1. **Levante o ambiente**: versão do Windows, o que já está instalado (`Get-Service MSSQL*`, `sqlcmd`, módulo
+   `SqlServer`), espaço em disco, o que o relatório vai usar (só o mecanismo, base de teste).
+2. **Descubra a versão em fonte oficial da Microsoft na hora** (página de downloads e de ciclo de vida do SQL
+   Server no Microsoft Learn). Nunca de memória e **nunca uma versão anterior** à última estável: a pessoa
+   perdeu tempo com uma versão antiga.
+3. **Escolha a mais nova entre as estáveis e compatíveis** com o Windows e com o Power BI Desktop da máquina
+   (edição Developer para teste, nunca produção). Diga à pessoa qual versão, de onde veio a informação e por que
+   é a ideal.
+4. **Só instale com o sim dela.** Se a instalação automática falhar (o `winget` falha com o instalador SSEI),
+   use o instalador oficial baixado da Microsoft e relate o erro exato.
+Se não houver acesso (rede, permissão) e a pessoa não aprovar a instalação, relate o erro exato e o que ficou
+sem conferir.
 
 **[verificado: 12/12/2026, SQL Server 2025 Developer local, base fictícia]** Do M do modelo ao `SELECT`:
 total e soma por grupo bateram com o motor do Desktop, com `-ApplicationIntent ReadOnly`. **Ainda não
