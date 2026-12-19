@@ -639,6 +639,47 @@ def testar_esqueleto(T):
         caso(f"esqueleto quebrado: {nome}", "auditar_visuais.py", [quebrar(f"esq{i + 1}", alterar)], 1, [msgs[chave]])
 
 
+def testar_licoes_2360(T):
+    """Fundo não registrado, parâmetro x consulta M, atualização, cartões divididos, --novo e --aplicar-fundos (18/12)."""
+    gerador = SCRIPTS.parents[1] / "criar-relatorio/scripts/criar_esqueleto.py"
+
+    def rodar_gerador(*args):
+        return subprocess.run([sys.executable, str(gerador), *map(str, args)], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", env=ENV)
+
+    base, fundos = T / "f236", T / "png236"
+    rodar_gerador("--pasta", base, "--nome", "Loja", "--paginas", "Visão Geral", "--parametro", "Caminho=C:\\x")
+    for nome in ("Loja - Início", "Loja - Visão Geral", "Loja - Sobre", "Loja - Dica de Ferramenta - Mini relatório (600x456)"):
+        escrever(fundos / f"{nome}.png", "png")
+    definicao = base / "Loja.Report/definition"
+    expr = base / "Loja.SemanticModel/definition/expressions.tmdl"
+    with open(expr, "a", encoding="utf-8") as f:
+        f.write('\r\nexpression Cns = Table.PromoteHeaders(Csv.Document(File.Contents(Caminho), [Delimiter=","]))\r\n')
+    fundo_msg, param_msg = "fundo de página não registrado", "parâmetro em expressions.tmdl sem meta"
+    r = rodar_gerador("--pasta", base, "--aplicar-fundos", "--fundos", fundos)
+    conferir("fundos: aplica em projeto já criado", r.returncode == 0 and len(json.loads(r.stdout)["com_fundo"]) == 4, r.stdout + r.stderr)
+    caso("fundos registrados passam; consulta M com aspas não é parâmetro", "auditar_visuais.py", [definicao], 1,
+         nao_tem=[fundo_msg, param_msg])
+    rj = definicao / "report.json"
+    dados = json.loads(rj.read_text(encoding="utf-8"))
+    dados["resourcePackages"] = dados["resourcePackages"][:1]
+    rj.write_text(json.dumps(dados), encoding="utf-8")
+    caso("fundos ligados à mão sem registro reprovam", "auditar_visuais.py", [definicao], 1, [fundo_msg])
+
+    def cartao(x, y, w, h, medida):
+        v = visual("cardVisual", {"Data": {"projections": [campo("T", medida, "Measure")]}})
+        v["position"] = {"x": x, "y": y, "width": w, "height": h}
+        return v
+
+    nicho, dividido = "cartão no nicho de atualização sem a medida", "indicadores divididos em mais de um cartão largo"
+    duplos = [cartao(400, 128, 1500, 160, "Frete"), cartao(400, 304, 1500, 160, "Entregas")]
+    d = relatorio(T / "c236", [cartao(1728, 48, 160, 32, "Momento da Atualização"), *duplos], pasta="P.Report")
+    escrever(T / "c236/P.pbip", "{}")
+    caso("data alternativa no nicho e cartões divididos aparecem", "auditar_visuais.py", [d], 1, [nicho, dividido])
+    caso("--novo: cartões divididos viram pendência", "auditar_visuais.py", [d, "--novo"], 1, ["relatório novo: indicadores divididos"],
+         ["[decidir] indicadores divididos"])
+
+
 def testar_telas_e_modelos(T):
     """Falhas vistas num relatório gerado por outro agente: passavam com zero pendências."""
     def tabela(marcas, nomes=("A", "B")):
@@ -1108,6 +1149,7 @@ def main():
         testar_vaos(T)
         testar_projeto_que_abre(T)
         testar_esqueleto(T)
+        testar_licoes_2360(T)
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)

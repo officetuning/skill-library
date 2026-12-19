@@ -275,6 +275,7 @@ def main():
     ap.add_argument("--tema")
     ap.add_argument("--coluna-data", default="Data Referência,Data", help="coluna(s) de data das segmentações, separadas por vírgula")
     ap.add_argument("--entidade-calendario", default="Calend", help="trecho do nome da tabela de datas")
+    ap.add_argument("--novo", action="store_true", help="relatório novo: o que é padrão vira pendência, não pergunta")
     ap.add_argument("--campo-tempo", default="Tempo de Casa", help="campos de tempo decorrido, separados por vírgula")
     a = ap.parse_args()
     R = caminho_longo(a.definicao)
@@ -767,7 +768,7 @@ def main():
         arq_expr = modelo / "definition/expressions.tmdl"
         if arq_expr.is_file():
             for linha in arq_expr.read_text(encoding="utf-8-sig").splitlines():
-                if re.match(r'expression\s+\S.*?=\s*"', linha) and "meta [" not in linha:
+                if re.match(r"""expression\s+('[^']*'|\S+)\s*=\s*\"""", linha) and "meta [" not in linha:
                     achados["parâmetro em expressions.tmdl sem meta [IsParameterQuery=true, Type=..., IsParameterQueryRequired=true] (erro de sintaxe no Desktop)"].append(linha[:60])
         for cultura in sorted((modelo / "definition/cultures").glob("*.tmdl")):
             texto_c = cultura.read_text(encoding="utf-8-sig")
@@ -803,6 +804,43 @@ def main():
             if not any(re.search(r"(?m)^\s*isKey\s*$", b) for b in blocos):  # tabela calculada não escreve dataType
                 achados["tabela de datas sem coluna-chave com isKey (uma data por linha)"].append(tf.stem)
 
+    # fundo apontando para imagem que o report.json não registra: a página abre sem fundo e nada avisa
+    registrados = {i.get("name") for p_ in (ler_json(R / "report.json") if (R / "report.json").is_file() else {}).get("resourcePackages", []) if isinstance(p_, dict)
+                   and p_.get("name") == "RegisteredResources" for i in p_.get("items", [])}
+    for pj in (sorted(pages.glob("*/page.json")) if projeto_real else ()):
+        pg = ler_json(pj)
+        for fundo_ in ((pg.get("objects") or {}).get("background") or []):
+            item = (((((fundo_.get("properties") or {}).get("image") or {}).get("image") or {}).get("url") or {})
+                    .get("expr") or {}).get("ResourcePackageItem", {}).get("ItemName")
+            if item and (item not in registrados or not (R.parent / "StaticResources/RegisteredResources" / item).is_file()):
+                achados["fundo de página não registrado no report.json ou sem o arquivo (a página abre sem fundo)"].append(
+                    f"{pg.get('displayName')}: {item}")
+        # no nicho de última atualização do Builder, só a medida oficial; e os indicadores em um cartão só
+        cartoes = [ler_json(v) for v in sorted(pj.parent.glob("visuals/*/visual.json"))]
+        cartoes = [v for v in cartoes if (v.get("visual") or {}).get("visualType") == "cardVisual"]
+        largos = 0
+        for v in cartoes:
+            pos = v.get("position") or {}
+            if abs(pos.get("x", 0) - 1728) <= 24 and abs(pos.get("y", 0) - 48) <= 16 and pos.get("height", 99) <= 40:
+                usados = list(campos(v["visual"]))
+                if (any(re.search(r"(?i)atualiza|refresh|carga|\bdata\b|momento", str(f[3])) for f in usados)
+                        and not any(f[1] == "Measure" and f[3] == "Última Atualização" for f in usados)):
+                    achados["cartão no nicho de atualização sem a medida Última Atualização (a data sai com hora ou errada)"].append(
+                        str(pg.get("displayName")))
+            largos += pos.get("width", 0) >= 700 and pos.get("height", 0) >= 120
+        if largos > 1 and pg.get("type") != "Tooltip":
+            decidir["[decidir] indicadores divididos em mais de um cartão largo (o padrão é um cartão de Grandes Números)"].append(
+                str(pg.get("displayName")))
+
+    # calendário clássico num modelo que já aceita o aprimorado: o aprimorado foi tentado?
+    for modelo in sorted(raiz_projeto.glob("*.SemanticModel")):
+        base_ = modelo / "definition"
+        nivel = re.search(r"compatibilityLevel:\s*(\d+)", (base_ / "database.tmdl").read_text(encoding="utf-8-sig")) if (base_ / "database.tmdl").is_file() else None
+        datas = [tf for tf in (base_ / "tables").glob("*.tmdl") if a.entidade_calendario.lower() in tf.stem.lower()]
+        if nivel and int(nivel.group(1)) >= 1702 and datas and not any(
+                re.search(r"(?m)^\s*calendar\b", tf.read_text(encoding="utf-8-sig")) for tf in datas):
+            decidir["[decidir] calendário clássico num modelo 1702+: o calendário aprimorado foi tentado? (calendario-inteligencia-tempo)"].append(modelo.name)
+
     # ao menos uma cena SVG por página de análise (imagem ligada a uma medida)
     for pid, pj in paginas.items():
         pn = pj.get("displayName", pid)
@@ -821,6 +859,10 @@ def main():
         achados["nome de arquivo com acento em StaticResources (o Publicar e o Salvar como .pbix falham)"].extend(acentuados)
 
     print(f"{len(paginas)} páginas auditadas\n")
+    if a.novo:  # num relatório que o assistente está criando, o padrão do plugin não é pergunta
+        for chave in [k for k in decidir if k.startswith(("[decidir] topo do dicionário", "[decidir] Dica sem gráfico",
+                                                          "[decidir] página sem cena SVG", "[decidir] indicadores divididos"))]:
+            achados[chave.replace("[decidir] ", "relatório novo: ")].extend(decidir.pop(chave))
     fixos = 0
     for k, v in achados.items():
         print(f"## {k} ({len(v)})")

@@ -99,6 +99,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.36.0 (19/12/2026)
+
+A `criar-relatorio` pede uma aprovação só e segue até o fim. A auditoria acusa fundo que abre em branco, e os
+fundos do Builder entram por script.
+
 ### 2.35.0 (17/12/2026)
 
 Novo `criar_esqueleto.py`: o projeto Power BI nasce de um molde que o Desktop abre de primeira (modelo, relatório,
@@ -119,11 +124,6 @@ ok; depois monta por fases lendo antes o que a revisão final vai cobrar e confe
 
 O plugin deixa de proibir a instalação do SQL Server: quando o banco é mesmo necessário, ele levanta o ambiente,
 pede o seu sim e instala a versão estável compatível mais nova, confirmada na Microsoft na hora.
-
-### 2.33.5 (17/12/2026)
-
-A checagem de ambiente reconhece o Codex e deixa de citar, no aviso de privacidade, um comando que só existe
-no Claude Code.
 
 ## Versionamento
 
