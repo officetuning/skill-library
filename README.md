@@ -99,6 +99,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.37.0 (19/12/2026)
+
+- Cenas ilustradas e ícones de linha prontos para o relatório, com as cores do tema e prévia antes de aplicar.
+
 ### 2.36.0 (19/12/2026)
 
 A `criar-relatorio` pede uma aprovação só e segue até o fim. A auditoria acusa fundo que abre em branco, e os
@@ -120,10 +124,6 @@ A `devolutiva` agora serve a qualquer assistente e mede o primeiro resultado do 
 Skill nova, `criar-relatorio`: a partir de uma pasta de dados (ou banco, SharePoint), propõe o plano e espera o seu
 ok; depois monta por fases lendo antes o que a revisão final vai cobrar e conferindo depois de cada uma.
 
-### 2.33.6 (17/12/2026)
-
-O plugin deixa de proibir a instalação do SQL Server: quando o banco é mesmo necessário, ele levanta o ambiente,
-pede o seu sim e instala a versão estável compatível mais nova, confirmada na Microsoft na hora.
 
 ## Versionamento
 

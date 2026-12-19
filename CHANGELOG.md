@@ -2,6 +2,13 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.37.0 (19/12/2026)
+
+- Kit de arte: `cena.py` monta cenas em camadas (céu, cidade, lugar, sujeito que responde ao dado, texto à esquerda), compila para medida DAX com leitura em texto e gera a folha de prévia.
+- Cinco sujeitos prontos (caminhão, caixas, moedas, encomenda, prédios) com as cores do tema do relatório.
+- `icones.py`: 16 ícones de linha num só traço e cor, PNG transparente de 96 px.
+- `criar-relatorio` e `powerbi-visuais` passam a começar a arte pelo kit (`references/cena-composta.md`).
+
 ## 2.36.0 (19/12/2026)
 
 Lições do ensaio do 06 Logística com o Codex CLI (bom resultado) e o GitHub Copilot CLI (relatório sem fundos e sem dados).

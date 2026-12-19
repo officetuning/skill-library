@@ -149,6 +149,9 @@ vêm do `layout.json` do Builder, nunca dos "suggested". Parta de um visual salv
 `powerbi-visuais/references/modelos`. Início e Sobre ficam no padrão, sem arte nem elementos extras. Detalhe e Dica:
 `powerbi-detalhe-dica`; cena SVG: `svg-html-dax.md`.
 
+**Arte pelo kit, não desenho do zero** (`powerbi-visuais`, `references/cena-composta.md`): `scripts/icones.py`
+para os cartões e `scripts/cena.py` para as cenas, com as cores do tema e a `previa.png` olhada antes de aplicar.
+
 **Cada indicador leva um ícone próprio** (`powerbi-visuais`, `imagens-e-icones.md`: ícones por código para um assunto
 novo) e **cada página de análise e o Detalhe levam ao menos uma cena SVG por medida** (`svg-html-dax.md`) que reage
 aos filtros; o plano já disse qual. Página aberta em `landingPageName` = Início; a aba ativa pode ser outra.

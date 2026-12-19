@@ -76,6 +76,9 @@ jobs:
       - name: Autoteste da devolutiva
         run: python skills/devolutiva/scripts/autoteste_devolutiva.py
 
+      - name: Cenas e ícones
+        run: python skills/powerbi-visuais/scripts/autoteste_cena.py
+
       - name: Autoteste da avaliação
         run: python evals/autoteste_evals.py
 
