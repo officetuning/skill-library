@@ -73,14 +73,14 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="ícones de linha para os cartões")
     ap.add_argument("pasta", nargs="?")
     ap.add_argument("pares", nargs="*", metavar="arquivo=desenho")
-    ap.add_argument("--cor", default="#5f6368")
+    ap.add_argument("--cor", help="destaque do tema; cinza neutro se ele for perto de cor de sentimento")
     ap.add_argument("--lista", action="store_true")
     a = ap.parse_args()
     if a.lista:
         print(" ".join(sorted(DESENHOS)))
         sys.exit(0)
-    if not a.pasta or not a.pares or any("=" not in p for p in a.pares):
-        ap.error("informe a pasta e ao menos um arquivo=desenho")
+    if not a.pasta or not a.cor or not a.pares or any("=" not in p for p in a.pares):
+        ap.error("informe a pasta, --cor e ao menos um arquivo=desenho")
     try:
         r = gerar(a.pasta, dict(p.split("=", 1) for p in a.pares), a.cor)
     except ValueError as e:

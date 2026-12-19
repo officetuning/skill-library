@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Autoteste de cena.py e icones.py, sem navegador (roda no CI)."""
+import json
 import pathlib
 import re
+import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
@@ -70,5 +72,24 @@ with tempfile.TemporaryDirectory() as tmp:
             conferir("recusa ícone", False)
         except ValueError:
             conferir("recusa ícone", True)
+
+with tempfile.TemporaryDirectory() as tmp:
+    j = pathlib.Path(tmp) / "cenas.json"
+    cenas_j = [{"titulo": "Pedidos & <atendidos>", "subtitulo": "S", "chamada": "C", "legenda": "l", "valor": "[M]",
+                "sujeito": "moedas", "cenario": "praca"}]
+
+    def cli(dados):
+        j.write_text(json.dumps(dados), encoding="utf-8")
+        return subprocess.run([sys.executable, str(pathlib.Path(__file__).parent / "cena.py"), "--cenas", str(j),
+                               "--saida", str(pathlib.Path(tmp) / "s"), "--sem-foto"], capture_output=True, text=True)
+
+    r = cli({"tema": {"destaque": "#336699", "navy": "#001133"}, "cenas": cenas_j})
+    conferir("linha de comando gera", r.returncode == 0)
+    nome = json.loads(r.stdout)["medidas"][0]["cena"]
+    conferir("devolve o nome exato da medida", "measure '%s'" % nome in
+             (pathlib.Path(tmp) / "s" / "medidas.tmdl").read_text(encoding="utf-8"))
+    conferir("sem cores recusa", cli({"cenas": cenas_j}).returncode == 2)
+    conferir("campo errado recusa", cli({"tema": {"destaque": "#336699", "navy": "#001133"},
+                                         "cenas": [{"titulo": "x"}]}).returncode == 2)
 
 print(f"Autoteste aprovado: {feitos} casos")

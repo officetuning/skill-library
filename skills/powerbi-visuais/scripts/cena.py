@@ -13,9 +13,17 @@ Uso (o agente escreve um arquivo de cenas e roda):
                   cenario="galpao", sujeito="caixas", exemplo=0.7, exemplo_nota="100 pedidos")]
     gerar(cenas, tema, "Cenas")        # Cenas/previa.html, previa.png, medidas.tmdl, um .svg por cena
 
+Sem escrever Python (qualquer assistente), com um JSON de cenas:
+
+    python cena.py --cenas cenas.json --saida Cenas
+    # {"tema": {"destaque": "#RRGGBB", "navy": "#RRGGBB"},
+    #  "cenas": [{"titulo": "...", "subtitulo": "...", "chamada": "...", "legenda": "...", "valor": "[Medida]",
+    #             "sujeito": "caixas", "cenario": "cidade", "nota": "...", "exemplo": 0.7, "exemplo_nota": "..."}]}
+
     python cena.py --exemplo <pasta>    # gera um exemplo de cada sujeito
 """
 import argparse
+import json
 import math
 import pathlib
 import re
@@ -244,6 +252,10 @@ CENARIOS = {
     "cidade": lambda t: _skyline(t) + _arvore(t, 300, 196, 1.0) + _arvore(t, 668, 196, 1.1) + _pista(t, 196),
     "campo": lambda t: path("M0 184Q144 106 320 148T700 138V266H0Z", _misturar(t.navy, "#ffffff", .45))
     + _arvore(t, 300, 200, 1.2) + _arvore(t, 660, 196, 1.3) + _pista(t, 200),
+    # sem estrada, para assunto que não é de transporte (finanças, pessoas, comercial)
+    "praca": lambda t: _skyline(t) + _arvore(t, 292, 204, 1.1) + _arvore(t, 668, 204, 1.0)
+    + rect(0, 204, QUADRO_L, QUADRO_A - 204, _misturar(t.navy, "#ffffff", .7))
+    + rect(0, 204, QUADRO_L, 4, _misturar(t.navy, "#ffffff", .5)),
 }
 
 
@@ -377,12 +389,13 @@ def gerar(cenas, tema, pasta, foto=True):
     """Grava um .svg por cena, medidas.tmdl e a folha de prévia (previa.html e, se houver navegador, previa.png)."""
     pasta = pathlib.Path(pasta)
     pasta.mkdir(parents=True, exist_ok=True)
-    blocos, cartoes = [], []
+    blocos, cartoes, nomes = [], [], []
     for i, c in enumerate(cenas, 1):
         conferir(c, tema)
         nome = re.sub(r'[\\/:*?"<>|\'\[\]]', " ", c.titulo).strip()
         (pasta / f"{i:02d}.svg").write_text(c.svg(tema), encoding="utf-8")
         blocos.append(tmdl(c, tema, nome))
+        nomes.append({"cena": f"Cena {nome}", "leitura": f"Leitura {nome}"})
         # cada SVG vai como imagem: os ids internos de uma cena não podem valer para a outra
         cartoes.append(f"<img src='{i:02d}.svg' width='{LARGURA}' height='{ALTURA}'>")
     (pasta / "medidas.tmdl").write_text("\n".join(blocos), encoding="utf-8")
@@ -391,13 +404,28 @@ def gerar(cenas, tema, pasta, foto=True):
     (pasta / "previa.html").write_text(html, encoding="utf-8")
     linhas = (len(cenas) + 1) // 2
     tirada = foto and fotografar(pasta / "previa.html", pasta / "previa.png", 2 * LARGURA + 40, linhas * (ALTURA + 12) + 30)
-    return {"cenas": len(cenas), "pasta": str(pasta), "previa_png": bool(tirada)}
+    return {"cenas": len(cenas), "medidas": nomes, "pasta": str(pasta), "previa_png": bool(tirada)}
+
+
+def de_json(arquivo, pasta, foto=True):
+    """Lê {"tema": {...}, "cenas": [...]}; as cores são obrigatórias para o relatório não sair com a cor de outro."""
+    dados = json.loads(pathlib.Path(arquivo).read_text(encoding="utf-8-sig"))
+    cores = dados.get("tema") or {}
+    if not cores.get("destaque") or not cores.get("navy"):
+        raise ValueError('informe "tema": {"destaque": "#RRGGBB", "navy": "#RRGGBB"} com as cores do Tema.json do relatório')
+    if not dados.get("cenas"):
+        raise ValueError('informe a lista "cenas"')
+    try:
+        cenas = [Cena(**c) for c in dados["cenas"]]
+    except TypeError as e:
+        raise ValueError("campo faltando ou desconhecido numa cena: %s" % e)
+    return gerar(cenas, Tema(**cores), pasta, foto)
 
 
 def exemplo(pasta, tema=None, foto=True):
     tema = tema or Tema()
     casos = [("caminhao", "galpao", "Peso entregue", 0.657), ("caixas", "galpao", "Pedidos atendidos", 0.72),
-             ("moedas", "campo", "Meta de receita", 0.58), ("casas", "cidade", "Entregas no prazo", 0.4),
+             ("moedas", "praca", "Meta de receita", 0.58), ("casas", "cidade", "Entregas no prazo", 0.4),
              ("predios", "cidade", "Ocupação das unidades", 0.83)]
     return gerar([Cena(tit, "Parcela realizada no período selecionado", chamada=tit, legenda="do total previsto",
                        valor="DIVIDE ( [Realizado], [Previsto] )", sujeito=s, cenario=cen, exemplo=v,
@@ -405,11 +433,16 @@ def exemplo(pasta, tema=None, foto=True):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="gera um exemplo de cada sujeito")
-    ap.add_argument("--exemplo", required=True, metavar="PASTA")
-    ap.add_argument("--destaque", default="#7548d6")
-    ap.add_argument("--navy", default="#132845")
+    ap = argparse.ArgumentParser(description="cenas compostas em SVG para o Power BI")
+    modo = ap.add_mutually_exclusive_group(required=True)
+    modo.add_argument("--cenas", metavar="JSON")
+    modo.add_argument("--exemplo", metavar="PASTA")
+    ap.add_argument("--saida", default="Cenas")
     ap.add_argument("--sem-foto", action="store_true")
     a = ap.parse_args()
-    print(exemplo(a.exemplo, Tema(a.destaque, a.navy), not a.sem_foto))
-    sys.exit(0)
+    try:
+        r = de_json(a.cenas, a.saida, not a.sem_foto) if a.cenas else exemplo(a.exemplo, foto=not a.sem_foto)
+    except (ValueError, OSError) as e:
+        print(e, file=sys.stderr)
+        sys.exit(2)
+    print(json.dumps(r))  # só ASCII: o console de qualquer máquina aceita

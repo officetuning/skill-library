@@ -28,18 +28,34 @@ Outro assunto: escreva o sujeito com as primitivas do `cena.py` (`rect`, `circle
 só por cena, grande e reconhecível; boneco de palito e ícone ampliado não servem.
 
 ## Como fazer
-Skill `powerbi-visuais`, `scripts/cena.py`:
+Os scripts ficam em `scripts/`, na pasta desta skill (a pasta acima deste arquivo). Chame pelo caminho completo;
+não copie para o projeto da pessoa. Não é preciso escrever Python:
 
-1. Um arquivo de cenas por relatório, com as cores do tema (`Tema(destaque, navy)`), a medida de cada cena
-   (`valor=`, uma proporção: 1 = 100%), a linha de contexto (`nota=`, expressão DAX de texto) e, para a prévia,
-   `exemplo=` e `exemplo_nota=` com os números **reais** conferidos.
-2. `gerar(...)` grava `previa.png` (todas as cenas numa folha), um `.svg` por cena e `medidas.tmdl`
-   (`Cena <título>` com `dataCategory: ImageUrl` e `Leitura <título>` para o texto alternativo).
+1. Grave um `cenas.json` no projeto:
+   ```json
+   {"tema": {"destaque": "#RRGGBB", "navy": "#RRGGBB"},
+    "cenas": [{"titulo": "Pedidos atendidos", "subtitulo": "Parcela dos pedidos já atendida",
+               "chamada": "Atendimento", "legenda": "dos pedidos recebidos",
+               "valor": "DIVIDE ( [# Atendidos], [# Pedidos] )", "sujeito": "caixas", "cenario": "cidade",
+               "nota": "FORMAT ( [# Pedidos], \"#,0\" ) & \" pedidos\"", "exemplo": 0.7, "exemplo_nota": "100 pedidos"}]}
+   ```
+   **As cores vêm do `Tema.json` do Builder** (ou de `resolvedPalette` na ficha); são obrigatórias. `valor` é uma
+   proporção (1 = 100%), `nota` é expressão DAX de texto, `exemplo` e `exemplo_nota` são os números **reais**
+   conferidos, só para a prévia. `cenario`: `galpao`, `cidade`, `campo` (com estrada) ou `praca` (sem estrada,
+   para finanças, pessoas e comercial).
+2. `python "<pasta da skill>/scripts/cena.py" --cenas cenas.json --saida Cenas` grava `previa.png`, um `.svg` por
+   cena e `medidas.tmdl`, e devolve **os nomes exatos das medidas** (`Cena …` com `dataCategory: ImageUrl` e
+   `Leitura …`).
 3. **Abra a `previa.png` você mesmo** e corrija sobreposição, corte e texto ilegível. Depois mostre a folha à
    pessoa junto com o que cada cena mede.
-4. Leve cada medida para a tabela de negócio a que pertence, ligue no visual `image`
-   (`imagens-e-icones.md`) com o texto alternativo por medida, rode `checar_svg.py` e **capture a página no
-   Desktop**: a prévia do navegador não prova que o motor aceitou a medida.
+4. Leve cada medida para a tabela de negócio a que pertence e ligue num visual `image` (`imagens-e-icones.md`) de
+   **728 × 360**, na grade de 8, sem título, fundo nem borda, `fit 'Fit'`, texto alternativo ligado à medida
+   `Leitura …`. Caixa menor encolhe o título desenhado e ele deixa de alinhar com os gráficos vizinhos.
+5. Rode `checar_svg.py` e **capture a página no Desktop**: a prévia do navegador não prova que o motor aceitou.
+   O aviso "conferir virgula" de cada cena é o número visível no formato do usuário: é intencional, não troque
+   para `en-US`.
+
+Sujeito próprio (`desenho=`) só em Python, importando `cena` com essa pasta no `sys.path`.
 
 O `cena.py` já cuida de: `%`, `#`, aspas e `<` do texto vindo do dado; ponto decimal no desenho e formato do
 usuário no número; barra e desenho limitados a 100% com o número mostrando o valor real; estado "Sem dados"
