@@ -39,6 +39,83 @@ def sem_acento(s):
     return re.sub(r"[^A-Za-z0-9_.-]", "_", s)
 
 
+def registrar_pngs(pasta, recursos, itens):
+    """Copia os PNGs do Builder para os recursos do relatório e devolve {nome sem extensão: (arquivo, original)}."""
+    pngs = {}
+    for f in sorted(Path(pasta).glob("*.png")):
+        seguro = sem_acento(f.name)
+        recursos.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, recursos / seguro)
+        pngs[f.stem] = (seguro, f.name)
+        if not any(i.get("name") == seguro for i in itens):
+            itens.append({"name": seguro, "path": seguro, "type": "Image"})
+    return pngs
+
+
+def tamanho_png(caminho):
+    """Largura e altura lidas do cabeçalho do PNG (o Builder grava a Dica no tamanho exato da página)."""
+    cab = Path(caminho).read_bytes()[:24]
+    return (int.from_bytes(cab[16:20], "big"), int.from_bytes(cab[20:24], "big")) if cab[12:16] == b"IHDR" else None
+
+
+def png_da_dica(pngs, largura, altura):
+    """Nome que o Builder dá: com uma Dica só, "<H1> - Dica de Ferramenta.png"; com duas ou mais, cada uma leva
+    o nome do tamanho e "(LxA)". Devolve (png, (largura, altura) do PNG único ou None)."""
+    exato = achar(pngs, "(%dx%d)" % (largura, altura))
+    if exato:
+        return exato, None
+    unico = achar(pngs, "Dica de Ferramenta", "Dica")
+    return unico, unico
+
+
+def achar(pngs, *finais):
+    for stem, v in pngs.items():
+        if any(sem_acento(stem).lower().endswith(sem_acento(f).lower()) for f in finais):
+            return v
+    return None
+
+
+def aplicar_fundos(raiz, fundos):
+    """Projeto já criado (o Builder exporta depois): registra os PNGs e liga o fundo de cada página pelo título."""
+    relatorios = sorted(Path(raiz).glob("*.Report"))
+    if len(relatorios) != 1 or not (relatorios[0] / "definition/report.json").is_file():
+        print(json.dumps({"ok": False, "erro": "preciso de uma pasta com exatamente um .Report"}))
+        return 2
+    rel = relatorios[0]
+    rj = rel / "definition/report.json"
+    dados = json.loads(rj.read_text(encoding="utf-8-sig"))
+    pacotes = dados.setdefault("resourcePackages", [])
+    pacote = next((p for p in pacotes if p.get("name") == "RegisteredResources"), None)
+    if pacote is None:
+        pacote = {"name": "RegisteredResources", "type": "RegisteredResources", "items": []}
+        pacotes.append(pacote)
+    pngs = registrar_pngs(fundos, rel / "StaticResources/RegisteredResources", pacote["items"])
+    ligadas, sem, avisos = [], [], []
+    for pj in sorted((rel / "definition/pages").glob("*/page.json")):
+        pg = json.loads(pj.read_text(encoding="utf-8-sig"))
+        titulo = pg.get("displayName", "")
+        if pg.get("type") == "Tooltip":
+            png, unico = png_da_dica(pngs, pg.get("width", 0), pg.get("height", 0))
+            real = tamanho_png(rel / "StaticResources/RegisteredResources" / unico[0]) if unico else None
+            if real and real != (pg.get("width"), pg.get("height")):
+                if list(pj.parent.glob("visuals/*/visual.json")):  # mudar a página cortaria o que já está nela
+                    avisos.append("%s: a página tem %sx%s e o fundo %dx%d; reposicione os visuais ou exporte esse tamanho"
+                                  % (titulo, pg.get("width"), pg.get("height"), *real))
+                else:
+                    pg["width"], pg["height"] = real
+        else:
+            png = achar(pngs, "- " + titulo) or achar(pngs, titulo)
+        if not png:
+            sem.append(titulo)
+            continue
+        pg.setdefault("objects", {})["background"] = fundo(*png)
+        gravar(pj, pg)
+        ligadas.append(titulo)
+    gravar(rj, dados)
+    print(json.dumps({"ok": bool(ligadas), "com_fundo": ligadas, "sem_fundo": sem, "avisos": avisos}))
+    return 0 if ligadas else 1
+
+
 def idzinho():
     return uuid.uuid4().hex[:20]
 
@@ -74,7 +151,8 @@ def coluna(tabela, campo):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pasta", required=True)
-    ap.add_argument("--nome", required=True)
+    ap.add_argument("--nome")
+    ap.add_argument("--aplicar-fundos", action="store_true", help="em projeto já criado: registra os PNGs de --fundos e liga nas páginas")
     ap.add_argument("--detalhe", help="Tabela[Coluna] do drillthrough (chave do Detalhe)")
     ap.add_argument("--paginas", default="", help="páginas de corpo, separadas por vírgula")
     ap.add_argument("--fundos", help="pasta com os PNGs do Background Builder")
@@ -82,6 +160,13 @@ def main():
     ap.add_argument("--parametro", help='Nome=valor do parâmetro de pasta (texto)')
     ap.add_argument("--dica", default="600x456", choices=["320x240", "400x304", "600x456"])
     a = ap.parse_args()
+
+    if a.aplicar_fundos:
+        if not a.fundos:
+            ap.error("--aplicar-fundos precisa de --fundos")
+        return aplicar_fundos(a.pasta, a.fundos)
+    if not a.nome:
+        ap.error("--nome é obrigatório para criar o projeto")
 
     if not re.fullmatch(r"[^\\/:*?\"<>|]+", a.nome):
         print(json.dumps({"ok": False, "erro": "nome com caracteres que o Windows não aceita"}))
@@ -142,13 +227,7 @@ def main():
     recursos = rel / "StaticResources" / "RegisteredResources"
     itens, pngs = [], {}
     if a.fundos:
-        pasta = Path(a.fundos)
-        for f in sorted(pasta.glob("*.png")):
-            seguro = sem_acento(f.name)
-            recursos.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(f, recursos / seguro)
-            pngs[f.stem] = (seguro, f.name)
-            itens.append({"name": seguro, "path": seguro, "type": "Image"})
+        pngs = registrar_pngs(a.fundos, recursos, itens)
     tema_nome = None
     if a.tema:
         tema_nome = sem_acento(Path(a.tema).name)
@@ -157,10 +236,7 @@ def main():
         itens.append({"name": tema_nome, "path": tema_nome, "type": "CustomTheme"})
 
     def achar_png(*finais):
-        for stem, v in pngs.items():
-            if any(stem.lower().endswith(f.lower()) for f in finais):
-                return v
-        return None
+        return achar(pngs, *finais)
 
     # ---- relatório
     gravar(rel / ".platform", plat("Report"))
@@ -204,8 +280,11 @@ def main():
                    "pageBinding": {"name": p_, "type": "Drillthrough", "acceptsFilterContext": "None",
                                    "parameters": [{"name": b, "boundFilter": f, "fieldExpr": coluna(*detalhe)}]}})))
     larg, alt = (int(x) for x in a.dica.split("x"))
+    png_dica, unico = png_da_dica(pngs, larg, alt)
+    if unico:  # uma Dica só na coleção: o tamanho é o do PNG, não o de --dica
+        larg, alt = tamanho_png(recursos / unico[0]) or (larg, alt)
     paginas.append(("p%02d_dica" % (n + (2 if detalhe else 1)), "Dica de Ferramenta", dict(
-        png=achar_png("Dica de Ferramenta", "Dica " + a.dica, "Dica"), largura=larg, altura=alt,
+        png=png_dica, largura=larg, altura=alt,
         extra={"visibility": "HiddenInViewMode", "type": "Tooltip"})))
     for nome_p, titulo, kw in paginas:
         gravar(defr / "pages" / nome_p / "page.json", pagina(nome_p, titulo, **kw))

@@ -58,6 +58,10 @@ pasta do relatório.
 | 55 | Página de análise sem cena SVG por medida, como [decidir] (`auditar_visuais.py`; Início, Sobre e Dica ficam de fora) | Página só com gráficos nativos |
 | 56 | Modelo sem `definition.pbism`, parâmetro em `expressions.tmdl` sem `meta [IsParameterQuery=true...]` ou cultura sem `contentType: json` (`auditar_visuais.py`, só em projeto de verdade) | O Desktop recusa abrir o projeto |
 | 57 | `page.json` do Detalhe com `pageBinding` sem `name`, `boundFilter` que não é o `name` de um filtro ou `expression` em `filterConfig.filters` (`auditar_visuais.py`) | O Desktop recusa o `page.json` |
+| 58 | Fundo de página apontando para imagem não registrada no `report.json` ou sem o arquivo (`auditar_visuais.py`) | A página abre sem fundo, sem erro nenhum |
+| 59 | Cartão no nicho de atualização com medida de data que não é `Última Atualização` (`auditar_visuais.py`) | Data com hora, errada ou cortada |
+| 60 | Mais de um cartão largo na página (`auditar_visuais.py`, [decidir]; pendência com `--novo`) | Indicadores fora do cartão de Grandes Números |
+| 61 | Calendário clássico em modelo 1702+ sem calendário aprimorado (`auditar_visuais.py`, [decidir]) | Modo mais capaz não tentado |
 
 ## Ordem sugerida
 Bindings (camada 3) → Tabular Editor 2 carregando a pasta TMDL → checagens 1 a 33

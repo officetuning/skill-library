@@ -100,8 +100,12 @@ $nomeModelo = Split-Path $modelo -Leaf
 Copy-Item -LiteralPath $Projeto -Destination $copia
 Copy-Item -LiteralPath (Join-Path $origem $relatorio) -Destination $copia -Recurse
 Copy-Item -LiteralPath (Join-Path $origem "$relatorio\$modelo") -Destination (Join-Path $copia $nomeModelo) -Recurse
+$telaDaPaginaAnterior = ''
 $cacheCopia = Join-Path $copia "$nomeModelo\.pbi\cache.abf"
 if ($Atualizar -and (Test-Path -LiteralPath $cacheCopia)) { Remove-Item -LiteralPath $cacheCopia -Force }
+if (-not $Atualizar -and -not (Test-Path -LiteralPath $cacheCopia)) {
+    Write-Warning "O projeto não tem dados carregados (sem cache.abf) e a captura está sem -Atualizar: os visuais sairão vazios e NÃO servem de conferência."
+}
 $semDados = -not (Test-Path -LiteralPath $cacheCopia)
 if (-not $semDados) {
     Write-Host 'Projeto com cache: as telas saem com os dados do cache (normal). Só se o modelo mudou, rode de novo com -Atualizar.'
@@ -234,15 +238,23 @@ try {
         }
         if (-not $naPagina) { Write-Warning ("O contador não confirmou a página: $($pg.Nome)." + (Get-AvisoSufixo)); continue }
         # pronta quando duas capturas seguidas saem iguais
+        # e diferentes da página anterior: o contador troca antes de o desenho trocar
         $anterior = ''; $png = $null; $fim = (Get-Date).AddSeconds(60); $estavel = $false
+        $limiteIgual = (Get-Date).AddSeconds(20)
         while (-not $estavel -and (Get-Date) -lt $fim) {
             Start-Sleep 3
             $png = Get-Imagem
-            if ($png) { $atual = [Convert]::ToBase64String($png); $estavel = $atual -eq $anterior; $anterior = $atual }
+            if ($png) {
+                $atual = [Convert]::ToBase64String($png)
+                $estavel = $atual -eq $anterior -and ($atual -ne $telaDaPaginaAnterior -or (Get-Date) -gt $limiteIgual)
+                $anterior = $atual
+            }
         }
         if (-not $png) { Write-Warning ("Sem área de relatório: $($pg.Nome)." + (Get-AvisoSufixo)); continue }
         if (-not $estavel) { Write-Warning "A tela ainda mudava ao capturar: $($pg.Nome)" }
         $destino = Join-Path $Saida ('{0:d2}-{1}.png' -f $n, ($pg.Nome -replace '[\\/:*?"<>|]', '_'))
+        if ($anterior -eq $telaDaPaginaAnterior) { Write-Warning "Captura igual à da página anterior: confira $($pg.Nome)" }
+        $telaDaPaginaAnterior = $anterior
         [IO.File]::WriteAllBytes($destino, $png)
         $capturadas++
         $destino

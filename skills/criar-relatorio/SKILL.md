@@ -18,6 +18,11 @@ cada fase confere**. A cobrança não diminui: ela só deixa de ser surpresa.
 
 - Palavras comuns, no idioma da pessoa; diga o que vai fazer e o que muda para ela. Uma pergunta por vez, com a
   sua recomendação.
+- **Duas paradas, não dez.** Depois do aviso sobre os dados, a única aprovação é a do plano, que já traz **todas** as
+  escolhas (logotipo, cor, crédito lateral, os três créditos, instalação que faltar). Aprovado o plano, construa até o
+  fim sem pedir "posso continuar?". Só pare para: credencial, instalar algo que não estava no plano, apagar ou
+  sobrescrever trabalho da pessoa, ou uma dúvida de negócio que muda o número. O que é padrão do plugin não é
+  pergunta: faça e liste no fim.
 - Quem pede costuma ser o autor e o testador: não peça para provar de novo o que ela já viu na tela.
 - Aprovação de ação (instalar, gravar, enviar): termine a mensagem com a pergunta em parágrafo próprio, dizendo
   cada ação e o alvo.
@@ -82,8 +87,10 @@ não duas) e monte o plano em **uma tabela curta**, em português:
 | Filtros | campo, 5W2H e encaixe (1/1, 1/2, 1/3) |
 | Detalhe e Dica | o campo mais usado como eixo (conte os eixos) e de onde a pessoa chega |
 | Ícones | um ícone **próprio** para cada indicador, dizendo o que desenha |
-| Cena por página | uma cena SVG por medida em cada página de análise e no Detalhe: o que ela mostra e por que acrescenta ao gráfico (Início, Sobre e Dica não levam) |
-| Identidade | H1, H2, tagline e tema do Builder |
+| Cena por página | uma cena SVG por medida em cada página de análise e no Detalhe: o que ela mostra e por que acrescenta ao gráfico (Início, Sobre e Dica não levam). Mostre uma folha de prévia com todas, com valores reais, antes de aplicar |
+| Identidade | H1, H2, tagline, tema, logotipo, cor e crédito lateral do Builder (proponha o padrão de cada um) |
+| Créditos | quem assina idealização, especificação do negócio e realização (nunca preencha com texto genérico) |
+| Preciso instalar | o que falta nesta máquina (`checar-ambiente`), por exemplo o módulo `SqlServer` para atualizar os dados |
 | Fica sem conferir | o que não tem fonte para conferir, dito sem rodeio |
 
 Acrescente a seção **"o que será cobrado"** com a saída de:
@@ -128,7 +135,9 @@ Régua antes: `regua.py modelo`. Depois:
 ### 3. Fundos do Background Builder
 
 Régua antes: `regua.py fundos`. Use `background-builder-automacao` com a ficha que veio do plano aprovado e aplique
-com `dashboard-layout`. **Abra o projeto no Power BI Desktop logo agora**, antes de montar páginas: se o `.pbip`,
+com `dashboard-layout`. **Os fundos entram por script**, nunca ligados à mão:
+`python criar_esqueleto.py --pasta <pasta> --aplicar-fundos --fundos <pasta dos PNGs>` (registra no `report.json` e liga
+em cada página; fundo não registrado abre em branco e nada avisa). **Abra o projeto no Power BI Desktop logo agora**, antes de montar páginas: se o `.pbip`,
 o `version.json` ou o `reportVersionAtImport` estiverem fora do padrão, é aqui que o Desktop recusa. **Portão:**
 `auditar_visuais.py` sem pendência de tema, de recursos nem de metadados; PNG de todas as páginas registrado;
 recibo da fase `fundos`.
@@ -144,10 +153,22 @@ vêm do `layout.json` do Builder, nunca dos "suggested". Parta de um visual salv
 novo) e **cada página de análise e o Detalhe levam ao menos uma cena SVG por medida** (`svg-html-dax.md`) que reage
 aos filtros; o plano já disse qual. Página aberta em `landingPageName` = Início; a aba ativa pode ser outra.
 
-**Portão de cada página:** `auditar_visuais.py` (sem pendência fixa e cada `[decidir]` respondido),
+**Indicadores em um cartão** de Grandes Números por página (`powerbi-visuais`, `cartoes-e-titulos.md`), não em cartões
+largos empilhados.
+
+**Portão de cada página:** `auditar_visuais.py --novo` (num relatório novo, dicionário, Dica, cena e cartão único são
+pendência, não pergunta; o `[decidir]` que sobrar, resolva pelo padrão e liste no fim),
 `capturar_relatorio.ps1`, **olhar a captura** (ícone com o significado certo, cena que ocupa o espaço, título e
 subtítulo alinhados) e o recibo das fases `paginas`, `visuais`, `detalhe-dica` e `svg` daquela página. Só então a
 próxima.
+
+### Quando o Desktop não abre ou a tela vem vazia
+
+- **A mesma mensagem duas vezes: pare de remendar.** Gere um esqueleto novo numa pasta temporária, copie o arquivo
+  apontado na mensagem e reaplique só a mudança necessária. Editar o mesmo arquivo em laço já custou cinco aberturas.
+- Depois de editar TMDL, valide antes de abrir o Desktop (Tabular Editor abre a pasta `definition`).
+- Projeto novo não tem `cache.abf`: a primeira captura é com `capturar_relatorio.ps1 -Atualizar`. Captura sem dados
+  não é conferência, e a página não está vista.
 
 ### 5. Fechamento
 

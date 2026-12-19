@@ -2,6 +2,17 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.36.0 (19/12/2026)
+
+Lições do ensaio do 06 Logística com o Codex CLI (bom resultado) e o GitHub Copilot CLI (relatório sem fundos e sem dados).
+
+- `auditar_visuais.py`: **fundo de página não registrado** no `report.json` (o relatório do Copilot abria sem nenhum fundo e a auditoria dizia zero pendências); cartão no nicho de atualização com outra medida de data; indicadores divididos em cartões largos; calendário clássico em modelo 1702+ sem tentar o aprimorado; e `--novo`, em que o que é padrão vira pendência em vez de pergunta.
+- Corrigido alarme falso: consulta M com aspas era acusada de "parâmetro sem meta".
+- `criar_esqueleto.py --aplicar-fundos`: registra e liga os fundos num projeto já criado (o Builder exporta depois do esqueleto).
+- Fundo da Dica segue a regra de nomes do Builder (conferida no código dele): com uma Dica só o arquivo não leva o tamanho e a página assume a medida do PNG; com duas ou mais, cada uma leva "(LxA)". A auditoria acusa PNG de tamanho diferente da página.
+- `criar-relatorio`: uma aprovação só (plano com identidade, créditos e instalações), prévia das cenas, um cartão de Grandes Números, e o que fazer quando o Desktop repete o erro ou a tela vem vazia.
+- `capturar_relatorio.ps1`: avisa quando o projeto não tem dados e espera a tela mudar ao trocar de página.
+
 ## 2.35.0 (17/12/2026)
 
 Lições da devolutiva do 06 Logística (montado pelo GitHub Copilot CLI): o projeto não abriu no Desktop quatro vezes seguidas porque os arquivos de metadados foram escritos de memória.
