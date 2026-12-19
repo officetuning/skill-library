@@ -815,6 +815,13 @@ def main():
             if item and (item not in registrados or not (R.parent / "StaticResources/RegisteredResources" / item).is_file()):
                 achados["fundo de página não registrado no report.json ou sem o arquivo (a página abre sem fundo)"].append(
                     f"{pg.get('displayName')}: {item}")
+            elif item and pg.get("type") == "Tooltip":
+                cab = (R.parent / "StaticResources/RegisteredResources" / item).read_bytes()[:24]
+                if cab[12:16] == b"IHDR":
+                    real = (int.from_bytes(cab[16:20], "big"), int.from_bytes(cab[20:24], "big"))
+                    if real != (pg.get("width"), pg.get("height")):
+                        achados["fundo da Dica com tamanho diferente da página (o Builder exporta o PNG no tamanho da página)"].append(
+                            f"{pg.get('displayName')}: página {pg.get('width')}x{pg.get('height')}, PNG {real[0]}x{real[1]}")
         # no nicho de última atualização do Builder, só a medida oficial; e os indicadores em um cartão só
         cartoes = [ler_json(v) for v in sorted(pj.parent.glob("visuals/*/visual.json"))]
         cartoes = [v for v in cartoes if (v.get("visual") or {}).get("visualType") == "cardVisual"]

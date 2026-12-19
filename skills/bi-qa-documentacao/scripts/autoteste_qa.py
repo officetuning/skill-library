@@ -666,6 +666,38 @@ def testar_licoes_2360(T):
     rj.write_text(json.dumps(dados), encoding="utf-8")
     caso("fundos ligados à mão sem registro reprovam", "auditar_visuais.py", [definicao], 1, [fundo_msg])
 
+    def png_de(w, h):
+        return b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" + w.to_bytes(4, "big") + h.to_bytes(4, "big")
+
+    dica_msg = "fundo da Dica com tamanho diferente"
+
+    def pagina_dica(base):
+        return json.loads(next((base / "Loja.Report/definition/pages").glob("*dica/page.json")).read_text(encoding="utf-8"))
+
+    for n_, (nome, arquivos, esperado) in enumerate((
+            ("uma Dica só, sem tamanho no nome", {"Loja - Dica de Ferramenta": (400, 304)}, (400, 304)),
+            ("várias Dicas, escolhe a do tamanho da página", {
+                "Loja - Dica de Ferramenta - Visual único (320x240)": (320, 240),
+                "Loja - Dica de Ferramenta - Mini relatório (600x456)": (600, 456)}, (600, 456)))):
+        pasta = T / f"dica{n_}"
+        pasta.mkdir()
+        for arq, tam in arquivos.items():
+            (pasta / f"{arq}.png").write_bytes(png_de(*tam))
+        for modo in ("criar", "aplicar"):
+            b = T / f"dica{n_}_{modo}"
+            r = rodar_gerador("--pasta", b, "--nome", "Loja", *(["--fundos", pasta] if modo == "criar" else []))
+            if modo == "aplicar":
+                r = rodar_gerador("--pasta", b, "--aplicar-fundos", "--fundos", pasta)
+            pg = pagina_dica(b)
+            conferir(f"dica ({modo}): {nome}", (pg["width"], pg["height"]) == esperado and "background" in pg.get("objects", {}),
+                     r.stdout + r.stderr)
+    errada = T / "dica0_criar/Loja.Report/definition"
+    pj = next((errada / "pages").glob("*dica/page.json"))
+    d_ = json.loads(pj.read_text(encoding="utf-8"))
+    d_["width"], d_["height"] = 600, 456
+    pj.write_text(json.dumps(d_), encoding="utf-8")
+    caso("fundo da Dica de outro tamanho reprova", "auditar_visuais.py", [errada], 1, [dica_msg])
+
     def cartao(x, y, w, h, medida):
         v = visual("cardVisual", {"Data": {"projections": [campo("T", medida, "Measure")]}})
         v["position"] = {"x": x, "y": y, "width": w, "height": h}

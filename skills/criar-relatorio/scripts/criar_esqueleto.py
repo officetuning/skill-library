@@ -52,6 +52,22 @@ def registrar_pngs(pasta, recursos, itens):
     return pngs
 
 
+def tamanho_png(caminho):
+    """Largura e altura lidas do cabeçalho do PNG (o Builder grava a Dica no tamanho exato da página)."""
+    cab = Path(caminho).read_bytes()[:24]
+    return (int.from_bytes(cab[16:20], "big"), int.from_bytes(cab[20:24], "big")) if cab[12:16] == b"IHDR" else None
+
+
+def png_da_dica(pngs, largura, altura):
+    """Nome que o Builder dá: com uma Dica só, "<H1> - Dica de Ferramenta.png"; com duas ou mais, cada uma leva
+    o nome do tamanho e "(LxA)". Devolve (png, (largura, altura) do PNG único ou None)."""
+    exato = achar(pngs, "(%dx%d)" % (largura, altura))
+    if exato:
+        return exato, None
+    unico = achar(pngs, "Dica de Ferramenta", "Dica")
+    return unico, unico
+
+
 def achar(pngs, *finais):
     for stem, v in pngs.items():
         if any(sem_acento(stem).lower().endswith(sem_acento(f).lower()) for f in finais):
@@ -74,13 +90,21 @@ def aplicar_fundos(raiz, fundos):
         pacote = {"name": "RegisteredResources", "type": "RegisteredResources", "items": []}
         pacotes.append(pacote)
     pngs = registrar_pngs(fundos, rel / "StaticResources/RegisteredResources", pacote["items"])
-    ligadas, sem = [], []
+    ligadas, sem, avisos = [], [], []
     for pj in sorted((rel / "definition/pages").glob("*/page.json")):
         pg = json.loads(pj.read_text(encoding="utf-8-sig"))
         titulo = pg.get("displayName", "")
-        tam = "%dx%d" % (pg.get("width", 0), pg.get("height", 0))  # o Builder grava "... (600x456).png"
-        extras = ("(%s)" % tam, "Dica %s" % tam, "Dica de Ferramenta", "Dica") if pg.get("type") == "Tooltip" else ()
-        png = achar(pngs, "- " + titulo, *extras) or achar(pngs, titulo, *extras)
+        if pg.get("type") == "Tooltip":
+            png, unico = png_da_dica(pngs, pg.get("width", 0), pg.get("height", 0))
+            real = tamanho_png(rel / "StaticResources/RegisteredResources" / unico[0]) if unico else None
+            if real and real != (pg.get("width"), pg.get("height")):
+                if list(pj.parent.glob("visuals/*/visual.json")):  # mudar a página cortaria o que já está nela
+                    avisos.append("%s: a página tem %sx%s e o fundo %dx%d; reposicione os visuais ou exporte esse tamanho"
+                                  % (titulo, pg.get("width"), pg.get("height"), *real))
+                else:
+                    pg["width"], pg["height"] = real
+        else:
+            png = achar(pngs, "- " + titulo) or achar(pngs, titulo)
         if not png:
             sem.append(titulo)
             continue
@@ -88,7 +112,7 @@ def aplicar_fundos(raiz, fundos):
         gravar(pj, pg)
         ligadas.append(titulo)
     gravar(rj, dados)
-    print(json.dumps({"ok": bool(ligadas), "com_fundo": ligadas, "sem_fundo": sem}))
+    print(json.dumps({"ok": bool(ligadas), "com_fundo": ligadas, "sem_fundo": sem, "avisos": avisos}))
     return 0 if ligadas else 1
 
 
@@ -256,8 +280,11 @@ def main():
                    "pageBinding": {"name": p_, "type": "Drillthrough", "acceptsFilterContext": "None",
                                    "parameters": [{"name": b, "boundFilter": f, "fieldExpr": coluna(*detalhe)}]}})))
     larg, alt = (int(x) for x in a.dica.split("x"))
+    png_dica, unico = png_da_dica(pngs, larg, alt)
+    if unico:  # uma Dica só na coleção: o tamanho é o do PNG, não o de --dica
+        larg, alt = tamanho_png(recursos / unico[0]) or (larg, alt)
     paginas.append(("p%02d_dica" % (n + (2 if detalhe else 1)), "Dica de Ferramenta", dict(
-        png=achar_png("(%s)" % a.dica, "Dica " + a.dica, "Dica de Ferramenta", "Dica"), largura=larg, altura=alt,
+        png=png_dica, largura=larg, altura=alt,
         extra={"visibility": "HiddenInViewMode", "type": "Tooltip"})))
     for nome_p, titulo, kw in paginas:
         gravar(defr / "pages" / nome_p / "page.json", pagina(nome_p, titulo, **kw))
