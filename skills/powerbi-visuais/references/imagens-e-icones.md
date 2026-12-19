@@ -59,6 +59,7 @@ Exemplos: 7 blocos → 20%; 5 blocos → 18%; 3 ou 4 blocos → 11%. O ícone fi
 interno e altura do cartão: `references/cartoes-e-titulos.md`.
 
 ### Ícones por código para um assunto novo
+Use `scripts/icones.py` (um traço, uma cor, PNG de 96 px; `cena-composta.md`). À mão, só para desenho que falte:
 SVG de formas simples (círculos, retângulos, caminhos) na cor de destaque do tema,
 renderizado a 96 px com o Edge ou o Chrome sem janela (`--default-background-color=00000000`),
 dá um conjunto coerente em minutos: pessoas, pessoa com ✓ ou ✕ ou + ou −, moeda

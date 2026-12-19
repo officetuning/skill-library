@@ -151,6 +151,8 @@ SUBSTITUTE ( FORMAT ( vValor, "0.00" ), ",", "." )
 
 Padrões prontos (barra de progresso, sparkline, narrativa HTML), armadilhas e
 checklist: `references/svg-html-dax.md`.
+**Cena nova e ícones de cartão: comece pelo kit** (`references/cena-composta.md`, `scripts/cena.py` e
+`scripts/icones.py`), que já traz camadas, sujeito ligado ao dado, escape e folha de prévia.
 
 ## Temas
 
