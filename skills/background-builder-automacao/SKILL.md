@@ -46,7 +46,7 @@ JSON preparado pelo agente, **Exportar coleção**, salvar o ZIP. O script
    oculto (o script envia `Ctrl+Alt+8`; a Ficha não tem esse campo). Confira num PNG que
    a faixa vertical à direita ficou vazia.
 
-   Saída em uma linha JSON: `{ ok, zip, paginas[], versaoBuilder }` ou
+   Saída em uma linha JSON: `{ ok, zip, paginas[], versaoBuilder, avisos[] }` (**trate cada aviso**) ou
    `{ ok:false, erro }`. O script tira os campos só de saída (`_appVersion`,
    `resolvedPalette`, `filtrosForaDoPainel`), confere se o H1 chegou ao
    formulário e só salva o ZIP se a verificação de pixels do Builder passar.
@@ -69,7 +69,8 @@ JSON preparado pelo agente, **Exportar coleção**, salvar o ZIP. O script
      (`'Atualização'[...]`, `'Calendário'[...]`). Até o Builder 1.033 a medida
      `Data da Última Atualização` sai sem aspas e dá erro: corrigir antes de
      aplicar (ver `dashboard-layout`, `references/background-builder.md`).
-6. **Aplicar no relatório.** Substituir os fundos, reposicionar navegador e
+6. **Aplicar no relatório.** A tabela do dicionário **não** vai pelo slot `dictionaryTable`: use
+   `bi-qa-documentacao/references/dicionario-de-dados.md`. Substituir os fundos, reposicionar navegador e
    segmentações, aplicar o tema base Fluent 2 com o `Tema.json` por cima
    (`aplicar_tema_base.py`, em `bi-qa-documentacao/scripts`) e, na primeira vez, o `Script.TMDL`.
    Passo a passo e coordenadas em `dashboard-layout`

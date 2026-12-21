@@ -47,7 +47,7 @@ aprovadas na verificação de pixels.
 | `use5W2HGrouping` | booleano | padrão `true` | Agrupa o painel por 5W2H |
 | `filterAutoApply` | booleano | padrão `true` | `false` = botões Aplicar + Limpar |
 | `dicaSizes` | lista | `single` `multi` `mini` (até 3) | Ausente = `multi` (400×304) |
-| `dataSources` | texto | 4000 | Uma fonte por linha (`\n`) |
+| `dataSources` | texto | 4000 | Uma fonte por linha (`\n`). O cartão mostra **3 linhas** na tela (fonte com mais de uns 50 caracteres ocupa duas) e corta o resto com "…" [Builder 1.036]; o exportador avisa em `avisos` |
 | `avisoLegal` | texto | 1200 | **Opcional, Builder 1.036 ou mais novo.** Aviso Legal da Sobre; ausente ou igual ao padrão = texto padrão do idioma. Ver "Aviso Legal" abaixo |
 | `idealizacao`, `especificacaoNegocio`, `realizacao` | texto | 300 | Página Sobre, cartão Equipe Técnica: **nomes** dos idealizadores, dos especificadores de negócio e dos realizadores. Até o Builder 1.033, `especificacaoNegocio` aceitava 4000 caracteres de descrição; a partir da 1.034, nomes, cortados em 300 |
 | `pageBackground` | chave | `paper` `white` `ice` `lightgray` `tint` `charcoal` `slate` `navy` `darktint` | Ausente = `paper` |

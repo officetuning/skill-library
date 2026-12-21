@@ -53,6 +53,9 @@ páginas de Dica e, no `filterButton`, `action`, `label` e `iconOnly`.
 | Detalhe | `header`, `selectionIcon`, `selectionCard`, `backButton`, `freeArea` |
 | Dica | `dicaArea` |
 
+- **`dictionaryTable` não é a posição da tabela do dicionário**: começa mais abaixo e deixa vão sob o título
+  do cartão. Calcule pelo `aboutCard` de `role: "dicionario"`
+  (`bi-qa-documentacao/references/dicionario-de-dados.md`).
 - O `pageNavigator` traz `step`, `fontSize`, `activeIndex`, `labels` (nomes das
   páginas) e `items` (o texto com as quebras de linha). **Case as páginas por
   `labels`.**

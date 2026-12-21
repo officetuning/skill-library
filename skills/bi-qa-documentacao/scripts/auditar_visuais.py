@@ -314,6 +314,13 @@ def main():
         slic_data = [j["name"] for j in vs if j.get("visual", {}).get("visualType") == "slicer"
                      and any(c[3] in col_data for c in campos(j["visual"]))]
         nofilter = {(i["source"], i["target"]) for i in pj.get("visualInteractions", []) if i.get("type") == "NoFilter"}
+        # a Sobre tem uma tabela só, a do dicionário: com outro nome de tabela, ela continua sendo conferida
+        tabelas_sobre = [j for j in vs if pn == "Sobre" and j.get("visual", {}).get("visualType") == "tableEx"]
+        dicionarios = [j["name"] for j in tabelas_sobre if any(f[2] == "Dicionário" for f in campos(j["visual"]))]
+        if not dicionarios and len(tabelas_sobre) == 1:
+            dicionarios = [tabelas_sobre[0]["name"]]
+            achados["tabela do dicionário fora do nome padrão `Dicionário` (o conferir_dicionario.py não a confere)"].append(
+                f"{pn} / tableEx / {dicionarios[0][:6]}")
         for j in vs:
             vv = j.get("visual")
             if not vv:
@@ -401,8 +408,7 @@ def main():
                         achados["segmentação de data sem fontes 12 (Intervalo e Resumo)"].append(tag)
                 else:
                     achados[f"segmentação em modo {modo}"].append(f"{tag} {prop}")
-            eh_dicionario = (t == "tableEx" and pn == "Sobre"
-                             and any(f[2] == "Dicionário" for f in campos(vv)))
+            eh_dicionario = j["name"] in dicionarios
             if eh_dicionario:
                 atual = tuple(round(pos[k]) for k in ("x", "y", "width", "height"))
                 x, y, largura, altura = atual

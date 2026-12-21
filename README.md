@@ -99,6 +99,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.37.1 (21/12/2026)
+
+A auditoria confere o dicionário mesmo com outro nome de tabela, o exportador avisa quando a Fonte de Dados
+vai ser cortada, e com mais de um projeto na pasta o plugin pergunta qual alterar.
+
 ### 2.37.0 (19/12/2026)
 
 - Cenas ilustradas e ícones de linha prontos para o relatório, com as cores do tema e prévia antes de aplicar.
@@ -118,12 +123,6 @@ Detalhe e Dica), em vez de arquivos escritos de memória. A auditoria acusa os e
 A `criar-relatorio` passa a seguir "não improvise", a pedir um ícone próprio por indicador e uma cena por página
 e a gravar um recibo de conferência ao fim de cada fase. A auditoria acusa projeto que o Desktop recusaria abrir.
 A `devolutiva` agora serve a qualquer assistente e mede o primeiro resultado do relatório.
-
-### 2.34.0 (17/12/2026)
-
-Skill nova, `criar-relatorio`: a partir de uma pasta de dados (ou banco, SharePoint), propõe o plano e espera o seu
-ok; depois monta por fases lendo antes o que a revisão final vai cobrar e conferindo depois de cada uma.
-
 
 ## Versionamento
 

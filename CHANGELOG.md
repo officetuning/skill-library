@@ -2,6 +2,14 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.37.1 (21/12/2026)
+
+- `auditar_visuais.py`: a tabela do dicionário é reconhecida pela página Sobre mesmo com outro nome de tabela, e o nome fora do padrão vira pendência. Antes ficava fora da conferência.
+- Exportadores do Background Builder: campo `avisos` na saída quando a Fonte de Dados não cabe nas 3 linhas do cartão. O site corta sem avisar (medido na 1.036). A conta de caracteres por linha é uma estimativa.
+- Início de sessão: com mais de um `.pbip` na pasta, o plugin pede para confirmar qual alterar.
+- `bi-qa-documentacao/references/conferir-rls.md`: como conferir relatório com RLS.
+- `dashboard-layout` e `background-builder-automacao`: a tabela do dicionário não se posiciona pelo slot `dictionaryTable`.
+
 ## 2.37.0 (19/12/2026)
 
 - Kit de arte: `cena.py` monta cenas em camadas (céu, cidade, lugar, sujeito que responde ao dado, texto à esquerda), compila para medida DAX com leitura em texto e gera a folha de prévia.
