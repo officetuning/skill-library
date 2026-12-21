@@ -14,5 +14,7 @@ pessoa vê. Diga isso ao entregar.
    **sua** identidade; para confirmar o que outra pessoa vê (sobretudo convidado externo), ela precisa entrar
    com a própria conta. Administrador, Membro e Colaborador do workspace não têm RLS aplicada.
 
+Para escrever ou revisar as regras e provar o que cada papel vê no motor, veja a skill `powerbi-seguranca-rls`.
+
 Fontes: [RLS no Power BI](https://learn.microsoft.com/fabric/security/service-admin-row-level-security) e
 [validar papéis no Desktop](https://learn.microsoft.com/power-bi/report-server/row-level-security-report-server).

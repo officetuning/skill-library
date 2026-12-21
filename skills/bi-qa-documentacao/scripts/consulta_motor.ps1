@@ -4,6 +4,11 @@
 .DESCRIPTION
     Para ler o valor real que uma coluna calculada ou medida devolve, sem publicar nada.
     O arquivo de consultas tem uma consulta EVALUATE por bloco, separados por uma linha com ---.
+    Segurança por linha (RLS): comece o bloco com `-- roles: Papel1,Papel2` para rodar a consulta COM esses papéis
+    (o motor aplica os filtros deles; papel que não existe dá erro de acesso). Sem a linha, roda como o autor, sem RLS.
+    Nas regras com USERPRINCIPALNAME(), o motor local usa a SUA conta (no Desktop com conta local, `MÁQUINA\usuário`).
+    Personificar outra pessoa (EffectiveUserName) falha no motor do Desktop: não use.
+    Uma consulta com erro não derruba as outras: o texto do erro fica na resposta daquele bloco.
     A saída é um JSON {refresh, q1, q2, ...} com a resposta XMLA de cada consulta; use ler_xml.py
     para transformar em linhas.
 
@@ -30,6 +35,8 @@ param(
     [int]$Limite = 600
 )
 $ErrorActionPreference = 'Stop'
+# Caminho relativo faz o Desktop abrir vazio ("URI inválido"): sempre o completo.
+$Pbip = (Resolve-Path -LiteralPath $Pbip).Path
 if (Get-Process PBIDesktop -ErrorAction SilentlyContinue) { throw 'Power BI Desktop aberto: feche sem salvar e rode de novo.' }
 # O módulo SqlServer pode existir só no PowerShell 7 (pwsh); no 5.1 o Import-Module falha como se não estivesse instalado.
 if (-not (Get-Module -ListAvailable SqlServer)) {
@@ -98,7 +105,13 @@ try {
     Remove-Job $job -Force
     $n = 0
     foreach ($q in ((Get-Content $Consultas -Raw -Encoding UTF8) -split '(?m)^---\s*$')) {
-        if ($q.Trim()) { $n++; $res["q$n"] = Invoke-ASCmd -Server $srv -Database $cat -Query $q }
+        if (-not $q.Trim()) { continue }
+        $n++
+        $papeis = [regex]::Match($q, '(?m)^\s*--\s*roles:\s*(.+?)\s*$').Groups[1].Value
+        try {
+            if ($papeis) { $res["q$n"] = Invoke-ASCmd -ConnectionString "Data Source=$srv;Initial Catalog=$cat;Roles=$papeis" -Query $q }
+            else { $res["q$n"] = Invoke-ASCmd -Server $srv -Database $cat -Query $q }
+        } catch { $res["q$n"] = '<Error Description="' + [System.Security.SecurityElement]::Escape($_.Exception.Message) + '" />' }
     }
     $res | ConvertTo-Json -Depth 4 | Set-Content $Saida -Encoding UTF8
     Write-Host "ok: $n consulta(s) em $Saida"

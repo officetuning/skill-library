@@ -652,6 +652,67 @@ def testar_esqueleto(T):
         caso(f"esqueleto quebrado: {nome}", "auditar_visuais.py", [quebrar(f"esq{i + 1}", alterar)], 1, [msgs[chave]])
 
 
+def testar_rls_2380(T):
+    """Verificador de papéis (RLS/OLS) e validador de TMDL (21/12)."""
+    def modelo(nome, papeis, tabelas=None, relacionamentos=None):
+        d = T / nome / "M.SemanticModel/definition"
+        (d / "roles").mkdir(parents=True)
+        for arq, texto in papeis.items():
+            (d / "roles" / f"{arq}.tmdl").write_text(texto, encoding="utf-8")
+        for arq, texto in (tabelas or {}).items():
+            (d / "tables").mkdir(exist_ok=True)
+            (d / "tables" / f"{arq}.tmdl").write_text(texto, encoding="utf-8")
+        if relacionamentos:
+            (d / "relationships.tmdl").write_text(relacionamentos, encoding="utf-8")
+        return d
+
+    tab = lambda n, extra="": f"table {n}\n{extra}\tpartition {n} = calculated\n\t\tmode: import\n\t\tsource = {{1}}\n"
+    bom = modelo("rls_bom", {"Meu": "role Meu\n\tmodelPermission: read\n\n\ttablePermission Regiao = CONTAINS ( Seguranca, "
+                 "Seguranca[Email], USERPRINCIPALNAME (), Seguranca[Regiao], Regiao[Regiao] )\n\n\ttablePermission Seguranca = FALSE ()\n"},
+                 {"Regiao": tab("Regiao"), "Seguranca": tab("Seguranca")})
+    caso("RLS: papel dinâmico bem feito não tem achado", "checar_rls.py", [bom], 0, ["0 achado"], ["## "])
+    caso("RLS: pasta sem papéis passa", "checar_rls.py", [T], 0, ["sem papéis"])
+    ruim = modelo("rls_ruim", {
+        "Virgula": "role 'A,B'\n\tmodelPermission: read\n\ttablePermission T = [x] = 1\n",
+        "Tudo": "role Tudo\n\tmodelPermission: administrator\n\ttablePermission T = TRUE ()\n",
+        "Aberto": "role Aberto\n\tmodelPermission: read\n\ttablePermission T = IF ( USERNAME () = \"w\", [Tipo] = \"I\", TRUE () )\n",
+        "Mapa": "role Mapa\n\tmodelPermission: read\n\ttablePermission T = CONTAINS ( Map, Map[E], USERPRINCIPALNAME (), Map[R], T[R] )\n",
+        "Literal": "role Literal\n\tmodelPermission: read\n\ttablePermission T = [Gerente] = \"fulano@empresa.com\"\n",
+        "DQ": "role DQ\n\tmodelPermission: read\n\ttablePermission Q = PATHCONTAINS ( Q[C], 1 )\n",
+    }, {"T": tab("T"), "Map": tab("Map"), "Q": "table Q\n\tpartition Q = m\n\t\tmode: directQuery\n\t\tsource = x\n"})
+    caso("RLS: acha cada problema de papel", "checar_rls.py", [ruim], 1,
+         ["nome-com-virgula", "libera-tudo", "permissao-alta", "termina-em-true", "username", "mapeamento-aberto",
+          "email-literal", "directquery"])
+    var = modelo("rls_var", {"V": "role V\n\tmodelPermission: read\n\ttablePermission P =\n\t\t\tVAR minhas = SELECTCOLUMNS ( "
+                 "FILTER ( PP, PP[E] = USERPRINCIPALNAME () ), \"p\", PP[I] )\n\t\t\tRETURN COUNTROWS ( FILTER ( minhas, "
+                 "PATHCONTAINS ( P[C], [p] ) ) ) > 0\n\n\ttablePermission PP = FALSE ()\n"}, {"P": tab("P"), "PP": tab("PP")})
+    caso("RLS: variável da regra não é tabela de mapeamento", "checar_rls.py", [var], 0, ["0 achado"], ["mapeamento-aberto"])
+    ols = modelo("rls_ols", {"O": "role O\n\tmodelPermission: read\n\ttablePermission Func\n\t\tcolumnPermission Salario\n\t\t\t"
+                 "metadataPermission: none\n"}, {"Func": tab("Func")})
+    caso("RLS: papel só de OLS não dá falso alarme", "checar_rls.py", [ols], 0, ["0 achado"])
+    bi = modelo("rls_bi", {"B": "role B\n\tmodelPermission: read\n\ttablePermission T = [x] = 1\n"}, {"T": tab("T")},
+                "relationship a\n\tsecurityFilteringBehavior: bothDirections\n\tfromColumn: F.x\n\ttoColumn: T.x\n\n"
+                "relationship b\n\tsecurityFilteringBehavior: bothDirections\n\tfromColumn: G.x\n\ttoColumn: T.y\n")
+    caso("RLS: duas relações bidirecionais de segurança na mesma tabela", "checar_rls.py", [bi], 0, ["bidirecional"])
+
+    validador = SCRIPTS / "validar_tmdl.ps1"
+    shell = shutil.which("pwsh") or shutil.which("powershell")
+    if shell:
+        def validar(pasta):
+            r = subprocess.run([shell, "-NoProfile", "-File", str(validador), str(pasta)], capture_output=True,
+                               text=True, encoding="utf-8", errors="replace")
+            return r.returncode, r.stdout + r.stderr
+        codigo, _ = validar(bom)
+        if codigo == 3:
+            conferir("TMDL: validador pede o módulo SqlServer quando falta", True)
+        else:
+            codigo, texto = validar(bom)
+            conferir("TMDL: pasta válida passa e lista as tabelas", codigo == 0 and "Regiao" in texto and "Meu" in texto, texto)
+            quebrado = modelo("rls_quebrado", {}, {"R": "table R\n\tcolumn C\n\t\texpression = 1\n"})
+            codigo, texto = validar(quebrado)
+            conferir("TMDL: propriedade desconhecida dá erro e código 1", codigo == 1 and "ERRO" in texto, texto)
+
+
 def testar_licoes_2360(T):
     """Fundo não registrado, parâmetro x consulta M, atualização, cartões divididos, --novo e --aplicar-fundos (18/12)."""
     gerador = SCRIPTS.parents[1] / "criar-relatorio/scripts/criar_esqueleto.py"
@@ -1195,6 +1256,7 @@ def main():
         testar_projeto_que_abre(T)
         testar_esqueleto(T)
         testar_licoes_2360(T)
+        testar_rls_2380(T)
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)

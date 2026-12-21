@@ -45,7 +45,7 @@ Duas etapas, mais um cronograma calculado:
 
 ### Fase 3 — Governança
 7. **Regras de Usuários (RLS/OLS)** — quem vê o quê, por linha de dado; o campo-chave
-   e a fonte da relação usuário e permissão. Toda página vale para todos os autorizados.
+   e a fonte da relação usuário e permissão. Toda página vale para todos os autorizados. Como escrever e testar: `powerbi-seguranca-rls`.
 8. **Riscos** — qualidade de dado, atraso de fonte, mudança de escopo; mitigação.
 9. **Premissas** — o que se assume sem validação (ex.: "vendas já líquidas de devolução").
 
