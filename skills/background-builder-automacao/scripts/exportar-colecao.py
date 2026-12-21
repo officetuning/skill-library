@@ -72,12 +72,23 @@ def carregar_ficha(pagina, ficha, h1):
         "se repetir, confira a conexão e a ficha: a interface pode ter mudado.")
 
 
+def avisos(ficha):
+    """O que o Builder corta sem avisar. Medido na 1.036: o cartão Fonte de Dados mostra 3 linhas."""
+    fontes = str(ficha.get("dataSources") or "").split("\n")
+    linhas = sum(-(-len(f.strip()) // 52) for f in fontes if f.strip())  # linha longa quebra por volta de 52
+    if linhas <= 3:
+        return []
+    return [f"Fonte de Dados: cerca de {linhas} linhas e o cartão da Sobre mostra 3; o resto é cortado com \"…\". "
+            "Junte ou encurte as fontes e confira o PNG da Sobre."]
+
+
 def exportar(o):
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
         raise RuntimeError("Playwright não instalado. Rode uma vez: python -m pip install playwright")
-    h1, md = montar_ficha(ler_colecao(o.ficha))
+    colecao = ler_colecao(o.ficha)
+    h1, md = montar_ficha(colecao)
     os.makedirs(o.saida, exist_ok=True)
     bloqueados = []
     with tempfile.TemporaryDirectory() as pasta, sync_playwright() as p:
@@ -134,7 +145,7 @@ def exportar(o):
         finally:
             navegador.close()
     return {"ok": True, "zip": destino, "paginas": paginas, "versaoBuilder": versao,
-            "bloqueados": len(bloqueados)}
+            "bloqueados": len(bloqueados), "avisos": avisos(colecao)}
 
 
 def main():

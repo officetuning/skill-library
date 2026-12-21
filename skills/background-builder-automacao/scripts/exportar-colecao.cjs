@@ -93,6 +93,15 @@ async function carregarFicha(page, arquivo, h1) {
   throw new Error(`O Builder não aplicou a ficha (H1 não apareceu em ${TENTATIVAS} tentativas). Rode de novo; se repetir, confira a conexão e a ficha: a interface pode ter mudado.`);
 }
 
+// O que o Builder corta sem avisar. Medido na 1.036: o cartão Fonte de Dados mostra 3 linhas.
+function avisos(ficha) {
+  const linhas = String(ficha.dataSources || "").split("\n").map((f) => f.trim()).filter(Boolean)
+    .reduce((n, f) => n + Math.ceil(f.length / 52), 0); // linha longa quebra por volta de 52
+  if (linhas <= 3) return [];
+  return [`Fonte de Dados: cerca de ${linhas} linhas e o cartão da Sobre mostra 3; o resto é cortado com "…". `
+    + "Junte ou encurte as fontes e confira o PNG da Sobre."];
+}
+
 async function main() {
   const o = args();
   const { chromium } = carregarPlaywright();
@@ -138,7 +147,7 @@ async function main() {
     await download.saveAs(zip);
     const paginas = await page.$$eval("[role=region] tbody tr", (linhas) =>
       linhas.map((tr) => ({ pagina: tr.cells[0]?.innerText.trim(), ok: !tr.innerText.includes("✗") })));
-    console.log(JSON.stringify({ ok: true, zip, paginas, versaoBuilder }));
+    console.log(JSON.stringify({ ok: true, zip, paginas, versaoBuilder, avisos: avisos(limpo) }));
   } finally {
     await browser.close();
     fs.rmSync(tmp, { force: true });

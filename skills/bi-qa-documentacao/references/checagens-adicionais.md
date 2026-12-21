@@ -62,6 +62,7 @@ pasta do relatório.
 | 59 | Cartão no nicho de atualização com medida de data que não é `Última Atualização` (`auditar_visuais.py`) | Data com hora, errada ou cortada |
 | 60 | Mais de um cartão largo na página (`auditar_visuais.py`, [decidir]; pendência com `--novo`) | Indicadores fora do cartão de Grandes Números |
 | 61 | Calendário clássico em modelo 1702+ sem calendário aprimorado (`auditar_visuais.py`, [decidir]) | Modo mais capaz não tentado |
+| 62 | Tabela do dicionário da Sobre com nome diferente de `Dicionário`; o nicho é conferido mesmo assim (`auditar_visuais.py`) | O `conferir_dicionario.py` não a confere e o dicionário envelhece |
 
 ## Ordem sugerida
 Bindings (camada 3) → Tabular Editor 2 carregando a pasta TMDL → checagens 1 a 33

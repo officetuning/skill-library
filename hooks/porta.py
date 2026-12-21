@@ -86,6 +86,17 @@ def tem_dados(pasta):
     return False
 
 
+def projetos(pasta):
+    """Nomes dos .pbip até dois níveis abaixo, com o mesmo teto de tempo da procura por dados."""
+    prazo, achados = time.time() + 1.5, []
+    for item in entradas(pasta):
+        if item.name.lower().endswith(".pbip"):
+            achados.append(item.name[:-5])
+        if time.time() > prazo:
+            break
+    return sorted(achados)
+
+
 def inicio(dados):
     sessao, pasta = dados["session_id"], dados.get("cwd")
     if dados.get("source", "startup") == "startup" or "inicio" not in ler_estado(sessao):
@@ -95,6 +106,11 @@ def inicio(dados):
     regras = (PASTA / "regras.md").read_text(encoding="utf-8")
     # depois de atualizar o plugin, skills já carregadas citam a pasta da versão antiga: diga a da versão em uso
     regras += "\nScripts da versão em uso (use este caminho, não o de skills carregadas antes de atualizar): " + str(PASTA.parent / "skills" / "bi-qa-documentacao" / "scripts") + "\n"
+    nomes = projetos(pasta)
+    if len(nomes) > 1:
+        lista = ", ".join(nomes[:5]) + ("" if len(nomes) <= 5 else f" e mais {len(nomes) - 5}")
+        regras += (f"\nHá {len(nomes)} projetos .pbip nesta pasta ({lista}). Antes de editar, confirme com a pessoa "
+                   "qual alterar: o pedido para um não vale para os outros.\n")
     return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": regras}}
 
 

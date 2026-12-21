@@ -198,6 +198,8 @@ o script falhar, relate o erro antes de pedir.
 Número que o relatório mostra se confere contra o banco por `SELECT` de leitura, feito por você, sem pedir
 instalação nem conferência à pessoa: `references/conferir-numeros-na-fonte.md`.
 
+Relatório com RLS: `references/conferir-rls.md` (a captura não mostra o que cada pessoa vê).
+
 ## Manual do usuário
 Para quem usa o relatório e não é de BI (fontes, filtros, páginas, Dica e Detalhe), siga
 `references/manual-do-usuario.md`; as imagens saem de `scripts/capturar_relatorio.ps1`.

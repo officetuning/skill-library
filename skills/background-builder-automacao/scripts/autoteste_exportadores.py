@@ -121,8 +121,34 @@ def main():
         ("rede nunca ociosa: uma só navegação", "atraso=2000&ocupada=1", True),
         ("campo nunca ligado: erro claro", "atraso=-1", False),
     ]
+    fontes = [  # nome, dataSources, deve avisar
+        ("quatro fontes curtas: avisa o corte", "Um\nDois\nTrês\nQuatro", True),
+        ("fonte longa ocupa duas linhas: avisa o corte", "Planilha " * 9 + "\nDois\nTrês", True),
+        ("três fontes curtas: sem aviso", "Um\nDois\nTrês\n", False),
+    ]
     try:
         with tempfile.TemporaryDirectory() as pasta:
+            for extensao, comando in runners.items():
+                for nome, texto, deve_avisar in fontes:
+                    ficha_f = pathlib.Path(pasta) / "fontes.json"
+                    ficha_f.write_text(json.dumps({"h1": "Teste Ação", "dataSources": texto}), encoding="utf-8")
+                    contagem.update(pagina=0, aplicada=0)
+                    r = subprocess.run(
+                        [*comando, "--ficha", str(ficha_f), "--saida", str(pathlib.Path(pasta) / f"f{total}"),
+                         "--url", f"{base}?atraso=0", "--navegador", o.navegador],
+                        capture_output=True, text=True, encoding="utf-8", errors="replace", env=ambiente, timeout=300)
+                    try:
+                        resposta = json.loads(r.stdout.strip().splitlines()[-1])
+                    except (ValueError, IndexError):
+                        resposta = {}
+                    avisou = any("Fonte de Dados" in a for a in resposta.get("avisos", []))
+                    certo = r.returncode == 0 and avisou == deve_avisar
+                    total += 1
+                    print(f"{'OK    ' if certo else 'FALHA '} {extensao}: {nome}", flush=True)
+                    if not certo:
+                        falhas.append(nome)
+                        print(f"       {(r.stdout + r.stderr).strip()[-400:]}")
+
             ficha = pathlib.Path(pasta) / "ficha.json"
             ficha.write_text(json.dumps({"h1": "Teste Ação"}), encoding="utf-8")
             for extensao, comando in runners.items():

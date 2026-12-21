@@ -318,6 +318,19 @@ def testar_padrao_visual(T):
     auditar("dicionário fora do nicho reprova", dicionario(680, 672, 560, 256), tem=[msg], pagina_json=sobre)
     auditar("dicionário no nicho passa, sem perguntar pelo título", dicionario(656, 656, 608, 312),
             tem=["0 pendência"], nao_tem=[msg, "[decidir] tabela"], saida=0, pagina_json=sobre)
+    # dicionário numa tabela de outro nome: continua reconhecido pela Sobre, e o nome é acusado
+    def outro_nome(*caixa):
+        v = dicionario(*caixa)
+        v["visual"]["query"]["queryState"] = {"Values": {"projections": [campo("Glossario", "Campo")]}}
+        return v
+
+    fora_do_padrao = "tabela do dicionário fora do nome padrão"
+    auditar("dicionário com outro nome e fora do nicho reprova", outro_nome(680, 672, 560, 256),
+            tem=[msg, fora_do_padrao], nao_tem=["[decidir] tabela/matriz sem título"], pagina_json=sobre)
+    auditar("dicionário com outro nome no nicho acusa só o nome", outro_nome(656, 656, 608, 312),
+            tem=[fora_do_padrao], nao_tem=[msg], pagina_json=sobre)
+    auditar("tabela de outro nome fora da Sobre não é dicionário", outro_nome(680, 672, 560, 256),
+            nao_tem=[msg, fora_do_padrao], saida=0)
     topo = "[decidir] topo do dicionário"
     auditar("cartão do fundo mais alto: passa e pergunta pelo topo", dicionario(656, 592, 608, 376),
             tem=["0 pendência", topo], nao_tem=[msg], saida=0, pagina_json=sobre)
