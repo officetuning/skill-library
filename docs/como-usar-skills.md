@@ -48,6 +48,7 @@ conversão.
 |---|---|
 | `powerbi-visuais` | Qual visual usar, formatação condicional, tooltip, SVG por DAX |
 | `powerbi-detalhe-dica` | Página de detalhe (drillthrough), tooltip page, medida "você está vendo" |
+| `powerbi-seguranca-rls` | RLS e OLS: quem vê quais linhas ou colunas, papéis em TMDL, como testar |
 | `powerbi-boas-praticas` | Modelo lento, revisão de DAX, revisão de relatório, as 90 regras e a severidade de cada uma |
 | `power-query-m` | Query Folding, refresh lento no ETL, função M, Incremental Refresh |
 | `bi-nomenclatura` | Nome de tabela, grupo de consultas, coluna e medida; (AV)/(AA)/(Δ)/(Δ%)/(Δi) |

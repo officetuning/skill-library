@@ -2,6 +2,13 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.38.0 (21/12/2026)
+
+- Nova skill `powerbi-seguranca-rls` (1.0.0): quando RLS é a resposta (e quando modelos separados, OLS ou tabela de resumo servem melhor), regras de papel, padrões de regra (estático, dinâmico por tabela de mapeamento, gerente vê tudo, perfis, hierarquia com `PATH`, vários cargos, totais fora do RLS, Analysis Services), papéis em TMDL e como testar. Os padrões marcados "testado no motor" foram rodados no Power BI Desktop.
+- `bi-qa-documentacao/scripts/checar_rls.py`: confere os papéis (liberam tudo, terminam em `TRUE ()`, `USERNAME()`, tabela de mapeamento sem `FALSE ()`, e-mail escrito na regra, `LOOKUPVALUE`/`PATHCONTAINS` em DirectQuery, filtro de segurança nos dois sentidos).
+- `bi-qa-documentacao/scripts/validar_tmdl.ps1`: lê a pasta TMDL com o leitor oficial da Microsoft e mostra o erro. O Desktop abre o projeto vazio, sem avisar, quando o TMDL é inválido.
+- `consulta_motor.ps1`: aceita `-- roles: Papel` no início de cada consulta para rodar com o papel, não derruba as outras consultas quando uma falha, e resolve caminho relativo do `.pbip` (antes dava `UriFormatException`).
+
 ## 2.37.1 (21/12/2026)
 
 - `auditar_visuais.py`: a tabela do dicionário é reconhecida pela página Sobre mesmo com outro nome de tabela, e o nome fora do padrão vira pendência. Antes ficava fora da conferência.

@@ -11,7 +11,7 @@ Há dados ou um projeto Power BI nesta pasta. As regras do autor estão nas skil
 | calendário e comparação com período anterior, ou consulta Power Query | `calendario-inteligencia-tempo`, `power-query-m` |
 | escolher ou formatar visual | `powerbi-visuais` e a referência que ela indicar |
 | posicionar na tela, fundo e páginas padrão | `dashboard-layout`, `background-builder-automacao` |
-| Detalhe e Dica | `powerbi-detalhe-dica` |
+| Detalhe e Dica; segurança por linha ou coluna (RLS, OLS, papéis) | `powerbi-detalhe-dica`; `powerbi-seguranca-rls` |
 | escrever TMDL ou PBIR, criar função DAX (UDF) ou alterar o modelo pelo Power BI Authoring MCP | `tmdl-pbir`, `dax-udf`, `powerbi-mcp` |
 | dashboard em HTML fora do Power BI | `dashboard-html-ia` |
 | dizer que está pronto | `bi-qa-documentacao` |

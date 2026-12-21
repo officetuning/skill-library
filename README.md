@@ -24,6 +24,7 @@ de conhecimento `conhecimento-01` a `09` (v3.0, 2026-09-07).
 | [`devolutiva`](skills/devolutiva/SKILL.md) | Retorno do que o plugin pode aprender, sem dados sensíveis, para o aluno enviar ao autor | — | 2.21.0 |
 | [`dax-udf`](skills/dax-udf/SKILL.md) | Criar, documentar e testar UDF DAX; VAL × EXPR; formato dinâmico com UDF (`Formato.Escala`) | — | 1.1.0 |
 | [`powerbi-detalhe-dica`](skills/powerbi-detalhe-dica/SKILL.md) | Página de Detalhe (drillthrough) e Dica de Ferramenta; medida de seleção; tamanhos de Dica do Builder | — | 1.3.0 |
+| [`powerbi-seguranca-rls`](skills/powerbi-seguranca-rls/SKILL.md) | Segurança por linha e por coluna (RLS/OLS): quando usar, padrões de regra (dinâmica, hierarquia, vários cargos), papéis em TMDL e como provar o que cada pessoa vê | — | 1.0.0 |
 | [`powerbi-mcp`](skills/powerbi-mcp/SKILL.md) | Agente alterando o modelo via Power BI Authoring MCP com segurança; convivência com `skills-for-fabric` | — | 1.1.0 |
 | [`dashboard-html-ia`](skills/dashboard-html-ia/SKILL.md) | Dashboard HTML fora do Power BI com IA a partir de CSV, Excel no OneDrive/SharePoint ou Google Sheets; qual IA usar (Copilot, Gemini, Claude, ChatGPT) | — | 1.4.0 |
 | [`background-builder-automacao`](skills/background-builder-automacao/SKILL.md) | Agente preenche o Background Builder a partir do PBIP e baixa o ZIP sozinho (ficha JSON + script Playwright) | — | 2.1.0 |
@@ -99,6 +100,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.38.0 (21/12/2026)
+
+Nova skill `powerbi-seguranca-rls`: segurança por linha e por coluna com regra testada no motor do Desktop, papéis em TMDL e
+verificador de papéis. O Desktop não avisa mais em silêncio quando o TMDL está inválido: `validar_tmdl.ps1` mostra o erro.
+
 ### 2.37.1 (21/12/2026)
 
 A auditoria confere o dicionário mesmo com outro nome de tabela, o exportador avisa quando a Fonte de Dados
@@ -117,12 +123,6 @@ fundos do Builder entram por script.
 
 Novo `criar_esqueleto.py`: o projeto Power BI nasce de um molde que o Desktop abre de primeira (modelo, relatório,
 Detalhe e Dica), em vez de arquivos escritos de memória. A auditoria acusa os erros que o Desktop recusa.
-
-### 2.34.1 (17/12/2026)
-
-A `criar-relatorio` passa a seguir "não improvise", a pedir um ícone próprio por indicador e uma cena por página
-e a gravar um recibo de conferência ao fim de cada fase. A auditoria acusa projeto que o Desktop recusaria abrir.
-A `devolutiva` agora serve a qualquer assistente e mede o primeiro resultado do relatório.
 
 ## Versionamento
 
