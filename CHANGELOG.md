@@ -2,6 +2,14 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.42.0 (22/12/2026)
+
+Três lições da devolutiva do ensaio do Copilot CLI (projeto 06, Logística Urbana).
+
+- **Captura: o aviso de atualização mostra a causa.** `capturar_relatorio.ps1` descartava a resposta do motor e sempre dizia "fonte indisponível? (precisa do módulo SqlServer)". Agora separa "o módulo não carregou" de "o motor recusou", traz o texto do erro e a tabela que falhou (ou "erro do modelo inteiro"). Verificado no Desktop com o projeto do ensaio.
+- **Captura sem atualização não parece sucesso.** Termina com código 3 e grava `SEM-DADOS.txt` na pasta das imagens: o layout foi visto, os números não foram conferidos. Skill `bi-qa-documentacao` atualizada.
+- **Dicionário: `conferir_dicionario.py` reprova zlib e gzip.** O Python lê os três formatos, mas o Power Query (`Compression.Deflate`) só lê deflate puro; a conferência passava e o refresh dava `DataFormat.Error`. Doc `dicionario-de-dados.md` ajustada.
+
 ## 2.41.1 (22/12/2026)
 
 - **Correção:** a pergunta "medida Última Atualização diferente da do Builder" acusava a própria medida oficial do Builder, que delega o dia da semana à medida `[Formato de Data]` do calendário. Agora `[Formato de Data]` conta como o dia da semana. Teste novo com a fórmula oficial.

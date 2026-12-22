@@ -13,7 +13,9 @@
   Descarta o cache de dados da CÓPIA (o original não é tocado) e atualiza o modelo antes de capturar.
   Use depois de mudar o modelo ou a fonte: com um `cache.abf` no projeto, o Desktop abre com os
   dados de antes e as telas saem desatualizadas, sem aviso. Precisa do módulo SqlServer (do PowerShell) e da fonte
-  de dados acessível.
+  de dados acessível. Se o motor recusar a atualização, o aviso traz o texto do erro dele (e a tabela que
+  falhou), grava SEM-DADOS.txt na pasta de saída e o script termina com código 3: as telas servem só
+  para o layout, os números não foram conferidos.
 .EXAMPLE
   powershell -File capturar_relatorio.ps1 -Projeto "C:\proj\Vendas.pbip" -Saida C:\temp\telas -Filtro "Detalhe do País::Loja::País da Loja::Brasil"
 #>
@@ -27,6 +29,16 @@ param(
     [switch]$Atualizar
 )
 $ErrorActionPreference = 'Stop'
+function Resumir-ErroMotor([string]$xml) {
+    # texto do erro do motor (XMLA), sem repetir; o aviso antigo escondia a causa
+    $partes = [regex]::Matches($xml, 'Description="([^"]*)"') | ForEach-Object {
+        $p = ([Net.WebUtility]::HtmlDecode($_.Groups[1].Value) -replace '\s+', ' ').Trim()
+        if ($p.Length -gt 240) { $p = $p.Substring(0, 240) + '…' }
+        $p } | Select-Object -Unique | Select-Object -First 2
+    $t = ($partes -join ' | ')
+    if (-not $t) { return 'o motor não devolveu o texto do erro' }
+    $t
+}
 Add-Type -AssemblyName System.Drawing, UIAutomationClient, UIAutomationTypes
 Add-Type @'
 using System; using System.Runtime.InteropServices;
@@ -178,20 +190,51 @@ try {
 
     # projeto sem cache abre com as tabelas vazias: atualiza o modelo da cópia antes de capturar
     $atualizado = $true
+    $motivoSemDados = ''
     if ($semDados) {
         try {
-            Import-Module SqlServer
+            try { Import-Module SqlServer -ErrorAction Stop }
+            catch { throw "o módulo SqlServer do PowerShell não carregou: $($_.Exception.Message)" }
             $ms = Get-CimInstance Win32_Process -Filter "Name='msmdsrv.exe'" | Where-Object { $_.ParentProcessId -eq $meu } | Select-Object -First 1
             $porta = (Get-NetTCPConnection -OwningProcess $ms.ProcessId -State Listen | Select-Object -First 1).LocalPort
             $cat = [regex]::Match((Invoke-ASCmd -Server "localhost:$porta" -Query 'SELECT [CATALOG_NAME] FROM $SYSTEM.DBSCHEMA_CATALOGS'), '<CATALOG_NAME>(.*?)</CATALOG_NAME>').Groups[1].Value
             $resposta = Invoke-ASCmd -Server "localhost:$porta" -Database $cat -Query ('{"refresh":{"type":"full","objects":[{"database":"' + $cat + '"}]}}')
-            if ($resposta -match '<(\w+:)?(Error|Exception)\b') { throw 'o motor recusou a atualização (fonte indisponível?)' }
+            if ($resposta -match '<(\w+:)?(Error|Exception)\b') {
+                $causa = Resumir-ErroMotor $resposta
+                $porTabela = @()
+                $grupos = [ordered]@{}
+                try {
+                    $lista_ = Invoke-ASCmd -Server "localhost:$porta" -Database $cat -Query 'SELECT [Name] FROM $SYSTEM.TMSCHEMA_TABLES'
+                    foreach ($t in [regex]::Matches($lista_, '<Name>(.*?)</Name>')) {
+                        $nome_ = [Net.WebUtility]::HtmlDecode($t.Groups[1].Value)
+                        $r_ = Invoke-ASCmd -Server "localhost:$porta" -Database $cat -Query ('{"refresh":{"type":"full","objects":[{"database":"' + $cat + '","table":"' + ($nome_ -replace '"', '\"') + '"}]}}')
+                        if ($r_ -match '<(\w+:)?(Error|Exception)\b') {
+                            $msg_ = Resumir-ErroMotor $r_
+                            if (-not $grupos.Contains($msg_)) { $grupos[$msg_] = @() }
+                            $grupos[$msg_] += $nome_
+                        }
+                    }
+                    $total_ = @([regex]::Matches($lista_, '<Name>(.*?)</Name>')).Count
+                    foreach ($k in $grupos.Keys) {
+                        $quais = $grupos[$k]
+                        $porTabela += $(if ($quais.Count -eq $total_) { "erro do modelo inteiro (aparece em todas as tabelas): $k" } else { "tabela(s) '" + ($quais -join "', '") + "': $k" })
+                    }
+                } catch { }
+                throw ('o motor recusou a atualização. ' + $(if ($porTabela) { $porTabela -join ' || ' } else { $causa }))
+            }
             Start-Sleep 15
         }
         catch {
             $atualizado = $false
-            Write-Warning "Dados não atualizados, os visuais podem sair vazios: $($_.Exception.Message) (precisa do módulo SqlServer)"
+            $motivoSemDados = $_.Exception.Message
+            Write-Warning "Dados NÃO atualizados: $motivoSemDados"
+            Write-Warning 'As telas servem para conferir o layout; os números ficam NÃO conferidos (veja SEM-DADOS.txt na pasta de saída).'
         }
+    }
+    $avisoSemDados = Join-Path $Saida 'SEM-DADOS.txt'
+    if ($atualizado) { Remove-Item -LiteralPath $avisoSemDados -Force -ErrorAction SilentlyContinue }
+    else {
+        [IO.File]::WriteAllText($avisoSemDados, "As imagens desta pasta foram capturadas SEM dados atualizados: os visuais podem estar vazios.`r`nMotivo: $motivoSemDados`r`nServem para conferir o layout. NÃO servem para conferir números: eles ficam não conferidos até a atualização funcionar.`r`n", (New-Object Text.UTF8Encoding($false)))
     }
     $capturadas = 0
 
@@ -272,3 +315,5 @@ finally {
         Remove-Item -LiteralPath $trabalho -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
+# 3 = as telas saíram, mas sem a atualização dos dados: layout visto, números NÃO conferidos
+if ($atualizado -eq $false) { exit 3 }

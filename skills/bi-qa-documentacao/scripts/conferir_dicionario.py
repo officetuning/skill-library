@@ -28,6 +28,10 @@ COLUNAS = ["Tabela", "Descrição da Tabela", "Tipo", "Campo/Medida", "Fórmula 
 BASE64 = re.compile(r'Binary\.FromText\(\s*"([A-Za-z0-9+/=\s]+)"')
 
 
+class FormatoDoMotor(ValueError):
+    """Conteúdo que o Python lê, mas o motor M do Power BI recusa."""
+
+
 def normalizar(texto) -> str:
     return re.sub(r"\s+", " ", texto or "").strip()
 
@@ -37,13 +41,19 @@ def ler_linhas(arquivo: pathlib.Path) -> list[dict]:
     if not achado:
         raise ValueError("a partição não tem Binary.FromText com o conteúdo em base64")
     bruto = base64.b64decode(re.sub(r"\s+", "", achado.group(1)))
+    dados = None
     for janela in (-15, 15, 47):  # deflate puro, zlib, gzip
         try:
             dados = json.loads(zlib.decompress(bruto, janela).decode("utf-8-sig"))
-            break
         except (zlib.error, ValueError):
             continue
-    else:
+        if janela != -15:
+            # Python lê os três, mas Binary.Decompress(..., Compression.Deflate) do Power Query só lê o puro
+            raise FormatoDoMotor("o conteúdo está em " + ("zlib" if janela == 15 else "gzip") + ", e o Power Query "
+                                 "(Compression.Deflate) só lê deflate puro: o refresh daria DataFormat.Error. "
+                                 "Regrave com zlib.compressobj(9, zlib.DEFLATED, -15)")
+        break
+    if dados is None:
         raise ValueError("não foi possível descomprimir o conteúdo do dicionário")
     linhas = []
     for linha in dados:
@@ -66,6 +76,8 @@ def conferir(definicao) -> tuple[int, list[str]]:
         return 2, ["Tabela `Dicionário` não encontrada em tables/."]
     try:
         linhas = ler_linhas(arquivo)
+    except FormatoDoMotor as erro:
+        return 1, [f"Dicionário que o Power BI não abre: {erro}."]
     except ValueError as erro:
         return 2, [f"Não consegui ler o dicionário: {erro}."]
     modelo = parse_model(d)
