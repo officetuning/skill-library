@@ -178,22 +178,33 @@ def relatorio_novo(definicao, desde):
     return all(v.stat().st_mtime > desde for v in definicao.glob("pages/*/visuals/*/visual.json"))
 
 
+def rotulo(definicao, pasta):
+    """Nome do relatório com o caminho relativo à pasta da sessão: cópias de mesmo nome em subpastas não se confundem."""
+    try:
+        return definicao.parent.relative_to(pathlib.Path(pasta)).as_posix()
+    except ValueError:
+        return definicao.parent.name
+
+
 def encerrar(dados):
     sessao, pasta = dados["session_id"], dados.get("cwd")
     anotado = ler_estado(sessao)
     if dados.get("stop_hook_active") or anotado.get("conferiu") or "inicio" not in anotado or not pasta:
         return None
     relatorios, estrutura, sem_tela = [], [], []
-    for definicao in mudados(pasta, anotado["inicio"]):
+    definicoes = list(mudados(pasta, anotado["inicio"]))
+    homonimos = len({d.parent.name for d in definicoes}) < len(definicoes)
+    for definicao in definicoes:
+        nome = rotulo(definicao, pasta)
         if relatorio_novo(definicao, anotado["inicio"]) and (faltando := faltas(definicao)):
-            estrutura.append("\n".join([definicao.parent.name, *faltando]))
+            estrutura.append("\n".join([nome, *faltando]))
         r = subprocess.run([sys.executable, str(AUDITORIA), str(definicao)], capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=60,
                            env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"})
         if r.returncode == 1 and r.stdout.strip():  # quebra também sai com 1, sem relatório
-            relatorios.append(f"{definicao.parent.name}\n{r.stdout}")
+            relatorios.append(f"{nome}\n{r.stdout}")
         if "Telas NÃO conferidas" in r.stdout:
-            sem_tela.append(definicao.parent.name)
+            sem_tela.append(nome)
     partes = []
     if estrutura:  # vem primeiro: o corte por tamanho não pode escondê-las
         partes.append("Relatório novo precisa de Início, Sobre e dicionário de dados. Siga "
@@ -207,7 +218,9 @@ def encerrar(dados):
     if sem_tela:  # antes da lista de pendências (longa, pode ser cortada) e depois da estrutura
         partes.insert(1 if estrutura else 0, "Ninguém viu a tela de " + ", ".join(sem_tela) + ". Antes de dizer que está pronto, rode "
                          "`bi-qa-documentacao/scripts/capturar_relatorio.ps1` (todas as páginas) e abra cada PNG. Se a política do PowerShell bloquear, explique e peça autorização para liberar só essa execução (não contorne sozinho). "
-                         "Se não puder, diga ao usuário que o relatório não foi conferido na tela.")
+                         "Se não puder, diga ao usuário que o relatório não foi conferido na tela."
+                         + (" Há projetos com o mesmo nome em pastas diferentes: a captura vale só para a pasta capturada, "
+                            "então rode uma vez por caminho da lista." if homonimos else ""))
     if not partes:
         return None
     guardar(sessao, conferiu=True)

@@ -171,7 +171,9 @@ o painel *Formatar*; se não bater, peça ao autor para acertar à mão e salvar
 
 ## Armadilhas de arquivo
 - **CRLF e UTF-8 sem BOM.** Scripts que reescrevem texto trocam CRLF por LF;
-  reconverta. BOM quebra a leitura.
+  reconverta. BOM quebra a leitura: o Desktop recusa JSON com BOM ("Only text with UTF8 encoding
+  without BOM"). O Windows PowerShell 5.1 grava BOM com `Set-Content -Encoding UTF8`; use
+  `[IO.File]::WriteAllText(caminho, texto, (New-Object Text.UTF8Encoding $false))`. A auditoria dos visuais acusa o arquivo.
 - **TMDL multilinha:** `measure X =` e o corpo a **3 tabs** (propriedades a 2).
 - **Recursos de imagem:** cada página tem a sua cópia registrada do fundo.
   Para trocar, sobrescreva o arquivo já registrado (não mexe em `report.json`).

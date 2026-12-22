@@ -300,6 +300,23 @@ def testar_tela(T, E):
     conferir("tela: com captura o encerramento não cobra", not r or "Ninguém viu a tela" not in r["reason"], str(r))
 
 
+def testar_homonimos(T, E):
+    """Cópias de mesmo nome em subpastas: a mensagem do encerramento mostra cada caminho."""
+    projeto = T / "hom"
+    projeto.mkdir(parents=True)
+    chamar("inicio", {"session_id": "h1", "cwd": str(projeto), "source": "startup"}, E)
+    pausa_do_relogio()
+    for sub_ in ("principal", "copia"):
+        definicao = projeto / sub_ / "R.Report/definition"
+        arquivo(definicao / "pages/p/page.json", '{"displayName": "Sobre"}')
+        arquivo(definicao / "pages/p/visuals/v/visual.json",
+                '{"name": "v", "position": {"x": 0, "y": 0, "width": 8, "height": 8}, "visual": {"visualType": "textbox"}}')
+    r = chamar("encerrar", {"session_id": "h1", "cwd": str(projeto), "stop_hook_active": False}, E)[1]
+    motivo = (r or {}).get("reason", "")
+    conferir("homônimos: cada caminho aparece", "principal/R.Report" in motivo and "copia/R.Report" in motivo, motivo)
+    conferir("homônimos: avisa que a captura vale só para a pasta capturada", "mesmo nome em pastas diferentes" in motivo, motivo)
+
+
 def testar_auditoria_quebrada(T, E):
     definicao = relatorio(T, {"Início": [], "Sobre": ["tableEx"]}, dicionario=True)
     sem_posicao = arquivo(definicao / "pages" / "p0" / "visuals" / "x" / "visual.json",
