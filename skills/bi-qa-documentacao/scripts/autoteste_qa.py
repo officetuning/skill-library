@@ -815,6 +815,52 @@ def testar_licoes_2400(T):
          ["JSON gravado com BOM", "definition.pbir"])
 
 
+def testar_licoes_2430(T):
+    """Botão com chave de raiz dentro de visual, filtro da captura por tipo de coluna, tabela em dois arquivos."""
+    import base64
+    import zlib
+
+    msg = "chave de raiz do visual.json dentro de `visual`"
+    dentro = visual("actionButton", sem_consulta=True)
+    dentro["visual"]["visualContainerObjects"]["visualLink"] = [{"properties": {"show": lit("true"), "type": lit("'Back'")}}]
+    for grupo in ("background", "border"):
+        dentro["visual"]["visualContainerObjects"][grupo] = [{"properties": {"show": lit("false")}}]
+    dentro["visual"]["howCreated"] = "Drillthrough"
+    caso("botão (2.43.0): howCreated dentro de visual reprova", "auditar_visuais.py", [relatorio(T / "hc_dentro", [dentro])], 1, [msg, "howCreated"])
+    fora = json.loads(json.dumps(dentro))
+    del fora["visual"]["howCreated"]
+    fora["howCreated"] = "Drillthrough"
+    caso("botão (2.43.0): howCreated na raiz passa", "auditar_visuais.py", [relatorio(T / "hc_raiz", [fora])], 0, [], [msg])
+
+    modelos = SCRIPTS.parent.parent / "powerbi-visuais/references/modelos"
+    for arq, tipo in (("botao-voltar.json", "'Back'"), ("botao-limpar-filtros.json", "'ClearAllSlicers'")):
+        d = json.loads((modelos / arq).read_text(encoding="utf-8"))
+        vc = d["visual"]["visualContainerObjects"]
+        conferir(f"modelo {arq}: ação {tipo}, sem fundo nem borda, texto alternativo, nada de raiz em visual",
+                 d["visual"]["visualType"] == "actionButton" and d["name"] == "NOME_UNICO"
+                 and vc["visualLink"][0]["properties"]["type"]["expr"]["Literal"]["Value"] == tipo
+                 and all(vc[g][0]["properties"]["show"]["expr"]["Literal"]["Value"] == "false" for g in ("background", "border"))
+                 and "altText" in vc["general"][0]["properties"]
+                 and not any(k in d["visual"] for k in ("howCreated", "name", "position", "filterConfig")))
+
+    texto = (SCRIPTS / "capturar_relatorio.ps1").read_text(encoding="utf-8-sig")
+    conferir("captura: o filtro usa o tipo da coluna (inteiro L, decimal D, lógico, data) e avisa sem tipo",
+             all(t in texto for t in ("Get-LiteralDoFiltro", "'^int64$'", '"${valor}L"', "datetime'", "não encontrado no modelo")))
+
+    # tabela dividida em dois arquivos .tmdl é uma tabela só
+    vendas = ("/// Vendas do mês.\ntable Vendas\n\n\t/// Data da venda.\n\tcolumn Data\n\t\tsourceColumn: Data\n")
+    cenas = ("table Vendas\n\n\t/// Cena do resumo.\n\tmeasure 'Cena Resumo' = \"x\"\n\t\tformatString: @\n")
+    linhas = [["Vendas", "Vendas do mês.", "Campo", "Data", "", "Data da venda.", "Date"],
+              ["Vendas", "Vendas do mês.", "Medida", "Cena Resumo", "\"x\"", "Cena do resumo.", "Text"]]
+    c = zlib.compressobj(9, zlib.DEFLATED, -15)
+    b64 = base64.b64encode(c.compress(json.dumps(linhas, ensure_ascii=False).encode()) + c.flush()).decode()
+    dic = ("table Dicionário\n\n\tpartition Dicionário = m\n\t\tmode: import\n\t\tsource =\n"
+           f"\t\t\t\tTable.FromRows(Json.Document(Binary.Decompress(Binary.FromText(\"{b64}\", BinaryEncoding.Base64), "
+           "Compression.Deflate)))\n")
+    m = modelo(T / "dic dividida", {"Vendas": vendas, "Vendas_cenas": cenas, "Dicionário": dic})
+    caso("dicionário (2.43.0): tabela dividida em dois arquivos confere", "conferir_dicionario.py", [m], 0, ["confere"], ["Sobra", "Falta"])
+
+
 def testar_licoes_2420(T):
     """Dicionário em zlib/gzip (o Power Query só lê deflate puro) e captura que diz quando ficou sem dados."""
     import base64
@@ -1485,6 +1531,7 @@ def main():
         testar_licoes_2400(T)
         testar_licoes_2410(T)
         testar_licoes_2420(T)
+        testar_licoes_2430(T)
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)

@@ -72,7 +72,9 @@ na sequência.
    período, o que ela já tem de "verdade" para conferir (fechamento do mês, número de funcionários).
 5. **Perfil dos dados**, só com o que o programa entregou, sem contas suas: tabelas e colunas, o que parece
    chave, datas e período coberto, colunas que viram filtro, colunas numéricas que viram medida, problemas de
-   qualidade (vazios, duplicados, tipos misturados).
+   qualidade (vazios, duplicados, tipos misturados). **Datas depois de hoje** na tabela de fatos: conte quantos
+   registros, por status (ex.: concluído com data futura é suspeito), e leve ao plano a pergunta: são previsões,
+   erro de carga ou dado de teste, e entram no relatório? Não descubra isso só no fechamento.
 
 ### 1. Plano. PARE e espere o ok
 
@@ -177,7 +179,9 @@ próxima.
 ### 5. Fechamento
 
 Régua: `regua.py fechamento`. Abra `bi-qa-documentacao`: auditoria final, captura de **todas** as páginas depois da
-última mudança, números conferidos. Entregue à pessoa o que foi conferido, o que não foi, e o caminho dos arquivos.
+última mudança, números conferidos. **Se o modelo mudou depois do recibo de Modelo** (medidas das cenas, colunas
+novas), rode de novo `checar_medidas.py` e `conferir_dicionario.py` e regere o dicionário: o recibo de Modelo
+envelhece, e a régua de fechamento tem uma linha para isso (FE4). Entregue à pessoa o que foi conferido, o que não foi, e o caminho dos arquivos.
 Ofereça a `devolutiva` para o autor do plugin e, nela, o **primeiro resultado** (pendências da primeira auditoria,
 se o projeto abriu de primeira, rodadas de correção) e o rastro da sessão (`resumo_sessao.py`): é assim que o plugin
 melhora, qualquer que seja o assistente em que você roda.

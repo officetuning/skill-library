@@ -101,7 +101,7 @@ Para cada visual criado ou alterado, nesta ordem:
 Sem o passo 4, relate "aplicado, ainda não visto".
 
 **Modelos prontos** (`references/modelos/`): `tabela.json`, `segmentacao-suspensa.json` e
-`cartao-atualizacao.json`, `cartao-grandes-numeros.json` (e `imagem.json`, para imagem dinâmica). Copie, troque `NOME_UNICO` (igual ao nome da pasta), `TABELA`, `CAMPO`,
+`cartao-atualizacao.json`, `cartao-grandes-numeros.json`, `botao-voltar.json`, `botao-limpar-filtros.json` (e `imagem.json`, para imagem dinâmica). Copie, troque `NOME_UNICO` (igual ao nome da pasta), `TABELA`, `CAMPO`,
 `MEDIDA`, os textos e a posição, e acrescente o texto alternativo. A segmentação traz Pesquisar ligado e sem barra de destaque (`references/segmentacoes-padrao.md`). Coluna de texto longo (URL, sinopse,
 descrição, título extenso) pede largura em `columnWidth` com `autoSizeColumnWidth false`; aí defina
 **todas** as colunas, com a soma abaixo da largura do visual (folga de 60 a 100 px). Botões de ação

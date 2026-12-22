@@ -62,6 +62,7 @@ with tempfile.TemporaryDirectory() as tmp:
     t = (pathlib.Path(tmp) / "medidas.tmdl").read_text(encoding="utf-8")
     conferir("uma imagem e uma leitura por cena", t.count("dataCategory: ImageUrl") == r["cenas"]
              and t.count("measure 'Leitura ") == r["cenas"])
+    conferir("toda medida de texto sai com formatString @", t.count("formatString: @") == 2 * r["cenas"])
     conferir("folha de prévia", (pathlib.Path(tmp) / "previa.html").read_text(encoding="utf-8").count("<img") == r["cenas"])
     for nome in icones.DESENHOS:
         ET.fromstring(icones.svg(nome, "#123456"))
