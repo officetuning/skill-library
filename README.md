@@ -100,6 +100,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.41.1 (22/12/2026)
+
+Correção: a auditoria não acusa mais a medida de atualização oficial do Builder por "faltar o dia da semana".
+
 ### 2.41.0 (22/12/2026)
 
 A `criar-relatorio` passa a propor o Aviso Legal próprio da Sobre quando os dados são fictícios, públicos ou de cliente,
@@ -119,11 +123,6 @@ o `DateSpan` em data literal, o farol em emoji e o rodapé da Dica.
 
 Nova skill `powerbi-seguranca-rls`: segurança por linha e por coluna com regra testada no motor do Desktop, papéis em TMDL e
 verificador de papéis. O Desktop não avisa mais em silêncio quando o TMDL está inválido: `validar_tmdl.ps1` mostra o erro.
-
-### 2.37.1 (21/12/2026)
-
-A auditoria confere o dicionário mesmo com outro nome de tabela, o exportador avisa quando a Fonte de Dados
-vai ser cortada, e com mais de um projeto na pasta o plugin pergunta qual alterar.
 
 ## Versionamento
 

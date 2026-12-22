@@ -553,7 +553,7 @@ def main():
                     falta_ = [n_ for n_, ok_ in (
                         ("os três símbolos ✔️ ⚠️ ❗", all(s_ in expr_ for s_ in ("✔", "⚠", "❗"))),
                         ("a faixa de ontem (data - 1)", bool(re.search(r"-\s*1\b", expr_))),
-                        ("o dia da semana (ddd)", bool(re.search(r"(?i)ddd|weekday", expr_)))) if not ok_]
+                        ("o dia da semana (ddd)", bool(re.search(r"(?i)ddd|weekday|\[Formato de Data\]", expr_)))) if not ok_]
                     if falta_:
                         decidir["[decidir] medida Última Atualização diferente da do Builder (falta " + ", ".join(falta_)
                                 + "; hoje ✔️, ontem ⚠️, mais antigo ❗; veja dashboard-layout, background-builder.md)"].append(tag)

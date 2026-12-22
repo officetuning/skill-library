@@ -766,8 +766,12 @@ def testar_licoes_2400(T):
                '[Data] = vHoje - 1, "⚠️", "❗" ) RETURN vE & " " & FORMAT ( [Data], "ddd dd/mm/yyyy", "pt-BR" )')
     pouco = 'IF ( DATEDIFF ( [Data], UTCNOW (), DAY ) < 2, "✔️", "❗" ) & FORMAT ( UTCNOW (), "hh:mm" )'
     msg = "medida Última Atualização diferente da do Builder"
+    oficial = ('VAR vData = [Data da Última Atualização] VAR vHoje = DATEVALUE ( UTCNOW () - TIME ( 3, 0, 0 ) ) VAR vOntem = vHoje - 1 '
+               'VAR vEmoji = SWITCH ( TRUE (), vData = vHoje, "✔️", vData = vOntem, "⚠️", "❗" ) '
+               'RETURN vEmoji & " " & FORMAT ( vData, [Formato de Data], [Idioma do Projeto] )')
     for nome, formula, tem, nao_tem in (
             ("igual à do Builder", builder, [], [msg]),
+            ("oficial do Builder (dia da semana vem de Formato de Data)", oficial, [], [msg]),
             ("com UTCNOW mas sem os três estados", pouco, [msg, "a faixa de ontem", "o dia da semana"], [])):
         r = com_modelo("atu_" + nome.split()[0], [zerado],
                        {"Atualização": f"table Atualização\n\n\tmeasure 'Última Atualização' = {formula}\n\t\tformatString: @\n"})
