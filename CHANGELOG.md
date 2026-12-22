@@ -2,6 +2,15 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.41.0 (22/12/2026)
+
+Aviso Legal da página Sobre (layout da Builder 1.035 e campo `avisoLegal` da 1.036) entra no caminho da `criar-relatorio`.
+
+- **`criar-relatorio`:** o plano ganha a linha "Aviso Legal": proponha texto próprio quando os dados forem fictícios, públicos ou de cliente, ou o padrão não combinar; o texto é da pessoa. Na fase dos fundos, grave `avisoLegal` na ficha, confira `versaoBuilder` e abra o PNG da Sobre para ver que coube nas 6 linhas.
+- **Auditoria:** acusa `avisoLegal` da Ficha com mais de 1200 caracteres ou com `**` sem par; pergunta [decidir] quando o projeto fala em dados fictícios (arquivos `.md` da pasta) e a Ficha não tem aviso próprio que diga isso.
+- Docs: `ficha-json.md` (quando propor), `pagina-inicial-e-sobre.md` (aviso na linha inteira, até 6 linhas, o que mudou no layout da Sobre), `background-builder-automacao`.
+- Catálogo: regra FU5. Teste: `testar_licoes_2410`.
+
 ## 2.40.0 (22/12/2026)
 
 Lições da devolutiva do Codex no 16 Super RH (2.39.0).

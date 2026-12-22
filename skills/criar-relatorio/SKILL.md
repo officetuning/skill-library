@@ -90,6 +90,7 @@ não duas) e monte o plano em **uma tabela curta**, em português:
 | Cena por página | uma cena SVG por medida em cada página de análise e no Detalhe: o que ela mostra e por que acrescenta ao gráfico (Início, Sobre e Dica não levam). Mostre uma folha de prévia com todas, com valores reais, antes de aplicar |
 | Identidade | H1, H2, tagline, tema, logotipo, cor e crédito lateral do Builder (proponha o padrão de cada um) |
 | Créditos | quem assina idealização, especificação do negócio e realização (nunca preencha com texto genérico) |
+| Aviso Legal | o da Sobre é o padrão do idioma (fala de pagamentos e remunerações) ou um texto próprio. **Proponha o texto próprio** quando os dados forem fictícios, públicos ou de cliente, ou quando o padrão não combinar; o texto é da pessoa (ou do jurídico do cliente), nunca seu. Até 1200 caracteres e 6 linhas na Sobre, linha em branco separa parágrafos e `**negrito**` |
 | Preciso instalar | o que falta nesta máquina (`checar-ambiente`), por exemplo o módulo `SqlServer` para atualizar os dados |
 | Fica sem conferir | o que não tem fonte para conferir, dito sem rodeio |
 
@@ -135,7 +136,7 @@ Régua antes: `regua.py modelo`. Depois:
 ### 3. Fundos do Background Builder
 
 Régua antes: `regua.py fundos`. Use `background-builder-automacao` com a ficha que veio do plano aprovado e aplique
-com `dashboard-layout`. **Os fundos entram por script**, nunca ligados à mão:
+com `dashboard-layout`. Se o plano aprovou **Aviso Legal próprio**, grave `avisoLegal` na ficha (Builder 1.036 ou mais novo: confira `versaoBuilder`) e, depois de exportar, **abra o PNG da Sobre** para ver que o texto coube nas 6 linhas. **Os fundos entram por script**, nunca ligados à mão:
 `python criar_esqueleto.py --pasta <pasta> --aplicar-fundos --fundos <pasta dos PNGs>` (registra no `report.json` e liga
 em cada página; fundo não registrado abre em branco e nada avisa). **Abra o projeto no Power BI Desktop logo agora**, antes de montar páginas: se o `.pbip`,
 o `version.json` ou o `reportVersionAtImport` estiverem fora do padrão, é aqui que o Desktop recusa. **Portão:**

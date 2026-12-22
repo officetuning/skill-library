@@ -56,7 +56,8 @@ JSON preparado pelo agente, **Exportar coleção**, salvar o ZIP. O script
      aparece no PNG. Compactar com o Encaixe, tirar filtro ou levar para outra
      página, e exportar de novo.
    - Comparar a lista de PNGs com as páginas do relatório.
-   - Aviso Legal próprio (`avisoLegal`, Builder 1.036+): só quando a pessoa pedir, e **abrir o PNG da Sobre**
+   - Aviso Legal próprio (`avisoLegal`, Builder 1.036+): grave quando a pessoa pedir ou aprovar a sua proposta (dados
+     fictícios, públicos ou de cliente: proponha o texto, não o invente por conta própria), e **abra o PNG da Sobre**
      para ver se o texto coube (`references/ficha-json.md`, "Aviso Legal").
    - Ler o `<H1> - layout.json` (1.035): os slots dão as posições para o passo 6,
      sem medir o PNG.

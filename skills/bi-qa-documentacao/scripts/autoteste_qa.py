@@ -811,6 +811,33 @@ def testar_licoes_2400(T):
          ["JSON gravado com BOM", "definition.pbir"])
 
 
+def testar_licoes_2410(T):
+    """Aviso Legal da Sobre: Ficha com avisoLegal válido; projeto de dados fictícios pede aviso próprio (22/12)."""
+    def projeto(nome, aviso=None, fictício=False, ficha=True):
+        r = relatorio(T / nome, [visual()])
+        raiz = T / nome
+        if ficha:
+            corpo = {"h1": "X", "_appVersion": "1.036"}
+            if aviso is not None:
+                corpo["avisoLegal"] = aviso
+            escrever(raiz / "X - Background Builder.md", "# Ficha\n\n```json\n" + json.dumps(corpo, ensure_ascii=False) + "\n```\n")
+        if fictício:
+            escrever(raiz / "Registro do projeto.md", "Projeto de portfólio com dados fictícios.\n")
+        return r
+
+    msg_f = "projeto com dados fictícios sem Aviso Legal próprio"
+    caso("aviso legal: dados fictícios e Ficha sem avisoLegal pergunta", "auditar_visuais.py",
+         [projeto("av_a", fictício=True)], 0, [msg_f])
+    caso("aviso legal: texto próprio que diz fictício não pergunta", "auditar_visuais.py",
+         [projeto("av_b", "Os dados deste relatório são fictícios.", True)], 0, ["0 pendência"], [msg_f])
+    caso("aviso legal: sem dados fictícios não pergunta", "auditar_visuais.py", [projeto("av_c")], 0, [], [msg_f])
+    caso("aviso legal: sem Ficha não pergunta", "auditar_visuais.py", [projeto("av_d", fictício=True, ficha=False)], 0, [], [msg_f])
+    caso("aviso legal: ** sem par reprova", "auditar_visuais.py", [projeto("av_e", "**Atenção: dados fictícios.", True)], 1,
+         ["avisoLegal da Ficha com ** sem par"])
+    caso("aviso legal: acima de 1200 caracteres reprova", "auditar_visuais.py", [projeto("av_f", "fictício " * 140, True)], 1,
+         ["mais de 1200 caracteres"])
+
+
 def testar_rls_2380(T):
     """Verificador de papéis (RLS/OLS) e validador de TMDL (21/12)."""
     def modelo(nome, papeis, tabelas=None, relacionamentos=None):
@@ -1421,6 +1448,7 @@ def main():
         testar_rls_2380(T)
         testar_licoes_2390(T)
         testar_licoes_2400(T)
+        testar_licoes_2410(T)
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)

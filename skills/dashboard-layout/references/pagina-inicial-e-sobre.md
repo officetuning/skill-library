@@ -17,6 +17,12 @@ caber **antes** do título seguinte, e só a captura de tela mostra a folga. Use
 da coleção como limite, reduza o respiro de cima da caixa (preenchimento 0) e a fonte antes de aumentar
 a altura, e capture a Sobre de novo. **[verificado: dez/2026]**
 
+## Aviso Legal da Sobre (Builder 1.035 e 1.036)
+O aviso ocupa a **linha inteira** da Sobre (até 6 linhas; o cartão Nota deixou de existir; Fonte de Dados e Equipe
+Técnica dividem um cartão; a Versão fica alinhada). O texto é o padrão do idioma ou o `avisoLegal` da Ficha
+(`background-builder-automacao`, `ficha-json.md`). Ele mora no PNG: depois de exportar, **abra a Sobre** e confira que
+o texto coube. Dados fictícios, públicos ou de cliente pedem texto próprio, aprovado pela pessoa.
+
 ## Versão e data na página Sobre
 - A página **Sobre** informa a **versão** e a **data** da última atualização do
   relatório.
