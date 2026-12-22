@@ -55,7 +55,7 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   com intervalo fixo [decidir] · rodapé da Dica sem o texto e as ênfases do padrão ·
   JSON gravado com BOM (o Desktop recusa abrir) · medida `Última Atualização` sem os três estados
   e o dia da semana do Builder [decidir] · cartão de atualização sem as margens internas da
-  medida zeradas [decidir] · calendário sem as colunas do mapa do Builder, num modelo
+  medida zeradas [decidir] · cartão de atualização não centralizado (8 embaixo, alinhamento ao centro e ao meio) · calendário sem as colunas do mapa do Builder, num modelo
   com a tabela `Atualização` do Builder [decidir].
 
 Texto alternativo aceita texto fixo ou medida (formatação condicional).
@@ -525,14 +525,17 @@ def main():
                 if t == "pivotTable" and "backColor" not in obj(o, "rowHeaders"):
                     achados["cabeçalho de linha da matriz sem cor do tema"].append(tag)
             # cartão da última atualização: sem rótulo e sem preenchimento, senão a data é cortada;
-            # só embaixo cabe preenchimento (8 centraliza o texto; 0 e 4 seguem aceitos)
+            # só embaixo cabe preenchimento: 8 centraliza o texto na vertical (medido no Desktop: 0 deixa ~3 px abaixo, 4 deixa 2 px)
             if t == "cardVisual" and any(f[1] == "Measure" and f[3] == "Última Atualização" for f in campos(vv)):
                 sem_rotulo = any(e.get("selector", {}).get("id") == "default" and L(e["properties"].get("show", {})) == "false"
                                  for e in o.get("label", []))
                 margens = obj(c, "padding")
                 if (not sem_rotulo or any(L(margens.get(k, {})) != "0D" for k in ("top", "left", "right"))
-                        or L(margens.get("bottom", {})) not in ("0D", "4D", "8D")):
-                    achados["cartão de atualização fora do modelo (rótulo desligado; preenchimento 0 e até 8 embaixo)"].append(tag)
+                        or L(margens.get("bottom", {})) != "8D"
+                        or not any((e.get("selector") or {}).get("id") == "default"
+                                   and L(e["properties"].get("horizontalAlignment", {})) == "'center'" for e in o.get("value", []))
+                        or L(obj(o, "layout").get("alignment", {})) != "'middle'"):
+                    achados["cartão de atualização fora do modelo (rótulo desligado; preenchimento 0 e 8 embaixo; valor centralizado na horizontal e na vertical)"].append(tag)
                 # a margem interna da própria medida também conta: com a padrão, o fim da data vira "…" em 160×32
                 zerada_ = any(str((e.get("selector") or {}).get("metadata", "")).endswith("Última Atualização")
                               and all(L(e["properties"].get(k, {})) == "0L" for k in ("topMargin", "leftMargin", "rightMargin", "bottomMargin"))

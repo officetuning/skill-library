@@ -684,7 +684,9 @@ def testar_licoes_2390(T):
 
     atual = visual("cardVisual", {"Data": {"projections": [campo("Atualização", "Última Atualização", "Measure")]}})
     atual["visual"]["objects"] = {"label": [{"properties": {"show": lit("false")}, "selector": {"id": "default"}}]}
-    atual["visual"]["visualContainerObjects"]["padding"] = [{"properties": {k: lit("0D") for k in ("top", "bottom", "left", "right")}}]
+    atual["visual"]["visualContainerObjects"]["padding"] = [{"properties": {**{k: lit("0D") for k in ("top", "left", "right")}, "bottom": lit("8D")}}]
+    atual["visual"]["objects"].update(value=[{"properties": {"horizontalAlignment": lit("'center'")}, "selector": {"id": "default"}}],
+                                       layout=[{"properties": {"alignment": lit("'middle'")}}])
     for nome, formula, saida, tem, nao_tem in (
             ("só formata a data", 'FORMAT ( [Data], "dd/mm/yyyy" )', 1, ["sem o status"], []),
             ("com status e UTCNOW", 'IF ( [Data] = TODAY (), "✔️", "⚠️" ) & UTCNOW ()', 0, ["0 pendência"], ["sem o status"])):
@@ -744,7 +746,9 @@ def testar_licoes_2400(T):
     """Devolutiva do Codex de 22/12 (16 Super RH): calendário do Builder, Última Atualização, margens do cartão, BOM."""
     atual = visual("cardVisual", {"Data": {"projections": [campo("Atualização", "Última Atualização", "Measure")]}})
     atual["visual"]["objects"] = {"label": [{"properties": {"show": lit("false")}, "selector": {"id": "default"}}]}
-    atual["visual"]["visualContainerObjects"]["padding"] = [{"properties": {k: lit("0D") for k in ("top", "bottom", "left", "right")}}]
+    atual["visual"]["visualContainerObjects"]["padding"] = [{"properties": {**{k: lit("0D") for k in ("top", "left", "right")}, "bottom": lit("8D")}}]
+    atual["visual"]["objects"].update(value=[{"properties": {"horizontalAlignment": lit("'center'")}, "selector": {"id": "default"}}],
+                                       layout=[{"properties": {"alignment": lit("'middle'")}}])
     zerado = json.loads(json.dumps(atual))
     zerado["visual"]["objects"]["padding"] = [{"properties": {**{k: lit("0L") for k in (
         "topMargin", "leftMargin", "rightMargin", "bottomMargin")}, "paddingIndividual": lit("true")},
@@ -768,6 +772,16 @@ def testar_licoes_2400(T):
         r = com_modelo("atu_" + nome.split()[0], [zerado],
                        {"Atualização": f"table Atualização\n\n\tmeasure 'Última Atualização' = {formula}\n\t\tformatString: @\n"})
         caso(f"Última Atualização: {nome}", "auditar_visuais.py", [r], 0, tem, nao_tem)
+    fora = "cartão de atualização fora do modelo"
+    for nome, mudar in (("embaixo 0 reprova", lambda v: v["visual"]["visualContainerObjects"]["padding"][0]["properties"].update(bottom=lit("0D"))),
+                        ("sem centralizar na horizontal reprova", lambda v: v["visual"]["objects"].update(value=[])),
+                        ("sem alinhar ao meio reprova", lambda v: v["visual"]["objects"].update(layout=[]))):
+        v = json.loads(json.dumps(zerado))
+        mudar(v)
+        r = com_modelo("ce_" + nome.split()[0] + nome.split()[1], [v], {"Atualização": f"table Atualização\n\n\tmeasure 'Última Atualização' = {builder}\n\t\tformatString: @\n"})
+        caso(f"cartão de atualização: {nome}", "auditar_visuais.py", [r], 1, [fora])
+    r = com_modelo("ce_ok", [zerado], {"Atualização": f"table Atualização\n\n\tmeasure 'Última Atualização' = {builder}\n\t\tformatString: @\n"})
+    caso("cartão de atualização: centralizado passa", "auditar_visuais.py", [r], 0, ["0 pendência"], [fora])
     margem = "cartão de atualização sem as margens internas da medida"
     tabela = f"table Atualização\n\n\tmeasure 'Última Atualização' = {builder}\n\t\tformatString: @\n"
     for nome, v, tem, nao_tem in (("sem margens da medida pergunta", atual, [margem], []),
@@ -951,10 +965,13 @@ def testar_telas_e_modelos(T):
     caso("tela: cartão de atualização sem formato reprova", "auditar_visuais.py",
          [relatorio(T / "cartao", [cartao])], 1, [msg])
     cartao["visual"]["objects"] = {"label": [{"properties": {"show": lit("false")}, "selector": {"id": "default"}}]}
-    cartao["visual"]["visualContainerObjects"]["padding"] = [{"properties": {k: lit("0D") for k in ("top", "bottom", "left", "right")}}]
+    cartao["visual"]["visualContainerObjects"]["padding"] = [{"properties": {**{k: lit("0D") for k in ("top", "left", "right")}, "bottom": lit("8D")}}]
+    cartao["visual"]["objects"].update(value=[{"properties": {"horizontalAlignment": lit("'center'")}, "selector": {"id": "default"}}],
+                                       layout=[{"properties": {"alignment": lit("'middle'")}}])
     caso("tela: cartão de atualização no modelo passa", "auditar_visuais.py",
          [relatorio(T / "cartao_ok", [cartao])], 0, ["0 pendência"], [msg])
     for n, baixo, saida, tem, nao_tem in (("8 embaixo (texto centralizado) passa", "8D", 0, ["0 pendência"], [msg]),
+                                          ("0 embaixo reprova (fica 3 px abaixo)", "0D", 1, [msg], []),
                                           ("6 embaixo reprova", "6D", 1, [msg], [])):
         cartao["visual"]["visualContainerObjects"]["padding"][0]["properties"]["bottom"] = lit(baixo)
         caso(f"tela: cartão de atualização com {n}", "auditar_visuais.py",

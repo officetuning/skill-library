@@ -103,7 +103,7 @@ Conferidas na documentação oficial em 2026-09-23:
 ### 2.40.0 (22/12/2026)
 
 A auditoria acusa JSON com BOM (o Desktop recusa abrir) e pergunta quando a medida de atualização ou o calendário
-não seguem o Builder. O molde do cartão de atualização zera as margens da medida (o Codex viu o ano cortado), e o aviso final distingue projetos de mesmo nome.
+não seguem o Builder. O cartão de atualização fica centralizado nos dois sentidos e não corta o ano (medido no Desktop), e o aviso final distingue projetos de mesmo nome.
 
 ### 2.39.0 (22/12/2026)
 
