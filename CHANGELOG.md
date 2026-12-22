@@ -2,6 +2,10 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.41.1 (22/12/2026)
+
+- **Correção:** a pergunta "medida Última Atualização diferente da do Builder" acusava a própria medida oficial do Builder, que delega o dia da semana à medida `[Formato de Data]` do calendário. Agora `[Formato de Data]` conta como o dia da semana. Teste novo com a fórmula oficial.
+
 ## 2.41.0 (22/12/2026)
 
 Aviso Legal da página Sobre (layout da Builder 1.035 e campo `avisoLegal` da 1.036) entra no caminho da `criar-relatorio`.
