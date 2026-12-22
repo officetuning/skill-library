@@ -6,7 +6,8 @@ em texto à esquerda e, à direita, um lugar onde **uma coisa do assunto muda co
 
 ## Anatomia (728 × 360)
 1. **Título e subtítulo desenhados no SVG**, na posição e nas cores do título nativo (17 px da borda), para a
-   cena alinhar com os gráficos vizinhos. O visual `image` fica sem título, fundo e borda.
+   cena alinhar com os gráficos vizinhos. O visual `image` fica sem título, mas **com fundo e fronteira do contêiner ligados**, como os cartões e gráficos
+   vizinhos (decisão do autor, dez/2026, confirmada em dois ensaios): o SVG é transparente e a moldura é do contêiner.
 2. **Quadro de 694 × 266** com cantos arredondados.
 3. **Camadas**, de trás para a frente: céu em degradê e sol → relevo → cidade → lugar (galpão, árvores) →
    pista → **sujeito**.
@@ -49,7 +50,7 @@ não copie para o projeto da pessoa. Não é preciso escrever Python:
 3. **Abra a `previa.png` você mesmo** e corrija sobreposição, corte e texto ilegível. Depois mostre a folha à
    pessoa junto com o que cada cena mede.
 4. Leve cada medida para a tabela de negócio a que pertence e ligue num visual `image` (`imagens-e-icones.md`) de
-   **728 × 360**, na grade de 8, sem título, fundo nem borda, `fit 'Fit'`, texto alternativo ligado à medida
+   **728 × 360**, na grade de 8, sem título, **com fundo e borda ligados** (o tema já liga; não desligue), `fit 'Fit'`, texto alternativo ligado à medida
    `Leitura …`. Caixa menor encolhe o título desenhado e ele deixa de alinhar com os gráficos vizinhos.
 5. Rode `checar_svg.py` e **capture a página no Desktop**: a prévia do navegador não prova que o motor aceitou.
    O aviso "conferir virgula" de cada cena é o número visível no formato do usuário: é intencional, não troque

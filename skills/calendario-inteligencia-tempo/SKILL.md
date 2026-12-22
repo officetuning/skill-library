@@ -36,6 +36,9 @@ Pare no primeiro passo que responder:
    calendário (`references/tmdl-calendario.md`) dentro de uma transação, ou na
    TMDL view. Aplicou sem erro → **modo calendário**. Erro dizendo que o objeto
    ou a propriedade não é reconhecida → desfaça e use o **modo clássico**.
+   **Registre** o resultado (o teste feito e o erro devolvido, ou a resposta de quem usa) na documentação: a auditoria
+   (`auditar_visuais.py`) pergunta [decidir] em todo modelo 1702+ no modo clássico: a resposta é esse registro, e o
+   alerta não se encerra como resolvido sem ele.
 4. **Edição offline do PBIP sem como testar:** pergunte ao usuário uma vez, no idioma
    dele e em palavras comuns, se a prévia está ligada. Sem resposta → **modo clássico**, que nunca quebra.
 

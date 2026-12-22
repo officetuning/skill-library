@@ -10,7 +10,8 @@ em arquivo gravado pelo Desktop.
 - Layout **Grade** (`orientation 0D`), `autoGrid true`, `columnCount` e
   `maxTiles` iguais ao número de indicadores, `rowCount 1` (ou N linhas se a
   coluna for 1), `labelDisplayUnits 1D` em cada medida.
-- **Rodapé padrão de drillthrough** nas Dicas que têm Detalhe irmão (Dica sem
+- **Rodapé padrão de drillthrough** (a auditoria compara o texto e as ênfases: 🔍, itálico em "Para explorar o detalhe",
+  negrito em "botão direito" e "Drillthrough/Detalhamento") nas Dicas que têm Detalhe irmão (Dica sem
   Detalhe não leva o texto): "🔍 Para explorar o detalhe: clique com o botão direito sobre o dado
   de interesse, selecione Drillthrough/Detalhamento e escolha a página de
   destino no menu." (negrito em "botão direito" e em "Drillthrough/Detalhamento",

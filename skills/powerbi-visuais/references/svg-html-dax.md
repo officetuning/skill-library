@@ -123,7 +123,8 @@ visuais some, mesmo com o fundo e a fronteira ligados. Regra:
 - cena **clara**: base transparente (sem `<rect>` de fundo), inclusive no SVG de "sem dados", e o contêiner com
   fundo e fronteira do tema, como os demais visuais;
 - cena **escura** (painel colorido de propósito): o painel faz parte do desenho; mantenha a fronteira nativa
-  do contêiner e o fundo dele desligado;
+  do contêiner ligada e o fundo dele desligado (a auditoria pergunta [decidir] quando o fundo está desligado);
+- a auditoria acusa cena (imagem por medida de 400 px ou mais) com a **borda** desligada;
 - ao trocar visuais sobrepostos por uma imagem dinâmica, **não** desligue fundo e fronteira do contêiner para
   "limpar" o visual: a moldura é do contêiner, a ilustração é do SVG.
 
