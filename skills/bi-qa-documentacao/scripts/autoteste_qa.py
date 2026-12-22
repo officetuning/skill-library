@@ -652,6 +652,94 @@ def testar_esqueleto(T):
         caso(f"esqueleto quebrado: {nome}", "auditar_visuais.py", [quebrar(f"esq{i + 1}", alterar)], 1, [msgs[chave]])
 
 
+def testar_licoes_2390(T):
+    """Devolutivas de 22/12: cena com borda, Última Atualização, farol, DateSpan literal e rodapé da Dica."""
+    def lig(v, pos=None, **extra):
+        v["visual"]["visualContainerObjects"].update(extra)
+        if pos:
+            v["position"] = dict(v["position"], **pos)
+        return v
+
+    ARTE = {"Cena": {"projections": [campo("Arte", "Cena", "Measure")]}}
+
+    def cena(**cont):
+        v = visual("image", None, largura=728)
+        v["position"]["height"] = 360
+        v["visual"]["objects"]["image"] = [{"properties": {"sourceField": {"expr": {"Measure": {
+            "Expression": {"SourceRef": {"Entity": "Arte"}}, "Property": "Cena"}}}}}]
+        return lig(v, **cont)
+
+    desl = [{"properties": {"show": lit("false")}}]
+    caso("cena: borda desligada reprova", "auditar_visuais.py", [relatorio(T / "cena_sem", [cena(border=desl)])], 1,
+         ["cena SVG sem a fronteira"])
+    caso("cena: sem propriedade (tema liga) passa", "auditar_visuais.py", [relatorio(T / "cena_ok", [cena()])], 0,
+         ["0 pendência"], ["cena SVG"])
+    caso("cena: fundo desligado pergunta", "auditar_visuais.py", [relatorio(T / "cena_fundo", [cena(background=desl)])], 0,
+         ["[decidir] cena SVG com o fundo"], ["sem a fronteira"])
+    icone = visual("image", None, largura=64)
+    icone["visual"]["objects"]["image"] = cena()["visual"]["objects"]["image"]
+    lig(icone, border=desl)
+    caso("cena: ícone pequeno sem borda não é cena", "auditar_visuais.py", [relatorio(T / "cena_icone", [icone])], 0,
+         [], ["cena SVG"])
+
+    atual = visual("cardVisual", {"Data": {"projections": [campo("Atualização", "Última Atualização", "Measure")]}})
+    atual["visual"]["objects"] = {"label": [{"properties": {"show": lit("false")}, "selector": {"id": "default"}}]}
+    atual["visual"]["visualContainerObjects"]["padding"] = [{"properties": {k: lit("0D") for k in ("top", "bottom", "left", "right")}}]
+    for nome, formula, saida, tem, nao_tem in (
+            ("só formata a data", 'FORMAT ( [Data], "dd/mm/yyyy" )', 1, ["sem o status"], []),
+            ("com status e UTCNOW", 'IF ( [Data] = TODAY (), "✔️", "⚠️" ) & UTCNOW ()', 0, ["0 pendência"], ["sem o status"])):
+        base = T / ("atual_" + nome.split()[0])
+        m = modelo(base, {"Atualização": f"table Atualização\n\n\tmeasure 'Última Atualização' = {formula}\n\t\tformatString: @\n"})
+        r = relatorio(base, [atual], pasta="M.Report")
+        # o modelo fica ao lado do relatório: <base>/M.SemanticModel/definition
+        (base / "M.SemanticModel").mkdir(exist_ok=True)
+        shutil.copytree(real(base / "M/definition"), real(base / "M.SemanticModel/definition"), dirs_exist_ok=True)
+        caso(f"Última Atualização: {nome}", "auditar_visuais.py", [r], saida, tem, nao_tem)
+
+    farol = visual("tableEx", {"Values": {"projections": [campo("Vendas", "Status", "Measure")]}})
+    for nome, fmt, saida, tem in (
+            ("sem centralizar reprova", [], 1, ["farol em emoji sem a coluna centralizada"]),
+            ("centralizado passa", [{"selector": {"metadata": "Vendas.Status"}, "properties": {"alignment": lit("'Center'")}}], 1, [])):
+        v = json.loads(json.dumps(farol))
+        v["visual"]["objects"]["columnFormatting"] = fmt
+        base = T / ("farol_" + nome.split()[0])
+        escrever(base / "M.SemanticModel/definition/tables/Vendas.tmdl",
+                 "table Vendas\n\n\tmeasure Status = IF ( 1 = 1, \"🟢\", \"🔴\" )\n\t\tformatString: @\n")
+        r = relatorio(base, [v], pasta="M.Report")
+        caso(f"farol em emoji: {nome}", "auditar_visuais.py", [r], saida, tem, ["farol em emoji sem a coluna centralizada"] if "centralizado" in nome else [])
+
+    def segmentacao(filtro):
+        v = visual("slicer", {"Values": {"projections": [campo("Calendário", "Data")]}})
+        v["visual"]["objects"] = {"data": [{"properties": {"mode": lit("'RelativeDatePicker'")}}],
+                                  "general": [{"properties": {"filter": filtro}}]}
+        return v
+
+    literal = {"Where": [{"Condition": {"Comparison": {"ComparisonKind": 0, "Right": {"DateSpan": {
+        "Expression": {"Literal": {"Value": "datetime'2025-01-01T00:00:00'"}}, "TimeUnit": 3}}}}}]}
+    fixo = {"Where": [{"Condition": {"And": {"Left": {"Comparison": {"ComparisonKind": 2, "Right": {"Literal": {
+        "Value": "datetime'2026-01-01T00:00:00'"}}}}, "Right": {"Comparison": {"ComparisonKind": 3, "Right": {"Literal": {
+        "Value": "datetime'2027-01-01T00:00:00'"}}}}}}}]}
+    caso("DateSpan com data literal reprova", "auditar_visuais.py", [relatorio(T / "ds_literal", [segmentacao(literal)])], 1,
+         ["DateSpan em data literal"])
+    caso("intervalo fixo só pergunta", "auditar_visuais.py", [relatorio(T / "ds_fixo", [segmentacao(fixo)])], 1,
+         ["[decidir] segmentação de data com período fixo"], ["sem o filtro (DateSpan)", "DateSpan em data literal"])
+
+    def runs(*trechos):
+        paras = [{"textRuns": [{"value": t, **({"textStyle": e} if e else {})} for t, e in trechos]}]
+        v = visual("textbox")
+        v["visual"]["objects"] = {"general": [{"properties": {"paragraphs": paras}}]}
+        return v
+
+    certo = runs(("🔍 ", None), ("Para explorar o detalhe", {"fontStyle": "italic"}), (": clique com o ", None),
+                 ("botão direito", {"fontWeight": "bold"}), (" sobre o dado de interesse, selecione ", None),
+                 ("Drillthrough/Detalhamento", {"fontWeight": "bold"}), (" e escolha a página de destino no menu.", None))
+    errado = runs(("Para explorar o detalhe: clique com o botão direito e escolha Detalhamento", None))
+    for nome, v, saida, tem in (("rodapé no padrão passa", certo, 1, []), ("rodapé fora do padrão reprova", errado, 1, ["rodapé da Dica fora do padrão"])):
+        r = relatorio(T / ("rodape_" + nome.split()[1]), [v], pagina_json={"displayName": "Dica", "type": "Tooltip"})
+        codigo, texto = rodar("auditar_visuais.py", r)
+        conferir(f"Dica: {nome}", ("rodapé da Dica fora do padrão" in texto) == bool(tem) and "Traceback" not in texto, texto)
+
+
 def testar_rls_2380(T):
     """Verificador de papéis (RLS/OLS) e validador de TMDL (21/12)."""
     def modelo(nome, papeis, tabelas=None, relacionamentos=None):
@@ -1257,6 +1345,7 @@ def main():
         testar_esqueleto(T)
         testar_licoes_2360(T)
         testar_rls_2380(T)
+        testar_licoes_2390(T)
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)

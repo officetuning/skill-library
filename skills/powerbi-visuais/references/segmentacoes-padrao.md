@@ -22,6 +22,13 @@ Regra do autor para segmentações.
     com a tabela de datas, `Where › Comparison ComparisonKind 0 › Right › DateSpan`).
     **Copie de uma segmentação que o Desktop já gravou.** Sem esse bloco o
     `RelativeDatePicker` abre sem recorte nenhum.
+  - **Âncora com datas futuras no calendário** [visto no Desktop, 08 Projetos, dez/2026]: se o calendário vai além
+    dos dados realizados (datas planejadas), "ano da última data" abre no ano seguinte, quase vazio. Compare a última
+    data da fato com hoje antes de escolher a âncora; com datas futuras, ancore em `Now`, com o ok do autor.
+  - **Nunca troque `Now` por data literal dentro do `DateSpan`:** os gráficos filtram o ano do literal e o seletor
+    continua mostrando "Este ano". A auditoria acusa. Para período **fixo** (o autor pediu), grave o intervalo
+    (`And` de dois `Comparison`, `>=` início e `<` fim): o seletor passa a mostrar "Selecionado: início – fim", e a
+    auditoria só pergunta [decidir].
   - **Fontes: 12 em `dateRangeText` (Intervalo de datas) e em `relativeText`
     (Resumo)**, as duas. (A regra antiga, `relativeText.fontSize 10.8`, foi
     substituída.) Confirmado no Desktop: `dateRangeText` e `relativeText` são os

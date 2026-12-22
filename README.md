@@ -100,6 +100,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.39.0 (22/12/2026)
+
+As cenas SVG passam a ter borda, como os demais visuais. A auditoria confere a fórmula da última atualização,
+o `DateSpan` em data literal, o farol em emoji e o rodapé da Dica.
+
 ### 2.38.0 (21/12/2026)
 
 Nova skill `powerbi-seguranca-rls`: segurança por linha e por coluna com regra testada no motor do Desktop, papéis em TMDL e
@@ -118,11 +123,6 @@ vai ser cortada, e com mais de um projeto na pasta o plugin pergunta qual altera
 
 A `criar-relatorio` pede uma aprovação só e segue até o fim. A auditoria acusa fundo que abre em branco, e os
 fundos do Builder entram por script.
-
-### 2.35.0 (17/12/2026)
-
-Novo `criar_esqueleto.py`: o projeto Power BI nasce de um molde que o Desktop abre de primeira (modelo, relatório,
-Detalhe e Dica), em vez de arquivos escritos de memória. A auditoria acusa os erros que o Desktop recusa.
 
 ## Versionamento
 

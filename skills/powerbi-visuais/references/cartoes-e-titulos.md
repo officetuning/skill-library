@@ -117,6 +117,11 @@ Confira sempre depois de colar [verificado]:
   de cada medida cabe no cartão mais apertado, com folga de cerca de 56 px por bloco.
 - Rótulo que dá "…": nome mais curto **por extenso**, nunca abreviação com ponto.
 
+## Ao mudar a lógica de um indicador, mude as referências do cartão [visto no Desktop, dez/2026]
+Saldo no fim do período em vez de soma, por exemplo: as etiquetas de referência (AA, Δ, meta) do **mesmo cartão**
+continuam com a lógica antiga se ninguém as refizer, e nenhuma checagem de arquivo acusa. Recalcule o valor e cada
+referência pelos arquivos de origem (`conferir-numeros-na-fonte.md`) antes de entregar.
+
 ## Casas decimais [regra do autor]
 
 **Uma casa decimal só em percentual (%) ou pontos percentuais (pp).** Moeda, dias, quantidade,

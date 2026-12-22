@@ -48,7 +48,11 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   eixo de tempo [decidir] · botão Voltar com tela de fundo ou fronteira visual ·
   botão de ação sem `visualLink` ligado e com tipo (o Voltar que não volta) ·
   cabeçalho de tabela com o nome técnico da coluna: sem `displayName` e com parênteses no nome,
-  ou com outro nome em outra tabela [decidir].
+  ou com outro nome em outra tabela [decidir] · cena SVG (imagem por medida de 400 px ou mais) com a
+  borda do contêiner desligada, ou o fundo desligado [decidir] · medida `Última Atualização` sem o
+  status (`UTCNOW`) · medida de farol em emoji, em tabela ou matriz, sem coluna centralizada ·
+  segmentação de data com `DateSpan` em data literal (o seletor mostra um ano e filtra outro), ou
+  com intervalo fixo [decidir] · rodapé da Dica sem o texto e as ênfases do padrão.
 
 Texto alternativo aceita texto fixo ou medida (formatação condicional).
 """
@@ -90,6 +94,14 @@ CARTESIANOS = {
     "hundredPercentStackedColumnChart", "lineChart", "areaChart", "stackedAreaChart", "hundredPercentStackedAreaChart",
     "lineClusteredColumnComboChart", "lineStackedColumnComboChart", "ribbonChart", "waterfallChart",
 }
+
+
+# emoji (símbolos e pictogramas) numa medida de farol ou status
+EMOJI = re.compile("[\u2600-\u27bf\u2b50\u2b55\U0001f300-\U0001faff]")
+# rodapé padrão da Dica com Detalhe irmão: (trecho, estilo exigido)
+RODAPE_DICA = (("🔍", None), ("Para explorar o detalhe", "italic"), ("botão direito", "bold"),
+               ("Drillthrough/Detalhamento", "bold"), ("sobre o dado de interesse", None),
+               ("escolha a página de destino no menu", None))
 
 
 # visuais em que vale o título automático do Power BI
@@ -403,7 +415,12 @@ def main():
                         achados["segmentação de texto com barra de destaque"].append(f"{tag} {prop}")
                 elif modo == "'RelativeDatePicker'":
                     if "DateSpan" not in s:
-                        achados["segmentação de data relativa sem o filtro (DateSpan)"].append(tag)
+                        if '"And"' in s and s.count('"Comparison"') >= 2 and "datetime" in s:
+                            decidir["[decidir] segmentação de data com período fixo (intervalo `>=` e `<`): é o que o autor pediu?"].append(tag)
+                        else:
+                            achados["segmentação de data relativa sem o filtro (DateSpan)"].append(tag)
+                    elif re.search(r'"DateSpan":\s*\{\s*"Expression":\s*\{\s*"Literal"', s):
+                        achados["segmentação de data com DateSpan em data literal (o seletor mostra o período relativo e filtra outro: use o intervalo fixo)"].append(tag)
                     if L(obj(o, "relativeText").get("fontSize", {})) != "12D" or L(obj(o, "dateRangeText").get("fontSize", {})) != "12D":
                         achados["segmentação de data sem fontes 12 (Intervalo e Resumo)"].append(tag)
                 else:
@@ -512,6 +529,44 @@ def main():
                 if (not sem_rotulo or any(L(margens.get(k, {})) != "0D" for k in ("top", "left", "right"))
                         or L(margens.get("bottom", {})) not in ("0D", "4D", "8D")):
                     achados["cartão de atualização fora do modelo (rótulo desligado; preenchimento 0 e até 8 embaixo)"].append(tag)
+            # a medida Última Atualização precisa do status (✔️ ⚠️ ❗), que compara com UTCNOW
+            if t == "cardVisual" and any(f[1] == "Measure" and f[3] == "Última Atualização" for f in campos(vv)):
+                expr_ = next((e for (_t, nm), e in medidas.items() if nm == "Última Atualização"), None)
+                if expr_ is not None and "UTCNOW" not in expr_.upper():
+                    achados["medida Última Atualização sem o status (falta a comparação com UTCNOW; veja dashboard-layout, background-builder.md)"].append(tag)
+            # cena SVG (imagem ligada a uma medida, grande): a moldura é do contêiner
+            if t == "image" and por_medida(obj(o, "image").get("sourceField", {})) and pos["width"] >= 400 and pos["height"] >= 200:
+                if L(obj(c, "border").get("show", {})) == "false":
+                    achados["cena SVG sem a fronteira do contêiner (ligue a borda; o SVG fica transparente e a moldura é do contêiner)"].append(tag)
+                if L(obj(c, "background").get("show", {})) == "false":
+                    decidir["[decidir] cena SVG com o fundo do contêiner desligado (só vale em cena escura, de propósito)"].append(tag)
+            # medida de farol em emoji numa tabela ou matriz: coluna centralizada, inclusive no total
+            if t in ("tableEx", "pivotTable"):
+                for r_ in vv.get("query", {}).get("queryState", {}).values():
+                    for pr_ in r_.get("projections", []):
+                        k_, ent_, prop_ = _campo(pr_["field"])
+                        if k_ == "Measure" and EMOJI.search(medidas.get((ent_, prop_), "")):
+                            if not any(str(e.get("selector", {}).get("metadata", "")).endswith(f"{prop_}")
+                                       and L(e.get("properties", {}).get("alignment", {})) == "'Center'"
+                                       for e in o.get("columnFormatting", [])):
+                                achados["medida de farol em emoji sem a coluna centralizada (columnFormatting alignment 'Center', styleHeader e styleTotal)"].append(
+                                    f"{tag} {prop_}")
+            # rodapé da Dica (quando há Detalhe): texto e ênfases do padrão
+            if dica and t == "textbox":
+                trechos_ = [tr for pa in obj(o, "general").get("paragraphs", []) for tr in pa.get("textRuns", [])]
+                texto_ = "".join(tr.get("value", "") for tr in trechos_)
+                if re.search(r"(?i)explorar|drillthrough|detalhamento", texto_):
+                    faltam = []
+                    for trecho, estilo in RODAPE_DICA:
+                        if trecho not in texto_:
+                            faltam.append(trecho)
+                        elif estilo:
+                            chave = "fontStyle" if estilo == "italic" else "fontWeight"
+                            if not any(trecho in tr.get("value", "") and str(tr.get("textStyle", {}).get(chave, "")).lower() == estilo
+                                       for tr in trechos_):
+                                faltam.append(f"{trecho} ({'itálico' if estilo == 'italic' else 'negrito'})")
+                    if faltam:
+                        achados["rodapé da Dica fora do padrão (powerbi-detalhe-dica): " + "; ".join(faltam)].append(tag)
             # proporção da imagem mora em image.fit; imageScaling estica sem manter a proporção
             if t == "image" and "imageScaling" in o and "fit" not in obj(o, "image"):
                 achados["imagem esticada: use objects.image fit 'Fit' (imageScaling não mantém a proporção)"].append(tag)
@@ -852,7 +907,7 @@ def main():
         datas = [tf for tf in (base_ / "tables").glob("*.tmdl") if a.entidade_calendario.lower() in tf.stem.lower()]
         if nivel and int(nivel.group(1)) >= 1702 and datas and not any(
                 re.search(r"(?m)^\s*calendar\b", tf.read_text(encoding="utf-8-sig")) for tf in datas):
-            decidir["[decidir] calendário clássico num modelo 1702+: o calendário aprimorado foi tentado? (calendario-inteligencia-tempo)"].append(modelo.name)
+            decidir["[decidir] calendário clássico num modelo 1702+: o calendário aprimorado foi tentado? Registre o teste e o erro, ou o motivo, na documentação (calendario-inteligencia-tempo)"].append(modelo.name)
 
     # ao menos uma cena SVG por página de análise (imagem ligada a uma medida)
     for pid, pj in paginas.items():

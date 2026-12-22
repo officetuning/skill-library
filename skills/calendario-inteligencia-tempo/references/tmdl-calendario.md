@@ -108,7 +108,13 @@ categorias, troque por:
 EVALUATE INFO.CALENDARS ()
 ```
 
-Deve devolver uma linha `Gregoriano`. Depois, em **Opções de calendário ›
+Deve devolver uma linha `Gregoriano`.
+
+**Semana do mês:** uma semana civil pode atravessar dois meses (de 29/12 a 04/01, por exemplo), e a validação aponta
+conflito se `Semana do Mês` for a coluna principal de `weekOfMonth`. Alternativa validada no Desktop ("O calendário é
+válido") [visto no Desktop, 06 Logística Urbana, dez/2026]: tire o grupo `weekOfMonth` e deixe `Semana do Mês`
+como coluna relacionada ao tempo (`calendarColumnGroup` sem categoria, com `column: 'Semana do Mês'`), mantendo
+`week` e `weekOfYear`. Teste sempre com datas da virada de mês. Depois, em **Opções de calendário ›
 Editar › Validar dados**, as validações offline conferem: nada em branco,
 Ano → Mês um-para-muitos, `Ano/Mês` um-para-um com (`Mês #`, `Ano`) e cada
 associada um-para-um com a principal.

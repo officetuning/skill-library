@@ -2,6 +2,19 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.39.0 (22/12/2026)
+
+Lições das devolutivas de 22/12 (Codex no 06 Logística Urbana, Claude Code no 08 Projetos, ambos na 2.38.0).
+
+- **Cena SVG com borda ligada** (decisão do autor, confirmada nos dois ensaios): `cena-composta.md` e `svg-html-dax.md` mandavam desligar fundo e borda do contêiner; agora o SVG é transparente e a moldura é do contêiner. `auditar_visuais.py` acusa a cena (imagem por medida de 400 px ou mais) com a borda desligada e pergunta [decidir] quando o fundo está desligado.
+- **`Última Atualização`:** a auditoria confere a fórmula (status com `UTCNOW`), não só o nome da medida. `background-builder.md` diz o que fazer quando o calendário não tem as medidas de formato e idioma.
+- **Segmentação de data:** acusa `DateSpan` em data literal (o seletor mostra "Este ano" e filtra outro ano); o intervalo fixo (`>=` e `<`) é aceito com pergunta [decidir]. `segmentacoes-padrao.md` ganhou a âncora com datas futuras no calendário.
+- **Farol em emoji** em tabela ou matriz sem coluna centralizada passa a ser acusado.
+- **Rodapé da Dica:** a auditoria compara o texto e as ênfases (🔍, itálico, negrito) com o padrão.
+- **Calendário:** o alerta de calendário clássico pede o registro do teste ou do motivo; `tmdl-calendario.md` traz a semana do mês que atravessa meses (validada no Desktop).
+- `cartoes-e-titulos.md`: ao mudar a lógica de um indicador, refaça as referências do mesmo cartão.
+- Catálogo `regras-por-fase.json`: PA11, PA12, VI10, VI11, DD5 e SV3.
+
 ## 2.38.0 (21/12/2026)
 
 - Nova skill `powerbi-seguranca-rls` (1.0.0): quando RLS é a resposta (e quando modelos separados, OLS ou tabela de resumo servem melhor), regras de papel, padrões de regra (estático, dinâmico por tabela de mapeamento, gerente vê tudo, perfis, hierarquia com `PATH`, vários cargos, totais fora do RLS, Analysis Services), papéis em TMDL e como testar. Os padrões marcados "testado no motor" foram rodados no Power BI Desktop.

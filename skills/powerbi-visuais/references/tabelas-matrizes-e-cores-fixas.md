@@ -33,6 +33,9 @@ escrever em lote; não deduza o nome nem o valor.
   horizontal (problema **[verificado]**). Ao fixar larguras, defina todas as colunas, com a soma
   **abaixo** da largura do visual, folga de 60 a 100 px: soma igual à largura rola de lado e corta a
   última coluna. **[verificado]**
+- **Farol em emoji (medida de texto sem valor numérico):** coluna **centralizada** também, com `objects.columnFormatting`
+  `alignment 'Center'`, `styleHeader true` e `styleTotal true` (sem isso o emoji fica à esquerda, inclusive na linha de
+  total). A auditoria acusa a medida com emoji sem essa formatação. [regra do autor, visto no Desktop]
 - **Imagens na tabela:** coluna **centralizada** (`objects.columnFormatting` com `alignment 'Center'`,
   `styleHeader` e `styleValues` ligados, `selector.metadata` da coluna) e imagem com cerca do dobro da
   linha de texto (`grid.imageHeight`/`imageWidth` 48 px com texto 10 pt). A linha fica com uns 56 px:
