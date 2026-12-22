@@ -815,6 +815,37 @@ def testar_licoes_2400(T):
          ["JSON gravado com BOM", "definition.pbir"])
 
 
+def testar_licoes_2420(T):
+    """Dicionário em zlib/gzip (o Power Query só lê deflate puro) e captura que diz quando ficou sem dados."""
+    import base64
+    import zlib
+
+    vendas = ("/// Vendas do mês.\ntable Vendas\n\n\t/// Data da venda.\n\tcolumn Data\n\t\tsourceColumn: Data\n")
+    linhas = [["Vendas", "Vendas do mês.", "Campo", "Data", "", "Data da venda.", "Date"]]
+
+    def dicionario(janela):
+        c = zlib.compressobj(9, zlib.DEFLATED, janela)
+        b64 = base64.b64encode(c.compress(json.dumps(linhas, ensure_ascii=False).encode()) + c.flush()).decode()
+        return ("table Dicionário\n\n\tpartition Dicionário = m\n\t\tmode: import\n\t\tsource =\n"
+                f"\t\t\t\tTable.FromRows(Json.Document(Binary.Decompress(Binary.FromText(\"{b64}\", BinaryEncoding.Base64), "
+                "Compression.Deflate)))\n")
+
+    for nome, janela, saida, tem in (
+        ("deflate puro passa", -15, 0, ["confere"]),
+        ("zlib reprova", 15, 1, ["só lê deflate puro", "zlib"]),
+        ("gzip reprova", 31, 1, ["só lê deflate puro", "gzip"]),
+    ):
+        m = modelo(T / f"dic2420 {nome}", {"Vendas": vendas, "Dicionário": dicionario(janela)})
+        caso(f"dicionário (2.42.0): {nome}", "conferir_dicionario.py", [m], saida, tem)
+
+    texto = (SCRIPTS / "capturar_relatorio.ps1").read_text(encoding="utf-8-sig")
+    conferir("captura: o aviso traz o erro do motor, por tabela, e não só a frase fixa",
+             all(t in texto for t in ("Resumir-ErroMotor", "TMSCHEMA_TABLES", "erro do modelo inteiro", "o módulo SqlServer do PowerShell não carregou"))
+             and "fonte indisponível?" not in texto)
+    conferir("captura: sem dados grava SEM-DADOS.txt e sai com código 3",
+             all(t in texto for t in ("SEM-DADOS.txt", "exit 3", "NÃO conferidos")))
+
+
 def testar_licoes_2410(T):
     """Aviso Legal da Sobre: Ficha com avisoLegal válido; projeto de dados fictícios pede aviso próprio (22/12)."""
     def projeto(nome, aviso=None, fictício=False, ficha=True):
@@ -1453,6 +1484,7 @@ def main():
         testar_licoes_2390(T)
         testar_licoes_2400(T)
         testar_licoes_2410(T)
+        testar_licoes_2420(T)
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)

@@ -162,6 +162,11 @@ números são os velhos. `-Atualizar` descarta o cache **da cópia** (o original
 modelo antes de capturar, com o módulo `SqlServer` do PowerShell (não é o SQL Server; o plugin já o
 usa). Sem o parâmetro, **capture com o cache e siga**: não peça fonte, SQL nem credencial à pessoa. **[verificado: dez/2026, Desktop da Store]**
 
+**O motor recusou a atualização?** O aviso traz o **texto do erro do motor**, com a tabela que falhou (se o erro
+se repete em todas, diz "erro do modelo inteiro"), e o script termina com **código 3** e grava `SEM-DADOS.txt` na
+pasta das imagens. As telas valem só para o layout: os **números ficam não conferidos**. Corrija o que o motor
+apontou e capture de novo; não declare números prontos enquanto esse arquivo existir. [verificado: dez/2026, ensaio 06]
+
 **Política de execução bloqueou o script** ("a execução de scripts foi desabilitada",
 `PSSecurityException`): não contorne por conta própria e não desista calado. Diga à pessoa que, sem
 liberar, as telas não saem; mostre o comando; e **só rode depois do sim dela**:

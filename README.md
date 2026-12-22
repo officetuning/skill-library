@@ -100,6 +100,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.42.0 (22/12/2026)
+
+A captura de telas diz por que a atualização dos dados foi recusada (texto do erro e tabela), avisa com arquivo e código de saída quando as telas saíram sem dados, e a conferência do dicionário reprova a compressão que o Power Query não lê.
+
 ### 2.41.1 (22/12/2026)
 
 Correção: a auditoria não acusa mais a medida de atualização oficial do Builder por "faltar o dia da semana".
@@ -118,11 +122,6 @@ não seguem o Builder. O cartão de atualização fica centralizado nos dois sen
 
 As cenas SVG passam a ter borda, como os demais visuais. A auditoria confere a fórmula da última atualização,
 o `DateSpan` em data literal, o farol em emoji e o rodapé da Dica.
-
-### 2.38.0 (21/12/2026)
-
-Nova skill `powerbi-seguranca-rls`: segurança por linha e por coluna com regra testada no motor do Desktop, papéis em TMDL e
-verificador de papéis. O Desktop não avisa mais em silêncio quando o TMDL está inválido: `validar_tmdl.ps1` mostra o erro.
 
 ## Versionamento
 

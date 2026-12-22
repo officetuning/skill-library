@@ -44,7 +44,8 @@ projetos, só dois tinham; os outros dois não tinham a tabela nem as descriçõ
    monolíticas, internas e, por último, o próprio dicionário (ele descreve a si
    mesmo; gere em **duas passadas**: crie o arquivo, releia o modelo, grave as
    linhas).
-3. Serialize como JSON, comprima (deflate) e grave em base64 no M:
+3. Serialize como JSON, comprima em **deflate puro** (em Python, `zlib.compressobj(9, zlib.DEFLATED, -15)`; zlib e gzip
+   o Python lê, mas o Power Query recusa com `DataFormat.Error`) e grave em base64 no M:
    `Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("…",
    BinaryEncoding.Base64), Compression.Deflate)), type table [...])`, com
    renomeação para os nomes em português.
