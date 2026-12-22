@@ -100,6 +100,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.41.0 (22/12/2026)
+
+A `criar-relatorio` passa a propor o Aviso Legal próprio da Sobre quando os dados são fictícios, públicos ou de cliente,
+e a auditoria confere o `avisoLegal` da Ficha.
+
 ### 2.40.0 (22/12/2026)
 
 A auditoria acusa JSON com BOM (o Desktop recusa abrir) e pergunta quando a medida de atualização ou o calendário
@@ -119,10 +124,6 @@ verificador de papéis. O Desktop não avisa mais em silêncio quando o TMDL est
 
 A auditoria confere o dicionário mesmo com outro nome de tabela, o exportador avisa quando a Fonte de Dados
 vai ser cortada, e com mais de um projeto na pasta o plugin pergunta qual alterar.
-
-### 2.37.0 (19/12/2026)
-
-- Cenas ilustradas e ícones de linha prontos para o relatório, com as cores do tema e prévia antes de aplicar.
 
 ## Versionamento
 

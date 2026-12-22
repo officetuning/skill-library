@@ -68,6 +68,10 @@ contrato continua 1.028).
 - **Só grave `avisoLegal` quando a pessoa pedir um aviso diferente do padrão.** Se o padrão claramente não
   combinar com o relatório (ele fala em pagamentos e remunerações), **avise** e pergunte; não altere por conta
   própria. Texto legal é aprovado pela pessoa ou pelo jurídico do cliente.
+- **Dados fictícios, públicos ou de cliente:** o padrão não diz isso. Proponha à pessoa um texto que declare a
+  natureza dos dados (por exemplo, que são fictícios e sem relação com empresas reais) e deixe-a aprovar ou
+  trocar; a auditoria pergunta quando o projeto fala em dados fictícios e a Ficha não tem `avisoLegal`.
+- `**` sempre em par e dentro do mesmo parágrafo: sem par, a Sobre mostra os asteriscos (a auditoria acusa).
 - Linha em branco separa parágrafos; `**texto**` fica em negrito. O texto vale como escrito, sem tradução.
 - O cartão mostra até **6 linhas** e corta o resto com "…", mesmo dentro dos 1200 caracteres. O exportador não
   informa o corte: **abra o PNG da Sobre** depois de exportar.

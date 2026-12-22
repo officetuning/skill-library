@@ -55,7 +55,9 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   com intervalo fixo [decidir] · rodapé da Dica sem o texto e as ênfases do padrão ·
   JSON gravado com BOM (o Desktop recusa abrir) · medida `Última Atualização` sem os três estados
   e o dia da semana do Builder [decidir] · cartão de atualização sem as margens internas da
-  medida zeradas [decidir] · cartão de atualização não centralizado (8 embaixo, alinhamento ao centro e ao meio) · calendário sem as colunas do mapa do Builder, num modelo
+  medida zeradas [decidir] · cartão de atualização não centralizado (8 embaixo, alinhamento ao centro e ao meio) ·
+  avisoLegal da Ficha com mais de 1200 caracteres ou com `**` sem par · projeto com dados fictícios
+  sem Aviso Legal próprio [decidir] · calendário sem as colunas do mapa do Builder, num modelo
   com a tabela `Atualização` do Builder [decidir].
 
 Texto alternativo aceita texto fixo ou medida (formatação condicional).
@@ -959,6 +961,26 @@ def main():
                 decidir["[decidir] calendário sem as colunas do mapa do Builder (" + ", ".join(faltam_[:6])
                         + (" e outras" if len(faltam_) > 6 else "")
                         + "): adote o Calendário do Builder ou registre o motivo (calendario-inteligencia-tempo)"].append(tf.stem)
+
+    # Aviso Legal da Sobre: Ficha do Builder com avisoLegal válido; dados fictícios pedem aviso próprio
+    fichas_ = [f_ for pad_ in ("*Background Builder.md", "*/*Background Builder.md", "*/*/*Background Builder.md")
+               for f_ in raiz_projeto.glob(pad_)]
+    if fichas_:
+        ficha_ = max(fichas_, key=lambda f_: f_.stat().st_mtime)
+        bloco_ = re.search(r"```json\s*(.*?)```", ficha_.read_text(encoding="utf-8-sig"), re.S)
+        try:
+            aviso_ = (json.loads(bloco_.group(1)) if bloco_ else {}).get("avisoLegal") or ""
+        except ValueError:
+            aviso_ = ""
+        if len(aviso_) > 1200:
+            achados["avisoLegal da Ficha com mais de 1200 caracteres (o Builder corta o texto)"].append(ficha_.name)
+        if aviso_.count("**") % 2:
+            achados["avisoLegal da Ficha com ** sem par (a Sobre mostra os asteriscos)"].append(ficha_.name)
+        fict_ = re.compile(r"(?i)fict[ií]ci|sint[eé]tic|inventad|simulad")
+        fala_fict_ = any(fict_.search(m_.read_text(encoding="utf-8-sig", errors="replace")) for m_ in raiz_projeto.glob("*.md")
+                         if "Background Builder" not in m_.name and "Conferência" not in m_.name and not m_.name.startswith("devolutiva"))
+        if fala_fict_ and not fict_.search(aviso_):
+            decidir["[decidir] projeto com dados fictícios sem Aviso Legal próprio que diga isso (o padrão fala de pagamentos e remunerações): proponha o texto e grave avisoLegal na Ficha (background-builder-automacao, ficha-json.md)"].append(ficha_.name)
 
     # ao menos uma cena SVG por página de análise (imagem ligada a uma medida)
     for pid, pj in paginas.items():
