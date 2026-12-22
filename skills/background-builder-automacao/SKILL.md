@@ -144,6 +144,9 @@ escolha pela primeira linha que se aplicar:
 | Sem Node, com Python (`python --version`) e permissão para ambiente virtual | `exportar-colecao.py` |
 | Sem nenhum dos dois, ou instalação não permitida | caminho manual (abaixo) |
 
+- **Verifique a dependência pelo mesmo caminho do exportador escolhido** antes de propor instalar: o
+  `.cjs` procura o Playwright em `%USERPROFILE%\.bb-automacao\node_modules`; um `import playwright` no
+  Python padrão falhar não diz nada sobre ele. Cheque o do exportador que vai usar e diga qual já funciona.
 - Para o Python: use o ambiente virtual **`%USERPROFILE%\.bb-automacao\venv`**, não uma pasta
   temporária, que some e obriga a instalar de novo. Antes de instalar, veja se ele já tem o
   Playwright e, se tiver, só rode o script com o `python.exe` dele. Se não:

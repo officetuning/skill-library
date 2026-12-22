@@ -52,7 +52,11 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   borda do contêiner desligada, ou o fundo desligado [decidir] · medida `Última Atualização` sem o
   status (`UTCNOW`) · medida de farol em emoji, em tabela ou matriz, sem coluna centralizada ·
   segmentação de data com `DateSpan` em data literal (o seletor mostra um ano e filtra outro), ou
-  com intervalo fixo [decidir] · rodapé da Dica sem o texto e as ênfases do padrão.
+  com intervalo fixo [decidir] · rodapé da Dica sem o texto e as ênfases do padrão ·
+  JSON gravado com BOM (o Desktop recusa abrir) · medida `Última Atualização` sem os três estados
+  e o dia da semana do Builder [decidir] · cartão de atualização sem as margens internas da
+  medida zeradas [decidir] · calendário sem as colunas do mapa do Builder, num modelo
+  com a tabela `Atualização` do Builder [decidir].
 
 Texto alternativo aceita texto fixo ou medida (formatação condicional).
 """
@@ -529,11 +533,25 @@ def main():
                 if (not sem_rotulo or any(L(margens.get(k, {})) != "0D" for k in ("top", "left", "right"))
                         or L(margens.get("bottom", {})) not in ("0D", "4D", "8D")):
                     achados["cartão de atualização fora do modelo (rótulo desligado; preenchimento 0 e até 8 embaixo)"].append(tag)
+                # a margem interna da própria medida também conta: com a padrão, o fim da data vira "…" em 160×32
+                zerada_ = any(str((e.get("selector") or {}).get("metadata", "")).endswith("Última Atualização")
+                              and all(L(e["properties"].get(k, {})) == "0L" for k in ("topMargin", "leftMargin", "rightMargin", "bottomMargin"))
+                              and L(e["properties"].get("paddingIndividual", {})) == "true" for e in o.get("padding", []))
+                if not zerada_:
+                    decidir["[decidir] cartão de atualização sem as margens internas da medida em 0 (o fim da data pode virar …; confira na captura)"].append(tag)
             # a medida Última Atualização precisa do status (✔️ ⚠️ ❗), que compara com UTCNOW
             if t == "cardVisual" and any(f[1] == "Measure" and f[3] == "Última Atualização" for f in campos(vv)):
                 expr_ = next((e for (_t, nm), e in medidas.items() if nm == "Última Atualização"), None)
                 if expr_ is not None and "UTCNOW" not in expr_.upper():
                     achados["medida Última Atualização sem o status (falta a comparação com UTCNOW; veja dashboard-layout, background-builder.md)"].append(tag)
+                elif expr_ is not None:  # ter UTCNOW não prova os três estados: hoje, ontem e mais antigo, com o dia da semana
+                    falta_ = [n_ for n_, ok_ in (
+                        ("os três símbolos ✔️ ⚠️ ❗", all(s_ in expr_ for s_ in ("✔", "⚠", "❗"))),
+                        ("a faixa de ontem (data - 1)", bool(re.search(r"-\s*1\b", expr_))),
+                        ("o dia da semana (ddd)", bool(re.search(r"(?i)ddd|weekday", expr_)))) if not ok_]
+                    if falta_:
+                        decidir["[decidir] medida Última Atualização diferente da do Builder (falta " + ", ".join(falta_)
+                                + "; hoje ✔️, ontem ⚠️, mais antigo ❗; veja dashboard-layout, background-builder.md)"].append(tag)
             # cena SVG (imagem ligada a uma medida, grande): a moldura é do contêiner
             if t == "image" and por_medida(obj(o, "image").get("sourceField", {})) and pos["width"] >= 400 and pos["height"] >= 200:
                 if L(obj(c, "border").get("show", {})) == "false":
@@ -865,6 +883,17 @@ def main():
             if not any(re.search(r"(?m)^\s*isKey\s*$", b) for b in blocos):  # tabela calculada não escreve dataType
                 achados["tabela de datas sem coluna-chave com isKey (uma data por linha)"].append(tf.stem)
 
+    # JSON com BOM: o Desktop recusa ("Only text with UTF8 encoding without BOM"); a leitura tolerante daqui não acusaria
+    com_bom = []
+    for padrao in ("*.json", "*.pbir", ".platform"):
+        for arq_ in R.parent.rglob(padrao):
+            with open(arq_, "rb") as f_:
+                if f_.read(3) == b"\xef\xbb\xbf":
+                    com_bom.append(str(arq_.relative_to(R.parent)).replace("\\", "/"))
+    if com_bom:
+        achados["JSON gravado com BOM (assinatura UTF-8): o Desktop recusa abrir; regrave sem BOM (tmdl-pbir, edicao-por-script-e-desktop.md)"].extend(
+            sorted(com_bom)[:8])
+
     # fundo apontando para imagem que o report.json não registra: a página abre sem fundo e nada avisa
     registrados = {i.get("name") for p_ in (ler_json(R / "report.json") if (R / "report.json").is_file() else {}).get("resourcePackages", []) if isinstance(p_, dict)
                    and p_.get("name") == "RegisteredResources" for i in p_.get("items", [])}
@@ -908,6 +937,25 @@ def main():
         if nivel and int(nivel.group(1)) >= 1702 and datas and not any(
                 re.search(r"(?m)^\s*calendar\b", tf.read_text(encoding="utf-8-sig")) for tf in datas):
             decidir["[decidir] calendário clássico num modelo 1702+: o calendário aprimorado foi tentado? Registre o teste e o erro, ou o motivo, na documentação (calendario-inteligencia-tempo)"].append(modelo.name)
+
+    # calendário que não tem as colunas do mapa do Builder, num modelo que usa a tabela Atualização do Builder
+    COLUNAS_BUILDER = ("Ano", "Ano/Trimestre", "Trimestre #", "Ano/Mês", "Mês #", "Ano/Semana", "Semana #", "Semana do Mês",
+                       "Data", "Dia da Semana #", "Semestre #", "Localidade do Projeto")
+    for modelo in sorted(raiz_projeto.glob("*.SemanticModel")):
+        tabelas_ = modelo / "definition/tables"
+        if not any(tf.stem == "Atualização" and "Momento da Última Atualização" in tf.read_text(encoding="utf-8-sig")
+                   for tf in tabelas_.glob("*.tmdl")):
+            continue
+        for tf in tabelas_.glob("*.tmdl"):
+            if a.entidade_calendario.lower() not in tf.stem.lower():
+                continue
+            nomes_ = {m_[0] or m_[1] for m_ in re.findall(r"(?m)^\s*column\s+(?:'((?:[^']|'')+)'|(\S+))", tf.read_text(encoding="utf-8-sig"))}
+            nomes_ = {n_.replace("''", "'") for n_ in nomes_}
+            faltam_ = [c_ for c_ in COLUNAS_BUILDER if c_ not in nomes_]
+            if faltam_:
+                decidir["[decidir] calendário sem as colunas do mapa do Builder (" + ", ".join(faltam_[:6])
+                        + (" e outras" if len(faltam_) > 6 else "")
+                        + "): adote o Calendário do Builder ou registre o motivo (calendario-inteligencia-tempo)"].append(tf.stem)
 
     # ao menos uma cena SVG por página de análise (imagem ligada a uma medida)
     for pid, pj in paginas.items():

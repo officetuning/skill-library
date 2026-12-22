@@ -80,6 +80,13 @@ o Desktop. Exige o Desktop de setembro de 2025 (2.147) ou mais novo.
 | **Relacionadas ao tempo** | `Semestre #`, `Semestre`, `Quinzena #`, `Quinzena`, `Estação #`, `Estação`, `Estação Cor` | |
 | **Fora do calendário** | `Fim de Semana`, `Hemisfério`, `Localidade do Projeto` | |
 
+**Adotar o calendário do Builder é conferir este mapa**, não só marcar a tabela como data: `Time` e a chave
+`isKey` passam com um calendário reduzido (só `Data`, `Ano`, `Mês`). Compare colunas, ordenações e a
+`Localidade do Projeto` com a tabela acima; a auditoria pergunta [decidir] quando faltam colunas num modelo que
+tem a tabela `Atualização` do Builder. Escolher o modo clássico é independente disso. Se o intervalo de datas
+ficar maior que os dados, os meses antes do primeiro evento entram em branco e distorcem médias mensais:
+guarde o início efetivo da série e use-o no divisor. Confira por um recorte feito à mão (motor do Desktop).
+
 Por que assim:
 - **Relacionadas ao tempo** perdem o filtro nas funções que mudam de nível
   (`TOTALYTD`, `PARALLELPERIOD`…). Sem isso, um acumulado no ano com Semestre

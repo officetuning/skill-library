@@ -100,6 +100,11 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.40.0 (22/12/2026)
+
+A auditoria acusa JSON com BOM (o Desktop recusa abrir) e pergunta quando a medida de atualização ou o calendário
+não seguem o Builder. O molde do cartão de atualização zera as margens da medida (o Codex viu o ano cortado), e o aviso final distingue projetos de mesmo nome.
+
 ### 2.39.0 (22/12/2026)
 
 As cenas SVG passam a ter borda, como os demais visuais. A auditoria confere a fórmula da última atualização,
@@ -118,11 +123,6 @@ vai ser cortada, e com mais de um projeto na pasta o plugin pergunta qual altera
 ### 2.37.0 (19/12/2026)
 
 - Cenas ilustradas e ícones de linha prontos para o relatório, com as cores do tema e prévia antes de aplicar.
-
-### 2.36.0 (19/12/2026)
-
-A `criar-relatorio` pede uma aprovação só e segue até o fim. A auditoria acusa fundo que abre em branco, e os
-fundos do Builder entram por script.
 
 ## Versionamento
 

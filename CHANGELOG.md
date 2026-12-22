@@ -2,6 +2,18 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.40.0 (22/12/2026)
+
+Lições da devolutiva do Codex no 16 Super RH (2.39.0).
+
+- **JSON com BOM:** `auditar_visuais.py` acusa o arquivo com a assinatura UTF-8 (o Desktop recusa abrir; a leitura tolerante da auditoria escondia). O teste antigo que aceitava BOM agora espera a pendência.
+- **`Última Atualização`:** além de `UTCNOW`, a auditoria pergunta [decidir] quando faltam os três estados (✔️ hoje, ⚠️ ontem, ❗ mais antigo), a faixa de ontem ou o dia da semana. `background-builder.md` item 7 explica e manda testar hoje, ontem e anteontem.
+- **Cartão de atualização cortava o ano** (visto pelo Codex no Desktop; o efeito de cada propriedade não foi isolado): o molde `cartao-atualizacao.json` agora zera as margens internas da própria medida e põe a fonte 12 no seletor da medida; a auditoria pergunta [decidir] quando as margens da medida não estão em 0.
+- **Calendário do Builder:** com a tabela `Atualização` do Builder no modelo, a auditoria pergunta [decidir] quando o calendário não tem as colunas do mapa. `calendario-inteligencia-tempo`: marcar como data não prova a adesão; cuidado com meses vazios no divisor de médias.
+- **Encerramento (`porta.py`):** projetos de mesmo nome em pastas diferentes aparecem pelo caminho relativo, com aviso de que a captura vale só para a pasta capturada.
+- **`background-builder-automacao`:** confira o Playwright pelo mesmo caminho do exportador escolhido antes de propor instalação.
+- Catálogo: regras MO10, PA13, VI12 e FE3. Testes: `testar_licoes_2400` (QA) e `testar_homonimos` (porta).
+
 ## 2.39.0 (22/12/2026)
 
 Lições das devolutivas de 22/12 (Codex no 06 Logística Urbana, Claude Code no 08 Projetos, ambos na 2.38.0).

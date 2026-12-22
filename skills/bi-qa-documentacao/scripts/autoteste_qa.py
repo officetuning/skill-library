@@ -201,7 +201,7 @@ def testar(T):
     for i, (nome, v, saida, texto) in enumerate(casos):
         caso(f"auditoria: {nome}", "auditar_visuais.py", [relatorio(T / f"campo{i}", [v])], saida, [texto])
     com_bom = relatorio(T / "bom", [visual()], encoding="utf-8-sig")
-    caso("auditoria: JSON com BOM é aceito", "auditar_visuais.py", [com_bom], 0, ["0 pendência"])
+    caso("auditoria: JSON com BOM é acusado (o Desktop recusa)", "auditar_visuais.py", [com_bom], 1, ["JSON gravado com BOM"])
 
     # ---------- mover medidas ----------
     m, r, mapa = projeto_para_mover(T / "mover")
@@ -738,6 +738,63 @@ def testar_licoes_2390(T):
         r = relatorio(T / ("rodape_" + nome.split()[1]), [v], pagina_json={"displayName": "Dica", "type": "Tooltip"})
         codigo, texto = rodar("auditar_visuais.py", r)
         conferir(f"Dica: {nome}", ("rodapé da Dica fora do padrão" in texto) == bool(tem) and "Traceback" not in texto, texto)
+
+
+def testar_licoes_2400(T):
+    """Devolutiva do Codex de 22/12 (16 Super RH): calendário do Builder, Última Atualização, margens do cartão, BOM."""
+    atual = visual("cardVisual", {"Data": {"projections": [campo("Atualização", "Última Atualização", "Measure")]}})
+    atual["visual"]["objects"] = {"label": [{"properties": {"show": lit("false")}, "selector": {"id": "default"}}]}
+    atual["visual"]["visualContainerObjects"]["padding"] = [{"properties": {k: lit("0D") for k in ("top", "bottom", "left", "right")}}]
+    zerado = json.loads(json.dumps(atual))
+    zerado["visual"]["objects"]["padding"] = [{"properties": {**{k: lit("0L") for k in (
+        "topMargin", "leftMargin", "rightMargin", "bottomMargin")}, "paddingIndividual": lit("true")},
+        "selector": {"metadata": "Atualização.Última Atualização"}}]
+
+    def com_modelo(nome, visuais, tabelas):
+        base = T / nome
+        modelo(base, tabelas)
+        r = relatorio(base, visuais, pasta="M.Report")
+        (base / "M.SemanticModel").mkdir(exist_ok=True)
+        shutil.copytree(real(base / "M/definition"), real(base / "M.SemanticModel/definition"), dirs_exist_ok=True)
+        return r
+
+    builder = ('VAR vHoje = DATEVALUE ( UTCNOW () - TIME ( 3, 0, 0 ) ) VAR vE = SWITCH ( TRUE (), [Data] = vHoje, "✔️", '
+               '[Data] = vHoje - 1, "⚠️", "❗" ) RETURN vE & " " & FORMAT ( [Data], "ddd dd/mm/yyyy", "pt-BR" )')
+    pouco = 'IF ( DATEDIFF ( [Data], UTCNOW (), DAY ) < 2, "✔️", "❗" ) & FORMAT ( UTCNOW (), "hh:mm" )'
+    msg = "medida Última Atualização diferente da do Builder"
+    for nome, formula, tem, nao_tem in (
+            ("igual à do Builder", builder, [], [msg]),
+            ("com UTCNOW mas sem os três estados", pouco, [msg, "a faixa de ontem", "o dia da semana"], [])):
+        r = com_modelo("atu_" + nome.split()[0], [zerado],
+                       {"Atualização": f"table Atualização\n\n\tmeasure 'Última Atualização' = {formula}\n\t\tformatString: @\n"})
+        caso(f"Última Atualização: {nome}", "auditar_visuais.py", [r], 0, tem, nao_tem)
+    margem = "cartão de atualização sem as margens internas da medida"
+    tabela = f"table Atualização\n\n\tmeasure 'Última Atualização' = {builder}\n\t\tformatString: @\n"
+    for nome, v, tem, nao_tem in (("sem margens da medida pergunta", atual, [margem], []),
+                                  ("margens da medida em 0 passa", zerado, [], [margem])):
+        r = com_modelo("mg_" + nome.split()[0], [v], {"Atualização": tabela})
+        caso(f"cartão de atualização: {nome}", "auditar_visuais.py", [r], 0, tem, nao_tem)
+
+    def calendario(colunas):
+        return "table Calendário\n\n" + "".join(f"\tcolumn '{c}'\n\t\tdataType: string\n\n" for c in colunas)
+
+    completas = ["Ano", "Ano/Trimestre", "Trimestre #", "Ano/Mês", "Mês #", "Ano/Semana", "Semana #", "Semana do Mês", "Data",
+                 "Dia da Semana #", "Semestre #", "Localidade do Projeto"]
+    aviso = "calendário sem as colunas do mapa do Builder"
+    builder_tab = {"Atualização": "table Atualização\n\n\tcolumn 'Momento da Última Atualização'\n\t\tdataType: dateTime\n"}
+    for nome, tabelas, tem, nao_tem in (
+            ("reduzido com a tabela do Builder pergunta", {**builder_tab, "Calendário": calendario(["Data", "Ano", "Mês"])}, [aviso, "Ano/Trimestre"], []),
+            ("completo passa", {**builder_tab, "Calendário": calendario(completas)}, [], [aviso]),
+            ("sem a tabela do Builder não pergunta", {"Calendário": calendario(["Data", "Ano"])}, [], [aviso])):
+        r = com_modelo("cal_" + nome.split()[0] + str(len(tem)), [visual()], tabelas)
+        caso(f"calendário do Builder: {nome}", "auditar_visuais.py", [r], 1, tem, nao_tem)  # a tabela mínima não tem Time/isKey
+
+    sem = relatorio(T / "bom_ok", [visual()])
+    caso("BOM: sem a assinatura passa", "auditar_visuais.py", [sem], 0, ["0 pendência"], ["BOM"])
+    com = relatorio(T / "bom_pbir", [visual()])
+    (com.parent / "definition.pbir").write_bytes(b"\xef\xbb\xbf{}")
+    caso("BOM: acusa o arquivo pelo nome (inclusive o .pbir)", "auditar_visuais.py", [com], 1,
+         ["JSON gravado com BOM", "definition.pbir"])
 
 
 def testar_rls_2380(T):
@@ -1346,6 +1403,7 @@ def main():
         testar_licoes_2360(T)
         testar_rls_2380(T)
         testar_licoes_2390(T)
+        testar_licoes_2400(T)
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)
