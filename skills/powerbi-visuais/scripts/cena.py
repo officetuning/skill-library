@@ -354,7 +354,7 @@ def conferir(cena, tema):
 
 def tmdl(cena, tema, nome):
     def medida(n, expressao, extra):
-        return (f"\t/// {cena.subtitulo}.\n\tmeasure '{n}' = {expressao}\n\t\tdisplayFolder: Cenas\n{extra}"
+        return (f"\t/// {cena.subtitulo}.\n\tmeasure '{n}' = {expressao}\n\t\tformatString: @\n\t\tdisplayFolder: Cenas\n{extra}"
                 f"\t\tlineageTag: {uuid.uuid5(uuid.NAMESPACE_URL, n)}\n")
     return (medida(f"Cena {nome}", cena.dax(tema), "\t\tdataCategory: ImageUrl\n") + "\n"
             + medida(f"Leitura {nome}", cena.leitura(), ""))

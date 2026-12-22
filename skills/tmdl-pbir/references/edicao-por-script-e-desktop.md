@@ -74,7 +74,8 @@ o painel *Formatar*; se não bater, peça ao autor para acertar à mão e salvar
 | `grid.imageHeight`/`imageWidth` | Tamanho da imagem na coluna | `NL` | verificado |
 | `image.sourceType` + `sourceField` | Visual de imagem dinâmico | `'imageData'` + `Aggregation ( Function 3 )` de coluna ImageUrl | verificado |
 | `cardVisual.image` (por medida) | Ícone no cartão | `position 'Right'`, `scaling 'Fit'`, `imageAreaSize 20L` | verificado |
-| `actionButton` limpar filtros | Botão Limpar filtros | `icon.shapeType 'clearAllSlicers'` + `visualLink.type 'ClearAllSlicers'` | verificado |
+| `actionButton` limpar filtros | Botão Limpar filtros | `icon.shapeType 'clearAllSlicers'` + `visualLink.type 'ClearAllSlicers'` (modelo `powerbi-visuais/references/modelos/botao-limpar-filtros.json`; Voltar: `botao-voltar.json`) | verificado |
+| `howCreated`, `name`, `position`, `filterConfig`, `parentGroupName` | Chaves de **raiz** do `visual.json` | ficam fora de `visual`; dentro dele o Desktop recusa: "Uma propriedade adicional howCreated foi incluída na propriedade /visual" | verificado (ensaio 06, dez/2026) |
 | `page.json › type` (dica) | Página de dica | `"Tooltip"`, sem `pageBinding` | verificado |
 | `columnHeaders` da `pivotTable` | mesmo estilo da `tableEx` | mesmos objetos | verificado |
 | `segmentação de data › dateRangeText.fontSize` e `relativeText.fontSize` | Texto › Intervalo de datas e Resumo | `12D` | verificado |

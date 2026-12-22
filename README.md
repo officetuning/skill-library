@@ -100,6 +100,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.43.0 (22/12/2026)
+
+Modelos de botão (Voltar e Limpar filtros) e checagem de chave fora do lugar no `visual.json`; o filtro da captura entende coluna numérica, lógica e de data; as cenas saem com `formatString`; tabela dividida em dois arquivos TMDL é lida como uma; o fechamento refaz as checagens de modelo; a leitura dos dados conta as datas futuras.
+
 ### 2.42.0 (22/12/2026)
 
 A captura de telas diz por que a atualização dos dados foi recusada (texto do erro e tabela), avisa com arquivo e código de saída quando as telas saíram sem dados, e a conferência do dicionário reprova a compressão que o Power Query não lê.
@@ -117,11 +121,6 @@ e a auditoria confere o `avisoLegal` da Ficha.
 
 A auditoria acusa JSON com BOM (o Desktop recusa abrir) e pergunta quando a medida de atualização ou o calendário
 não seguem o Builder. O cartão de atualização fica centralizado nos dois sentidos e não corta o ano (medido no Desktop), e o aviso final distingue projetos de mesmo nome.
-
-### 2.39.0 (22/12/2026)
-
-As cenas SVG passam a ter borda, como os demais visuais. A auditoria confere a fórmula da última atualização,
-o `DateSpan` em data literal, o farol em emoji e o rodapé da Dica.
 
 ## Versionamento
 

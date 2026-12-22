@@ -2,6 +2,17 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.43.0 (22/12/2026)
+
+Seis lições da segunda rodada do ensaio do Copilot CLI (projeto 06, já na 2.42.0).
+
+- **Botão de ação com modelo e checagem.** Modelos novos `botao-voltar.json` e `botao-limpar-filtros.json` (partidos de botões salvos pelo Desktop). A auditoria acusa chave de raiz do `visual.json` (`howCreated`, `name`, `position`, `filterConfig`, `parentGroupName`) gravada dentro de `visual`: o Desktop recusa com "propriedade adicional". Regra VI13.
+- **Captura: `-Filtro` por tipo da coluna.** O valor era sempre texto, e filtro em coluna inteira (ano) era ignorado sem aviso. Agora lê o tipo no modelo (texto, inteiro `2026L`, decimal, lógico, data), recusa valor que não é do tipo e avisa quando não acha a coluna.
+- **Cenas: `formatString: @`.** O `cena.py` gerava as medidas Cena e Leitura sem ele, e o `checar_medidas.py` do próprio plugin as acusava.
+- **Parser TMDL: tabela dividida em dois arquivos é uma tabela só.** O `parse_model` devolvia uma entrada por arquivo, e o `conferir_dicionario.py` acusava descrição diferente e perdia medidas.
+- **Fechamento refaz as checagens de modelo (FE4).** Recibo de Modelo envelhece quando medidas de cena ou colunas entram depois; a régua de fechamento passa a exigir `checar_medidas.py` e `conferir_dicionario.py` de novo.
+- **Leitura dos dados: datas futuras (PL3).** A `criar-relatorio` conta, por status, os registros da fato com data posterior a hoje e leva a pergunta ao plano, em vez de descobrir no fechamento.
+
 ## 2.42.0 (22/12/2026)
 
 Três lições da devolutiva do ensaio do Copilot CLI (projeto 06, Logística Urbana).

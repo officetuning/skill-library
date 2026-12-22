@@ -349,6 +349,10 @@ def main():
             o = vv.get("objects", {})
             c = vv.get("visualContainerObjects", {})
             s = json.dumps(j, ensure_ascii=False)
+            # chave de raiz gravada dentro de `visual`: o Desktop abre com erro ("propriedade adicional")
+            raiz_dentro = [k for k in ("howCreated", "name", "position", "filterConfig", "parentGroupName") if k in vv]
+            if raiz_dentro:
+                achados["chave de raiz do visual.json dentro de `visual` (o Desktop recusa; howCreated, name, position, filterConfig e parentGroupName ficam na raiz)"].append(f"{tag} {', '.join(raiz_dentro)}")
             # cartão de uma medida sobre balão de arte (largura < 400) segue a arte, não a grade
             sobre_arte = t == "cardVisual" and pos["width"] < 400
             if not dica and not sobre_arte:

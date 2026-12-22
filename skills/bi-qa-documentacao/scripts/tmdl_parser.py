@@ -287,13 +287,30 @@ def classificar_papeis(tabelas: list[dict], relacionamentos: list[dict]) -> None
         t["papel"], t["papel_origem"] = papel, "relacionamentos, confirme"
 
 
+def unir_partes(tabelas: list[dict]) -> list[dict]:
+    """Tabela dividida em mais de um `.tmdl` (o Desktop abre) é uma tabela só, unida pelo nome."""
+    por_nome: dict = {}
+    for t in tabelas:
+        base = por_nome.get(t["nome"])
+        if base is None or t["nome"] is None:
+            por_nome[t["nome"] if t["nome"] is not None else id(t)] = t
+            continue
+        for chave in ("colunas", "medidas", "hierarquias", "fontes"):
+            base[chave] = list(base.get(chave) or []) + list(t.get(chave) or [])
+        for chave in ("descricao", "modo", "grupo"):
+            base[chave] = base.get(chave) or t.get(chave)
+        base["calculada"] = bool(base.get("calculada") or t.get("calculada"))
+        base["oculta"] = bool(base.get("oculta") or t.get("oculta"))
+    return list(por_nome.values())
+
+
 def parse_model(definition_dir: str | pathlib.Path) -> dict:
     d = caminho_longo(definition_dir)
     tables_dir = d / "tables"
     if not tables_dir.is_dir():
         raise SystemExit(f"Pasta 'tables' não encontrada em {definition_dir}. "
                          "Aponte para <Projeto>.SemanticModel/definition.")
-    tabelas = [parse_table_file(p) for p in sorted(tables_dir.glob("*.tmdl"))]
+    tabelas = unir_partes([parse_table_file(p) for p in sorted(tables_dir.glob("*.tmdl"))])
     relacionamentos = parse_relationships(d / "relationships.tmdl")
     classificar_papeis(tabelas, relacionamentos)
     return {"tabelas": tabelas, "relacionamentos": relacionamentos, "expressoes": parse_expressions(d)}

@@ -8,7 +8,8 @@
   usuário abra enquanto isso não é tocado. A janela vem para a frente durante a captura: não digite nela.
 .PARAMETER Filtro
   "Página::Tabela::Coluna::Valor": grava o item no filtro da página, na cópia, para ver Dica ou
-  Detalhe com dados. É a página em si, não o passar do mouse sobre o visual.
+  Detalhe com dados. É a página em si, não o passar do mouse sobre o visual. O literal segue o tipo da
+  coluna no modelo (texto, inteiro 2026L, decimal, lógico, data); sem achar o tipo, avisa e grava como texto.
 .PARAMETER Atualizar
   Descarta o cache de dados da CÓPIA (o original não é tocado) e atualiza o modelo antes de capturar.
   Use depois de mudar o modelo ou a fonte: com um `cache.abf` no projeto, o Desktop abre com os
@@ -29,6 +30,31 @@ param(
     [switch]$Atualizar
 )
 $ErrorActionPreference = 'Stop'
+function Get-LiteralDoFiltro([string]$definicaoModelo, [string]$tabela, [string]$coluna, [string]$valor) {
+    # o literal depende do tipo da coluna no modelo: texto 'x', inteiro 2026L, decimal 1.5D, lógico true, data datetime'...'
+    $tipo = $null
+    $arquivo = Get-ChildItem -LiteralPath (Join-Path $definicaoModelo 'tables') -Filter *.tmdl -ErrorAction SilentlyContinue | Where-Object {
+        (Get-Content -LiteralPath $_.FullName -Encoding UTF8 | Where-Object { $_ -match '^table\s' } | Select-Object -First 1) -match "^table\s+'?$([regex]::Escape($tabela))'?\s*$" }
+    foreach ($a in @($arquivo)) {
+        $dentro = $false
+        foreach ($linha in (Get-Content -LiteralPath $a.FullName -Encoding UTF8)) {
+            if ($linha -match "^\s*column\s+'?$([regex]::Escape($coluna))'?\s*(=|$)") { $dentro = $true; continue }
+            if ($dentro -and $linha -match '^\s*(column|measure|partition|hierarchy)\s') { break }
+            if ($dentro -and $linha -match '^\s*dataType:\s*(\w+)') { $tipo = $Matches[1]; break }
+        }
+    }
+    $inv = [Globalization.CultureInfo]::InvariantCulture
+    switch -Regex ($tipo) {
+        '^int64$' { if ($valor -notmatch '^-?\d+$') { throw "A coluna $tabela[$coluna] é inteira e o valor '$valor' não é." }; return "${valor}L" }
+        '^(double|decimal)$' { $n = 0.0; if (-not [double]::TryParse($valor, 'Float', $inv, [ref]$n)) { throw "A coluna $tabela[$coluna] é numérica e o valor '$valor' não é (use ponto decimal)." }; return $n.ToString($inv) + $(if ($tipo -eq 'decimal') { 'M' } else { 'D' }) }
+        '^boolean$' { if ($valor -notmatch '^(?i:true|false)$') { throw "A coluna $tabela[$coluna] é lógica: use true ou false." }; return $valor.ToLower() }
+        '^dateTime$' { $d = [datetime]::MinValue; if (-not [datetime]::TryParse($valor, $inv, 'None', [ref]$d)) { throw "A coluna $tabela[$coluna] é data e o valor '$valor' não é (use AAAA-MM-DD)." }; return "datetime'" + $d.ToString('yyyy-MM-ddT00:00:00', $inv) + "'" }
+        default {
+            if (-not $tipo) { Write-Warning "Tipo de $tabela[$coluna] não encontrado no modelo: o filtro foi gravado como texto e pode não casar com a coluna." }
+            return "'" + $valor.Replace("'", "''") + "'"
+        }
+    }
+}
 function Resumir-ErroMotor([string]$xml) {
     # texto do erro do motor (XMLA), sem repetir; o aviso antigo escondia a causa
     $partes = [regex]::Matches($xml, 'Description="([^"]*)"') | ForEach-Object {
@@ -143,7 +169,7 @@ foreach ($f in $Filtro) {
     $coluna = @{ Column = @{ Expression = @{ SourceRef = @{ Entity = $parte[1] } }; Property = $parte[2] } }
     $onde = @{ Version = 2; From = @(@{ Name = 'f'; Entity = $parte[1]; Type = 0 }); Where = @(@{ Condition = @{ In = @{
         Expressions = @(@{ Column = @{ Expression = @{ SourceRef = @{ Source = 'f' } }; Property = $parte[2] } })
-        Values      = @(, @(@{ Literal = @{ Value = "'" + $parte[3].Replace("'", "''") + "'" } })) } } }) }
+        Values      = @(, @(@{ Literal = @{ Value = (Get-LiteralDoFiltro (Join-Path $copia "$nomeModelo\definition") $parte[1] $parte[2] $parte[3]) } })) } } }) }
     if (-not $json.filterConfig) { $json | Add-Member filterConfig ([pscustomobject]@{ filters = @() }) -Force }
     $atual = @($json.filterConfig.filters) | Where-Object { $_.field.Column.Property -eq $parte[2] } | Select-Object -First 1
     if ($atual) { $atual | Add-Member filter $onde -Force }
