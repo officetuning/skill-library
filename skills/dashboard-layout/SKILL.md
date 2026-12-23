@@ -140,6 +140,11 @@ Builder: skill `background-builder-automacao`.
   chamadas (`data-storytelling/references/storytelling-com-imagem.md`).
 - Margem de **16 px** até a borda direita do corpo (x=1904); larguras e alturas
   **simétricas** entre blocos da mesma linha; vão de 16.
+- **Quem forma par tem o mesmo tamanho** [regra do autor, dez/2026]: cena, gráfico, matriz e tabela lado a lado têm a
+  mesma altura, e empilhados têm a mesma largura, com a folga de 8 px da grade de 8 (752 e 760, 456 e 464). Em duas
+  linhas abaixo do cartão largo, a de cima é a mais baixa (368 e 376, ou 328 e 336). A auditoria pergunta
+  (`[decidir] visuais vizinhos com tamanho diferente`) e reprova a ordem errada das linhas. A cena é desenhada no
+  tamanho do espaço (`cena-composta.md`), e `checar_svg.py` reprova cena em caixa de outro tamanho (`tamanho-cena`).
 - **Dividir a largura do corpo mantendo a grade de 8** [verificado, dez/2026]. 1528 px (com painel) e
   1888 px (sem painel) não se dividem em partes iguais múltiplas de 8 (por exemplo, quatro cartões com
   vão de 16 pedem 370 px). Use larguras múltiplas de 8 que somem o espaço, com a sobra **no último**

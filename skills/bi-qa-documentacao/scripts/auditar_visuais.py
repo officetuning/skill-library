@@ -38,7 +38,8 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   cores repetidas no tema [decidir] · tema base fora do Fluent 2 · Fluent 2 mais antigo que o do Desktop [decidir] · filtro de
   Detalhe salvo com item escolhido [decidir] · objeto além do padrão em Início/Sobre [decidir] ·
   gráfico com título ou subtítulo próprio [decidir] (exceto título por medida em Dica) ·
-  segmentação ou cartão largo sem campo · cartão largo com subtítulo escrito ·
+  segmentação ou cartão largo sem campo · cartão largo com subtítulo escrito · cartão largo sem título ·
+  visuais vizinhos de tamanho diferente [decidir] · linhas abaixo do cartão largo na ordem errada ·
   dicionário da página Sobre fora do nicho (x 656, largura 608, base em y 968, topo até
   y 656; topo diferente do cartão do layout.json + 80, ou de 656 sem ele, vira [decidir])
   ou com título próprio ·
@@ -683,6 +684,8 @@ def main():
             if t == "cardVisual" and pos["width"] >= 1500 and not campos(vv):
                 achados["cartão largo sem campo"].append(tag)
             elif t == "cardVisual" and pos["width"] >= 1500:
+                if not (texto_ligado(obj(c, "title").get("text")) and L(obj(c, "title").get("show", {})) != "false"):
+                    achados["cartão largo sem título (o molde de Grandes Números leva o título, com recuo, fundo e borda do contêiner)"].append(tag)
                 subtitulo = obj(c, "subTitle")
                 if texto_ligado(subtitulo.get("text")) and L(subtitulo.get("show", {})) != "false":
                     achados["cartão largo com subtítulo (padrão: só o título)"].append(tag)
@@ -793,6 +796,31 @@ def main():
                     continue
                 decidir["[decidir] vão entre visuais diferente de 16 (a grade de 8 não mede o espaço entre contêineres)"].append(
                     f"{pn} / {t1} {n1} × {t2} {n2} ({int(vao)} px)")
+
+        # pares: o que forma par tem a mesma altura lado a lado e a mesma largura empilhado (8 px é a folga da grade de 8);
+        # diferença grande (gráfico largo sobre dois menores) é desenho, não par
+        pares = [b for b in blocos if b[0] not in ("cardVisual", "kpi", "card", "multiRowCard", "gauge")]
+        for i, (t1, n1, ax, ay, ax2, ay2) in enumerate(pares):
+            for t2, n2, bx, by, bx2, by2 in pares[i + 1:]:
+                lado = abs(ay - by) <= 8 and 8 <= max(bx - ax2, ax - bx2) <= 32
+                pilha = abs(ax - bx) <= 8 and 8 <= max(by - ay2, ay - by2) <= 32
+                if lado and 8 < abs((ay2 - ay) - (by2 - by)) <= 80:
+                    decidir["[decidir] visuais vizinhos com tamanho diferente (lado a lado, a mesma altura; empilhados, a mesma largura)"].append(
+                        f"{pn} / {t1} {n1} × {t2} {n2} (altura {int(ay2 - ay)} × {int(by2 - by)})")
+                elif pilha and 8 < abs((ax2 - ax) - (bx2 - bx)) <= 80:
+                    decidir["[decidir] visuais vizinhos com tamanho diferente (lado a lado, a mesma altura; empilhados, a mesma largura)"].append(
+                        f"{pn} / {t1} {n1} × {t2} {n2} (largura {int(ax2 - ax)} × {int(bx2 - bx)})")
+        # linhas abaixo do cartão largo: a de cima é a mais baixa (368 e 376, ou 328 e 336)
+        for t0, n0, cx, cy, cx2, cy2 in blocos:
+            if t0 == "cardVisual" and cx2 - cx >= 1500 and cy == 128:
+                abaixo = [b for b in blocos if b[3] >= cy2 + 8 and b[0] != "cardVisual"]
+                topos = sorted({b[3] for b in abaixo})
+                if len(topos) == 2:
+                    alt1 = max(b[5] - b[3] for b in abaixo if b[3] == topos[0] and b[5] <= topos[1])
+                    alt2 = max(b[5] - b[3] for b in abaixo if b[3] == topos[1])
+                    if alt1 > alt2:
+                        achados["linhas abaixo do cartão largo na ordem errada (a de cima é a mais baixa: 368 e 376, ou 328 e 336)"].append(
+                            f"{pn} / {n0} ({int(alt1)} em cima, {int(alt2)} embaixo)")
 
     # filtro de Detalhe salvo com um item escolhido, e objetos a mais em Início e Sobre
     permitidos = {"Início": {"pageNavigator": 1, "cardVisual": 1},
