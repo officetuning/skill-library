@@ -234,6 +234,39 @@ def seletores_orfaos(vv):
     return out
 
 
+def calculadas_sem_caminho_do_calendario(definicao_relatorio, entidade_calendario):
+    """Nomes das tabelas calculadas do modelo ao lado do relatório sem relação ativa (direta ou em cadeia) com o calendário.
+
+    Segmentação de data filtra o calendário, e o calendário só filtra o que tem caminho até ele: um visual que usa só
+    essas tabelas ignora o período (powerbi-boas-praticas/references/tabela-calculada-e-periodo.md)."""
+    from tmdl_parser import _tabela_da_coluna
+    for pasta in definicao_relatorio.parent.parent.glob("*.SemanticModel"):
+        try:
+            modelo = parse_model(pasta / "definition")
+        except (SystemExit, OSError):
+            continue
+        nomes = [t["nome"] for t in modelo["tabelas"]]
+        vizinhos = collections.defaultdict(set)
+        for r in modelo["relacionamentos"]:
+            if r.get("isActive", "true") == "false" or "fromColumn" not in r or "toColumn" not in r:
+                continue
+            de, para = _tabela_da_coluna(r["fromColumn"]), _tabela_da_coluna(r["toColumn"])
+            vizinhos[de].add(para)
+            vizinhos[para].add(de)
+        alcancadas = [n for n in nomes if entidade_calendario.lower() in n.lower()]
+        if not alcancadas:
+            return set()
+        fila = list(alcancadas)
+        while fila:
+            for v in vizinhos[fila.pop()]:
+                if v not in alcancadas:
+                    alcancadas.append(v)
+                    fila.append(v)
+        return {t["nome"] for t in modelo["tabelas"] if t["calculada"] and t["nome"] not in alcancadas
+                and entidade_calendario.lower() not in t["nome"].lower()}
+    return set()
+
+
 def sugerir_subtitulo(vv):
     """Subtítulo no padrão "medidas por dimensões", montado com os campos do próprio visual."""
     cs = campos(vv)
@@ -312,6 +345,7 @@ def main():
     achados = collections.defaultdict(list)
     decidir = collections.defaultdict(list)
     medidas = medidas_do_modelo(R)
+    sem_caminho = calculadas_sem_caminho_do_calendario(R, a.entidade_calendario)
     do_tema = estilos_de_cartao_do_tema(R)
     # nome de cabeçalho que outras tabelas ou matrizes dão a cada coluna do modelo
     nomes_nas_tabelas = collections.defaultdict(set)
@@ -662,6 +696,13 @@ def main():
                     achados["cartão largo sem preenchimento interno 10"].append(tag)
                 if tem_ref and L(obj(c, "spacing").get("spaceAboveDivider", {})) not in ("4D",):
                     achados["cartão com referência: espaço acima do divisor ≠ 4"].append(tag)
+            # segmentação de data que não chega ao visual: só campos de tabela calculada sem caminho até o calendário
+            if sem_caminho and slic_data and t not in ("slicer", "textbox", "image", "pageNavigator", "actionButton") and not dica:
+                cs_ = campos(vv)  # com medida no visual, ela pode chegar ao calendário por outra tabela: fica de fora
+                entidades = {f[2] for f in cs_ if f[2]}
+                if entidades and entidades <= sem_caminho and not any(f[1] == "Measure" for f in cs_) and not any((sd, j["name"]) in nofilter for sd in slic_data):
+                    decidir["[decidir] segmentação de data sem efeito (visual só com campos de tabela calculada sem caminho até o calendário)"].append(
+                        f"{tag} [{', '.join(sorted(entidades))}]")
             # eixo de tempo
             if t not in ("slicer", "cardVisual", "textbox", "image", "pageNavigator", "actionButton") and not dica:
                 eixo = [f for f in campos(vv) if f[0] in ("Category", "Series", "Rows", "Columns", "Axis", "Values") and

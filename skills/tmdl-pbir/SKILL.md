@@ -15,6 +15,12 @@ Um Power BI Project (`.pbip`) salva em pastas separadas, em texto amigável ao G
 Os dois trocam um JSON monolítico por **um arquivo por objeto**: alterar uma
 medida gera diff em um único arquivo de tabela.
 
+## Tabela calculada: só colunas cruas e limites com COALESCE
+A expressão de uma tabela calculada (`partition ... = calculated`) é avaliada ao abrir o modelo, mesmo sem dados, e
+não pode chamar medida que dependa da própria tabela (dependência circular: o Desktop recusa). Use colunas cruas da
+fato e `COALESCE` nos limites de `CALENDAR` e `GENERATESERIES`. `checar_medidas.py` acusa os dois casos; método
+completo em `powerbi-boas-praticas/references/tabela-calculada-e-periodo.md`.
+
 ## Coluna de ordenação precisa de MDX
 Coluna citada em `sortByColumn` **não** leva `isAvailableInMdx: false`, mesmo oculta: o TMDL continua
 válido, mas o Desktop recusa o modelo ("SortByColumn definida como uma ID de coluna inválida").

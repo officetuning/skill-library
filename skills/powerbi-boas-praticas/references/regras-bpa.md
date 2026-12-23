@@ -49,7 +49,9 @@ Como: achate Categoria → Subcategoria → Produto numa só dimensão no Power 
 Sem ela, funções de inteligência temporal falham ou dão resultado inconsistente.
 Como (ordem da orientação oficial da Microsoft): tabela de datas da fonte;
 sem ela, calendário em **Power Query**; `CALENDAR()`/`CALENDARAUTO()` só em
-último caso. Cobrindo todo o período, sem lacunas.
+último caso. Cobrindo todo o período, sem lacunas. `CALENDAR` e `GENERATESERIES` com `MIN`/`MAX` da fato levam
+`COALESCE` nos limites: o Desktop avalia a tabela ao abrir, mesmo sem dados, e recusa argumento em branco
+(`references/tabela-calculada-e-periodo.md`).
 ```m
 // Consulta Calendário (grupo Dimensões)
 let
