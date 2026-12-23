@@ -2,6 +2,14 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.45.1 (23/12/2026)
+
+O passeio guiado passa a entrar sozinho no caminho do plugin, em vez de depender do pedido da pessoa.
+
+- **Relatório novo.** A `criar-relatorio` põe o passeio **no plano** (linha nova, regra PL4) como padrão quando há barra de filtros, a pessoa pode recusar, e a fase 4b monta o passeio depois do portão das páginas.
+- **Relatório existente.** `auditar_visuais.py` pergunta (`[decidir] relatório com filtros e sem passeio guiado`) quando uma página de análise tem 2 ou mais filtros e o relatório não tem as imagens do passeio. O fechamento passa a ter a regra FE5 (passeio montado e visto, ou recusa registrada).
+- **Testes.** `autoteste_qa.py` 297 casos (+3); `autoteste_passeio.py` 30 casos (+2).
+
 ## 2.45.0 (23/12/2026)
 
 Passeio guiado em relatório, a partir do estudo de um exemplo público de tour em Power BI e de um protótipo conferido no Desktop 2.161.

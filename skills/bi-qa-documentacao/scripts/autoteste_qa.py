@@ -1249,6 +1249,15 @@ def testar_telas_e_modelos(T):
     escrever(pasta_ok / "bookmarks" / "BookmarkAbc.bookmark.json", json.dumps({"name": "BookmarkAbc", "displayName": "Abc"}), "utf-8")
     caso("favorito: botão para favorito existente passa", "auditar_visuais.py", [pasta_ok], 0, [], [msg])
 
+    # passeio guiado: relatório com barra de filtros e sem passeio gera pergunta; com as imagens do passeio, não
+    msg = "sem passeio guiado"
+    segs = [visual("slicer", sem_consulta=True), visual("slicer", sem_consulta=True)]
+    caso("passeio: filtros sem passeio perguntam", "auditar_visuais.py", [relatorio(T / "ps_sem", segs)], 1, [msg])
+    com_ps = relatorio(T / "ps_com", segs)
+    escrever(com_ps.parent / "StaticResources/RegisteredResources/passeio_p1_0.png", "x", "utf-8")
+    caso("passeio: com as imagens do passeio não pergunta", "auditar_visuais.py", [com_ps], 1, [], [msg])
+    caso("passeio: um filtro só não pergunta", "auditar_visuais.py", [relatorio(T / "ps_um", segs[:1])], 1, [], [msg])
+
     # unidade de exibição ausente (automática) também reprova; 1D passa
     msg = "unidade de exibição automática"
     proj = {"Y": {"projections": [{"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "V"}}, "Property": "M"}}, "queryRef": "V.M"}]}}
