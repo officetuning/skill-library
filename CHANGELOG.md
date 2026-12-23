@@ -2,6 +2,16 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.44.0 (22/12/2026)
+
+Quatro lições da devolutiva do ensaio do projeto 09 (RFM por período): tabela calculada que não reage ao período, método de foto por período, abertura sem dados e dependência circular.
+
+- **Segmentação de data sem efeito.** Referência nova `powerbi-boas-praticas/references/tabela-calculada-e-periodo.md` (três saídas e o padrão RFM por ano: foto no fim de cada ano, medidas de fluxo e de estoque, sem relação com o calendário). A auditoria pergunta `[decidir] segmentação de data sem efeito` quando a página tem segmentação de data e um visual só com colunas de tabela calculada sem caminho até o calendário (e sem `NoFilter`). Regra VI14.
+- **Tabela calculada abre sem dados.** `CALENDAR`/`GENERATESERIES` com `MIN`/`MAX` da fato sem `COALESCE` quebram a abertura de projeto sem dados ("os argumentos na função GenerateSeries não podem ficar em branco"). `checar_medidas.py` acusa; a regra 1.6 e a skill `calendario-inteligencia-tempo` dizem como escrever. Regra MO11.
+- **Tabela calculada que lê medida que lê a própria tabela** é dependência circular. `checar_medidas.py` acusa (`Tabela <- [medida]`); `tmdl-pbir` e a referência nova explicam a saída (só colunas cruas da fato na expressão).
+- **Plano.** A `criar-relatorio` pede, quando há perfil por período (RFM, curva ABC, coorte), decidir no plano se ele acompanha a segmentação de data.
+- **Termo.** "Seletor de data" também aparece como "Seletor de Data" e "segmentação de data relativa" em `segmentacoes-padrao.md` (a busca com outra caixa não achava a regra).
+
 ## 2.43.0 (22/12/2026)
 
 Seis lições da segunda rodada do ensaio do Copilot CLI (projeto 06, já na 2.42.0).

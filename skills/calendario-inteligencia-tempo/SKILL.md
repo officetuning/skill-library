@@ -114,6 +114,10 @@ Por que assim:
 5. Desligue **Data/hora automática** (Opções › Arquivo atual › Carregamento de
    dados) nos dois modos.
 
+Calendário **calculado** com `CALENDAR` ou `GENERATESERIES` a partir de `MIN`/`MAX` da fato: `COALESCE` nos dois
+limites, senão o Desktop recusa a abertura de um projeto sem dados ("os argumentos na função GenerateSeries não podem
+ficar em branco"). Detalhe em `powerbi-boas-praticas/references/tabela-calculada-e-periodo.md`.
+
 ## 4. Medidas
 
 Nome e sufixo seguem `bi-nomenclatura`: `(AV)`, `(AA)`, `(Δ)`, `(Δ%)`,

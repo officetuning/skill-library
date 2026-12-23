@@ -100,6 +100,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.44.0 (22/12/2026)
+
+Tabela calculada e período: referência nova com o padrão de foto por período (RFM por ano), aviso na auditoria quando a segmentação de data não chega ao visual, `checar_medidas.py` acusa `CALENDAR`/`GENERATESERIES` sem `COALESCE` e dependência circular em tabela calculada.
+
 ### 2.43.0 (22/12/2026)
 
 Modelos de botão (Voltar e Limpar filtros) e checagem de chave fora do lugar no `visual.json`; o filtro da captura entende coluna numérica, lógica e de data; as cenas saem com `formatString`; tabela dividida em dois arquivos TMDL é lida como uma; o fechamento refaz as checagens de modelo; a leitura dos dados conta as datas futuras.
@@ -116,11 +120,6 @@ Correção: a auditoria não acusa mais a medida de atualização oficial do Bui
 
 A `criar-relatorio` passa a propor o Aviso Legal próprio da Sobre quando os dados são fictícios, públicos ou de cliente,
 e a auditoria confere o `avisoLegal` da Ficha.
-
-### 2.40.0 (22/12/2026)
-
-A auditoria acusa JSON com BOM (o Desktop recusa abrir) e pergunta quando a medida de atualização ou o calendário
-não seguem o Builder. O cartão de atualização fica centralizado nos dois sentidos e não corta o ano (medido no Desktop), e o aviso final distingue projetos de mesmo nome.
 
 ## Versionamento
 

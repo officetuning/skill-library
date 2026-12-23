@@ -75,6 +75,9 @@ na sequência.
    qualidade (vazios, duplicados, tipos misturados). **Datas depois de hoje** na tabela de fatos: conte quantos
    registros, por status (ex.: concluído com data futura é suspeito), e leve ao plano a pergunta: são previsões,
    erro de carga ou dado de teste, e entram no relatório? Não descubra isso só no fechamento.
+   **Perfil que muda com o período** (RFM, curva ABC, coorte) em tabela calculada: decida no plano se ele acompanha a
+   segmentação de data (foto por período) ou fica na data da última atualização, e escreva isso no plano
+   (`powerbi-boas-praticas/references/tabela-calculada-e-periodo.md`).
 
 ### 1. Plano. PARE e espere o ok
 

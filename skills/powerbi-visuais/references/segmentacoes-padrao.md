@@ -9,7 +9,8 @@ Regra do autor para segmentações.
   Na auditoria de três projetos, as segmentações de **data** eram as que
   faltavam.
 - **Estilo:** texto em **Suspenso** (`data.mode = 'Dropdown'`); data em
-  **Seletor de data** (nos projetos, `data.mode = 'RelativeDatePicker'`).
+  **Seletor de data** (também escrito "Seletor de Data", "segmentação de data relativa";
+  nos projetos, `data.mode = 'RelativeDatePicker'`).
   [verificado]
 - **Pesquisar: ligado** em segmentação de texto: `general.selfFilterEnabled =
   true`. **[verificado]** Mais `dropdown.accentBarShow = false` (sem barra de
@@ -51,6 +52,10 @@ Regra do autor para segmentações.
 ## Evitar
 - Cabeçalho, fundo ou borda ligados por herança do tema: confira o contêiner de
   cada segmentação, não só a primeira.
+- Segmentação de data em página cujos visuais usam **só campos de tabela calculada** sem relação com o calendário: o
+  período não chega neles e nada na tela avisa (a auditoria pergunta `[decidir] segmentação de data sem efeito`).
+  Opções: medida em vez de tabela, foto por período, ou deixar dito na tela
+  (`powerbi-boas-praticas/references/tabela-calculada-e-periodo.md`).
 - Segmentação de data em `RelativeDatePicker` sem o `filter` gravado.
 - Barra de destaque ligada em segmentação suspensa (`dropdown.accentBarShow`
   precisa ser `false`; mudar só a cor da barra não desliga).

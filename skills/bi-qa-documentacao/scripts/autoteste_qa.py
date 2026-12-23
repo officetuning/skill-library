@@ -861,6 +861,58 @@ def testar_licoes_2430(T):
     caso("dicionário (2.43.0): tabela dividida em dois arquivos confere", "conferir_dicionario.py", [m], 0, ["confere"], ["Sobra", "Falta"])
 
 
+def testar_licoes_2440(T):
+    """Tabela calculada: limites sem COALESCE, dependência circular e segmentação de data sem efeito."""
+    def cal(corpo):
+        return f"table Cal\n\n\tcolumn Data\n\t\tsourceColumn: [Data]\n\n\tpartition Cal = calculated\n\t\tmode: import\n\t\tsource = {corpo}\n"
+
+    ruim = cal("CALENDAR ( MIN ( Vendas[Data] ), MAX ( Vendas[Data] ) )")
+    bom = cal("CALENDAR ( COALESCE ( MIN ( Vendas[Data] ), DATE ( 2020, 1, 1 ) ), COALESCE ( MAX ( Vendas[Data] ), TODAY () ) )")
+    caso("tabela calculada (2.44.0): CALENDAR com MIN/MAX sem COALESCE reprova", "checar_medidas.py",
+         [modelo(T / "cal_ruim", {"Vendas": VENDAS, "Cal": ruim})], 1, ["sem COALESCE", "Cal"])
+    caso("tabela calculada (2.44.0): CALENDAR com COALESCE passa", "checar_medidas.py",
+         [modelo(T / "cal_bom", {"Vendas": VENDAS, "Cal": bom})], 0, ["0 tabela(s) calculada(s) sem COALESCE"], ["## tabela calculada"])
+
+    perfil = ("table Perfil\n\n\tcolumn Cliente\n\t\tsourceColumn: [Cliente]\n\n"
+              "\tmeasure Gasto = SUM ( Perfil[Valor] )\n\t\tformatString: #,0\n\n"
+              "\tpartition Perfil = calculated\n\t\tmode: import\n\t\tsource = ADDCOLUMNS ( VALUES ( Vendas[Data] ), \"Nota\", [Gasto] )\n")
+    caso("tabela calculada (2.44.0): medida que lê a própria tabela é dependência circular", "checar_medidas.py",
+         [modelo(T / "circ", {"Vendas": VENDAS, "Perfil": perfil})], 1, ["dependência circular", "Perfil <- [Gasto]"])
+    sem_ciclo = perfil.replace("[Gasto] )\n", "SUM ( Vendas[Faturado] ) )\n").replace("\"Nota\", SUM ( Vendas[Faturado] ) )", "\"Nota\", 1 )")
+    caso("tabela calculada (2.44.0): tabela só com colunas cruas passa", "checar_medidas.py",
+         [modelo(T / "sem_circ", {"Vendas": VENDAS, "Perfil": sem_ciclo})], 0, ["0 dependência(s) circular(es)"])
+
+    # segmentação de data x visual só com colunas de tabela calculada sem relação com o calendário
+    def projeto(nome, relacao, interacao=None, com_medida=False):
+        base = T / nome
+        tabelas = {"Calendário": "table Calendário\n\n\tcolumn Data\n\t\tsourceColumn: [Data]\n",
+                   "Perfil": "table Perfil\n\n\tcolumn Nota\n\t\tsourceColumn: [Nota]\n\n\tpartition Perfil = calculated\n\t\tmode: import\n\t\tsource = ROW ( \"Nota\", 1 )\n"}
+        for n, txt in tabelas.items():
+            escrever(base / "P.SemanticModel/definition/tables" / f"{n}.tmdl", txt)
+        escrever(base / "P.SemanticModel/definition/relationships.tmdl", relacao)
+        escrever(base / "P.SemanticModel/definition.pbism", "{}")
+        seg = visual("slicer", {"Values": {"projections": [campo("Calendário", "Data")]}})
+        seg["visual"]["objects"] = {}
+        alvo_campos = {"Category": {"projections": [campo("Perfil", "Nota")]}}
+        if com_medida:
+            alvo_campos["Y"] = {"projections": [campo("Perfil", "Gasto", "Measure")]}
+        alvo = visual("clusteredBarChart", alvo_campos)
+        pj = {"displayName": "Página 1"}
+        if interacao:
+            pj["visualInteractions"] = [{"source": "00000000000000000000", "target": "00000000000000000001", "type": "NoFilter"}]
+        return relatorio(base, [seg, alvo], pasta="P.Report", pagina_json=pj)
+
+    msg = "segmentação de data sem efeito"
+    sem_rel = "relationship r1\n\tfromColumn: Perfil.Nota\n\ttoColumn: Outra.Nota\n"
+    com_rel = "relationship r1\n\tfromColumn: Perfil.Nota\n\ttoColumn: Calendário.Data\n"
+    caso("auditoria (2.44.0): data x campo de tabela calculada sem relação com o calendário pergunta", "auditar_visuais.py",
+         [projeto("seg_sem", sem_rel)], 1, [msg, "Perfil"])
+    caso("auditoria (2.44.0): com relação ao calendário não pergunta", "auditar_visuais.py",
+         [projeto("seg_com", com_rel)], 1, [], [msg])
+    caso("auditoria (2.44.0): com NoFilter da segmentação, não pergunta", "auditar_visuais.py",
+         [projeto("seg_nof", sem_rel, interacao=True)], 1, [], [msg])
+
+
 def testar_licoes_2420(T):
     """Dicionário em zlib/gzip (o Power Query só lê deflate puro) e captura que diz quando ficou sem dados."""
     import base64
@@ -1532,6 +1584,7 @@ def main():
         testar_licoes_2410(T)
         testar_licoes_2420(T)
         testar_licoes_2430(T)
+        testar_licoes_2440(T)
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)

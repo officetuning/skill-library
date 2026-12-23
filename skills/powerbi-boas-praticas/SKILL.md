@@ -20,6 +20,7 @@ description: Auditoria e boas práticas de modelo semântico e relatório Power 
 | Modelo lento | Seção 1, regras 1.3, 1.5, 1.9, 1.18 |
 | Revisar ou escrever DAX | Seção 2 |
 | Medida para visual (sinal, KEEPFILTERS, ranking, acumulado, seleção, título) | `references/medidas-para-visuais.md` |
+| Tabela calculada (calendário, perfil RFM, curva ABC): abre sem dados, não reage ao período, dependência circular | `references/tabela-calculada-e-periodo.md` |
 | Mesma lógica repetida em várias medidas | Skill `dax-udf` (transformar em UDF) |
 | Alterar o modelo direto via MCP | Skill `powerbi-mcp` antes de aplicar |
 | Checklist pré-publicação | Seções 3 e 4 |
@@ -143,6 +144,8 @@ Exemplo: modelo com 300 artefatos (log10 ≈ 2,48) e 10 violações de uma regra
 de severidade 2 → 2 × 10 × 2,48 ≈ 50 pontos. Página com 25 visuais contra o
 limite de 20, severidade 3 → 3 × (1 + 25 − 20) = 18 pontos.
 
+Tabela calculada que precisa reagir ao período (RFM por ano, calendário que abre sem dados, dependência circular):
+`references/tabela-calculada-e-periodo.md`.
 Catálogo completo das 90 regras: `references/regras-bpa.md`.
 Ideias de conteúdo a partir das regras: `references/ideias-de-pauta.md`.
 Padrões DAX que sustentam o visual (KEEPFILTERS, `RANKX` com `ALLSELECTED`,

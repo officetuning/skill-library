@@ -21,6 +21,11 @@ Acusa letra fora de aspas em formato numérico, no `formatString` e no `FORMAT`:
 quebrado no cartão; o certo é `"US$" #,0`.
 Acusa a medida visível (em tabela visível) sem `formatString` nem formato dinâmico: texto leva `@`
 (`powerbi-boas-praticas/references/regras-bpa.md`, 6.1).
+Acusa a tabela calculada com `CALENDAR` ou `GENERATESERIES` que usa `MIN`/`MAX` da fato sem `COALESCE`: o Desktop
+avalia a tabela ao abrir, mesmo sem dados, e recusa argumento em branco
+(`powerbi-boas-praticas/references/tabela-calculada-e-periodo.md`, seção 4).
+Acusa a tabela calculada cuja expressão chama uma medida que (direta ou por outras medidas) lê a própria tabela:
+dependência circular, que o Desktop recusa (mesma referência, seção 5).
 Sai com código 1 se encontrar alguma. Para mover, use `mover_medidas.py`.
 """
 import argparse
@@ -155,6 +160,65 @@ def casas_decimais(modelo):
     return reprovados, conferir
 
 
+def tabelas_calculadas(definicao):
+    """{tabela: DAX da partição calculada}, lido dos .tmdl (o parser guarda só o fato de ser calculada)."""
+    saida = {}
+    for arq in sorted(pathlib.Path(definicao).glob("tables/*.tmdl")):
+        linhas = arq.read_text(encoding="utf-8-sig").splitlines()
+        tabela, i = None, 0
+        while i < len(linhas):
+            m = re.match(r"table\s+(.+?)\s*$", linhas[i])
+            if m:
+                tabela = tp._unquote(m[1])
+            if tabela and re.match(r"\tpartition .*=\s*calculated\s*$", linhas[i]):
+                i += 1
+                corpo = []
+                while i < len(linhas) and (not linhas[i].strip() or tp._indent(linhas[i]) >= 2):
+                    corpo.append(linhas[i])
+                    i += 1
+                texto = "\n".join(corpo)
+                texto = re.sub(r"^\s*mode:.*$|^\s*source\s*=\s*", "", texto, flags=re.M)
+                saida[tabela] = (saida.get(tabela, "") + "\n" + texto).strip()
+                continue
+            i += 1
+    return saida
+
+
+def sem_comentarios(dax):
+    return re.sub(r"//[^\n]*|--[^\n]*|/\*.*?\*/", "", dax, flags=re.S)
+
+
+def calendario_sem_coalesce(calculadas):
+    """Tabelas calculadas com CALENDAR/GENERATESERIES e MIN/MAX sem COALESCE, ISBLANK ou IF (em branco ao abrir sem dados)."""
+    achadas = []
+    for nome, dax in calculadas.items():
+        dax = sem_comentarios(dax)
+        if (re.search(r"\b(CALENDAR|GENERATESERIES)\s*\(", dax, re.I) and re.search(r"\b(MIN|MAX|MINX|MAXX)\s*\(", dax, re.I)
+                and not re.search(r"\b(COALESCE|ISBLANK|IF)\s*\(", dax, re.I)):
+            achadas.append(nome)
+    return achadas
+
+
+def dependencia_circular(modelo, calculadas):
+    """'Tabela <- [medida]': a expressão da tabela calculada chega a uma medida que lê a própria tabela."""
+    medidas = {m["nome"]: sem_comentarios(m.get("expressao") or "") for t in modelo["tabelas"] for m in t["medidas"]}
+    bare = re.compile(r"(?<![\w'])\[([^\[\]]+)\]")
+    achadas = []
+    for tabela, dax in calculadas.items():
+        le_a_tabela = re.compile(r"(?<![\w'])" + re.escape(tabela) + r"\[|'" + re.escape(tabela.replace("'", "''")) + r"'\[")
+        vistas, fila, culpadas = set(), [n for n in bare.findall(sem_comentarios(dax)) if n in medidas], []
+        while fila:
+            n = fila.pop()
+            if n in vistas:
+                continue
+            vistas.add(n)
+            if le_a_tabela.search(medidas[n]):
+                culpadas.append(n)
+            fila += [x for x in bare.findall(medidas[n]) if x in medidas]
+        achadas += [f"{tabela} <- [{n}]" for n in sorted(culpadas)]
+    return achadas
+
+
 def sem_formato(modelo):
     """'Tabela[medida]' de cada medida visível sem formatString nem formato dinâmico (como no BPA)."""
     return [f"{t['nome']}[{m['nome']}]" for t in modelo["tabelas"] if not t["oculta"] for m in t["medidas"]
@@ -219,7 +283,20 @@ def main():
         if len(sem) > 12:
             print("    ...")
     print(f"{len(sem)} medida(s) sem formatString.")
-    sys.exit(1 if achadas or sem_nada or n_desvios or reprovados or soltas or sem else 0)
+    calculadas = tabelas_calculadas(a.definicao)
+    sem_coal = calendario_sem_coalesce(calculadas)
+    if sem_coal:
+        print(f"## tabela calculada com CALENDAR/GENERATESERIES e MIN/MAX sem COALESCE (o Desktop recusa ao abrir sem dados) ({len(sem_coal)})")
+        for item in sem_coal:
+            print("   ", item)
+    print(f"{len(sem_coal)} tabela(s) calculada(s) sem COALESCE nos limites.")
+    circ = dependencia_circular(modelo, calculadas)
+    if circ:
+        print(f"## tabela calculada que depende de medida que lê a própria tabela (dependência circular) ({len(circ)})")
+        for item in circ:
+            print("   ", item)
+    print(f"{len(circ)} dependência(s) circular(es) em tabela calculada.")
+    sys.exit(1 if achadas or sem_nada or n_desvios or reprovados or soltas or sem or sem_coal or circ else 0)
 
 
 if __name__ == "__main__":
