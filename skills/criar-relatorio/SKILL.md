@@ -95,6 +95,7 @@ não duas) e monte o plano em **uma tabela curta**, em português:
 | Cena por página | uma cena SVG por medida em cada página de análise e no Detalhe: o que ela mostra e por que acrescenta ao gráfico (Início, Sobre e Dica não levam). Mostre uma folha de prévia com todas, com valores reais, antes de aplicar |
 | Identidade | H1, H2, tagline, tema, logotipo, cor e crédito lateral do Builder (proponha o padrão de cada um) |
 | Créditos | quem assina idealização, especificação do negócio e realização (nunca preencha com texto genérico) |
+| Passeio guiado | **Padrão em relatório com barra de filtros:** um passeio de 3 a 5 passos (filtros, menu, Dica) na página de análise de entrada, com botão "Como usar" (`tutorial-do-relatorio`). Liste os passos propostos; a pessoa pode recusar, e a recusa fica no plano. Sem filtros, escreva "não se aplica" |
 | Aviso Legal | o da Sobre é o padrão do idioma (fala de pagamentos e remunerações) ou um texto próprio. **Proponha o texto próprio** quando os dados forem fictícios, públicos ou de cliente, ou quando o padrão não combinar; o texto é da pessoa (ou do jurídico do cliente), nunca seu. Até 1200 caracteres e 6 linhas na Sobre, linha em branco separa parágrafos e `**negrito**` |
 | Preciso instalar | o que falta nesta máquina (`checar-ambiente`), por exemplo o módulo `SqlServer` para atualizar os dados |
 | Fica sem conferir | o que não tem fonte para conferir, dito sem rodeio |
@@ -179,11 +180,12 @@ próxima.
 - Projeto novo não tem `cache.abf`: a primeira captura é com `capturar_relatorio.ps1 -Atualizar`. Captura sem dados
   não é conferência, e a página não está vista.
 
-### 4b. Passeio guiado (opcional)
+### 4b. Passeio guiado (padrão quando há filtros)
 
-Se o plano pedir, ou a pessoa quiser que o leitor novo saiba usar filtros, menu e Dica: abra `tutorial-do-relatorio` e monte **um** passeio na
-página de análise de entrada (nunca na Início nem na Sobre), com `passeio.py propor` e `montar`. Só depois de as páginas passarem no portão;
-o recibo não muda. Sem Pillow ou sem a fonte Poppins, peça o ok antes de instalar.
+Depois que as páginas passam no portão, e se o plano aprovado não o recusou: abra `tutorial-do-relatorio` e monte **um** passeio na
+página de análise de entrada (nunca na Início nem na Sobre), com `passeio.py propor` e `montar`; olhe cada passo com `passeio.py ver` e a
+captura. A auditoria final pergunta ("relatório com filtros e sem passeio guiado") e, em relatório novo, o padrão é montar. Sem Pillow ou
+sem a fonte Poppins, peça o ok antes de instalar.
 
 ### 5. Fechamento
 

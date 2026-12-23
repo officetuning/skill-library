@@ -73,6 +73,8 @@ def main():
         caso("propor: dica aponta para o gráfico com Dica", f["passos"][3]["alvo"] == [376, 680, 784, 384])
         en = rodar(PASSEIO, "propor", pbip, "--pagina", "p_vis", "--idioma", "en-US")[1]
         caso("propor: inglês", '"Filters"' in en)
+        if AUDITOR.is_file():
+            caso("auditoria: relatório com filtros e sem passeio pergunta", "sem passeio guiado" in rodar(AUDITOR, rel / "definition")[1])
         cod, saida = rodar(PASSEIO, "montar", pbip, "--ficha", ficha)
         caso("montar: roda", cod == 0 and "4 passos" in saida, saida)
         d = rel / "definition"; res = rel / "StaticResources/RegisteredResources"; pv = d / "pages/p_vis/visuals"
@@ -127,6 +129,7 @@ def main():
         caso("ver: o projeto original não é tocado", arvore(rel) == arvore(rel) and all(vis[n].get("isHidden") for n in passeio))
         if AUDITOR.is_file():
             cod, saida = rodar(AUDITOR, d)
+            caso("auditoria: com o passeio montado não pergunta mais", "sem passeio guiado" not in saida, saida[-400:])
             caso("auditoria: nenhum botão aponta para favorito inexistente", "favorito que não existe" not in saida, saida[-400:])
             caso("auditoria: nada fora da grade de 8 nem imagem esticada vindos do passeio", "fora da grade" not in saida and "imagem esticada" not in saida, saida[-400:])
         # canvas diferente

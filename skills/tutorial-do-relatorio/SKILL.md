@@ -21,12 +21,16 @@ substitui** a documentação: ensina a usar, não explica as medidas.
 - Aprovação de ação (gravar no projeto): termine a mensagem com a pergunta em parágrafo próprio, dizendo o alvo.
 - Texto de passo é da pessoa: proponha, nunca imponha. Sem nome de empresa, medida ou valor real nos exemplos.
 
-## Quando faz sentido
+## Quando faz sentido (e quando roda sozinha)
 
-- Relatório com **filtros, menu e Dica** que um leitor novo não adivinha. Vale numa página de análise (a de entrada
-  do relatório). **Início e Sobre ficam no padrão**, sem o botão do passeio.
+- **Relatório novo:** a `criar-relatorio` coloca o passeio **no plano** (padrão quando há barra de filtros) e o monta na fase 4b, a menos
+  que a pessoa recuse.
+- **Relatório existente:** `auditar_visuais.py` pergunta ("relatório com filtros e sem passeio guiado"); leve a pergunta à pessoa e,
+  se ela quiser, monte. Sem passeio e sem recusa registrada, o fechamento (FE5) não está completo.
+- **Pedido direto:** tutorial, tour guiado, walkthrough, onboarding ou "ensinar o leitor a usar o relatório".
+- Vale numa página de análise (a de entrada do relatório). **Início e Sobre ficam no padrão**, sem o botão do passeio.
 - Um passeio por página, de **3 a 5 passos** (boas-vindas incluída). Mais que isso, ninguém lê.
-- Não serve para relatório sem barra de filtros nem Dica: lá, uma frase na Sobre basta.
+- Sem barra de filtros e sem Dica não há o que ensinar: uma frase na Sobre basta.
 
 ## Caminho
 

@@ -101,6 +101,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.45.1 (23/12/2026)
+
+O passeio guiado entra sozinho: a `criar-relatorio` o propõe no plano de todo relatório com barra de filtros, e a auditoria pergunta quando um relatório com filtros não tem passeio.
+
 ### 2.45.0 (23/12/2026)
 
 Skill nova `tutorial-do-relatorio`: passeio guiado dentro da página do relatório (botão "Como usar", telas escurecidas com o alvo em destaque, cartão e botões no estilo do Background Builder, ligados por favoritos). O `passeio.py` propõe os passos a partir da página e monta imagens, botões e favoritos; o auditor acusa botão de ação que aponta para favorito inexistente.
@@ -116,10 +120,6 @@ Modelos de botão (Voltar e Limpar filtros) e checagem de chave fora do lugar no
 ### 2.42.0 (22/12/2026)
 
 A captura de telas diz por que a atualização dos dados foi recusada (texto do erro e tabela), avisa com arquivo e código de saída quando as telas saíram sem dados, e a conferência do dicionário reprova a compressão que o Power Query não lê.
-
-### 2.41.1 (22/12/2026)
-
-Correção: a auditoria não acusa mais a medida de atualização oficial do Builder por "faltar o dia da semana".
 
 ## Versionamento
 
