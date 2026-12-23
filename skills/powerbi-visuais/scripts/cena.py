@@ -261,7 +261,8 @@ CENARIOS = {
 
 class Cena:
     def __init__(self, titulo, subtitulo, chamada, legenda, valor, sujeito, cenario="cidade", numero=None,
-                 nota='""', exemplo=0.5, exemplo_numero=None, exemplo_nota="", desenho=None, ligados=None):
+                 nota='""', exemplo=0.5, exemplo_numero=None, exemplo_nota="", desenho=None, ligados=None,
+                 largura=LARGURA, altura=ALTURA):
         if desenho is None and sujeito not in SUJEITOS:
             raise ValueError("sujeito desconhecido: %r (use %s ou passe desenho=)" % (sujeito, ", ".join(SUJEITOS)))
         if cenario not in CENARIOS:
@@ -272,30 +273,51 @@ class Cena:
         self.exemplo, self.exemplo_nota = exemplo, exemplo_nota
         self.exemplo_numero = exemplo_numero or ("%.1f%%" % (exemplo * 100)).replace(".", ",")
         self.desenho, self.ligados = desenho, ligados or {}
+        # o visual `image` usa Fit: a cena só ocupa o espaço inteiro se for desenhada na proporção dele
+        if not (LARGURA <= largura <= 1920 and ALTURA <= altura <= 1080):
+            raise ValueError("largura de %d a 1920 e altura de %d a 1080 (o desenho base é %dx%d)" % (LARGURA, ALTURA, LARGURA, ALTURA))
+        self.largura, self.altura = int(largura), int(altura)
 
     def _molde(self, t, vazio=False):
         """SVG com marcadores {{nome}} e o dicionário do que cada marcador acompanha."""
+        global QUADRO_A
+        dx, dy = self.largura - LARGURA, self.altura - ALTURA
+        guardado, QUADRO_A = QUADRO_A, QUADRO_A + dy - dy // 2   # a altura extra se reparte: metade vira céu no alto, metade chão
+        try:
+            return self._montar(t, vazio, dx, dy, QUADRO_L + dx, QUADRO_A + dy // 2)
+        finally:
+            QUADRO_A = guardado
+
+    def _montar(self, t, vazio, dx, dy, ql, qa):
+        topo = dy // 2
         defs = (grad("ceu", ["#cbdcf9", "#ffebdc", "#fff3da"]) + grad("cabine", [t.claro, t.destaque, t.escuro])
                 + grad("aco", ["#ffffff", "#e9effe", "#b0c4e1"]) + grad("vidro", ["#65c6e6", "#27456a", t.navy])
                 + grad("asfalto", [_misturar(t.navy, "#ffffff", .25), t.navy])
                 + grad("tinta", [t.claro, t.escuro], False)
                 + f"<linearGradient id='veu' x2='1' y2='0'><stop stop-color='{t.neve}'/><stop offset='.3' stop-color='{t.neve}'/>"
                   f"<stop offset='.5' stop-color='{t.neve}' stop-opacity='0'/></linearGradient>"
-                + f"<clipPath id='quadro'><rect width='{QUADRO_L}' height='{QUADRO_A}' rx='10'/></clipPath>")
-        a = (f"<svg xmlns='http://www.w3.org/2000/svg' width='{LARGURA}' height='{ALTURA}' viewBox='0 0 {LARGURA} {ALTURA}' "
+                + f"<clipPath id='quadro'><rect width='{ql}' height='{qa}' rx='10'/></clipPath>")
+        a = (f"<svg xmlns='http://www.w3.org/2000/svg' width='{self.largura}' height='{self.altura}' viewBox='0 0 {self.largura} {self.altura}' "
              f"font-family='Segoe UI'><defs>{defs}</defs>")
         a += texto(17, 36, 20, xml(self.titulo), "#252423") + texto(17, 60, 16, xml(self.subtitulo), "#605e5c")
         a += "<g transform='translate(17 77)' clip-path='url(#quadro)'>"
         if vazio:
-            a += rect(0, 0, QUADRO_L, QUADRO_A, t.neve) + texto(20, 140, 18, "Sem dados para este recorte", t.azul)
+            a += rect(0, 0, ql, qa, t.neve) + texto(20, 140, 18, "Sem dados para este recorte", t.azul)
             return a + "</g></svg>", {}
         corpo, ligados = self.desenho if self.desenho is not None else SUJEITOS[self.sujeito](t)
         ligados = dict(ligados, **self.ligados, barra=Ligado(201))
-        a += _ceu(t) + CENARIOS[self.cenario](t) + corpo + rect(0, 0, QUADRO_L, QUADRO_A, "url(#veu)")
+        arte = _ceu(t) + CENARIOS[self.cenario](t) + corpo + rect(0, 0, QUADRO_L, QUADRO_A, "url(#veu)")
+        # largura extra: a ilustração fica encostada na direita e a esquerda é o próprio véu (onde mora o texto)
+        if dx or dy:
+            faixa = (rect(0, 0, QUADRO_L, topo, "#cbdcf9") + rect(0, 0, QUADRO_L, topo, "url(#veu)")) if topo else ""
+            a += rect(0, 0, ql, qa, t.neve) + g(dx, 0, 1, faixa + g(0, topo, 1, arte))
+        else:
+            a += arte
+        a += f"<g transform='translate(0 {topo})'>"
         a += rect(20, 35, 22, 4, t.destaque, 2) + texto(20, 69, 18, xml(self.chamada), t.navy, 600)
         a += texto(17, 132, 53, "{{numero}}", t.navy, 600) + texto(20, 163, 18, xml(self.legenda), t.azul)
         a += rect(20, 190, 201, 7, _misturar(t.navy, "#ffffff", .82), 3) + rect(20, 190, "{{barra}}", 7, t.destaque, 3)
-        a += texto(20, 224, 15, "{{nota}}", t.azul, 600)
+        a += texto(20, 224, 15, "{{nota}}", t.azul, 600) + "</g>"
         return a + "</g></svg>", ligados
 
     def svg(self, t, valor=None):
@@ -397,13 +419,19 @@ def gerar(cenas, tema, pasta, foto=True):
         blocos.append(tmdl(c, tema, nome))
         nomes.append({"cena": f"Cena {nome}", "leitura": f"Leitura {nome}"})
         # cada SVG vai como imagem: os ids internos de uma cena não podem valer para a outra
-        cartoes.append(f"<img src='{i:02d}.svg' width='{LARGURA}' height='{ALTURA}'>")
+        cartoes.append(f"<img src='{i:02d}.svg' width='{c.largura}' height='{c.altura}'>")
     (pasta / "medidas.tmdl").write_text("\n".join(blocos), encoding="utf-8")
     html = ("<!doctype html><meta charset='utf-8'><style>body{margin:12px;background:#eef0f6;display:grid;"
-            "grid-template-columns:repeat(2,728px);gap:12px}img{background:#fff;border-radius:8px}</style>" + "".join(cartoes))
+            "display:flex;flex-wrap:wrap;gap:12px;width:1500px}img{background:#fff;border-radius:8px}</style>" + "".join(cartoes))
     (pasta / "previa.html").write_text(html, encoding="utf-8")
-    linhas = (len(cenas) + 1) // 2
-    tirada = foto and fotografar(pasta / "previa.html", pasta / "previa.png", 2 * LARGURA + 40, linhas * (ALTURA + 12) + 30)
+    larg_f, alt_f, x_f, y_f = 1500, 0, 0, 0
+    for c in cenas:                      # a folha de prévia empacota as cenas em linhas de 1500 px
+        if x_f and x_f + c.largura > larg_f:
+            x_f, y_f = 0, y_f + alt_f + 12
+            alt_f = 0
+        x_f += c.largura + 12
+        alt_f = max(alt_f, c.altura)
+    tirada = foto and fotografar(pasta / "previa.html", pasta / "previa.png", larg_f + 40, y_f + alt_f + 50)
     return {"cenas": len(cenas), "medidas": nomes, "pasta": str(pasta), "previa_png": bool(tirada)}
 
 
