@@ -93,4 +93,28 @@ with tempfile.TemporaryDirectory() as tmp:
     conferir("campo errado recusa", cli({"tema": {"destaque": "#336699", "navy": "#001133"},
                                          "cenas": [{"titulo": "x"}]}).returncode == 2)
 
+# largura e altura por cena: o visual `image` usa Fit, então o desenho precisa ter a proporção do espaço
+with tempfile.TemporaryDirectory() as tmp:
+    base = dict(titulo="T", subtitulo="S", chamada="C", legenda="l", valor="[M]", sujeito="moedas", cenario="praca")
+    t = cena.Tema("#336699", "#001133")
+    for l, a in ((728, 360), (752, 392), (760, 464), (936, 376), (1888, 160 + 200)):
+        c = cena.Cena(**base, largura=l, altura=a)
+        cena.conferir(c, t)
+        raiz = ET.fromstring(c.svg(t))
+        conferir("svg %dx%d tem o tamanho pedido" % (l, a), (raiz.get("width"), raiz.get("height")) == (str(l), str(a))
+                 and raiz.get("viewBox") == "0 0 %d %d" % (l, a))
+        conferir("dax %dx%d cabe no limite" % (l, a), len(c.dax(t)) < cena.LIMITE_DAX)
+    conferir("tamanho padrão não muda", ET.fromstring(cena.Cena(**base).svg(t)).get("width") == "728")
+    for l, a in ((700, 360), (728, 300), (2000, 360), (728, 1200)):
+        try:
+            cena.Cena(**base, largura=l, altura=a)
+            conferir("recusa %dx%d" % (l, a), False)
+        except ValueError:
+            conferir("recusa %dx%d" % (l, a), True)
+    conferir("globais voltam ao normal", cena.QUADRO_A == 266)
+    j2 = pathlib.Path(tmp) / "c.json"
+    j2.write_text(json.dumps({"tema": {"destaque": "#336699", "navy": "#001133"}, "cenas": [dict(base, largura=760, altura=456)]}), encoding="utf-8")
+    r2 = cena.de_json(j2, pathlib.Path(tmp) / "o", foto=False)
+    conferir("json aceita largura e altura", "width='760' height='456'" in (pathlib.Path(tmp) / "o" / "01.svg").read_text(encoding="utf-8"))
+
 print(f"Autoteste aprovado: {feitos} casos")

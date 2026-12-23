@@ -4,7 +4,7 @@ Aprendido de um relatório feito no Codex que o autor considerou melhor que os a
 [comparação do autor, dez/2026]. Uma cena boa não é um desenho solto: é um **cartão ilustrado** com leitura
 em texto à esquerda e, à direita, um lugar onde **uma coisa do assunto muda com o dado**.
 
-## Anatomia (728 × 360)
+## Anatomia (728 × 360 e tamanhos maiores)
 1. **Título e subtítulo desenhados no SVG**, na posição e nas cores do título nativo (17 px da borda), para a
    cena alinhar com os gráficos vizinhos. O visual `image` fica sem título, mas **com fundo e fronteira do contêiner ligados**, como os cartões e gráficos
    vizinhos (decisão do autor, dez/2026, confirmada em dois ensaios): o SVG é transparente e a moldura é do contêiner.
@@ -51,7 +51,12 @@ não copie para o projeto da pessoa. Não é preciso escrever Python:
    pessoa junto com o que cada cena mede.
 4. Leve cada medida para a tabela de negócio a que pertence e ligue num visual `image` (`imagens-e-icones.md`) de
    **728 × 360**, na grade de 8, sem título, **com fundo e borda ligados** (o tema já liga; não desligue), `fit 'Fit'`, texto alternativo ligado à medida
-   `Leitura …`. Caixa menor encolhe o título desenhado e ele deixa de alinhar com os gráficos vizinhos.
+   `Leitura …`. **O desenho precisa ter a proporção do espaço**, porque o visual usa `Fit`: caixa menor encolhe o título
+   desenhado, e desenho 728 × 360 em espaço maior sai pequeno, com sobra nas bordas.
+   **Cena é visual como os outros: forma par com o gráfico, a matriz ou a tabela ao lado e tem a mesma largura e a mesma altura
+   dele.** Informe o tamanho do espaço em cada cena do JSON (`"largura"` de 728 a 1920 e `"altura"` de 360 a 1080, na grade de 8;
+   o padrão é 728 × 360). A altura extra se reparte entre céu e chão, a largura extra estende o fundo e o desenho fica
+   encostado à direita; o texto desce junto, centralizado. Mudou o espaço, rode o `cena.py` de novo e troque a medida.
 5. Rode `checar_svg.py` e **capture a página no Desktop**: a prévia do navegador não prova que o motor aceitou.
    O aviso "conferir virgula" de cada cena é o número visível no formato do usuário: é intencional, não troque
    para `en-US`.

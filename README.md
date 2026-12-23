@@ -101,6 +101,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.46.0 (23/12/2026)
+
+A cena SVG aceita largura e altura próprias (`cena.py`), para ter o mesmo tamanho do gráfico, da matriz ou da tabela com que forma par; a regra entra em `cena-composta.md`.
+
 ### 2.45.1 (23/12/2026)
 
 O passeio guiado entra sozinho: a `criar-relatorio` o propõe no plano de todo relatório com barra de filtros, e a auditoria pergunta quando um relatório com filtros não tem passeio.
@@ -117,9 +121,6 @@ Tabela calculada e período: referência nova com o padrão de foto por período
 
 Modelos de botão (Voltar e Limpar filtros) e checagem de chave fora do lugar no `visual.json`; o filtro da captura entende coluna numérica, lógica e de data; as cenas saem com `formatString`; tabela dividida em dois arquivos TMDL é lida como uma; o fechamento refaz as checagens de modelo; a leitura dos dados conta as datas futuras.
 
-### 2.42.0 (22/12/2026)
-
-A captura de telas diz por que a atualização dos dados foi recusada (texto do erro e tabela), avisa com arquivo e código de saída quando as telas saíram sem dados, e a conferência do dicionário reprova a compressão que o Power Query não lê.
 
 ## Versionamento
 

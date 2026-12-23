@@ -2,6 +2,14 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.46.0 (23/12/2026)
+
+A cena SVG ganha o tamanho do espaço que ocupa, para formar par com o gráfico ao lado.
+
+- **`cena.py`.** Cada cena aceita `largura` (728 a 1920) e `altura` (360 a 1080), padrão 728 × 360. A largura extra estende o fundo e deixa o desenho à direita; a altura extra se reparte entre céu e chão, e o texto desce junto. Antes a cena saía sempre 728 × 360 e, em espaço maior, ficava menor que os gráficos vizinhos.
+- **Regra.** `cena-composta.md`: cena é visual como os outros e tem a mesma largura e altura do visual com que forma par.
+- **Testes.** `autoteste_cena.py` ganha os casos de tamanho (SVG com o tamanho pedido, limite do DAX, recusa de tamanho fora da faixa, JSON e globais intactos).
+
 ## 2.45.1 (23/12/2026)
 
 O passeio guiado passa a entrar sozinho no caminho do plugin, em vez de depender do pedido da pessoa.
