@@ -252,6 +252,35 @@ def visuais_sem_alt(relatorio: pathlib.Path, nomes: set[str]) -> list[str]:
     return saida
 
 
+def tamanhos_de_cena(pasta, nomes):
+    """{medida: (largura, altura)} lido do <svg> de cada medida SVG, quando o desenho declara o tamanho."""
+    saida = {}
+    for tabela in tp.parse_model(pathlib.Path(pasta))["tabelas"]:
+        for medida in tabela["medidas"]:
+            if medida["nome"] in nomes:
+                m = re.search(r"<svg[^>]*?\bwidth=(?:'|\"|\"\")(\d+)(?:'|\"|\"\")[^>]*?\bheight=(?:'|\"|\"\")(\d+)",
+                              medida["expressao"].replace("%27", "'"))
+                if m:
+                    saida[medida["nome"]] = (int(m[1]), int(m[2]))
+    return saida
+
+
+def cenas_de_outro_tamanho(relatorio: pathlib.Path, tamanhos: dict) -> list[str]:
+    """Visual `image` que mostra uma cena em caixa de outro tamanho: o Fit encolhe a cena e ela deixa de ser par do vizinho."""
+    saida = []
+    for arquivo in sorted(tp.caminho_longo(relatorio).glob("pages/*/visuals/*/visual.json")):
+        j = json.loads(arquivo.read_text(encoding="utf-8-sig"))
+        vv = j.get("visual") or {}
+        if vv.get("visualType") != "image":
+            continue
+        pos = j.get("position") or {}
+        for nome in sorted(_usa(j, set(tamanhos))):
+            l, a = tamanhos[nome]
+            if abs(pos.get("width", 0) - l) > 1 or abs(pos.get("height", 0) - a) > 1:
+                saida.append(f"{nome}: desenho {l}x{a}, visual {int(pos.get('width', 0))}x{int(pos.get('height', 0))} ({j.get('name', '')[:6]})")
+    return saida
+
+
 def analisar_modelo(pasta):
     """(nomes das medidas SVG, [(nível, código, onde)]) do modelo TMDL em `pasta`."""
     modelo = tp.parse_model(pathlib.Path(pasta))
@@ -293,6 +322,8 @@ def main():
     nomes, achados = analisar_modelo(a.modelo)
     if a.relatorio:
         achados += [("erro", "sem-alt", v) for v in visuais_sem_alt(pathlib.Path(a.relatorio), nomes)]
+        achados += [("erro", "tamanho-cena", v) for v in
+                    cenas_de_outro_tamanho(pathlib.Path(a.relatorio), tamanhos_de_cena(a.modelo, nomes))]
     else:
         print("sem a pasta do relatório: texto alternativo não conferido")
     for nivel, codigo, onde in achados:

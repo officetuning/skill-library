@@ -57,6 +57,7 @@ não copie para o projeto da pessoa. Não é preciso escrever Python:
    dele.** Informe o tamanho do espaço em cada cena do JSON (`"largura"` de 728 a 1920 e `"altura"` de 360 a 1080, na grade de 8;
    o padrão é 728 × 360). A altura extra se reparte entre céu e chão, a largura extra estende o fundo e o desenho fica
    encostado à direita; o texto desce junto, centralizado. Mudou o espaço, rode o `cena.py` de novo e troque a medida.
+   `checar_svg.py` reprova (`tamanho-cena`) o visual `image` cujo tamanho não é o do desenho da medida.
 5. Rode `checar_svg.py` e **capture a página no Desktop**: a prévia do navegador não prova que o motor aceitou.
    O aviso "conferir virgula" de cada cena é o número visível no formato do usuário: é intencional, não troque
    para `en-US`.

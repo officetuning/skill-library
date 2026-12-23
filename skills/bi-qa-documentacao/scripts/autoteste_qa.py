@@ -517,6 +517,57 @@ def testar_cartao_cores_svg(T):
         caso(f"devolutiva: {nome}", "auditar_visuais.py", [definicao], 1 if tem else 0, tem, nao_tem)
 
 
+def testar_pares_e_cena(T):
+    """Pares com o mesmo tamanho, linhas abaixo do cartão largo e cena no tamanho do espaço (revisão do 12, 23/12)."""
+    def bloco(x, y, w, h, tipo="clusteredBarChart"):
+        v = visual(tipo)
+        v["position"] = {"x": x, "y": y, "width": w, "height": h}
+        return v
+
+    def cartao_largo(titulo):
+        v = visual("cardVisual", {"Data": {"projections": [campo("Vendas", "Faturado", "Measure")]}}, largura=1888)
+        v["position"].update(x=16, y=128, height=160)
+        if titulo:
+            v["visual"]["visualContainerObjects"]["title"] = [{"properties": {"show": lit("true"), "text": lit("'Indicadores'")}}]
+        return v
+
+    par = "visuais vizinhos com tamanho diferente"
+    linhas = "linhas abaixo do cartão largo na ordem errada"
+    sem_titulo = "cartão largo sem título"
+    pagina = {"displayName": "Visão Geral"}
+    casos = (
+        ("par lado a lado com alturas diferentes pergunta", [bloco(376, 672, 752, 360), bloco(1144, 672, 760, 392)], [par], []),
+        ("par com a folga da grade (456 e 464) passa", [bloco(376, 128, 752, 456), bloco(1144, 128, 760, 464)], [], [par]),
+        ("par empilhado com larguras diferentes pergunta", [bloco(376, 128, 784, 328), bloco(376, 472, 728, 328)], [par], []),
+        ("par empilhado com a mesma largura passa", [bloco(376, 128, 752, 328), bloco(376, 472, 752, 328)], [], [par]),
+        ("cartões de KPI de alturas diferentes não contam", [bloco(376, 128, 368, 184, "kpi"), bloco(760, 128, 368, 160, "kpi")], [], [par]),
+        ("linhas 376 em cima e 368 embaixo reprova",
+         [cartao_largo(True), bloco(16, 304, 936, 376), bloco(968, 304, 936, 376), bloco(16, 696, 936, 368), bloco(968, 696, 936, 368)],
+         [linhas], []),
+        ("linhas 368 em cima e 376 embaixo passa",
+         [cartao_largo(True), bloco(16, 304, 936, 368), bloco(968, 304, 936, 368), bloco(16, 688, 936, 376), bloco(968, 688, 936, 376)],
+         [], [linhas, par]),
+        ("cartão largo sem título reprova", [cartao_largo(False)], [sem_titulo], []),
+        ("cartão largo com título passa", [cartao_largo(True)], [], [sem_titulo]),
+    )
+    for i, (nome, visuais, tem, nao_tem) in enumerate(casos):
+        # cartão e KPI de teste trazem outras pendências fixas (ícone, unidade): o que se confere aqui é a mensagem
+        fixas = any(v["visual"]["visualType"] in ("cardVisual", "kpi") for v in visuais) or linhas in tem
+        caso(f"pares: {nome}", "auditar_visuais.py", [relatorio(T / f"par{i}", visuais, pagina_json=pagina)], 1 if fixas else 0,
+             tem, nao_tem)
+
+    desenho = ("table Arte\n\n\tmeasure Cena = \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' "
+               "width='752' height='392' viewBox='0 0 752 392'></svg>\"\n\t\tformatString: @\n\t\tdataCategory: ImageUrl\n")
+    for i, (nome, l, a, codigo, tem) in enumerate((("cena do tamanho do visual passa", 752, 392, 0, []),
+                                                    ("cena menor que o visual reprova", 728, 360, 1, ["tamanho-cena", "752x392"]))):
+        base = T / f"cena{i}"
+        m = modelo(base, {"Arte": desenho})
+        v = visual("image", {"Data": {"projections": [campo("Arte", "Cena", "Measure")]}}, largura=l)
+        v["position"]["height"] = a
+        r = relatorio(base, [v])
+        caso(f"cena: {nome}", "checar_svg.py", [m, r], codigo, tem, [] if tem else ["tamanho-cena"])
+
+
 def testar_vaos(T):
     """Grade de 8 certa com vão errado entre visuais vizinhos (devolutiva do 01, 17/12)."""
     def bloco(x, y, w, h, tipo="clusteredBarChart"):
@@ -1596,6 +1647,7 @@ def main():
         testar_telas_e_modelos(T)
         testar_cartao_cores_svg(T)
         testar_vaos(T)
+        testar_pares_e_cena(T)
         testar_projeto_que_abre(T)
         testar_esqueleto(T)
         testar_licoes_2360(T)

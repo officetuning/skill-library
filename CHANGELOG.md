@@ -2,6 +2,16 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.47.0 (23/12/2026)
+
+A auditoria passa a pegar o que a revisão de um relatório apontava à mão: visuais de um par com tamanho diferente, linhas na ordem errada e cartão largo sem título.
+
+- **Pares.** `auditar_visuais.py` pergunta (`[decidir] visuais vizinhos com tamanho diferente`) quando visuais lado a lado têm alturas diferentes, ou empilhados têm larguras diferentes, por mais de 8 e até 80 px. Cartões, KPI e gráfico largo sobre dois menores não contam.
+- **Linhas abaixo do cartão largo.** Reprova a linha de cima mais alta que a de baixo (o padrão é 368 e 376, ou 328 e 336).
+- **Cartão largo sem título.** Reprova; com o título, valem as checagens de recuo, fundo, borda e vão que já existiam.
+- **Cena.** `checar_svg.py` reprova (`tamanho-cena`) o visual `image` com tamanho diferente do `<svg>` da medida.
+- **Catálogo e testes.** Regras PA14, VI15 e SV4; `autoteste_qa.py` 308 casos (+11).
+
 ## 2.46.0 (23/12/2026)
 
 A cena SVG ganha o tamanho do espaço que ocupa, para formar par com o gráfico ao lado.
