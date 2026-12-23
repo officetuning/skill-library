@@ -121,11 +121,6 @@ Correção: a auditoria não acusa mais a medida de atualização oficial do Bui
 A `criar-relatorio` passa a propor o Aviso Legal próprio da Sobre quando os dados são fictícios, públicos ou de cliente,
 e a auditoria confere o `avisoLegal` da Ficha.
 
-### 2.40.0 (22/12/2026)
-
-A auditoria acusa JSON com BOM (o Desktop recusa abrir) e pergunta quando a medida de atualização ou o calendário
-não seguem o Builder. O cartão de atualização fica centralizado nos dois sentidos e não corta o ano (medido no Desktop), e o aviso final distingue projetos de mesmo nome.
-
 ## Versionamento
 
 Edite a skill, suba a `version` em `.claude-plugin/plugin.json` **e em**
