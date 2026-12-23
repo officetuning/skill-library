@@ -238,8 +238,8 @@ WINGET = {  # nome no comando -> identificador exato
 }
 OUTRAS_OFICIAIS = {"Python.Python.3.13": r"python\.python\.3\.\d+", "OpenJS.NodeJS.LTS": r"openjs\.nodejs(\.lts)?"}
 PACOTES = {  # gerenciador -> (verbo, pacotes, opções que trocam a fonte, comando certo)
-    "pip": (r"\bpip3?(\.exe)?\s+install\b", ("playwright",), r"\s(--index-url|--extra-index-url|--find-links|-i|-f)\b",
-            "python -m pip install playwright"),
+    "pip": (r"\bpip3?(\.exe)?\s+install\b", ("playwright", "pillow"), r"\s(--index-url|--extra-index-url|--find-links|-i|-f)\b",
+            "python -m pip install playwright (ou pillow, para o passeio guiado)"),
     "npm": (r"\bnpm(\.cmd)?\s+(install|i|add|update)\b", ("docx", "playwright"), r"\s--registry\b",
             "npm install docx"),
     "módulo": (r"\b(install|update)-(module|psresource|package)\b", ("sqlserver",),

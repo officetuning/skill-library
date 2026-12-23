@@ -61,7 +61,7 @@ jobs:
 
       - name: Instalar o Playwright dos dois exportadores (usam o Edge da máquina)
         run: |
-          python -m pip install playwright
+          python -m pip install playwright pillow
           npm install --prefix "$env:USERPROFILE\.bb-automacao" playwright
 
       - name: Autoteste dos hooks
@@ -72,6 +72,9 @@ jobs:
 
       - name: Autoteste dos manuais
         run: python skills/bi-qa-documentacao/scripts/autoteste_manual.py
+
+      - name: Autoteste do passeio guiado
+        run: python skills/tutorial-do-relatorio/scripts/autoteste_passeio.py
 
       - name: Autoteste da devolutiva
         run: python skills/devolutiva/scripts/autoteste_devolutiva.py

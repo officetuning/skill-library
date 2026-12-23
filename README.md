@@ -26,6 +26,7 @@ de conhecimento `conhecimento-01` a `09` (v3.0, 2026-09-07).
 | [`powerbi-detalhe-dica`](skills/powerbi-detalhe-dica/SKILL.md) | Página de Detalhe (drillthrough) e Dica de Ferramenta; medida de seleção; tamanhos de Dica do Builder | — | 1.3.0 |
 | [`powerbi-seguranca-rls`](skills/powerbi-seguranca-rls/SKILL.md) | Segurança por linha e por coluna (RLS/OLS): quando usar, padrões de regra (dinâmica, hierarquia, vários cargos), papéis em TMDL e como provar o que cada pessoa vê | — | 1.0.0 |
 | [`powerbi-mcp`](skills/powerbi-mcp/SKILL.md) | Agente alterando o modelo via Power BI Authoring MCP com segurança; convivência com `skills-for-fabric` | — | 1.1.0 |
+| [`tutorial-do-relatorio`](skills/tutorial-do-relatorio/SKILL.md) | Passeio guiado dentro da página do relatório (botão Como usar, telas com o alvo em destaque, favoritos), no estilo do Background Builder | — | 2.45.0 |
 | [`dashboard-html-ia`](skills/dashboard-html-ia/SKILL.md) | Dashboard HTML fora do Power BI com IA a partir de CSV, Excel no OneDrive/SharePoint ou Google Sheets; qual IA usar (Copilot, Gemini, Claude, ChatGPT) | — | 1.4.0 |
 | [`background-builder-automacao`](skills/background-builder-automacao/SKILL.md) | Agente preenche o Background Builder a partir do PBIP e baixa o ZIP sozinho (ficha JSON + script Playwright) | — | 2.1.0 |
 | [`calendario-inteligencia-tempo`](skills/calendario-inteligencia-tempo/SKILL.md) | Comparativo com ano anterior, YTD/MTD/WTD, 12M; calendário da prévia (TMDL) ou tabela de data clássica, escolhidos sozinhos | — | 2.2.0 |
@@ -100,6 +101,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.45.0 (23/12/2026)
+
+Skill nova `tutorial-do-relatorio`: passeio guiado dentro da página do relatório (botão "Como usar", telas escurecidas com o alvo em destaque, cartão e botões no estilo do Background Builder, ligados por favoritos). O `passeio.py` propõe os passos a partir da página e monta imagens, botões e favoritos; o auditor acusa botão de ação que aponta para favorito inexistente.
+
 ### 2.44.0 (22/12/2026)
 
 Tabela calculada e período: referência nova com o padrão de foto por período (RFM por ano), aviso na auditoria quando a segmentação de data não chega ao visual, `checar_medidas.py` acusa `CALENDAR`/`GENERATESERIES` sem `COALESCE` e dependência circular em tabela calculada.
@@ -115,11 +120,6 @@ A captura de telas diz por que a atualização dos dados foi recusada (texto do 
 ### 2.41.1 (22/12/2026)
 
 Correção: a auditoria não acusa mais a medida de atualização oficial do Builder por "faltar o dia da semana".
-
-### 2.41.0 (22/12/2026)
-
-A `criar-relatorio` passa a propor o Aviso Legal próprio da Sobre quando os dados são fictícios, públicos ou de cliente,
-e a auditoria confere o `avisoLegal` da Ficha.
 
 ## Versionamento
 

@@ -2,6 +2,16 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.45.0 (23/12/2026)
+
+Passeio guiado em relatório, a partir do estudo de um exemplo público de tour em Power BI e de um protótipo conferido no Desktop 2.161.
+
+- **Skill `tutorial-do-relatorio`.** `scripts/passeio.py`: `propor` lê a página e sugere os passos (boas-vindas, filtros, menu, Dica ao passar o mouse); `montar` desenha uma imagem 1920×1080 por passo (fundo escurecido, alvo em destaque, cartão e botões no estilo do Builder: Poppins, borda 1,5, raio 8, ícones de linha, sublinhado ondulado), grava os botões de ação transparentes, o botão de entrada "Como usar" e os favoritos; `ver` faz uma cópia com um passo à mostra para a captura (que não clica em favorito). Idempotente, em português, inglês e espanhol.
+- **Favorito só do passeio.** `targetVisualNames` com os visuais do passeio e `suppressData`: o filtro que o leitor escolheu não muda ao navegar. O passeio não usa grupo: um grupo de tela cheia com filhos escondidos deixou uma película branca sobre a página, e o grupo não aceita `visualContainerObjects`.
+- **Auditoria: botão que aponta para favorito inexistente.** `auditar_visuais.py` acusa botão de ação do tipo Bookmark cujo favorito não existe (o RESET do exemplo estudado estava assim). Regra PA7 do catálogo.
+- **Pillow na lista de instalações aceitas pelo gancho** (`python -m pip install pillow`), usado só pelo passeio; o `passeio.py` avisa e usa Segoe UI se a Poppins (fonte do Builder) não estiver instalada.
+- **Testes.** `autoteste_passeio.py` (28 casos: ficha, imagens, favoritos, ligações, idempotência, cópia de visualização, auditoria); +2 casos em `autoteste_qa.py` (294); +1 em `autoteste_porta.py`.
+
 ## 2.44.0 (22/12/2026)
 
 Quatro lições da devolutiva do ensaio do projeto 09 (RFM por período): tabela calculada que não reage ao período, método de foto por período, abertura sem dados e dependência circular.

@@ -344,6 +344,13 @@ def main():
         paginas[pf.parent.name] = ler_json(pf)
     achados = collections.defaultdict(list)
     decidir = collections.defaultdict(list)
+    # favoritos que existem: botão com ação de favorito precisa apontar para um deles (o RESET de um exemplo apontava para um apagado)
+    favoritos = set()
+    for bf in (R / "bookmarks").glob("*.bookmark.json"):
+        try:
+            favoritos.add(ler_json(bf).get("name"))
+        except Exception:
+            pass
     medidas = medidas_do_modelo(R)
     sem_caminho = calculadas_sem_caminho_do_calendario(R, a.entidade_calendario)
     do_tema = estilos_de_cartao_do_tema(R)
@@ -416,6 +423,10 @@ def main():
                 vl = obj(c, "visualLink")
                 if not vl.get("type") or L(vl.get("show", {})) == "false":
                     achados["botão de ação sem ação (visualLink ligado e com tipo)"].append(tag)
+                if L(vl.get("type", {})) == "'Bookmark'" and L(vl.get("show", {})) != "false":
+                    alvo = (L(vl.get("bookmark", {})) or "").strip("'")
+                    if not alvo or alvo not in favoritos:
+                        achados["botão de ação aponta para favorito que não existe (apagado ou nome errado)"].append(f"{tag} {alvo[:24]}")
             for m in re.finditer(r'"(labelDisplayUnits|valueDisplayUnits|dataLabelDisplayUnits)": \{\s*"expr": \{\s*"Literal": \{\s*"Value": "([^"]+)"', s):
                 if m.group(2) != "1D":
                     achados["unidade de exibição ≠ Nenhum"].append(f"{tag} {m.group(2)}")
