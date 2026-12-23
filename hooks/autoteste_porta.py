@@ -343,6 +343,7 @@ def testar_instalacao(T, E):
         "winget.exe install -e --id Microsoft.PowerBI",
         "winget install -e --id OpenJS.NodeJS.LTS",
         "python -m pip install playwright",
+        "python -m pip install pillow",
         'npm install --prefix "$env:USERPROFILE\\.bb-automacao" playwright',
         "npm i docx",
         "Install-Module -Name SqlServer -Scope CurrentUser",

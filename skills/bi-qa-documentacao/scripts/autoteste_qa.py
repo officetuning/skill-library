@@ -1237,6 +1237,18 @@ def testar_telas_e_modelos(T):
     desligado["visual"]["visualContainerObjects"]["visualLink"] = [{"properties": {"show": lit("false"), "type": lit("'Back'")}}]
     caso("botão: ação desligada reprova", "auditar_visuais.py", [relatorio(T / "btn_off", [desligado])], 1, [msg])
 
+    # botão de favorito: o alvo precisa existir (o RESET de um exemplo apontava para um favorito apagado)
+    msg = "aponta para favorito que não existe"
+    fav = visual("actionButton", sem_consulta=True)
+    fav["visual"]["visualContainerObjects"]["visualLink"] = [{"properties": {"show": lit("true"), "type": lit("'Bookmark'"), "bookmark": lit("'BookmarkAbc'")}}]
+    for grupo in ("background", "border"):
+        fav["visual"]["visualContainerObjects"][grupo] = [{"properties": {"show": lit("false")}}]
+    pasta_fav = relatorio(T / "fav_sem", [fav])
+    caso("favorito: botão para favorito inexistente reprova", "auditar_visuais.py", [pasta_fav], 1, [msg])
+    pasta_ok = relatorio(T / "fav_ok", [fav])
+    escrever(pasta_ok / "bookmarks" / "BookmarkAbc.bookmark.json", json.dumps({"name": "BookmarkAbc", "displayName": "Abc"}), "utf-8")
+    caso("favorito: botão para favorito existente passa", "auditar_visuais.py", [pasta_ok], 0, [], [msg])
+
     # unidade de exibição ausente (automática) também reprova; 1D passa
     msg = "unidade de exibição automática"
     proj = {"Y": {"projections": [{"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "V"}}, "Property": "M"}}, "queryRef": "V.M"}]}}

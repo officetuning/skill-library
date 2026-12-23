@@ -13,7 +13,7 @@ Há dados ou um projeto Power BI nesta pasta. As regras do autor estão nas skil
 | posicionar na tela, fundo e páginas padrão | `dashboard-layout`, `background-builder-automacao` |
 | Detalhe e Dica; segurança por linha ou coluna (RLS, OLS, papéis) | `powerbi-detalhe-dica`; `powerbi-seguranca-rls` |
 | escrever TMDL ou PBIR, criar função DAX (UDF) ou alterar o modelo pelo Power BI Authoring MCP | `tmdl-pbir`, `dax-udf`, `powerbi-mcp` |
-| dashboard em HTML fora do Power BI | `dashboard-html-ia` |
+| dashboard em HTML fora do Power BI; tutorial ou tour guiado para o leitor do relatório | `dashboard-html-ia`; `tutorial-do-relatorio` |
 | dizer que está pronto | `bi-qa-documentacao` |
 
 Não se negocia:
@@ -33,7 +33,7 @@ Programa que falta ou está antigo: **pergunte à pessoa e instale você mesmo**
 - `winget install -e --id <id> --source winget` (atualizar: `upgrade`): `Python.Python.3.13` (some
   `--override "/quiet PrependPath=1"`), `Git.Git`, `Microsoft.PowerBI`, `TabularEditor.TabularEditor.2`,
   `DaxStudio.DaxStudio`, `OpenJS.NodeJS.LTS`.
-- `python -m pip install playwright`; `npm install docx`; `Install-Module -Name SqlServer -Scope CurrentUser`.
+- `python -m pip install playwright` (ou `pillow`, que o passeio guiado usa para desenhar as imagens); `npm install docx`; `Install-Module -Name SqlServer -Scope CurrentUser`.
 - Power BI da Microsoft Store já se atualiza: não instale outro. Não atualize programa aberto.
 - Banco para conferir números: use o que já existe (`conferir-numeros-na-fonte.md`).
 - Sem `winget`, bloqueado ou pedindo administrador: mostre o site oficial e pare. Se a pessoa recusar,

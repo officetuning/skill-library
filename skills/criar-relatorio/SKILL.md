@@ -179,6 +179,12 @@ próxima.
 - Projeto novo não tem `cache.abf`: a primeira captura é com `capturar_relatorio.ps1 -Atualizar`. Captura sem dados
   não é conferência, e a página não está vista.
 
+### 4b. Passeio guiado (opcional)
+
+Se o plano pedir, ou a pessoa quiser que o leitor novo saiba usar filtros, menu e Dica: abra `tutorial-do-relatorio` e monte **um** passeio na
+página de análise de entrada (nunca na Início nem na Sobre), com `passeio.py propor` e `montar`. Só depois de as páginas passarem no portão;
+o recibo não muda. Sem Pillow ou sem a fonte Poppins, peça o ok antes de instalar.
+
 ### 5. Fechamento
 
 Régua: `regua.py fechamento`. Abra `bi-qa-documentacao`: auditoria final, captura de **todas** as páginas depois da
