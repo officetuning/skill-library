@@ -122,6 +122,10 @@ Dica com rodapé são os pontos que mais cortam.
 - Filtro da tabela "muitos" não propaga para a "um": `SELECTEDVALUE` direto na
   dimensão "um" devolve "-" no detalhe de uma pessoa.
 
+- **Ranking agrupado por nome com medida de chave única** [visto no Desktop, Codex, dez/2026]: se a tabela agrupa por nome e a medida de
+  posição usa `HASONEVALUE` da chave, dois itens com o mesmo nome ficam **sem posição** (visto só na captura com filtro). Inclua a
+  chave no agrupamento da linha (campo oculto do ranking) e confira na captura com um filtro que isole itens de nome repetido.
+
 ## Fiação em PBIR (resumo; detalhes em `tmdl-pbir`)
 
 | O quê | Onde |

@@ -175,6 +175,7 @@ permite. Renomeie **só no visual** ("Renomear para este visual"; no PBIR,
 | Cenário | Modelo | Visual |
 |---|---|---|
 | Nome da entidade em eixo, filtro, tabela ou matriz | `Nome do Cliente` | `Cliente` |
+| Mês ou dia da semana como eixo | `Mês (Abreviado)`, `Dia da Semana (Abreviado)` | `Mês`, `Dia da Semana` (abreviado só no eixo) |
 | Atributo num visual sobre a entidade | `Latitude do Município` (mapa) | `Latitude` |
 | Página de Detalhe ou Dica da entidade | `Cidade do Cliente` | `Cidade` |
 | Níveis do calendário | `Ano do Calendário` | `Ano` |

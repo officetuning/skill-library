@@ -115,3 +115,19 @@ Ver `imagens-e-icones.md`.
   base já devolvem vazio.
 - Teste os dois lados: com a segmentação de data em "Este ano", `(AA)` precisa
   devolver o mesmo período do ano anterior (confira contra um filtro manual).
+
+## Ano corrente incompleto: `SAMEPERIODLASTYEAR` não serve [visto no Desktop, Codex, dez/2026]
+Com o calendário terminando antes do fim do ano, `SAMEPERIODLASTYEAR` devolve o **último ano completo** (datas finais diferentes nos
+dois anos) e a comparação deixa de ser "mesmas datas". Desloque as datas selecionadas e reaplique com `TREATAS`:
+
+```dax
+Faturamento (AA) =
+VAR vDatas   = VALUES ( 'Calendário'[Data] )
+VAR vBase    = SELECTCOLUMNS ( vDatas, "Anterior", EDATE ( 'Calendário'[Data], -12 ) )
+VAR vBissexto = FILTER ( vDatas, MONTH ( 'Calendário'[Data] ) = 2 && DAY ( 'Calendário'[Data] ) = 28
+                    && DAY ( EOMONTH ( 'Calendário'[Data], -12 ) ) = 29 && CONTAINS ( vDatas, 'Calendário'[Data], 'Calendário'[Data] - 1 ) )
+VAR vDias    = UNION ( vBase, SELECTCOLUMNS ( vBissexto, "Anterior", EOMONTH ( 'Calendário'[Data], -12 ) ) )
+RETURN CALCULATE ( [Faturamento (AV)], REMOVEFILTERS ( 'Calendário' ), TREATAS ( vDias, 'Calendário'[Data] ) )
+```
+Confira fevereiro quando o ano anterior é bissexto (o 29/02 entra quando os dois últimos dias de fevereiro estão selecionados) e compare o total com o do intervalo anterior filtrado à mão.
+Vale também para o cartão do `Prazo Médio` e outros "menor é melhor": o farol se inverte (`Δ < 0` é bom).

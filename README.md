@@ -101,6 +101,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.48.0 (23/12/2026)
+
+A cena SVG cabe em espaços menores (de 464 × 264), com título e subtítulo sempre em 20 e 16 px; entram por escrito as regras de título da cena, de mapa com latitude e longitude, de eixo abreviado e de ano corrente incompleto.
+
 ### 2.47.0 (23/12/2026)
 
 A auditoria pega visuais de um par com tamanho diferente, linhas abaixo do cartão largo na ordem errada e cartão largo sem título; `checar_svg.py` reprova cena em caixa de outro tamanho.
@@ -117,12 +121,7 @@ O passeio guiado entra sozinho: a `criar-relatorio` o propõe no plano de todo r
 
 Skill nova `tutorial-do-relatorio`: passeio guiado dentro da página do relatório (botão "Como usar", telas escurecidas com o alvo em destaque, cartão e botões no estilo do Background Builder, ligados por favoritos). O `passeio.py` propõe os passos a partir da página e monta imagens, botões e favoritos; o auditor acusa botão de ação que aponta para favorito inexistente.
 
-### 2.44.0 (22/12/2026)
-
-Tabela calculada e período: referência nova com o padrão de foto por período (RFM por ano), aviso na auditoria quando a segmentação de data não chega ao visual, `checar_medidas.py` acusa `CALENDAR`/`GENERATESERIES` sem `COALESCE` e dependência circular em tabela calculada.
-
-
-## Versionamento
+# Versionamento
 
 Edite a skill, suba a `version` em `.claude-plugin/plugin.json` **e em**
 `.claude-plugin/marketplace.json`, registre a versão nova no `CHANGELOG.md` e no
