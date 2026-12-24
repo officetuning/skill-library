@@ -2,6 +2,7 @@
 import pathlib
 import re
 
+from manual_navegar import conferir_assuntos
 from manual_texto import secoes
 
 TERMOS = ("DAX", "TMDL", r"medidas? (?:DAX|calculada)", "tabela fato")
@@ -29,9 +30,9 @@ def _textos(blocos):
             yield conteudo
 
 
-def conferir_manual(tipo, texto_lido, paginas, pasta_capturas, tabelas):
+def conferir_manual(tipo, texto_lido, paginas, pasta_capturas, tabelas, assuntos=()):
     problemas = []
-    lista = secoes(tipo, paginas)
+    lista = secoes(tipo, paginas, assuntos)
     for s in lista:
         if s["obrigatoria"] and not texto_lido.get(s["titulo"]):
             problemas.append(f"seção vazia: {s['titulo']}")
@@ -46,6 +47,7 @@ def conferir_manual(tipo, texto_lido, paginas, pasta_capturas, tabelas):
                              + ", ".join(a.name for a in repetidas))
     if tipo != "usuario":
         return problemas
+    problemas += conferir_assuntos(texto_lido, assuntos)
     for titulo, blocos in texto_lido.items():
         texto = " ".join(_textos(blocos))
         for termo in TERMOS:

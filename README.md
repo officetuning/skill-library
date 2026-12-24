@@ -101,6 +101,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.51.0 (24/12/2026)
+
+O manual do usuário ganha o capítulo "Como usar o relatório": um assunto por recurso que o relatório tem (filtro cruzado, níveis, botões, mapa, Dica e Detalhe), com figura numerada, passo a passo, exemplo e solução de problemas, mais uma folha de consulta rápida; o conferidor reprova botão sem explicação.
+
 ### 2.50.0 (24/12/2026)
 
 O passeio guiado explica todos os botões do cabeçalho do visual (+ e −, setas, seta dupla, garfo, funil, foco e "…") com os ícones desenhados no cartão, e ganha passos para o filtro cruzado e para os botões do mapa do Azure; páginas além da de entrada podem ter passeio próprio, sem boas-vindas; o cartão não cobre mais o visual da altura da página.
@@ -116,10 +120,6 @@ A cena SVG cabe em espaços menores (de 464 × 264), com título e subtítulo se
 ### 2.47.0 (23/12/2026)
 
 A auditoria pega visuais de um par com tamanho diferente, linhas abaixo do cartão largo na ordem errada e cartão largo sem título; `checar_svg.py` reprova cena em caixa de outro tamanho.
-
-### 2.46.0 (23/12/2026)
-
-A cena SVG aceita largura e altura próprias (`cena.py`), para ter o mesmo tamanho do gráfico, da matriz ou da tabela com que forma par; a regra entra em `cena-composta.md`.
 
 # Versionamento
 

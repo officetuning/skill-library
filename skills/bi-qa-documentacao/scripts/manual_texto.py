@@ -26,19 +26,20 @@ TECNICO = [
 ]
 
 
-def secoes(tipo, paginas):
+def secoes(tipo, paginas, assuntos=()):
     if tipo == "tecnico":
         lista = TECNICO
     else:
         meio = [(f"Página: {p['nome']}", PAGINA[p.get("tipo", "pagina")]
                  + (f" Quadros: {'; '.join(p['quadros'])}." if p.get("quadros") else "")
                  + (f" Filtros: {'; '.join(p['filtros'])}." if p.get("filtros") else "")) for p in paginas]
-        lista = USUARIO_ANTES + meio + USUARIO_DEPOIS
-    return [{"titulo": t, "instrucao": i, "obrigatoria": True} for t, i in lista]
+        usar = [(a["secao"], a["instrucao"], a["texto"]) for a in assuntos]
+        lista = USUARIO_ANTES + usar + meio + USUARIO_DEPOIS
+    return [{"titulo": s[0], "instrucao": s[1], "texto": s[2] if len(s) > 2 else "", "obrigatoria": True} for s in lista]
 
 
-def esqueleto(tipo, paginas):
-    return "".join(f"## {s['titulo']}\n<!-- {s['instrucao']} -->\n\n" for s in secoes(tipo, paginas))
+def esqueleto(tipo, paginas, assuntos=()):
+    return "".join(f"## {s['titulo']}\n<!-- {s['instrucao']} -->\n{s['texto']}\n" for s in secoes(tipo, paginas, assuntos))
 
 
 def ler(texto):

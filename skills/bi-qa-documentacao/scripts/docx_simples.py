@@ -41,7 +41,7 @@ def _p(conteudo, estilo=None, extra=""):
 class Documento:
     def __init__(self, titulo, cor, rodape):
         self.nome, self.cor, self.rodape = titulo, cor.lstrip("#"), rodape
-        self.corpo, self.figuras = [], []
+        self.corpo, self.figuras, self.icones = [], [], {}  # icones: nome -> (png, texto alternativo)
 
     def capa(self, subtitulo):
         self.corpo.append(_p(_run(self.nome), "Title") + _p(_run(subtitulo), "Subtitle"))
@@ -55,15 +55,16 @@ class Documento:
                  + _run("Atualize o campo para ver o sumário (F9).")
                  + '<w:r><w:fldChar w:fldCharType="end"/></w:r>'))
 
-    def titulo(self, texto, nivel):
-        quebra = "<w:pageBreakBefore/>" if nivel == 1 else ""
+    def titulo(self, texto, nivel, nova_folha=None):
+        """Título 1 abre folha nova, a menos que `nova_folha` diga o contrário."""
+        quebra = "<w:pageBreakBefore/>" if (nivel == 1 if nova_folha is None else nova_folha) else ""
         self.corpo.append(_p(_run(texto), f"Heading{nivel}", quebra))
 
     def paragrafo(self, texto):
-        self.corpo.append(_p(_runs(texto)))
+        self.corpo.append(_p(self._texto(texto)))
 
     def lista(self, itens):
-        self.corpo += [_p(_runs(i), "ListBullet", '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>')
+        self.corpo += [_p(self._texto(i), "ListBullet", '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>')
                        for i in itens]
 
     def tabela(self, linhas, pesos=None):
@@ -73,37 +74,67 @@ class Documento:
         borda = "".join(f'<w:{l} w:val="single" w:sz="4" w:color="D0D5DD"/>'
                         for l in ("top", "left", "bottom", "right", "insideH", "insideV"))
         saida = [f'<w:tbl><w:tblPr><w:tblW w:w="{sum(larguras)}" w:type="dxa"/><w:tblBorders>{borda}</w:tblBorders>'
-                 '<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'
+                 '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="50" w:type="dxa"/><w:left w:w="100" w:type="dxa"/>'
+                 '<w:bottom w:w="50" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'
                  + "".join(f'<w:gridCol w:w="{w}"/>' for w in larguras) + "</w:tblGrid>"]
         for n, linha in enumerate(linhas):
-            saida.append("<w:tr>" + ("<w:trPr><w:tblHeader/></w:trPr>" if not n else ""))
+            saida.append("<w:tr>" + ("<w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>" if not n else "<w:trPr><w:cantSplit/></w:trPr>"))
             for i, largura in enumerate(larguras):
                 fundo = f'<w:shd w:val="clear" w:color="auto" w:fill="{self.cor}"/>' if not n else ""
                 props = '<w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/>' if not n else '<w:sz w:val="18"/>'
-                saida.append(f'<w:tc><w:tcPr><w:tcW w:w="{largura}" w:type="dxa"/>{fundo}</w:tcPr>'
-                             + _p(_runs(linha[i] if i < len(linha) else "", props), extra='<w:spacing w:after="0"/>')
+                saida.append(f'<w:tc><w:tcPr><w:tcW w:w="{largura}" w:type="dxa"/>{fundo}<w:vAlign w:val="center"/></w:tcPr>'
+                             + _p(self._texto(linha[i] if i < len(linha) else "", props), extra='<w:spacing w:after="0"/>')
                              + "</w:tc>")
             saida.append("</w:tr>")
         self.corpo.append("".join(saida) + "</w:tbl>" + _p(""))
 
-    def figura(self, png, alt):
-        dado = pathlib.Path(png).read_bytes()
+    def _texto(self, texto, props=""):
+        """Runs do texto; [icone:nome] vira a imagem registrada em `icones`."""
+        saida = []
+        for i, parte in enumerate(re.split(r"\[icone:(\w+)\]", str(texto))):
+            if i % 2 and parte in self.icones:
+                saida.append(self._imagem(*self.icones[parte][:1], 20 * 12700, 17 * 12700, self.icones[parte][1], "<w:rPr><w:position w:val=\"-10\"/></w:rPr>"))
+            elif parte:
+                saida.append(_runs(parte, props))
+        return "".join(saida)
+
+    def passo(self, numero, texto, ultimo=False):
+        """Passo de um roteiro: número na cor do documento e texto recuado."""
+        self.corpo.append(_p(_run(f"{numero}", f'<w:b/><w:color w:val="{self.cor}"/><w:sz w:val="24"/>') + "<w:r><w:tab/></w:r>" + self._texto(texto),
+                             extra='<w:tabs><w:tab w:val="left" w:pos="440"/></w:tabs><w:spacing w:after="' + ("160" if ultimo else "60") + '"/><w:ind w:left="440" w:hanging="440"/>'))
+
+    def quadro(self, titulo, partes, fundo):
+        """Caixa com título e parágrafos, que não se divide entre folhas."""
+        dentro = _p(_run(titulo, f'<w:b/><w:color w:val="{self.cor}"/>'), extra='<w:keepNext/><w:spacing w:after="40"/>')
+        dentro += "".join(_p(self._texto(t), extra='<w:spacing w:after="40"/>') for t in partes)
+        lado = f'<w:left w:val="single" w:sz="24" w:color="{self.cor}"/>'
+        self.corpo.append(f'<w:tbl><w:tblPr><w:tblW w:w="{LARGURA}" w:type="dxa"/><w:tblBorders>{lado}</w:tblBorders><w:tblLayout w:type="fixed"/>'
+                          '<w:tblCellMar><w:top w:w="100" w:type="dxa"/><w:left w:w="180" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/>'
+                          f'<w:right w:w="180" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="{LARGURA}"/></w:tblGrid>'
+                          f'<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="{LARGURA}" w:type="dxa"/>'
+                          f'<w:shd w:val="clear" w:color="auto" w:fill="{fundo}"/></w:tcPr>{dentro}</w:tc></w:tr></w:tbl>' + _p("", extra='<w:spacing w:after="60"/>'))
+
+    def figura(self, png, alt, altura_maxima=ALTURA_MAXIMA):
+        dado = png if isinstance(png, bytes) else pathlib.Path(png).read_bytes()
         largura, altura = struct.unpack(">II", dado[16:24])  # cabeçalho IHDR
         cx = LARGURA * EMU_POR_DXA
         cy = cx * altura // largura
-        if cy > ALTURA_MAXIMA * EMU_POR_DXA:
-            cx, cy = cx * ALTURA_MAXIMA * EMU_POR_DXA // cy, ALTURA_MAXIMA * EMU_POR_DXA
+        if cy > altura_maxima * EMU_POR_DXA:
+            cx, cy = cx * altura_maxima * EMU_POR_DXA // cy, altura_maxima * EMU_POR_DXA
+        self.corpo.append(_p(self._imagem(dado, cx, cy, alt)))
+
+    def _imagem(self, dado, cx, cy, alt, props=""):
         self.figuras.append(dado)
         n = len(self.figuras)
-        self.corpo.append(_p(
-            f'<w:r><w:drawing><wp:inline><wp:extent cx="{cx}" cy="{cy}"/>'
+        return (
+            f'<w:r>{props}<w:drawing><wp:inline><wp:extent cx="{cx}" cy="{cy}"/>'
             f'<wp:docPr id="{n}" name="Figura {n}" descr="{esc(alt)}"/><a:graphic>'
             '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>'
             f'<pic:nvPicPr><pic:cNvPr id="{n}" name="figura{n}.png"/><pic:cNvPicPr/></pic:nvPicPr>'
             f'<pic:blipFill><a:blip r:embed="img{n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
             f'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>'
             '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData>'
-            "</a:graphic></wp:inline></w:drawing></w:r>"))
+            "</a:graphic></wp:inline></w:drawing></w:r>")
 
     def codigo(self, texto, lingua=None):
         """Bloco monoespaçado; com `lingua` ("dax" ou "m"), colorido."""

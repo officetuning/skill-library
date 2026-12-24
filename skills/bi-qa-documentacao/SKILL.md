@@ -206,7 +206,7 @@ instalação nem conferência à pessoa: `references/conferir-numeros-na-fonte.m
 Relatório com RLS: `references/conferir-rls.md` (a captura não mostra o que cada pessoa vê).
 
 ## Manual do usuário
-Para quem usa o relatório e não é de BI (fontes, filtros, páginas, Dica e Detalhe), siga
+Para quem usa o relatório e não é de BI (como clicar, filtrar e navegar; fontes, páginas, Dica e Detalhe), siga
 `references/manual-do-usuario.md`; as imagens saem de `scripts/capturar_relatorio.ps1`.
 
 ## Scripts
@@ -217,7 +217,8 @@ Para quem usa o relatório e não é de BI (fontes, filtros, páginas, Dica e De
 | `scripts/check_visual_bindings.py` | Camada 3; exit 1 se houver campo quebrado, 2 se o relatório não puder ser lido | Python 3.9+ |
 | `scripts/conferir_dicionario.py` | Decodifica a tabela `Dicionário` e confere linhas, descrições (`///`) e fórmulas DAX contra o modelo; exit 1 se divergir, 2 se não achar ou não ler a tabela | Python 3.9+ |
 | `scripts/auditar_visuais.py` | Audita segmentações, tabelas, cartões, eixo de tempo, grade de 8 px, tema registrado e formatação com seletor órfão; exit 1 se houver pendência fixa, 2 se o relatório não puder ser lido | Python 3.9+ |
-| `scripts/gerar_manual.py` | Manual do usuário ou técnico `.docx` a partir do PBIP, de um texto Markdown e das capturas; reprova seção vazia, página sem imagem e, no do usuário, termo técnico | Python 3.9+ |
+| `scripts/gerar_manual.py` | Manual do usuário ou técnico `.docx` a partir do PBIP, de um texto Markdown e das capturas; reprova seção vazia, página sem imagem e, no do usuário, termo técnico, recurso sem exemplo e botão sem explicação | Python 3.9+; `pillow` no do usuário |
+| `scripts/manual_navegar.py` | Capítulo "Como usar o relatório" do manual do usuário: assuntos, figuras numeradas e ícones conforme o que o relatório tem | Python 3.9+ e `pillow` |
 | `scripts/extrair_modelo.py` | JSON intermediário para a documentação | Python 3.9+ |
 | `scripts/gerar_docx.js` | `.docx` a partir do JSON | Node + `npm install docx` |
 | `scripts/autoteste_qa.py` | Confere os scripts Python de leitura e de mudança do PBIP com projetos mínimos inventados | Python 3.9+, Power BI Desktop fechado |

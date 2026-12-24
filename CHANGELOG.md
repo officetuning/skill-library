@@ -2,6 +2,18 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.51.0 (24/12/2026)
+
+O manual do usuário ensina a usar o relatório, e não só a ler os números (pedido do autor, montado num projeto de portfólio).
+
+- **Capítulo "Como usar o relatório"** (`manual_navegar.py`, `manual-do-usuario.md`): um assunto por recurso que o relatório tem (filtro cruzado, níveis, botões do quadro, mapa do Azure, Dica e Detalhe, quadros que ignoram um filtro), com figura numerada, passo a passo, tabela de botões, Experimente e Se algo parecer errado.
+- **Consulta rápida**: uma folha "Quero… / Faço assim".
+- **Mesma leitura do passeio**: assuntos e ícones vêm de `passeio.py`, para o manual e o passeio não se contradizerem. `propor` passa a gravar o `tipo` de cada passo.
+- **Conferidor**: reprova assunto sem exemplo, botão do relatório sem explicação e botão explicado que o relatório não mostra. Texto de manual antigo precisa ganhar as seções novas.
+- **Word**: `[icone:nome]` vira imagem no texto, passos numerados e caixas de destaque (`docx_simples.py`).
+- **Folhas mais limpas no manual do usuário**: a grade de edição do Desktop some das figuras (só os pontinhos; texto e gráfico ficam), cada assunto e cada página abrem folha, Dicas saem duas por folha e seções curtas ficam juntas.
+- **Testes.** `autoteste_manual.py` 117 casos (+16).
+
 ## 2.50.0 (24/12/2026)
 
 O passeio guiado explica todos os botões do cabeçalho do visual, com os ícones desenhados (visto num projeto de portfólio).

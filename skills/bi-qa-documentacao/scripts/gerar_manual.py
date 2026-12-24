@@ -19,6 +19,7 @@ import tmdl_parser as tp  # noqa: E402
 from check_visual_bindings import field_refs  # noqa: E402
 from docx_simples import Documento  # noqa: E402
 from manual_conferir import captura_de, conferir_manual  # noqa: E402
+from manual_navegar import assuntos_do_relatorio, montar_navegar, tela_limpa  # noqa: E402
 from manual_tecnico import montar_tecnico  # noqa: E402
 from manual_texto import esqueleto, ler  # noqa: E402
 
@@ -124,7 +125,7 @@ def ler_paginas(relatorio):
             nome = titulo_ou_campos(visual)
             if nome:
                 (filtros if "slicer" in visual["visualType"].lower() else quadros).append(nome)
-        saida.append({"nome": pagina.get("displayName", ident), "tipo": tipo, "filtros": filtros, "quadros": quadros,
+        saida.append({"id": ident, "nome": pagina.get("displayName", ident), "tipo": tipo, "filtros": filtros, "quadros": quadros,
                       "elementos": sorted(elementos, key=lambda e: e["ordem"]), "oculta": pagina.get("visibility") == "HiddenInViewMode",
                       "tamanho": f"{pagina.get('width', 1280):.0f} × {pagina.get('height', 720):.0f}"})
     return saida
@@ -150,23 +151,22 @@ def filtros_por_pagina(paginas):
     return [["Filtro", "Páginas"]] + [[f, ", ".join(nomes)] for f, nomes in onde.items()]
 
 
-def montar_usuario(doc, texto, paginas, capturas):
+def montar_usuario(doc, texto, paginas, capturas, assuntos=(), relatorio=None):
     def secao(titulo, nivel=1):
-        doc.titulo(titulo, nivel)
+        curtas = ("Palavras e sinais do relatório", "De onde vêm os dados", "Perguntas frequentes", "Glossário", "Ficha")
+        doc.titulo(titulo, nivel, titulo not in curtas)  # seção curta segue na mesma folha
         blocos(doc, texto[titulo])
 
-    for titulo in ("Para que serve", "Palavras e sinais do relatório", "De onde vêm os dados", "Navegar e filtrar"):
+    for titulo in ("Para que serve", "Palavras e sinais do relatório", "De onde vêm os dados"):
         secao(titulo)
-    tabela = filtros_por_pagina(paginas)
-    if len(tabela) > 1:
-        doc.tabela(tabela, [1, 2])
+    montar_navegar(doc, texto, paginas, capturas, assuntos, relatorio, filtros_por_pagina(paginas), blocos)
     for capitulo, tipos in (("Páginas", ("pagina",)), ("Dica e Detalhe", ("dica", "detalhe"))):
         grupo = [p for p in paginas if p["tipo"] in tipos]
         if grupo:
             doc.titulo(capitulo, 1)
-        for p in grupo:
-            doc.titulo(p["nome"], 2)
-            doc.figura(captura_de(p["nome"], capturas), f"Tela da página {p['nome']}")
+        for anterior, p in zip([None] + grupo, grupo):
+            doc.titulo(p["nome"], 2, anterior is not None and {anterior["tipo"], p["tipo"]} != {"dica"})
+            doc.figura(tela_limpa(captura_de(p["nome"], capturas)), f"Tela da página {p['nome']}", *([4000] if p["tipo"] == "dica" else []))
             blocos(doc, texto[f"Página: {p['nome']}"])
     for titulo in ("Cuidados na leitura", "Perguntas frequentes", "Glossário", "Ficha"):
         secao(titulo)
@@ -195,17 +195,18 @@ def main():
         paginas = ler_paginas(relatorio)
         modelo = tp.parse_model(modelo)
         tabelas = [t["nome"] for t in modelo["tabelas"]]
+        assuntos = assuntos_do_relatorio(relatorio, paginas, titulo_ou_campos) if a.tipo == "usuario" else []
         if a.esqueleto:
             if a.texto.exists():
                 raise ValueError(f"{a.texto} já existe: não sobrescrevo o texto")
-            a.texto.write_text(esqueleto(a.tipo, paginas), encoding="utf-8")
+            a.texto.write_text(esqueleto(a.tipo, paginas, assuntos), encoding="utf-8")
             print(f"Preencha {a.texto} e gere sem --esqueleto.")
             return 0
         texto = ler(a.texto.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError, KeyError, SystemExit) as erro:
         print(f"Não foi possível ler: {erro}", file=sys.stderr)
         return 2
-    problemas = conferir_manual(a.tipo, texto, paginas, a.capturas, tabelas)
+    problemas = conferir_manual(a.tipo, texto, paginas, a.capturas, tabelas, assuntos)
     if problemas:
         print("\n".join(problemas))
         print(f"{len(problemas)} problema(s): nada foi gravado.")
@@ -219,7 +220,11 @@ def main():
     doc.capa("Manual do usuário" if usuario else "Manual técnico")
     doc.sumario()
     if usuario:
-        montar_usuario(doc, texto, paginas, a.capturas)
+        try:
+            montar_usuario(doc, texto, paginas, a.capturas, assuntos, relatorio)
+        except ImportError:
+            print("Falta o Pillow, que desenha as figuras: python -m pip install pillow", file=sys.stderr)
+            return 2
     else:
         montar_tecnico(doc, texto, modelo, paginas, blocos, a.capturas, a.codigo_svg)
     try:
