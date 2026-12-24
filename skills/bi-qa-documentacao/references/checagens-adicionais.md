@@ -63,6 +63,8 @@ pasta do relatório.
 | 60 | Mais de um cartão largo na página (`auditar_visuais.py`, [decidir]; pendência com `--novo`) | Indicadores fora do cartão de Grandes Números |
 | 61 | Calendário clássico em modelo 1702+ sem calendário aprimorado (`auditar_visuais.py`, [decidir]) | Modo mais capaz não tentado |
 | 62 | Tabela do dicionário da Sobre com nome diferente de `Dicionário`; o nicho é conferido mesmo assim (`auditar_visuais.py`) | O `conferir_dicionario.py` não a confere e o dicionário envelhece |
+| 63 | Detalhe cujo campo não está em nenhum visual das páginas principais (`auditar_visuais.py`; segmentação não conta, nível de hierarquia e parâmetro de campo contam) | Matriz só com a imagem do item: o botão direito não oferecia o Detalhe |
+| 64 | Página de Dica que nenhum visual usa, ou Dica escolhida em tabela ou matriz sem `show: true` (`auditar_visuais.py`) | Dica pronta que nunca aparecia ao parar o mouse |
 
 ## Ordem sugerida
 Bindings (camada 3) → Tabular Editor 2 carregando a pasta TMDL → checagens 1 a 33
