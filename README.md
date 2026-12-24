@@ -121,10 +121,6 @@ O passeio guiado explica todos os botões do cabeçalho do visual (+ e −, seta
 
 Visual que ignora um filtro avisa o leitor com a dica de ajuda do cabeçalho (reprovado quando ignora uma segmentação, pergunta quando ignora outro visual); o Aviso Legal próprio segue os três parágrafos do padrão, com método de escrita e modelo; o passeio guiado sugere passos para interação editada e para os botões de drill (com o seletor Linha/Coluna quando há níveis nos dois); título e subtítulo da cena seguem fonte, tamanho e cor do tema; a auditoria pergunta por nome técnico (Cód., Latitude, Longitude) no título automático.
 
-### 2.48.0 (23/12/2026)
-
-A cena SVG cabe em espaços menores (de 464 × 264), com título e subtítulo sempre em 20 e 16 px; entram por escrito as regras de título da cena, de mapa com latitude e longitude, de eixo abreviado e de ano corrente incompleto.
-
 # Versionamento
 
 Edite a skill, suba a `version` em `.claude-plugin/plugin.json` **e em**
