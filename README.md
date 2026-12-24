@@ -101,6 +101,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.50.0 (24/12/2026)
+
+O passeio guiado explica todos os botões do cabeçalho do visual (+ e −, setas, seta dupla, garfo, funil, foco e "…") com os ícones desenhados no cartão; páginas além da de entrada podem ter passeio próprio, sem boas-vindas; o cartão não cobre mais o visual da altura da página.
+
 ### 2.49.0 (24/12/2026)
 
 Visual que ignora um filtro avisa o leitor com a dica de ajuda do cabeçalho (reprovado quando ignora uma segmentação, pergunta quando ignora outro visual); o Aviso Legal próprio segue os três parágrafos do padrão, com método de escrita e modelo; o passeio guiado sugere passos para interação editada e para os botões de drill (com o seletor Linha/Coluna quando há níveis nos dois); título e subtítulo da cena seguem fonte, tamanho e cor do tema; a auditoria pergunta por nome técnico (Cód., Latitude, Longitude) no título automático.
@@ -116,10 +120,6 @@ A auditoria pega visuais de um par com tamanho diferente, linhas abaixo do cart�
 ### 2.46.0 (23/12/2026)
 
 A cena SVG aceita largura e altura próprias (`cena.py`), para ter o mesmo tamanho do gráfico, da matriz ou da tabela com que forma par; a regra entra em `cena-composta.md`.
-
-### 2.45.1 (23/12/2026)
-
-O passeio guiado entra sozinho: a `criar-relatorio` o propõe no plano de todo relatório com barra de filtros, e a auditoria pergunta quando um relatório com filtros não tem passeio.
 
 # Versionamento
 

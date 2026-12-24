@@ -12,15 +12,21 @@ um projeto de portfólio, no Desktop 2.161 (dezembro de 2026). Nada do exemplo f
 
 ## Passos que entram sempre que a página tem o caso [regra do autor, dez/2026]
 
-`passeio.py propor` sugere, além de boas-vindas, filtros, menu e Dica, dois passos por leitura da página:
+`passeio.py propor` sugere, além de boas-vindas, filtros, menu e Dica, três passos por leitura da página:
 
 | Passo | Quando | Alvo | O que o texto explica |
 |---|---|---|---|
 | Visuais que não mudam com o filtro | `visualInteractions` da página tem `NoFilter` para um visual visível (de uma segmentação ou de outro visual) | os visuais que ignoram | que o visual ignora um filtro de propósito e que o ícone de ajuda do cabeçalho diz qual (`cartoes-e-titulos.md`, "Visual com interação editada") |
-| Detalhar por níveis | matriz ou gráfico com **mais de um campo no mesmo eixo, linha ou coluna** (`Category`, `Axis`, `Rows` ou `Columns`; pode haver vários campos na linha, na coluna ou nas duas) | o primeiro visual assim (de cima para baixo, da esquerda para a direita) | a seta para cima sobe um nível, a seta para baixo liga o modo detalhar e o garfo expande todos os itens. **Com mais de um campo na linha e na coluna ao mesmo tempo**, o cabeçalho ganha um seletor **Linha/Coluna** que diz em qual dos dois os botões atuam: o texto do passo explica isso |
+| Detalhar por níveis | matriz ou gráfico com **mais de um campo no mesmo eixo, linha ou coluna** (`Category`, `Axis`, `Rows` ou `Columns`; pode haver vários campos na linha, na coluna ou nas duas) | o primeiro visual assim (de cima para baixo, da esquerda para a direita) | + e − (só na matriz) abrem e fecham um item, a seta para cima volta um nível, a seta para baixo liga o modo detalhar, a **seta dupla** leva todos ao próximo nível e o garfo abre o próximo nível mantendo o atual. **Com mais de um campo na linha e na coluna ao mesmo tempo**, o cabeçalho ganha um seletor **Linha/Coluna** que diz em qual dos dois os botões atuam: a legenda do passo explica isso |
+| Botões de ação | junto com o passo de drill, no mesmo visual | o mesmo visual | o funil lista os filtros que agem no visual, o quadro com seta amplia (modo de foco) e os três pontos trazem mais opções (ordenar, exportar, se permitido) |
+
+Visual com o cabeçalho desligado (`visualHeader.show` falso) não ganha os dois últimos: não há botão para explicar.
 
 Com esses passos a página pode passar de 5; corte os de menor valor com a pessoa. Os botões de drill só aparecem com o mouse
-sobre o visual: o passo diz isso.
+sobre o visual: o passo diz isso. Com o passeio aberto por cima da página, o leitor não os vê; por isso o cartão **desenha** cada
+ícone na `legenda`, ao lado do que ele faz.
+
+O script escolhe o lado do cartão que não cobre o alvo; visual da altura da página leva o cartão à direita ou à esquerda.
 
 ## Favorito só dos visuais do passeio
 
@@ -65,5 +71,11 @@ favorito foi criado.
   ]
 }
 ```
+
+`legenda` (opcional, até 6 linhas de uns 50 caracteres) põe ícone e texto no cartão, e os dois entram no texto alternativo:
+`"legenda": [{"icone": "sobe", "texto": "volta um nível"}]`. Ícones: `mais_menos`, `sobe`, `desce`, `desce_tudo`, `garfo`,
+`seletor`, `funil`, `foco`, `pontos` e `ajuda`. Troque o texto genérico pelo do relatório ("abre os meses mantendo os anos").
+
+Primeiro passo com `alvo` vazio é boas-vindas (botão Começar, fora da contagem). Sem ele, a contagem começa no primeiro passo.
 
 `cores` (`navy`, `teal`) e `textos` (rótulos dos botões, etiqueta "Passo i de n") são opcionais e sobrepõem o tema.

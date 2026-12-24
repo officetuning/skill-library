@@ -2,6 +2,17 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.50.0 (24/12/2026)
+
+O passeio guiado explica todos os botões do cabeçalho do visual, com os ícones desenhados (visto num projeto de portfólio).
+
+- **Detalhar por níveis** (`tutorial-do-relatorio`): além das setas e do garfo, explica a seta dupla e, na matriz, + e −.
+- **Botões de ação**: passo novo, junto com o de drill, para funil, modo de foco e "…". Visual com o cabeçalho desligado não ganha nenhum dos dois.
+- **Legenda com ícones**: o passo aceita `legenda` (ícone e texto por linha). Os botões reais só aparecem com o mouse sobre o visual, e o passeio cobre a página; por isso o cartão os desenha. O texto entra também no texto alternativo.
+- **Passeio sem boas-vindas**: página que não é a de entrada pode ter passeio próprio, a partir de um passo, sem repetir filtros e menu.
+- **Lado do cartão**: `propor` escolhe o lado que não cobre o alvo, com a opção nova `esquerda`. Antes o cartão caía sobre o visual da altura da página.
+- **Testes.** `autoteste_passeio.py` 44 casos (+8).
+
 ## 2.49.0 (24/12/2026)
 
 Visual que ignora um filtro avisa o leitor, o Aviso Legal próprio ganha método de escrita e o passeio explica interação editada e botões de drill (visto num projeto de portfólio, com o Desktop de dezembro de 2026).

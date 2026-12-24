@@ -32,8 +32,11 @@ substitui** a documentação: ensina a usar, não explica as medidas.
 - Um passeio por página, de **3 a 5 passos** (boas-vindas incluída). Mais que isso, ninguém lê. Dois passos **entram sempre** que a
   página tiver o caso, mesmo passando de 5 (corte os de menor valor): **interação editada** (algum visual ignora uma segmentação ou
   outro visual: o passo mostra esse visual e manda passar o mouse no ícone de ajuda do cabeçalho) e **drill** (matriz ou gráfico com
-  mais de um campo no mesmo eixo, linha ou coluna: o passo explica a seta para cima, a seta para baixo e o garfo, e, quando há
-  níveis na linha **e** na coluna, o seletor Linha/Coluna). `propor` já os sugere.
+  mais de um campo no mesmo eixo, linha ou coluna: o passo explica + e −, as setas, a seta dupla e o garfo, e, quando há
+  níveis na linha **e** na coluna, o seletor Linha/Coluna), seguido do passo dos **botões de ação** (funil, foco e "…"). `propor` já
+  os sugere, com os ícones desenhados (`legenda`), porque os reais só aparecem com o mouse sobre o visual.
+- **Outra página com um desses casos ganha passeio próprio**, sem boas-vindas e sem repetir filtros e menu, que a página de
+  entrada já ensina: apague esses passos da ficha. Sem boas-vindas, um passo só já vale.
 - Sem barra de filtros e sem Dica não há o que ensinar: uma frase na Sobre basta.
 
 ## Caminho
@@ -43,7 +46,7 @@ substitui** a documentação: ensina a usar, não explica as medidas.
    e sugere: boas-vindas; **filtros** (a barra lateral do Builder, ou o conjunto de segmentações); **menu**
    (`pageNavigator`); **Dica** (visuais com `visualTooltip` ligado). Canvas só 1920×1080.
 2. **Revisar a ficha com a pessoa.** Cada passo tem `titulo`, `corpo` (até 4 linhas de uns 55 caracteres), `alvo`
-   `[x, y, largura, altura]` e `cartao` (`direita`, `abaixo`, `acima` ou `centro`). Tire passo que não ajuda; acrescente
+   `[x, y, largura, altura]` e `cartao` (`direita`, `esquerda`, `abaixo`, `acima` ou `centro`) e, se quiser, `legenda` (ícone e texto de uma linha). Tire passo que não ajuda; acrescente
    um para algo próprio do relatório (por exemplo, o botão Reset). A `entrada` é onde fica o botão "Como usar":
    o padrão é o pé da barra de filtros (x 40, y 1016).
 3. **Fonte.** O Builder desenha com **Poppins**; o script a procura nas fontes do Windows e, sem ela, usa Segoe UI e
