@@ -84,8 +84,12 @@ Indicador sem leitura de parte de um todo (um valor solto, sem meta nem total) n
 inventada: mostre o número num cartão ou monte a cena sobre uma proporção que exista no dado.
 
 ## Título e subtítulo da cena são os do gráfico [regra do autor, dez/2026]
-- O título e o subtítulo da cena são **regra geral, iguais aos do gráfico vizinho**: título em (17, 36), 20 px; subtítulo em
-  (17, 60), 16 px; cores do título nativo (ou branco e azul claro sobre fundo escuro). A cor de fundo da cena pode ser outra
+- O título e o subtítulo da cena são **regra geral, iguais aos do gráfico vizinho, e seguem o que o tema determina** (fonte,
+  tamanho e cor): com o tema padrão do Builder, título em (17, 36), 20 px, `#242424`; subtítulo em (17, 60), 16 px, `#616161`.
+  Antes de gerar, leia a tipografia do tema (`python cena.py --tipografia-do-tema <Tema.json> --base <Fluent2-....json>`) e
+  ponha o resultado em `"tema"` do JSON de cenas (`fonte`, `titulo_px`, `subtitulo_px`, `cor_titulo`, `cor_subtitulo`); a
+  linha de base acompanha o tamanho (16 + título px; subtítulo 1,5 × o seu px abaixo dela). Confira na captura, com a cena ao
+  lado do gráfico: mesma altura de letra, mesma cor. Fundo escuro: branco e azul claro. A cor de fundo da cena pode ser outra
   (azul-marinho, por exemplo); o **tamanho e o lugar do título não mudam**. `cena.py` já faz isso; SVG escrito à mão deve copiar.
 - A **manchete** (a frase com o resultado, "Pelo menos 90% dos itens chegaram em até 6 dias") não é título: é conteúdo da cena,
   no tamanho de um número de cartão (até 32 px), abaixo do subtítulo. Não use a manchete no lugar do título, nem texto em maiúsculas

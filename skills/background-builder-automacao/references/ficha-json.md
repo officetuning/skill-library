@@ -78,6 +78,36 @@ contrato continua 1.028).
 - Builder anterior à 1.036 descarta o campo sem avisar: confira `versaoBuilder` na saída do exportador.
 - Ficha que já traz `avisoLegal` mantém o campo ao editar; não o apague sem a pessoa pedir.
 
+### Como escrever o texto (três parágrafos, como o padrão)
+
+O padrão tem **três parágrafos**, cada um com uma finalidade, e o texto próprio mantém a estrutura (`auditar_visuais.py`
+reprova outra forma). Só muda a **natureza dos dados**.
+
+| Parágrafo | Finalidade | Risco que evita |
+|---|---|---|
+| 1 | Finalidade do relatório e confiabilidade dos dados: caráter informativo e gerencial; pode haver erros, omissões e divergências, na origem e no tratamento; os resultados podem mudar | tomar os dados como absolutos e definitivos |
+| 2 | Limitação financeira e oficial: **a primeira frase vai em negrito** (`**...**`); os valores são referência, não são informação oficial nem promessa de pagamento e não substituem registros oficiais | usar o relatório como base isolada de cobrança ou reivindicação |
+| 3 | Validação e responsabilidade: confirmar com a área responsável e nas fontes oficiais antes de decidir; o uso fora do previsto ou sem validação é do usuário | responsabilizar quem fez e publicou o relatório pelo uso indevido |
+
+Adapte conforme os dados (e proponha o texto à pessoa, que o aprova):
+
+- **Fictícios ou públicos (portfólio):** diga no 1º parágrafo que são fictícios, sem relação com empresas, pessoas ou operações reais, e
+  cite a fonte pública quando houver; no 2º, que os valores são **ilustrativos**; no 3º, que não se usa para decisões e que o uso
+  fora de demonstração e estudo é do usuário.
+- **Reais (BI corporativo):** mantenha o texto padrão e ajuste só o que não combina com o assunto (por exemplo, "pagamentos e
+  remunerações" por "vendas, comissões e metas"); o 1º parágrafo cita os sistemas de origem; o jurídico do cliente aprova.
+
+Mantenha perto do tamanho do padrão (uns 750 caracteres cabem em 5 linhas) e **abra o PNG da Sobre** para ver que coube.
+Modelo (dados fictícios):
+
+```text
+Este relatório destina-se exclusivamente a fins de demonstração e estudo. Os dados são fictícios, criados para portfólio e sem relação com empresas, pessoas ou operações reais. As informações de localidades vêm de fonte pública e estão sujeitas a atualizações e correções na origem e no tratamento.
+
+**Os valores exibidos são apenas ilustrativos.** Não constituem informação oficial, confirmação ou previsão de vendas, receitas, comissões ou ganhos de qualquer natureza, nem substituem documentos e registros oficiais de qualquer empresa.
+
+Não utilize estas informações para decisões financeiras, contratuais ou operacionais. O uso para finalidades diferentes das previstas, como demonstração e estudo, é de responsabilidade do usuário.
+```
+
 ## Regras de lista
 
 - Itens vazios e repetidos (sem diferenciar maiúsculas e acentos) são removidos.

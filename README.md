@@ -101,6 +101,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.49.0 (24/12/2026)
+
+Visual que ignora um filtro avisa o leitor com a dica de ajuda do cabeçalho (reprovado quando ignora uma segmentação, pergunta quando ignora outro visual); o Aviso Legal próprio segue os três parágrafos do padrão, com método de escrita e modelo; o passeio guiado sugere passos para interação editada e para os botões de drill (com o seletor Linha/Coluna quando há níveis nos dois); título e subtítulo da cena seguem fonte, tamanho e cor do tema; a auditoria pergunta por nome técnico (Cód., Latitude, Longitude) no título automático.
+
 ### 2.48.0 (23/12/2026)
 
 A cena SVG cabe em espaços menores (de 464 × 264), com título e subtítulo sempre em 20 e 16 px; entram por escrito as regras de título da cena, de mapa com latitude e longitude, de eixo abreviado e de ano corrente incompleto.
@@ -116,10 +120,6 @@ A cena SVG aceita largura e altura próprias (`cena.py`), para ter o mesmo taman
 ### 2.45.1 (23/12/2026)
 
 O passeio guiado entra sozinho: a `criar-relatorio` o propõe no plano de todo relatório com barra de filtros, e a auditoria pergunta quando um relatório com filtros não tem passeio.
-
-### 2.45.0 (23/12/2026)
-
-Skill nova `tutorial-do-relatorio`: passeio guiado dentro da página do relatório (botão "Como usar", telas escurecidas com o alvo em destaque, cartão e botões no estilo do Background Builder, ligados por favoritos). O `passeio.py` propõe os passos a partir da página e monta imagens, botões e favoritos; o auditor acusa botão de ação que aponta para favorito inexistente.
 
 # Versionamento
 

@@ -10,6 +10,18 @@ um projeto de portfólio, no Desktop 2.161 (dezembro de 2026). Nada do exemplo f
 3. Os botões apontam para o favorito vizinho. Um favorito "fechado" volta a página ao normal.
 4. Um botão fora da camada abre o primeiro passo.
 
+## Passos que entram sempre que a página tem o caso [regra do autor, dez/2026]
+
+`passeio.py propor` sugere, além de boas-vindas, filtros, menu e Dica, dois passos por leitura da página:
+
+| Passo | Quando | Alvo | O que o texto explica |
+|---|---|---|---|
+| Visuais que não mudam com o filtro | `visualInteractions` da página tem `NoFilter` para um visual visível (de uma segmentação ou de outro visual) | os visuais que ignoram | que o visual ignora um filtro de propósito e que o ícone de ajuda do cabeçalho diz qual (`cartoes-e-titulos.md`, "Visual com interação editada") |
+| Detalhar por níveis | matriz ou gráfico com **mais de um campo no mesmo eixo, linha ou coluna** (`Category`, `Axis`, `Rows` ou `Columns`; pode haver vários campos na linha, na coluna ou nas duas) | o primeiro visual assim (de cima para baixo, da esquerda para a direita) | a seta para cima sobe um nível, a seta para baixo liga o modo detalhar e o garfo expande todos os itens. **Com mais de um campo na linha e na coluna ao mesmo tempo**, o cabeçalho ganha um seletor **Linha/Coluna** que diz em qual dos dois os botões atuam: o texto do passo explica isso |
+
+Com esses passos a página pode passar de 5; corte os de menor valor com a pessoa. Os botões de drill só aparecem com o mouse
+sobre o visual: o passo diz isso.
+
 ## Favorito só dos visuais do passeio
 
 O favorito guarda o estado de **todos** os visuais da página, mas com `options.targetVisualNames` o Desktop aplica só
