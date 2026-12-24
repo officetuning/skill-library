@@ -121,6 +121,15 @@ A cena SVG aceita largura e altura próprias (`cena.py`), para ter o mesmo taman
 
 O passeio guiado entra sozinho: a `criar-relatorio` o propõe no plano de todo relatório com barra de filtros, e a auditoria pergunta quando um relatório com filtros não tem passeio.
 
+# Versionamento
+
+Edite a skill, suba a `version` em `.claude-plugin/plugin.json` **e em**
+`.claude-plugin/marketplace.json`, registre a versão nova no `CHANGELOG.md` e no
+bloco "Novidades" acima, que guarda só as 5 versões mais recentes (ao incluir uma, tire a
+mais antiga). O workflow `.github/workflows/versao.yml` confere se as quatro versões
+coincidem, o limite do bloco e roda os autotestes. Registre no commit o que mudou. Datas de vigência (preview, descontinuações) ficam no
+próprio texto da skill.
+
 ## Aviso de uso
 
 - **Sem garantia.** O plugin é distribuído como está (licença MIT). Quem o usa responde pelo ambiente em que o roda e
