@@ -163,6 +163,19 @@ caso para decisão.
 - **Nunca** `title.show = true` sem `text`: gera tabela/matriz sem nome. [verificado]
 - Título ligado a medida: `text = { expr: { Measure: … } }`. [verificado]
 
+## Mapa com latitude e longitude: título à mão [regra do autor, dez/2026]
+O título automático lista todos os campos do visual e, num mapa com `Latitude` e `Longitude`, sai "Latitude, Longitude e
+Prazo Médio". **Não tire a latitude e a longitude do mapa** (a UF ou a cidade poderia cair no lugar errado): escreva o título e o
+subtítulo (a única exceção à regra do título automático), **sem latitude e longitude**: o título é a medida de tamanho
+("Prazo Médio") e o subtítulo diz a localização e a legenda ("por UF e Região"). `auditar_visuais.py` pergunta por esses
+títulos próprios; a resposta é manter.
+
+## Eixo com mês ou dia da semana: abreviado, renomeado no visual [regra do autor, dez/2026]
+Quando mês ou dia da semana é **eixo**, use o nome abreviado (Jan a Dez, Seg a Dom): por extenso fica inclinado e rouba
+altura do gráfico. A coluna abreviada (`Mês (Abreviado)`, `Dia da Semana (Abreviado)`) fica no Calendário, ordenada pela
+coluna numérica (`sortByColumn`). No visual, **renomeie só ali** (`displayName` "Mês" ou "Dia da Semana", `nativeQueryRef`
+igual à coluna) para o subtítulo automático dizer "por Mês" e não "por Mês (Abreviado)". O campo do modelo mantém o nome.
+
 ## Rótulos de campo no visual
 - O visual mostra o nome mais curto que o contexto permite (princípio em
   `bi-nomenclatura`, seção 6): sem sufixos técnicos ("Ano/Mês (Abreviado)" →

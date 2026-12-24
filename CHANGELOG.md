@@ -2,6 +2,17 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.48.0 (23/12/2026)
+
+A cena SVG cabe em espaços menores que 728 × 360, e as regras de título da cena, do mapa e do eixo abreviado entram por escrito (visto num relatório feito no Codex).
+
+- **Cena menor.** `cena.py` aceita de 464 × 264 até 1920 × 1080 (`"largura"` e `"altura"`). Abaixo de 728 × 360 o quadro base é reduzido (escala de 0,62 a 1) na proporção do espaço; título e subtítulo continuam em 20 e 16 px, em (17, 36) e (17, 60). O autoteste confere título e subtítulo em todos os tamanhos.
+- **Título da cena = título do gráfico** (`cena-composta.md`). A manchete é conteúdo (até 32 px), nunca título, e a linha em maiúsculas acima do título não se usa; título que não começa em x=17 quebra o alinhamento.
+- **Mapa com latitude e longitude** (`cartoes-e-titulos.md`): os campos ficam, e o título e o subtítulo são escritos à mão, sem latitude e longitude (única exceção ao título automático).
+- **Eixo de mês ou dia da semana**: abreviado e renomeado no visual ("Mês", "Dia da Semana") (`cartoes-e-titulos.md`, `bi-nomenclatura`).
+- **Ano corrente incompleto** (`comparativo-ano-anterior.md`): `SAMEPERIODLASTYEAR` devolve o último ano completo; use `EDATE` e `TREATAS`, e confira o 29/02.
+- **Ranking agrupado por nome** (`powerbi-detalhe-dica`): a chave entra no agrupamento, senão nomes repetidos ficam sem posição.
+
 ## 2.47.0 (23/12/2026)
 
 A auditoria passa a pegar o que a revisão de um relatório apontava à mão: visuais de um par com tamanho diferente, linhas na ordem errada e cartão largo sem título.

@@ -4,7 +4,7 @@ Aprendido de um relatório feito no Codex que o autor considerou melhor que os a
 [comparação do autor, dez/2026]. Uma cena boa não é um desenho solto: é um **cartão ilustrado** com leitura
 em texto à esquerda e, à direita, um lugar onde **uma coisa do assunto muda com o dado**.
 
-## Anatomia (728 × 360 e tamanhos maiores)
+## Anatomia (728 × 360, menores e maiores)
 1. **Título e subtítulo desenhados no SVG**, na posição e nas cores do título nativo (17 px da borda), para a
    cena alinhar com os gráficos vizinhos. O visual `image` fica sem título, mas **com fundo e fronteira do contêiner ligados**, como os cartões e gráficos
    vizinhos (decisão do autor, dez/2026, confirmada em dois ensaios): o SVG é transparente e a moldura é do contêiner.
@@ -54,8 +54,10 @@ não copie para o projeto da pessoa. Não é preciso escrever Python:
    `Leitura …`. **O desenho precisa ter a proporção do espaço**, porque o visual usa `Fit`: caixa menor encolhe o título
    desenhado, e desenho 728 × 360 em espaço maior sai pequeno, com sobra nas bordas.
    **Cena é visual como os outros: forma par com o gráfico, a matriz ou a tabela ao lado e tem a mesma largura e a mesma altura
-   dele.** Informe o tamanho do espaço em cada cena do JSON (`"largura"` de 728 a 1920 e `"altura"` de 360 a 1080, na grade de 8;
-   o padrão é 728 × 360). A altura extra se reparte entre céu e chão, a largura extra estende o fundo e o desenho fica
+   dele.** Informe o tamanho do espaço em cada cena do JSON (`"largura"` de 464 a 1920 e `"altura"` de 264 a 1080, na grade de 8;
+   o padrão é 728 × 360). **Abaixo de 728 × 360** (por exemplo 504 × 304 ou 536 × 344) o quadro é desenhado no tamanho base,
+   com a proporção do espaço, e reduzido (escala de 0,62 a 1): o número grande e a legenda encolhem junto, mas **título e
+   subtítulo seguem em 20 e 16 px**, no mesmo lugar dos gráficos vizinhos. A menor cena aceita é 464 × 264. A altura extra se reparte entre céu e chão, a largura extra estende o fundo e o desenho fica
    encostado à direita; o texto desce junto, centralizado. Mudou o espaço, rode o `cena.py` de novo e troque a medida.
    `checar_svg.py` reprova (`tamanho-cena`) o visual `image` cujo tamanho não é o do desenho da medida.
 5. Rode `checar_svg.py` e **capture a página no Desktop**: a prévia do navegador não prova que o motor aceitou.
@@ -80,3 +82,12 @@ vindo do dado e o estado sem dados]
 ## Quando não usar
 Indicador sem leitura de parte de um todo (um valor solto, sem meta nem total) não ganha barra cheia
 inventada: mostre o número num cartão ou monte a cena sobre uma proporção que exista no dado.
+
+## Título e subtítulo da cena são os do gráfico [regra do autor, dez/2026]
+- O título e o subtítulo da cena são **regra geral, iguais aos do gráfico vizinho**: título em (17, 36), 20 px; subtítulo em
+  (17, 60), 16 px; cores do título nativo (ou branco e azul claro sobre fundo escuro). A cor de fundo da cena pode ser outra
+  (azul-marinho, por exemplo); o **tamanho e o lugar do título não mudam**. `cena.py` já faz isso; SVG escrito à mão deve copiar.
+- A **manchete** (a frase com o resultado, "Pelo menos 90% dos itens chegaram em até 6 dias") não é título: é conteúdo da cena,
+  no tamanho de um número de cartão (até 32 px), abaixo do subtítulo. Não use a manchete no lugar do título, nem texto em maiúsculas
+  acima dele ("eyebrow") que repita o título e o subtítulo.
+- Texto de título que não começa em x=17 (por exemplo 48) quebra o alinhamento com os gráficos da mesma linha.

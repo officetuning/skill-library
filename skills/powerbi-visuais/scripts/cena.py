@@ -35,6 +35,7 @@ import uuid
 import xml.etree.ElementTree as ET
 
 LARGURA, ALTURA = 728, 360          # o visual ocupa 728 x 360 na página; título e subtítulo são desenhados aqui
+MIN_L, MIN_A = 464, 264             # menor cena aceita: o desenho base é reduzido (escala de 0,62 a 1) e título e subtítulo ficam em 20 e 16 px
 QUADRO_L, QUADRO_A = 694, 266       # área da ilustração, a 17 px da borda (a margem do título nativo)
 LIMITE_DAX = 32000
 GRADE_DE_TESTE = (0, 0.01, 0.25, 0.5, 1, 1.364, 2.2)
@@ -274,14 +275,24 @@ class Cena:
         self.exemplo_numero = exemplo_numero or ("%.1f%%" % (exemplo * 100)).replace(".", ",")
         self.desenho, self.ligados = desenho, ligados or {}
         # o visual `image` usa Fit: a cena só ocupa o espaço inteiro se for desenhada na proporção dele
-        if not (LARGURA <= largura <= 1920 and ALTURA <= altura <= 1080):
-            raise ValueError("largura de %d a 1920 e altura de %d a 1080 (o desenho base é %dx%d)" % (LARGURA, ALTURA, LARGURA, ALTURA))
+        if not (MIN_L <= largura <= 1920 and MIN_A <= altura <= 1080):
+            raise ValueError("largura de %d a 1920 e altura de %d a 1080 (o desenho base é %dx%d)" % (MIN_L, MIN_A, LARGURA, ALTURA))
         self.largura, self.altura = int(largura), int(altura)
+
+    def _escala(self):
+        """(escala, largura de projeto, altura de projeto). Abaixo de 728 x 360 o quadro é desenhado no tamanho base,
+        com a largura e a altura de projeto ajustadas à proporção do espaço, e reduzido por `escala`;
+        título e subtítulo não encolhem (20 e 16 px, como nos gráficos vizinhos)."""
+        s = min(1.0, (self.largura - 34) / QUADRO_L, (self.altura - 94) / QUADRO_A)
+        if s >= 1:
+            return 1.0, self.largura, self.altura
+        return s, max(LARGURA, round((self.largura - 34) / s) + 34), max(ALTURA, round((self.altura - 94) / s) + 94)
 
     def _molde(self, t, vazio=False):
         """SVG com marcadores {{nome}} e o dicionário do que cada marcador acompanha."""
         global QUADRO_A
-        dx, dy = self.largura - LARGURA, self.altura - ALTURA
+        self._s, ld, ad = self._escala()
+        dx, dy = ld - LARGURA, ad - ALTURA
         guardado, QUADRO_A = QUADRO_A, QUADRO_A + dy - dy // 2   # a altura extra se reparte: metade vira céu no alto, metade chão
         try:
             return self._montar(t, vazio, dx, dy, QUADRO_L + dx, QUADRO_A + dy // 2)
@@ -300,7 +311,8 @@ class Cena:
         a = (f"<svg xmlns='http://www.w3.org/2000/svg' width='{self.largura}' height='{self.altura}' viewBox='0 0 {self.largura} {self.altura}' "
              f"font-family='Segoe UI'><defs>{defs}</defs>")
         a += texto(17, 36, 20, xml(self.titulo), "#252423") + texto(17, 60, 16, xml(self.subtitulo), "#605e5c")
-        a += "<g transform='translate(17 77)' clip-path='url(#quadro)'>"
+        escala = "" if self._s >= 1 else " scale(%s)" % ("%.4f" % self._s).rstrip("0")
+        a += "<g transform='translate(17 77)%s' clip-path='url(#quadro)'>" % escala
         if vazio:
             a += rect(0, 0, ql, qa, t.neve) + texto(20, 140, 18, "Sem dados para este recorte", t.azul)
             return a + "</g></svg>", {}
