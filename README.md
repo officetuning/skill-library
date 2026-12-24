@@ -101,6 +101,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.53.0 (24/12/2026)
+
+A auditoria do relatório acusa a página de Detalhe que nenhum visual consegue abrir, a página de Dica que nenhum visual usa e a Dica escolhida numa tabela ou matriz mas desligada.
+
 ### 2.52.0 (24/12/2026)
 
 O passeio guiado ensina a um leigo todos os gestos de cada página (filtros, menu, dica, filtro cruzado, detalhe pelo botão direito, botões, níveis, árvore e mapa), diz se cada um vale em toda parte ou só ali, e usa ícones redesenhados para serem lidos no tamanho real; o manual do usuário acompanha.

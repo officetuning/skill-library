@@ -1010,6 +1010,56 @@ def testar_dica_de_ajuda_2490(T):
          [projeto("dj_d", True, ignora=False, campos_extra=tec)], 1, ["título automático com nome técnico", "Cód. categoria"])
 
 
+def testar_entrada_2530(T):
+    """2.53.0: Detalhe que nenhum visual principal abre, Dica que ninguém usa e Dica desligada em tabela ou matriz."""
+    def projeto(nome, principal, detalhe=None, dica=None, chave=("Vendas", "Código"), tabelas=None, ligacao=None):
+        base = T / nome
+        modelo(base, {"Vendas": VENDAS, **(tabelas or {})})
+        (base / "M").rename(base / "P.SemanticModel")
+        escrever(base / "P.SemanticModel/definition.pbism", "{}")
+        ref = campo(*chave)["field"]
+        paginas = {
+            "a": ({"displayName": "Análise"}, principal),
+            "b": ({"displayName": "Detalhe X", "visibility": "HiddenInViewMode",
+                   "filterConfig": {"filters": [{"name": "f1", "field": ref, "howCreated": "Drillthrough"}]},
+                   "pageBinding": {"name": "l1", "type": "Drillthrough", "parameters": [{"name": "p1", "boundFilter": "f1", "fieldExpr": ref}], **(ligacao or {})}}, detalhe or []),
+            "c": ({"displayName": "Dica X", "type": "Tooltip", "visibility": "HiddenInViewMode", **(dica or {})}, [])}
+        for letra, (pj, vs) in paginas.items():
+            pasta = base / "P.Report/definition/pages" / (letra * 20)
+            escrever(pasta / "page.json", json.dumps(pj, ensure_ascii=False))
+            for i, v in enumerate(vs):
+                escrever(pasta / "visuals" / f"{letra}{i:019d}" / "visual.json", json.dumps(dict(v, name=f"{letra}{i:019d}"), ensure_ascii=False))
+        return base / "P.Report/definition"
+
+    def quadro(tipo, coluna, show=None, liga=True, tabela="Vendas", campo_=None):
+        v = visual(tipo, {"Category": {"projections": [campo_ or campo(tabela, coluna)]}})
+        if liga:
+            v["visual"]["visualContainerObjects"]["visualTooltip"] = [{"properties": {
+                "section": lit("'" + "c" * 20 + "'"), **({"show": lit(show)} if show else {})}}]
+        return v
+
+    det, uso, off = "Detalhe sem entrada", "Dica que nenhum visual usa", "Dica escolhida e desligada"
+    roda = lambda titulo, proj, tem=(), nao=(): caso(f"entrada (2.53.0): {titulo}", "auditar_visuais.py", [proj], 1, list(tem), list(nao))
+    roda("gráfico com o campo e a Dica passa", projeto("en_a", [quadro("barChart", "Código")]), [], [det, uso, off])
+    roda("matriz só com a imagem e Dica sem show reprova os três", projeto("en_b", [quadro("pivotTable", "Imagem")]),
+         [det, "Detalhe X: Vendas[Código]", uso, off, "Análise / pivotTable"])
+    roda("matriz com show true e Detalhe pela imagem passa", projeto("en_c", [quadro("pivotTable", "Imagem", "true")], chave=("Vendas", "Imagem")),
+         [], [det, uso, off])
+    roda("Dica desligada de propósito não é 'escolhida', mas fica sem uso", projeto("en_d", [quadro("tableEx", "Código", "false")]), [uso], [det, off])
+    roda("campo só na segmentação não abre o Detalhe", projeto("en_e", [quadro("slicer", "Código", liga=False), quadro("barChart", "Cor")]), [det], [uso, off])
+    roda("campo só no próprio Detalhe não conta", projeto("en_f", [quadro("barChart", "Cor")], [quadro("tableEx", "Código", liga=False)]), [det], [uso, off])
+    roda("mesma coluna em outra tabela não conta", projeto("en_g", [quadro("barChart", "Código", tabela="Metas")]), [det], [uso, off])
+    nivel = {"field": {"HierarchyLevel": {"Expression": {"Hierarchy": {"Expression": {"SourceRef": {"Entity": "Produto"}}, "Hierarchy": "H"}}, "Level": "Item"}}, "queryRef": "x"}
+    hier = {"Produto": "table Produto\n\n\tcolumn 'Código do Item'\n\t\tsourceColumn: C\n\n\thierarchy H\n\n\t\tlevel Grupo\n\t\t\tlineageTag: a\n\t\t\tcolumn: Grupo\n\n\t\tlevel Item\n\t\t\tlineageTag: b\n\t\t\tcolumn: 'Código do Item'\n"}
+    roda("nível de hierarquia com outro nome abre o Detalhe", projeto("en_h", [quadro("barChart", "", campo_=nivel)], chave=("Produto", "Código do Item"), tabelas=hier), [], [det])
+    roda("nível de hierarquia não vale por outra coluna", projeto("en_i", [quadro("barChart", "", campo_=nivel)], chave=("Produto", "Grupo"), tabelas=hier), [det])
+    par = {"Escolha": "table Escolha\n\n\tpartition Escolha = calculated\n\t\tsource = { (\"Cód\", NAMEOF('Vendas'[Código]), 0) }\n"}
+    roda("parâmetro de campo que oferece a coluna abre o Detalhe", projeto("en_j", [quadro("barChart", "Escolha", tabela="Escolha")], tabelas=par), [], [det])
+    roda("Detalhe aberto de outro relatório não é acusado", projeto("en_k", [quadro("barChart", "Cor")], ligacao={"referenceScope": "CrossReport"}), [], [det])
+    roda("Dica com campo próprio (automática) não é acusada", projeto("en_l", [quadro("barChart", "Código", liga=False)],
+         dica={"pageBinding": {"name": "z", "type": "Tooltip", "parameters": [{"name": "q"}]}}), [], [uso])
+
+
 def testar_licoes_2420(T):
     """Dicionário em zlib/gzip (o Power Query só lê deflate puro) e captura que diz quando ficou sem dados."""
     import base64
@@ -1714,6 +1764,7 @@ def main():
         testar_licoes_2410(T)
         testar_licoes_2420(T)
         testar_dica_de_ajuda_2490(T)
+        testar_entrada_2530(T)
         testar_licoes_2430(T)
         testar_licoes_2440(T)
         testar_uso_real(T)

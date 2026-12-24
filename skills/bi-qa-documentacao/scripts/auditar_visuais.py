@@ -323,6 +323,78 @@ def situacao_das_telas(definicao):
             "sem captura, diga ao usuário que o relatório não foi visto.")
 
 
+def entradas_de_detalhe_e_dica(definicao, paginas):
+    """(Detalhes sem entrada, Dicas sem uso, tabelas com Dica escolhida e desligada): o que o leitor não alcança.
+
+    Detalhe: o botão direito só o oferece num visual que traga o campo da página. Dica: em gráfico basta a página de
+    destino (`section`); tabela e matriz nascem com a Dica desligada e só a mostram com `show: true` gravado.
+    Na dúvida não acusa: visual oculto conta (um favorito pode mostrá-lo) e nível de hierarquia e parâmetro de campo
+    são resolvidos pelo modelo.
+    """
+    niveis, parametros = {}, collections.defaultdict(set)
+    base = next((m / "definition" for m in definicao.parent.parent.glob("*.SemanticModel")), None)
+    for tf in (sorted((base / "tables").glob("*.tmdl")) if base else ()):
+        texto = tf.read_text(encoding="utf-8-sig")
+        achou = re.search(r"(?m)^table\s+(?:'((?:[^']|'')+)'|(\S+))", texto)
+        if not achou:
+            continue
+        tabela = (achou[1] or achou[2]).replace("''", "'")
+        for n1, n2, c1, c2 in re.findall(r"(?m)^\s*level\s+(?:'((?:[^']|'')+)'|(\S+))\s*\n(?:\s*(?!level\b)\S.*\n)*?\s*column:\s*(?:'((?:[^']|'')+)'|(\S+))", texto):
+            niveis.setdefault((tabela, (n1 or n2).replace("''", "'")), set()).add((tabela, (c1 or c2).replace("''", "'")))
+        for t1, t2, c in re.findall(r"(?i)NAMEOF\s*\(\s*(?:'((?:[^']|'')+)'|([^\W\d]\w*))\[([^\]]+)\]", texto):
+            parametros[tabela].add(((t1 or t2).replace("''", "'"), c))
+
+    def do_detalhe(pj):
+        ligacao = pj.get("pageBinding") or {}
+        filtros = [f for f in (pj.get("filterConfig") or {}).get("filters", []) if f.get("howCreated") == "Drillthrough"]
+        if ligacao.get("type") != "Drillthrough" and not filtros:
+            return None
+        if ligacao.get("referenceScope") == "CrossReport":  # a entrada fica em outro relatório
+            return set()
+        exprs = [p.get("fieldExpr") for p in ligacao.get("parameters") or []] or [f.get("field") for f in filtros]
+        return {_campo(e)[1:] for e in exprs if e}
+
+    detalhes = {pid: chaves for pid, pj in paginas.items() if (chaves := do_detalhe(pj)) is not None}
+    dicas = {pid for pid, pj in paginas.items() if pj.get("type") == "Tooltip"}
+    principais = {pid for pid, pj in paginas.items()
+                  if pid not in detalhes and pid not in dicas and pj.get("visibility") != "HiddenInViewMode"}
+    alcance, usadas, desligadas, ha_dados = collections.defaultdict(set), set(), [], False
+    for pid in paginas:
+        for vf in sorted((definicao / "pages" / pid).glob("visuals/*/visual.json")):
+            j = ler_json(vf)
+            vv = j.get("visual") or {}
+            tipo = vv.get("visualType", "")
+            if tipo not in ("slicer", "listSlicer", "textSlicer", "advancedSlicerVisual"):
+                for _, _, ent, prop in campos(vv):
+                    alcance[pid] |= {(ent, prop)} | niveis.get((ent, prop), set())
+                    ha_dados |= pid in principais
+                for ent in re.findall(r'"Entity": "((?:[^"\\]|\\.)*)"', json.dumps(vv.get("query", {}), ensure_ascii=False)):
+                    alcance[pid] |= parametros.get(ent, set())
+            for grupo in ("visualTooltip", "visualHeaderTooltip"):
+                for item in vv.get("visualContainerObjects", {}).get(grupo) or []:
+                    p = item.get("properties", {})
+                    destino, ligada = (L(p.get("section", {})) or "").strip("'"), L(p.get("show", {}))
+                    if destino not in dicas or pid in dicas or ligada == "false":
+                        continue
+                    if grupo == "visualTooltip" and tipo in ("tableEx", "pivotTable") and ligada != "true":
+                        desligadas.append(f"{paginas[pid].get('displayName', pid)} / {tipo} / {j['name'][:6]} -> {paginas[destino].get('displayName', destino)}")
+                    else:
+                        usadas.add(destino)
+    if not ha_dados:  # sem página principal com dados não há de onde chegar: nada a dizer
+        return [], [], desligadas
+    nome = lambda pid: paginas[pid].get("displayName", pid)
+    sem_entrada = []
+    for pid, chaves in detalhes.items():
+        if not chaves or any(chaves & alcance[x] for x in principais):
+            continue
+        outros = sorted(nome(x) for x in detalhes if x != pid and chaves & alcance[x])
+        sem_entrada.append(f"{nome(pid)}: " + ", ".join(sorted(f"{e}[{c}]" for e, c in chaves))
+                           + (f" (só em {', '.join(outros)})" if outros else ""))
+    # Dica com campo próprio (pageBinding Tooltip com parâmetros) aparece sozinha nos visuais em modo automático
+    sem_uso = [nome(pid) for pid in dicas if pid not in usadas and not (paginas[pid].get("pageBinding") or {}).get("parameters")]
+    return sem_entrada, sorted(sem_uso), desligadas
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("definicao")
@@ -870,6 +942,15 @@ def main():
     if com_dados >= 2 and not detalhe_ou_dica:
         decidir["[decidir] relatório sem página de Detalhe nem Dica (veja powerbi-detalhe-dica)"].append(
             f"{com_dados} páginas de dados")
+
+    # Detalhe e Dica que existem e o leitor não alcança (2.53.0)
+    sem_entrada, sem_uso, desligadas = entradas_de_detalhe_e_dica(R, paginas)
+    if sem_entrada:
+        achados["Detalhe sem entrada: nenhum visual das páginas principais traz o campo que o abre (o botão direito não o oferece; ponha o campo no visual ou abra o Detalhe por um campo que o visual já tem, com um valor por item)"].extend(sem_entrada)
+    if sem_uso:
+        achados["Dica que nenhum visual usa (ligue-a no visual: visualTooltip com show true e section; ou apague a página)"].extend(sem_uso)
+    if desligadas:
+        achados["Dica escolhida e desligada em tabela ou matriz (nelas a Dica nasce desligada: grave show true ao lado de section)"].extend(desligadas)
 
     # tema
     arq_report = R / "report.json"

@@ -2,6 +2,17 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.53.0 (24/12/2026)
+
+A auditoria acusa Detalhe e Dica que existem e o leitor não alcança (visto num projeto de portfólio: a auditoria dava zero pendências).
+
+- **Detalhe sem entrada** (`auditar_visuais.py`): nenhum visual das páginas principais traz o campo que abre a página, então o botão direito não a oferece. Diz se o campo só aparece em outro Detalhe. Segmentação não conta; nível de hierarquia, parâmetro de campo e Detalhe aberto de outro relatório são reconhecidos.
+- **Dica que nenhum visual usa**: a página existe e nada aponta para ela.
+- **Dica escolhida e desligada** em tabela ou matriz: nelas a Dica nasce desligada e pede `show: true`; em gráfico basta a página de destino.
+- **Relatórios antigos** podem ganhar pendências novas: são defeitos que já existiam.
+- **Regras**: DD1 e DD6 no catálogo por fase; texto novo em `powerbi-detalhe-dica`.
+- **Testes.** `autoteste_qa.py` 330 casos (+12).
+
 ## 2.52.0 (24/12/2026)
 
 O passeio guiado ensina tudo a quem nunca usou o Power BI, em cada página (pedido do autor, visto num projeto de portfólio).

@@ -25,6 +25,10 @@ alcançável**.
   nada, crie a página principal que o exiba (ex.: ranking) antes do detalhe.
 - **Chave única no drillthrough.** Use o código, não o nome (nomes repetem). A
   coluna-chave precisa estar no visual de origem (pode ser uma coluna estreita).
+  Visual que só mostra a imagem do item: abra o Detalhe pela coluna da imagem, se
+  cada item tiver uma imagem só dele (confira a contagem). [verificado]
+- **Dica em tabela e matriz nasce desligada.** Escolher a página não basta: grave
+  `show: true` ao lado de `section`. Em gráfico, `section` basta. [verificado]
 - **Medida de seleção por campo**: `<Campo> Selecionado(a)` (`Estado
   Selecionado`, `Categoria Selecionada`), na tabela do campo, pasta `Seleção`,
   `SELECTEDVALUE ( coluna, "-" )`. O hífen é o texto padrão de "nada ou vários

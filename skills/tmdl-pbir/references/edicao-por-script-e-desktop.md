@@ -203,7 +203,7 @@ o painel *Formatar*; se não bater, peça ao autor para acertar à mão e salvar
 2. `cardVisual` só com colunas de texto.
 3. Cartão multi-campo sem `maxTiles` e com colunas automáticas.
 4. `visualTooltip.section` apontando para página inexistente.
-5. Coluna-chave de drillthrough que não está em nenhum visual de página principal.
+5. Coluna-chave de drillthrough que não está em nenhum visual de página principal (`auditar_visuais.py` acusa).
 6. Segmentação fora da posição reservada pelo fundo.
 7. Posições não inteiras.
 
