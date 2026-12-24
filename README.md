@@ -101,6 +101,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.49.0 (24/12/2026)
+
+Visual que ignora um filtro avisa o leitor com a dica de ajuda do cabeçalho (reprovado quando ignora uma segmentação, pergunta quando ignora outro visual); o Aviso Legal próprio segue os três parágrafos do padrão, com método de escrita e modelo; o passeio guiado sugere passos para interação editada e para os botões de drill; a auditoria pergunta por nome técnico (Cód., Latitude, Longitude) no título automático.
+
 ### 2.48.0 (23/12/2026)
 
 A cena SVG cabe em espaços menores (de 464 × 264), com título e subtítulo sempre em 20 e 16 px; entram por escrito as regras de título da cena, de mapa com latitude e longitude, de eixo abreviado e de ano corrente incompleto.

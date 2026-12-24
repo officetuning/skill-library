@@ -170,6 +170,30 @@ subtítulo (a única exceção à regra do título automático), **sem latitude 
 ("Prazo Médio") e o subtítulo diz a localização e a legenda ("por UF e Região"). `auditar_visuais.py` pergunta por esses
 títulos próprios; a resposta é manter.
 
+## Visual com interação editada: dica de ajuda no cabeçalho [regra do autor, dez/2026]
+Quando você desliga a interação (Formatar › Editar interações › Nenhum) para que um visual **não seja filtrado** por uma
+segmentação ou por outro visual (o gráfico por ano que mostra todos os anos, a matriz de histórico), o leitor não tem como
+saber e acha que o visual está errado. Avise **dentro do visual**: ligue o ícone de ajuda do cabeçalho
+(Formatar visual › Geral › Ícones do cabeçalho › Dica de ajuda) com um texto curto que diga de onde ele não é filtrado:
+
+| De onde não é filtrado | Texto de exemplo |
+|---|---|
+| Segmentação de data | "Mostra todos os anos; não é filtrado pelo Período." |
+| Outra segmentação | "Não é filtrado pela segmentação Região." |
+| Outro visual | "Não é filtrado pelo gráfico de Cor." |
+
+No PBIR: `visualContainerObjects.visualHeader[0].properties` com `show` e `showTooltipButton` = `true`, e
+`visualContainerObjects.visualHeaderTooltip[0].properties.text` com o texto entre aspas simples. [visto no Desktop, dez/2026: o
+ícone "?" aparece no cabeçalho; não é título nem subtítulo, então a regra do título automático não é afetada.]
+`auditar_visuais.py` **reprova** o visual que ignora uma segmentação sem a dica e **pergunta** quando quem ele ignora é outro
+visual. O passeio guiado ganha um passo sobre isso (`tutorial-do-relatorio`). Se o Desktop salvar o relatório, confira o
+`git diff`: ele pode reordenar medidas, renomear arquivos do modelo e mexer na câmera do mapa.
+
+## Nome técnico no título automático [regra do autor, dez/2026]
+O título automático lista os campos como estão no visual. Renomeie no visual os campos com nome técnico: "Cód. categoria"
+vira "Código"; "Latitude" e "Longitude" só aparecem em mapa, que leva título à mão (seção acima). `auditar_visuais.py`
+pergunta por esses nomes.
+
 ## Eixo com mês ou dia da semana: abreviado, renomeado no visual [regra do autor, dez/2026]
 Quando mês ou dia da semana é **eixo**, use o nome abreviado (Jan a Dez, Seg a Dom): por extenso fica inclinado e rouba
 altura do gráfico. A coluna abreviada (`Mês (Abreviado)`, `Dia da Semana (Abreviado)`) fica no Calendário, ordenada pela

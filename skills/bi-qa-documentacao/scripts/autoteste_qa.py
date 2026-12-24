@@ -964,6 +964,52 @@ def testar_licoes_2440(T):
          [projeto("seg_nof", sem_rel, interacao=True)], 1, [], [msg])
 
 
+def testar_dica_de_ajuda_2490(T):
+    """2.49.0: eixo de tempo que ignora a segmentação de data pede dica de ajuda; nome técnico no título automático pergunta."""
+    def projeto(nome, ajuda, ignora=True, campos_extra=None, tipo="lineChart"):
+        base = T / nome
+        escrever(base / "P.SemanticModel/definition/tables/Calendário.tmdl", "table Calendário\n\n\tcolumn Data\n\t\tsourceColumn: [Data]\n")
+        escrever(base / "P.SemanticModel/definition.pbism", "{}")
+        seg = visual("slicer", {"Values": {"projections": [campo("Calendário", "Data")]}})
+        seg["visual"]["objects"] = {}
+        papeis = {"Category": {"projections": [campo("Calendário", "Ano")]}}
+        if campos_extra:
+            papeis.update(campos_extra)
+        alvo = visual(tipo, papeis)
+        if ajuda:
+            alvo["visual"].setdefault("visualContainerObjects", {}).update({
+                "visualHeader": [{"properties": {"show": lit("true"), "showTooltipButton": lit("true")}}],
+                "visualHeaderTooltip": [{"properties": {"text": lit("'Mostra todos os anos; não é filtrado pelo Período.'")}}]})
+        pj = {"displayName": "Página 1"}
+        if ignora:
+            pj["visualInteractions"] = [{"source": "00000000000000000000", "target": "00000000000000000001", "type": "NoFilter"}]
+        return relatorio(base, [seg, alvo], pasta="P.Report", pagina_json=pj)
+
+    msg = "sem dica de ajuda no cabeçalho"
+    caso("dica de ajuda (2.49.0): eixo que ignora a data sem dica reprova", "auditar_visuais.py", [projeto("dj_a", False)], 1, [msg])
+    caso("dica de ajuda (2.49.0): com dica passa", "auditar_visuais.py", [projeto("dj_b", True)], 1, [], [msg])
+    caso("dica de ajuda (2.49.0): eixo que respeita a data não exige", "auditar_visuais.py", [projeto("dj_c", False, ignora=False)], 1, [], [msg])
+    tec = {"Y": {"projections": [{**campo("Calendário", "Data"), "displayName": "Cód. categoria"}]}}
+    # interação editada vinda de outro visual (não de segmentação): pergunta, não reprova
+    def projeto_visual(nome, ajuda):
+        base = T / nome
+        escrever(base / "P.SemanticModel/definition.pbism", "{}")
+        a_ = visual("clusteredBarChart", {"Category": {"projections": [campo("Vendas", "Cor")]}})
+        b_ = visual("lineChart", {"Category": {"projections": [campo("Vendas", "Ano")]}})
+        if ajuda:
+            b_["visual"]["visualContainerObjects"].update({
+                "visualHeader": [{"properties": {"show": lit("true"), "showTooltipButton": lit("true")}}],
+                "visualHeaderTooltip": [{"properties": {"text": lit("'Não é filtrado pelo gráfico de Cor.'")}}]})
+        pj = {"displayName": "Página 1", "visualInteractions": [{"source": "00000000000000000000", "target": "00000000000000000001", "type": "NoFilter"}]}
+        return relatorio(base, [a_, b_], pasta="P.Report", pagina_json=pj)
+    caso("dica de ajuda (2.49.0): visual que ignora outro visual sem dica pergunta", "auditar_visuais.py", [projeto_visual("dj_e", False)], 0,
+         ["visual que ignora outro visual (interação editada) sem dica de ajuda"], ["visual que ignora uma segmentação"])
+    caso("dica de ajuda (2.49.0): visual que ignora outro visual com dica não pergunta", "auditar_visuais.py", [projeto_visual("dj_f", True)], 0,
+         [], ["interação editada) sem dica de ajuda"])
+    caso("nome técnico (2.49.0): campo 'Cód.' no título automático pergunta", "auditar_visuais.py",
+         [projeto("dj_d", True, ignora=False, campos_extra=tec)], 1, ["título automático com nome técnico", "Cód. categoria"])
+
+
 def testar_licoes_2420(T):
     """Dicionário em zlib/gzip (o Power Query só lê deflate puro) e captura que diz quando ficou sem dados."""
     import base64
@@ -1009,15 +1055,23 @@ def testar_licoes_2410(T):
             escrever(raiz / "Registro do projeto.md", "Projeto de portfólio com dados fictícios.\n")
         return r
 
+    tres = ("Este relatório é uma demonstração com dados fictícios.\n\n**Os valores são ilustrativos.** Não são informação oficial.\n\n"
+            "Valide antes de decidir; o uso é de responsabilidade do usuário.")
     msg_f = "projeto com dados fictícios sem Aviso Legal próprio"
     caso("aviso legal: dados fictícios e Ficha sem avisoLegal pergunta", "auditar_visuais.py",
          [projeto("av_a", fictício=True)], 0, [msg_f])
     caso("aviso legal: texto próprio que diz fictício não pergunta", "auditar_visuais.py",
-         [projeto("av_b", "Os dados deste relatório são fictícios.", True)], 0, ["0 pendência"], [msg_f])
+         [projeto("av_b", tres, True)], 0, ["0 pendência"], [msg_f])
     caso("aviso legal: sem dados fictícios não pergunta", "auditar_visuais.py", [projeto("av_c")], 0, [], [msg_f])
     caso("aviso legal: sem Ficha não pergunta", "auditar_visuais.py", [projeto("av_d", fictício=True, ficha=False)], 0, [], [msg_f])
     caso("aviso legal: ** sem par reprova", "auditar_visuais.py", [projeto("av_e", "**Atenção: dados fictícios.", True)], 1,
          ["avisoLegal da Ficha com ** sem par"])
+    caso("aviso legal (2.49.0): um parágrafo só reprova", "auditar_visuais.py",
+         [projeto("av_g", "Os dados deste relatório são fictícios.", True)], 1, ["X - Background Builder.md (1 parágrafo(s))"])
+    caso("aviso legal (2.49.0): três parágrafos sem negrito no 2º reprova", "auditar_visuais.py",
+         [projeto("av_h", tres.replace("**", ""), True)], 1, ["sem negrito na primeira frase do 2º parágrafo"])
+    caso("aviso legal (2.49.0): três parágrafos com negrito passa", "auditar_visuais.py",
+         [projeto("av_i", tres, True)], 0, [], ["fora dos três parágrafos", "sem negrito"])
     caso("aviso legal: acima de 1200 caracteres reprova", "auditar_visuais.py", [projeto("av_f", "fictício " * 140, True)], 1,
          ["mais de 1200 caracteres"])
 
@@ -1656,6 +1710,7 @@ def main():
         testar_licoes_2400(T)
         testar_licoes_2410(T)
         testar_licoes_2420(T)
+        testar_dica_de_ajuda_2490(T)
         testar_licoes_2430(T)
         testar_licoes_2440(T)
         testar_uso_real(T)

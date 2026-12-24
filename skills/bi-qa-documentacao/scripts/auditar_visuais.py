@@ -57,7 +57,9 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   JSON gravado com BOM (o Desktop recusa abrir) · medida `Última Atualização` sem os três estados
   e o dia da semana do Builder [decidir] · cartão de atualização sem as margens internas da
   medida zeradas [decidir] · cartão de atualização não centralizado (8 embaixo, alinhamento ao centro e ao meio) ·
-  avisoLegal da Ficha com mais de 1200 caracteres ou com `**` sem par · projeto com dados fictícios
+  avisoLegal da Ficha com mais de 1200 caracteres, com `**` sem par, fora dos três parágrafos do padrão ou sem negrito
+  na primeira frase do 2º · eixo de tempo que ignora a segmentação de data sem dica de ajuda no cabeçalho ·
+  título automático com nome técnico (Cód., Latitude, Longitude) [decidir] · projeto com dados fictícios
   sem Aviso Legal próprio [decidir] · calendário sem as colunas do mapa do Builder, num modelo
   com a tabela `Atualização` do Builder [decidir].
 
@@ -374,6 +376,7 @@ def main():
         slic_data = [j["name"] for j in vs if j.get("visual", {}).get("visualType") == "slicer"
                      and any(c[3] in col_data for c in campos(j["visual"]))]
         nofilter = {(i["source"], i["target"]) for i in pj.get("visualInteractions", []) if i.get("type") == "NoFilter"}
+        segs_todas = {j["name"] for j in vs if j.get("visual", {}).get("visualType") == "slicer"}
         # a Sobre tem uma tabela só, a do dicionário: com outro nome de tabela, ela continua sendo conferida
         tabelas_sobre = [j for j in vs if pn == "Sobre" and j.get("visual", {}).get("visualType") == "tableEx"]
         dicionarios = [j["name"] for j in tabelas_sobre if any(f[2] == "Dicionário" for f in campos(j["visual"]))]
@@ -404,12 +407,27 @@ def main():
                         break
             if t not in ("textbox", "shape") and not texto_ligado(obj(c, "general").get("altText")):
                 achados["sem texto alternativo"].append(tag)
+            # interação editada (NoFilter) pede dica de ajuda no cabeçalho: de segmentação é pendência, de outro visual é pergunta
+            tem_ajuda = (L(obj(c, "visualHeader").get("showTooltipButton", {})) == "true"
+                         and texto_ligado(obj(c, "visualHeaderTooltip").get("text")))
+            if not tem_ajuda and t not in ("slicer", "textbox", "image", "pageNavigator", "actionButton") and not dica:
+                de_seg = [s_ for (s_, d_) in nofilter if d_ == j["name"] and s_ in segs_todas]
+                de_vis = [s_ for (s_, d_) in nofilter if d_ == j["name"] and s_ not in segs_todas]
+                if de_seg:
+                    achados["visual que ignora uma segmentação (interação editada) sem dica de ajuda no cabeçalho (visualHeader showTooltipButton e visualHeaderTooltip text: diga ao leitor que o visual não muda com o filtro; cartoes-e-titulos.md)"].append(tag)
+                elif de_vis:
+                    decidir["[decidir] visual que ignora outro visual (interação editada) sem dica de ajuda no cabeçalho: avise o leitor (cartoes-e-titulos.md)"].append(tag)
             # gráfico fica com o título automático
             if t in GRAFICOS:
                 for grupo in ("title", "subTitle"):
                     txt = obj(c, grupo).get("text")
                     if texto_ligado(txt) and L(obj(c, grupo).get("show", {})) != "false" and not (dica and por_medida(txt)):
                         decidir["[decidir] gráfico com título ou subtítulo próprio (o padrão é o automático; manter só se o autor pediu)"].append(f"{tag} {grupo}")
+            if t in GRAFICOS and not dica and not texto_ligado(obj(c, "title").get("text")):
+                tecnicos = [p_.get("displayName") for r_ in vv.get("query", {}).get("queryState", {}).values() for p_ in r_.get("projections", [])
+                            if re.match(r"(?i)^(cód\.|cod\.|(latitude|longitude)\b)", p_.get("displayName") or "")]
+                if tecnicos:
+                    decidir["[decidir] título automático com nome técnico (Cód., Latitude, Longitude): renomeie o campo no visual para o nome de negócio (\"Código\") ou, no mapa, escreva título e subtítulo à mão (cartoes-e-titulos.md)"].append(f"{tag} {', '.join(tecnicos)}")
             if dica and t in GRAFICOS and pos["width"] <= 320:
                 eixo_dica = [f for f in campos(vv) if f[0] in ("Category", "Axis") and f[2] and a.entidade_calendario in f[2]]
                 if eixo_dica:
@@ -1075,6 +1093,12 @@ def main():
             achados["avisoLegal da Ficha com mais de 1200 caracteres (o Builder corta o texto)"].append(ficha_.name)
         if aviso_.count("**") % 2:
             achados["avisoLegal da Ficha com ** sem par (a Sobre mostra os asteriscos)"].append(ficha_.name)
+        if aviso_.strip():
+            paragrafos_ = [x_ for x_ in re.split(r"\n\s*\n", aviso_.strip()) if x_.strip()]
+            if len(paragrafos_) != 3:
+                achados["avisoLegal da Ficha fora dos três parágrafos do padrão (1 finalidade e confiabilidade dos dados; 2 valores não oficiais; 3 validação e responsabilidade do usuário; ficha-json.md)"].append(f"{ficha_.name} ({len(paragrafos_)} parágrafo(s))")
+            elif not paragrafos_[1].lstrip().startswith("**") or paragrafos_[1].count("**") < 2:
+                achados["avisoLegal da Ficha sem negrito na primeira frase do 2º parágrafo (**frase.**; ficha-json.md)"].append(ficha_.name)
         fict_ = re.compile(r"(?i)fict[ií]ci|sint[eé]tic|inventad|simulad")
         fala_fict_ = any(fict_.search(m_.read_text(encoding="utf-8-sig", errors="replace")) for m_ in raiz_projeto.glob("*.md")
                          if "Background Builder" not in m_.name and "Conferência" not in m_.name and not m_.name.startswith("devolutiva"))

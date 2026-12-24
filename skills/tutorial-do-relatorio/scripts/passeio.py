@@ -32,6 +32,8 @@ TEXTOS = {
                   filtros=("Filtros", "Recorte por período e pelos demais campos. Aplicar confirma a escolha e Limpar volta à visão completa."),
                   menu=("Menu das páginas", "Cada página responde a uma pergunta. Use o menu para passar de uma para a outra."),
                   dica=("Detalhe ao passar o mouse", "Passe o mouse sobre um item do gráfico: a dica mostra o resumo dele sem sair da página."),
+                  interacao=("Visuais que não mudam com o filtro", "Alguns visuais ignoram de propósito um filtro ou outro gráfico. Passe o mouse no ícone de ajuda do cabeçalho para ver qual."),
+                  drill=("Detalhar por níveis", "Passe o mouse no visual: a seta para cima sobe um nível, a seta para baixo liga o modo detalhar e o garfo expande todos os itens."),
                   alt_entrada="abre um passeio guiado por esta página", tip_entrada="Abrir o passeio guiado por esta página",
                   tip_prox="Próximo passo", tip_prev="Passo anterior", tip_pular="Pular o passeio", tip_comecar="Começar o passeio", tip_concluir="Concluir o passeio"),
     "en-US": dict(voltar="Back", proximo="Next", pular="Skip", comecar="Start", concluir="Done", passo="Step {i} of {n}",
@@ -40,6 +42,8 @@ TEXTOS = {
                   filtros=("Filters", "Slice by period and the other fields. Apply confirms your choice and Clear returns to the full view."),
                   menu=("Page menu", "Each page answers one question. Use the menu to move from one to the next."),
                   dica=("Detail on hover", "Hover over an item in the chart: the tooltip shows its summary without leaving the page."),
+                  interacao=("Visuals that ignore a filter", "Some visuals deliberately ignore a filter or another chart. Hover the help icon in the visual header to see which one."),
+                  drill=("Drill by levels", "Hover the visual: the up arrow goes up one level, the down arrow turns on drill mode and the fork expands every item."),
                   alt_entrada="opens a guided tour of this page", tip_entrada="Open the guided tour of this page",
                   tip_prox="Next step", tip_prev="Previous step", tip_pular="Skip the tour", tip_comecar="Start the tour", tip_concluir="Finish the tour"),
 }
@@ -130,6 +134,24 @@ def propor(rel, pagina, idioma):
     if dicas:
         u = uniao(dicas)
         passos.append(dict(titulo=T["dica"][0], corpo=T["dica"][1], alvo=u, cartao="acima" if u[1] > 420 else "abaixo"))
+    # interação editada: visual que ignora (NoFilter) uma segmentação ou outro visual da página
+    nomes = {d.get("name"): caixa(p) for d, p in visiveis}
+    alvos = [nomes[i["target"]] for i in (pj.get("visualInteractions") or []) if i.get("type") == "NoFilter" and i.get("target") in nomes]
+    if alvos:
+        u = uniao(alvos, 8)
+        passos.append(dict(titulo=T["interacao"][0], corpo=T["interacao"][1], alvo=u, cartao="acima" if u[1] > 420 else "abaixo"))
+    # drill: matriz ou gráfico com mais de um nível no mesmo eixo (ou linha)
+    niveis = []
+    for d, p in visiveis:
+        v = d.get("visual", {}); papeis = v.get("query", {}).get("queryState", {})
+        if v.get("visualType") in ("slicer", "cardVisual", "tableEx", "textbox", "image", "pageNavigator", "actionButton"):
+            continue
+        if any(len(papeis.get(r, {}).get("projections", [])) > 1 for r in ("Category", "Axis", "Rows", "Columns")):
+            niveis.append(caixa(p))
+    if niveis:
+        niveis.sort(key=lambda c: (c[1], c[0]))
+        u = uniao(niveis[:1], 8)
+        passos.append(dict(titulo=T["drill"][0], corpo=T["drill"][1], alvo=u, cartao="acima" if u[1] > 420 else "abaixo"))
     return dict(pagina=pj.get("displayName", pasta.name), idioma=idioma, entrada=entrada or dict(x=40, y=1016, nota="escolha um lugar livre"), passos=passos,
                 _leia="Revise titulo e corpo de cada passo (até 4 linhas de 55 caracteres), o alvo [x,y,largura,altura] e o cartao (direita|abaixo|acima|centro).")
 

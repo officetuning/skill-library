@@ -73,6 +73,19 @@ def main():
         caso("propor: dica aponta para o gráfico com Dica", f["passos"][3]["alvo"] == [376, 680, 784, 384])
         en = rodar(PASSEIO, "propor", pbip, "--pagina", "p_vis", "--idioma", "en-US")[1]
         caso("propor: inglês", '"Filters"' in en)
+        caso("propor: sem interação editada e sem níveis não cria os passos novos", not any(p["titulo"] in ("Visuais que não mudam com o filtro", "Detalhar por níveis") for p in f["passos"]))
+        # 2.49.0: interação editada e visual com mais de um nível no mesmo eixo ganham passo
+        pbip2, rel2 = projeto(t / "b"); v2 = rel2 / "definition/pages/p_vis"
+        pj2 = json.loads((v2 / "page.json").read_text(encoding="utf-8")); pj2["visualInteractions"] = [{"source": "s1", "target": "gr", "type": "NoFilter"}]
+        js(v2 / "page.json", pj2)
+        campo = lambda e, c: {"field": {"Column": {"Expression": {"SourceRef": {"Entity": e}}, "Property": c}}}
+        js(v2 / "visuals/mx/visual.json", {"name": "mx", "position": {"x": 376, "y": 136, "width": 784, "height": 400, "z": 50, "tabOrder": 50},
+           "visual": {"visualType": "pivotTable", "query": {"queryState": {"Rows": {"projections": [campo("Calendário", "Ano"), campo("Calendário", "Mês")]}}}}})
+        ficha2 = t / "ficha2.json"; rodar(PASSEIO, "propor", pbip2, "--pagina", "Visao Geral", "-o", ficha2)
+        f2 = json.loads(ficha2.read_text(encoding="utf-8")); tit2 = [p["titulo"] for p in f2["passos"]]
+        caso("propor (2.49.0): visual que ignora um filtro ganha passo de interação", "Visuais que não mudam com o filtro" in tit2, str(tit2))
+        caso("propor (2.49.0): matriz com dois níveis na linha ganha passo de drill", "Detalhar por níveis" in tit2, str(tit2))
+        caso("propor (2.49.0): o passo de drill aponta para a matriz", [p["alvo"] for p in f2["passos"] if p["titulo"] == "Detalhar por níveis"] == [[368, 128, 800, 416]])
         if AUDITOR.is_file():
             caso("auditoria: relatório com filtros e sem passeio pergunta", "sem passeio guiado" in rodar(AUDITOR, rel / "definition")[1])
         cod, saida = rodar(PASSEIO, "montar", pbip, "--ficha", ficha)
