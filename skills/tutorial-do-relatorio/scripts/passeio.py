@@ -222,6 +222,7 @@ def propor(rel, pagina, idioma):
         for o in d["visual"].get("objects", {}).get("mapControls", []): ctl.update(o.get("properties", {}))
         ligado = lambda k: ctl.get(k, {}).get("expr", {}).get("Literal", {}).get("Value") != "false"
         chaves = (["estilo"] if ligado("showStylePicker") else []) + (["zoom", "inclinar", "bussola"] if ligado("showNavigationControls") else []) + (["selecao"] if ligado("showSelectionControl") else [])
+        if "selecao" in chaves and "zoom" in chaves and p.get("height", 0) < 352: chaves.remove("selecao")  # mapa baixo corta o último botão
         if chaves:
             u = uniao([caixa(p)], 8); leg = legenda(T["leg_mapa"], chaves)
             passos.append(dict(titulo=T["mapa"][0], corpo=T["mapa"][1], legenda=leg, alvo=u, cartao=lado_do_cartao(u, altura_com_legenda(leg)))); break

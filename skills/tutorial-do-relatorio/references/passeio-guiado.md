@@ -22,7 +22,8 @@ um projeto de portfólio, no Desktop 2.161 (dezembro de 2026). Nada do exemplo f
 | Botões de ação | junto com o passo de drill, no mesmo visual | o mesmo visual | o funil lista os filtros que agem no visual, o quadro com seta amplia (modo de foco) e os três pontos trazem mais opções (ordenar, exportar, se permitido) |
 | Botões do mapa | `azureMap` com algum botão ligado | o mapa | só os botões **ligados** em `mapControls`: `showStylePicker` (estilo), `showNavigationControls` (zoom, inclinar, girar) e `showSelectionControl` (seleção por área). Propriedade ausente vale ligado |
 
-Os botões do mapa ficam sempre à vista, na borda direita dele. Fonte: documentação da Microsoft (visual do Azure Maps, "Controls").
+Os botões do mapa ficam sempre à vista, na borda direita dele. Em mapa com menos de 352 px de altura o último (seleção) fica
+cortado, e o passo não o explica [visto no Desktop, dez/2026]. Fonte: documentação da Microsoft (visual do Azure Maps, "Controls").
 
 Visual com o cabeçalho desligado (`visualHeader.show` falso) não ganha os passos de drill e de botões de ação: não há botão para explicar.
 

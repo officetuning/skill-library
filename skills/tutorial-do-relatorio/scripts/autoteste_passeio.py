@@ -99,12 +99,14 @@ def main():
         caso("propor (2.50.0): a matriz explica mais/menos, setas, seta dupla e garfo", icones(f2, "Detalhar por níveis") == ["mais_menos", "sobe", "desce", "desce_tudo", "garfo"], str(icones(f2, "Detalhar por níveis")))
         caso("propor (2.50.0): dois visuais de dados ganham filtro cruzado, no gráfico de barras", icones(f2, "Filtro cruzado") == ["clique", "ctrl", "desfazer"]
              and [p["alvo"] for p in f2["passos"] if p["titulo"] == "Filtro cruzado"] == [[368, 672, 800, 400]], str(tit2))
-        mapa = lambda **c: js(v2 / "visuals/mp/visual.json", {"name": "mp", "position": {"x": 1400, "y": 384, "width": 504, "height": 320, "z": 60, "tabOrder": 60},
+        mapa = lambda alt=416, **c: js(v2 / "visuals/mp/visual.json", {"name": "mp", "position": {"x": 1400, "y": 384, "width": 504, "height": alt, "z": 60, "tabOrder": 60},
                               "visual": {"visualType": "azureMap", "objects": {"mapControls": [{"properties": {k: lit(v) for k, v in c.items()}}]}}})
         prop = lambda: json.loads(rodar(PASSEIO, "propor", pbip2, "--pagina", "Visao Geral")[1])
         mapa(); fm = prop()
         caso("propor (2.50.0): mapa do Azure explica os cinco botões, com o cartão à esquerda", icones(fm, "Botões do mapa") == ["estilo", "zoom", "inclinar", "bussola", "selecao"]
              and [p["cartao"] for p in fm["passos"] if p["titulo"] == "Botões do mapa"] == ["esquerda"], str(icones(fm, "Botões do mapa")))
+        mapa(alt=320)
+        caso("propor (2.50.0): em mapa baixo o botão de seleção, que fica cortado, não é explicado", icones(prop(), "Botões do mapa") == ["estilo", "zoom", "inclinar", "bussola"])
         mapa(showStylePicker="false", showNavigationControls="false")
         caso("propor (2.50.0): botão desligado no mapa não é explicado", icones(prop(), "Botões do mapa") == ["selecao"])
         mapa(showStylePicker="false", showNavigationControls="false", showSelectionControl="false")

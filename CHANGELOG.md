@@ -13,7 +13,7 @@ O passeio guiado explica todos os botões do cabeçalho do visual, com os ícone
 - **Legenda com ícones**: o passo aceita `legenda` (ícone e texto por linha). Os botões reais só aparecem com o mouse sobre o visual, e o passeio cobre a página; por isso o cartão os desenha. O texto entra também no texto alternativo.
 - **Passeio sem boas-vindas**: página que não é a de entrada pode ter passeio próprio, a partir de um passo, sem repetir filtros, menu e filtro cruzado. O limite passa de 8 para 10 passos.
 - **Lado do cartão**: `propor` escolhe o lado que não cobre o alvo, com a opção nova `esquerda`. Antes o cartão caía sobre o visual da altura da página.
-- **Testes.** `autoteste_passeio.py` 50 casos (+14).
+- **Testes.** `autoteste_passeio.py` 51 casos (+15).
 
 ## 2.49.0 (24/12/2026)
 
