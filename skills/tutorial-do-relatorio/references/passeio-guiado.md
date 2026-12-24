@@ -12,15 +12,19 @@ um projeto de portfólio, no Desktop 2.161 (dezembro de 2026). Nada do exemplo f
 
 ## Passos que entram sempre que a página tem o caso [regra do autor, dez/2026]
 
-`passeio.py propor` sugere, além de boas-vindas, filtros, menu e Dica, três passos por leitura da página:
+`passeio.py propor` sugere, além de boas-vindas, filtros, menu e Dica, cinco passos por leitura da página:
 
 | Passo | Quando | Alvo | O que o texto explica |
 |---|---|---|---|
+| Filtro cruzado | dois ou mais visuais de dados na página, com ao menos um que filtra outro | o primeiro gráfico de barras, colunas, rosca ou pizza (senão, o primeiro visual) | clicar em um item filtra ou destaca os outros visuais, Ctrl + clique seleciona vários e clicar de novo desfaz |
 | Visuais que não mudam com o filtro | `visualInteractions` da página tem `NoFilter` para um visual visível (de uma segmentação ou de outro visual) | os visuais que ignoram | que o visual ignora um filtro de propósito e que o ícone de ajuda do cabeçalho diz qual (`cartoes-e-titulos.md`, "Visual com interação editada") |
 | Detalhar por níveis | matriz ou gráfico com **mais de um campo no mesmo eixo, linha ou coluna** (`Category`, `Axis`, `Rows` ou `Columns`; pode haver vários campos na linha, na coluna ou nas duas) | o primeiro visual assim (de cima para baixo, da esquerda para a direita) | + e − (só na matriz) abrem e fecham um item, a seta para cima volta um nível, a seta para baixo liga o modo detalhar, a **seta dupla** leva todos ao próximo nível e o garfo abre o próximo nível mantendo o atual. **Com mais de um campo na linha e na coluna ao mesmo tempo**, o cabeçalho ganha um seletor **Linha/Coluna** que diz em qual dos dois os botões atuam: a legenda do passo explica isso |
 | Botões de ação | junto com o passo de drill, no mesmo visual | o mesmo visual | o funil lista os filtros que agem no visual, o quadro com seta amplia (modo de foco) e os três pontos trazem mais opções (ordenar, exportar, se permitido) |
+| Botões do mapa | `azureMap` com algum botão ligado | o mapa | só os botões **ligados** em `mapControls`: `showStylePicker` (estilo), `showNavigationControls` (zoom, inclinar, girar) e `showSelectionControl` (seleção por área). Propriedade ausente vale ligado |
 
-Visual com o cabeçalho desligado (`visualHeader.show` falso) não ganha os dois últimos: não há botão para explicar.
+Os botões do mapa ficam sempre à vista, na borda direita dele. Fonte: documentação da Microsoft (visual do Azure Maps, "Controls").
+
+Visual com o cabeçalho desligado (`visualHeader.show` falso) não ganha os passos de drill e de botões de ação: não há botão para explicar.
 
 Com esses passos a página pode passar de 5; corte os de menor valor com a pessoa. Os botões de drill só aparecem com o mouse
 sobre o visual: o passo diz isso. Com o passeio aberto por cima da página, o leitor não os vê; por isso o cartão **desenha** cada
@@ -74,7 +78,8 @@ favorito foi criado.
 
 `legenda` (opcional, até 6 linhas de uns 50 caracteres) põe ícone e texto no cartão, e os dois entram no texto alternativo:
 `"legenda": [{"icone": "sobe", "texto": "volta um nível"}]`. Ícones: `mais_menos`, `sobe`, `desce`, `desce_tudo`, `garfo`,
-`seletor`, `funil`, `foco`, `pontos` e `ajuda`. Troque o texto genérico pelo do relatório ("abre os meses mantendo os anos").
+`seletor`, `funil`, `foco`, `pontos`, `ajuda`, `clique`, `ctrl`,
+`desfazer`, `estilo`, `zoom`, `inclinar`, `bussola` e `selecao`. Troque o texto genérico pelo do relatório ("abre os meses mantendo os anos").
 
 Primeiro passo com `alvo` vazio é boas-vindas (botão Começar, fora da contagem). Sem ele, a contagem começa no primeiro passo.
 

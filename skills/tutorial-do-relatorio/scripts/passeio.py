@@ -6,7 +6,7 @@ Uso:
     python passeio.py montar <Projeto.pbip | Projeto.Report> --ficha ficha.json [--fontes <pasta com Poppins>]
     python passeio.py ver <Projeto.pbip> --pagina "Visão Geral" --passo 1 --copia <pasta nova>
 
-`propor` lê a página e sugere os passos (boas-vindas, filtros, menu, dica ao passar o mouse, interação editada, drill e botões de ação) com a posição real
+`propor` lê a página e sugere os passos (boas-vindas, filtros, menu, dica ao passar o mouse, filtro cruzado, interação editada, drill, botões de ação e botões do mapa) com a posição real
 dos visuais; o texto de cada passo é para a pessoa revisar. `montar` desenha uma imagem 1920x1080 por passo
 (fundo escurecido, alvo destacado, cartão e botões no estilo do Background Builder), grava as imagens, os botões
 invisíveis de ação, o botão de entrada e os favoritos. É idempotente: rodar de novo refaz o mesmo conjunto.
@@ -23,7 +23,7 @@ for _fluxo in (sys.stdout, sys.stderr):  # console cp1252 do Windows não pode q
 SCH_VISUAL = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json"
 SCH_BOOKMARK = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json"
 SCH_BOOKMARKS = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json"
-MAX_PASSOS = 8
+MAX_PASSOS = 10
 
 TEXTOS = {
     "pt-BR": dict(voltar="Voltar", proximo="Próximo", pular="Pular", comecar="Começar", concluir="Concluir", passo="Passo {i} de {n}",
@@ -40,7 +40,14 @@ TEXTOS = {
                   acoes=("Botões de ação", "Aparecem no cabeçalho, com o mouse no visual."),
                   leg_acoes=dict(funil="lista os filtros que agem no visual", foco="amplia o visual na tela",
                                  pontos="mais opções, como ordenar e exportar, se permitido"),
-                  icones=dict(mais_menos="Mais e menos", sobe="Seta para cima", desce="Seta para baixo", desce_tudo="Seta dupla para baixo", garfo="Garfo",
+                  cruzado=("Filtro cruzado", "Os visuais da página respondem uns aos outros."),
+                  leg_cruzado=dict(clique="clique em um item: os outros visuais acompanham", ctrl="com Ctrl, o clique seleciona vários itens",
+                                   desfazer="clique de novo no item para desfazer"),
+                  mapa=("Botões do mapa", "Arraste para mover; a roda do mouse aproxima."),
+                  leg_mapa=dict(estilo="troca o estilo do mapa", zoom="aproximam e afastam", inclinar="inclina o mapa", bussola="gira o mapa",
+                                selecao="seleciona por área: círculo, retângulo ou laço"),
+                  icones=dict(clique="Clique", ctrl="Tecla Ctrl", desfazer="Seta de retorno", estilo="Miniatura do mapa", zoom="Mais e menos do mapa",
+                              inclinar="Trapézio", bussola="Bússola", selecao="Ponteiro", mais_menos="Mais e menos", sobe="Seta para cima", desce="Seta para baixo", desce_tudo="Seta dupla para baixo", garfo="Garfo",
                               seletor="Seletor", funil="Funil", foco="Quadro com seta", pontos="Três pontos", ajuda="Interrogação"),
                   alt_entrada="abre um passeio guiado por esta página", tip_entrada="Abrir o passeio guiado por esta página",
                   tip_prox="Próximo passo", tip_prev="Passo anterior", tip_pular="Pular o passeio", tip_comecar="Começar o passeio", tip_concluir="Concluir o passeio"),
@@ -58,7 +65,14 @@ TEXTOS = {
                   acoes=("Action buttons", "They appear in the header while you hover the visual."),
                   leg_acoes=dict(funil="lists the filters acting on the visual", foco="enlarges the visual on the screen",
                                  pontos="more options, such as sort and export, if allowed"),
-                  icones=dict(mais_menos="Plus and minus", sobe="Up arrow", desce="Down arrow", desce_tudo="Double down arrow", garfo="Fork",
+                  cruzado=("Cross-filtering", "The visuals on this page respond to each other."),
+                  leg_cruzado=dict(clique="click an item: the other visuals follow", ctrl="with Ctrl, a click selects several items",
+                                   desfazer="click the item again to undo"),
+                  mapa=("Map buttons", "Drag to move; the mouse wheel zooms."),
+                  leg_mapa=dict(estilo="changes the map style", zoom="zoom in and out", inclinar="tilts the map", bussola="rotates the map",
+                                selecao="selects an area: circle, rectangle or lasso"),
+                  icones=dict(clique="Click", ctrl="Ctrl key", desfazer="Return arrow", estilo="Map thumbnail", zoom="Map plus and minus",
+                              inclinar="Trapezoid", bussola="Compass", selecao="Pointer", mais_menos="Plus and minus", sobe="Up arrow", desce="Down arrow", desce_tudo="Double down arrow", garfo="Fork",
                               seletor="Selector", funil="Funnel", foco="Frame with arrow", pontos="Three dots", ajuda="Question mark"),
                   alt_entrada="opens a guided tour of this page", tip_entrada="Open the guided tour of this page",
                   tip_prox="Next step", tip_prev="Previous step", tip_pular="Skip the tour", tip_comecar="Start the tour", tip_concluir="Finish the tour"),
@@ -139,6 +153,10 @@ def legenda(textos, chaves):
     return [dict(icone=k, texto=textos[k]) for k in chaves]
 
 
+def altura_com_legenda(leg):
+    return 288 + 36 * len(leg)  # cartão com duas linhas de texto
+
+
 def propor(rel, pagina, idioma):
     pasta, pj = achar_pagina(rel, pagina)
     if (pj.get("width"), pj.get("height")) != (1920, 1080):
@@ -164,6 +182,16 @@ def propor(rel, pagina, idioma):
     if dicas:
         u = uniao(dicas)
         passos.append(dict(titulo=T["dica"][0], corpo=T["dica"][1], alvo=u, cartao="acima" if u[1] > 420 else "abaixo"))
+    # filtro cruzado: página com dois ou mais visuais de dados que respondem uns aos outros
+    dados = [(d["visual"]["visualType"], caixa(p), d.get("name")) for d, p in visiveis if d.get("visual", {}).get("visualType") and d["visual"]["visualType"] not in
+             ("slicer", "advancedSlicerVisual", "cardVisual", "card", "multiRowCard", "textbox", "image", "shape", "pageNavigator", "bookmarkNavigator", "actionButton")]
+    mudos = {(i.get("source"), i.get("target")) for i in (pj.get("visualInteractions") or []) if i.get("type") == "NoFilter"}
+    fontes_cruz = [x for x in dados if any((x[2], y[2]) not in mudos for y in dados if y[2] != x[2])]
+    if fontes_cruz:  # o clique é mais claro em barra, coluna ou rosca
+        faceis = ("bar", "column", "donut", "pie", "treemap", "funnel")
+        fontes_cruz.sort(key=lambda x: (not any(k in x[0].lower() for k in faceis), x[1][1], x[1][0]))
+        u = uniao([fontes_cruz[0][1]], 8); leg = legenda(T["leg_cruzado"], ["clique", "ctrl", "desfazer"])
+        passos.append(dict(titulo=T["cruzado"][0], corpo=T["cruzado"][1], legenda=leg, alvo=u, cartao=lado_do_cartao(u, altura_com_legenda(leg))))
     # interação editada: visual que ignora (NoFilter) uma segmentação ou outro visual da página
     nomes = {d.get("name"): caixa(p) for d, p in visiveis}
     alvos = [nomes[i["target"]] for i in (pj.get("visualInteractions") or []) if i.get("type") == "NoFilter" and i.get("target") in nomes]
@@ -187,6 +215,16 @@ def propor(rel, pagina, idioma):
         chaves = (["mais_menos"] if niveis[0][5] else []) + ["sobe", "desce", "desce_tudo", "garfo"] + (["seletor"] if niveis[0][4] else [])
         passos.append(dict(titulo=T["drill"][0], corpo=T["drill"][1], legenda=legenda(T["leg_drill"], chaves), alvo=u, cartao=lado_do_cartao(u, 480)))
         passos.append(dict(titulo=T["acoes"][0], corpo=T["acoes"][1], legenda=legenda(T["leg_acoes"], ["funil", "foco", "pontos"]), alvo=u, cartao=lado_do_cartao(u, 400)))
+    # mapa do Azure: os botões que o autor não desligou
+    for d, p in sorted(visiveis, key=lambda x: (x[1].get("y", 0), x[1].get("x", 0))):
+        if d.get("visual", {}).get("visualType") != "azureMap": continue
+        ctl = {}
+        for o in d["visual"].get("objects", {}).get("mapControls", []): ctl.update(o.get("properties", {}))
+        ligado = lambda k: ctl.get(k, {}).get("expr", {}).get("Literal", {}).get("Value") != "false"
+        chaves = (["estilo"] if ligado("showStylePicker") else []) + (["zoom", "inclinar", "bussola"] if ligado("showNavigationControls") else []) + (["selecao"] if ligado("showSelectionControl") else [])
+        if chaves:
+            u = uniao([caixa(p)], 8); leg = legenda(T["leg_mapa"], chaves)
+            passos.append(dict(titulo=T["mapa"][0], corpo=T["mapa"][1], legenda=leg, alvo=u, cartao=lado_do_cartao(u, altura_com_legenda(leg)))); break
     return dict(pagina=pj.get("displayName", pasta.name), idioma=idioma, entrada=entrada or dict(x=40, y=1016, nota="escolha um lugar livre"), passos=passos,
                 _leia="Revise titulo e corpo de cada passo (até 4 linhas de 55 caracteres), o alvo [x,y,largura,altura] e o cartao (direita|esquerda|abaixo|acima|centro). legenda (opcional): ícone desenhado e texto de uma linha, até 6.")
 
@@ -276,6 +314,20 @@ def desenhar(ficha, rel, saida_png, fontes_dir):
         if k == "funil": L((-.85, -.75), (.85, -.75), (.2, .1), (.2, .8), (-.2, .55), (-.2, .1), (-.85, -.75), (.85, -.75))
         if k == "foco":
             L((-.1, -.7), (-.8, -.7), (-.8, .75), (.75, .75), (.75, .1)); L((-.1, .05), (.85, -.85)); L((.3, -.85), (.85, -.85), (.85, -.3))
+        if k in ("clique", "selecao"):
+            P = [(-.6, -.85), (.65, .05), (.1, .15), (.4, .75), (.1, .88), (-.2, .28), (-.6, .62)]
+            if k == "selecao": d.polygon([(x + a * u, y + b * u) for a, b in P], fill=c)
+            else: L(*P, P[0], P[1])
+        if k == "ctrl":
+            d.rounded_rectangle([x - u, y - .62 * u, x + u, y + .62 * u], int(.22 * u), outline=c, width=max(1, int(w * .8)))
+            d.text((x, y), "Ctrl", font=F("SemiBold", sz * .36, sc), fill=c, anchor="mm")
+        if k == "desfazer":
+            d.arc([x - .7 * u, y - .55 * u, x + .8 * u, y + .75 * u], 215, 480, fill=c, width=w); L((-.75, -.75), (-.6, -.2), (-.05, -.3))
+        if k == "estilo":
+            d.rounded_rectangle([x - .8 * u, y - .8 * u, x + .8 * u, y + .8 * u], int(.25 * u), outline=c, width=w); L((-.75, .35), (-.1, -.1), (.1, .3), (.75, -.25)); L((-.1, -.1), (-.1, -.75))
+        if k == "zoom": L((-.95, 0), (-.2, 0)); L((-.575, -.375), (-.575, .375)); L((.25, 0), (1, 0))
+        if k == "inclinar": d.polygon([(x + a * u, y + b * u) for a, b in ((-.4, -.5), (.4, -.5), (.8, .55), (-.8, .55))], fill=c)
+        if k == "bussola": L((0, -.9), (.42, 0), (0, .9), (-.42, 0), (0, -.9), (.42, 0)); L((-.42, 0), (.42, 0))
         if k == "pontos":
             for dx in (-.65, 0, .65): d.ellipse([x + (dx - .15) * u, y - .15 * u, x + (dx + .15) * u, y + .15 * u], fill=c)
 
@@ -320,7 +372,7 @@ def desenhar(ficha, rel, saida_png, fontes_dir):
         for k, l in enumerate(linhas): d.text((px * S, (cy + 128 + k * 26) * S), l, font=F("Regular", 16), fill=NAVY, anchor="lt")
         for k, it in enumerate(leg):
             ly = cy + topo_leg + k * 36
-            rr(d, (px, ly, px + 36, ly + 30), 8, fill=TINT + (255,)); icone(d, {"ajuda": "help"}.get(it["icone"], it["icone"]), px + 18, ly + 15, 26 if it["icone"] == "mais_menos" else 18, S)
+            rr(d, (px, ly, px + 36, ly + 30), 8, fill=TINT + (255,)); icone(d, {"ajuda": "help"}.get(it["icone"], it["icone"]), px + 18, ly + 15, {"mais_menos": 26, "ctrl": 30, "zoom": 22}.get(it["icone"], 18), S)
             d.text(((px + 48) * S, (ly + 15) * S), it["texto"], font=F("Regular", 16), fill=NAVY, anchor="lm")
         by = cy + CH - 72; hits = {}; nx = cx + CW - 32 - 136
         rot = (T["concluir"], "check", "left") if i == n - 1 else ((T["comecar"] if bv and i == 0 else T["proximo"]), "next", "right")

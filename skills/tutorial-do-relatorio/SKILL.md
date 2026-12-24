@@ -35,7 +35,9 @@ substitui** a documentação: ensina a usar, não explica as medidas.
   mais de um campo no mesmo eixo, linha ou coluna: o passo explica + e −, as setas, a seta dupla e o garfo, e, quando há
   níveis na linha **e** na coluna, o seletor Linha/Coluna), seguido do passo dos **botões de ação** (funil, foco e "…"). `propor` já
   os sugere, com os ícones desenhados (`legenda`), porque os reais só aparecem com o mouse sobre o visual.
-- **Outra página com um desses casos ganha passeio próprio**, sem boas-vindas e sem repetir filtros e menu, que a página de
+- **Filtro cruzado** e **botões do mapa do Azure** também entram por leitura da página: dois ou mais visuais de dados que respondem uns
+  aos outros; mapa com algum botão ligado (estilo, zoom, inclinar, girar, seleção).
+- **Outra página com um desses casos ganha passeio próprio**, sem boas-vindas e sem repetir filtros, menu e filtro cruzado, que a página de
   entrada já ensina: apague esses passos da ficha. Sem boas-vindas, um passo só já vale.
 - Sem barra de filtros e sem Dica não há o que ensinar: uma frase na Sobre basta.
 

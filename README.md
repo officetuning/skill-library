@@ -103,7 +103,7 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ### 2.50.0 (24/12/2026)
 
-O passeio guiado explica todos os botões do cabeçalho do visual (+ e −, setas, seta dupla, garfo, funil, foco e "…") com os ícones desenhados no cartão; páginas além da de entrada podem ter passeio próprio, sem boas-vindas; o cartão não cobre mais o visual da altura da página.
+O passeio guiado explica todos os botões do cabeçalho do visual (+ e −, setas, seta dupla, garfo, funil, foco e "…") com os ícones desenhados no cartão, e ganha passos para o filtro cruzado e para os botões do mapa do Azure; páginas além da de entrada podem ter passeio próprio, sem boas-vindas; o cartão não cobre mais o visual da altura da página.
 
 ### 2.49.0 (24/12/2026)
 

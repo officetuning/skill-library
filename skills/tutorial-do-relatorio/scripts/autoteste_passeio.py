@@ -97,6 +97,23 @@ def main():
         # 2.50.0: legenda com os ícones desenhados, passo dos botões de ação, passeio sem boas-vindas, cartão ao lado
         icones = lambda f_, tit: [i["icone"] for p in f_["passos"] if p["titulo"] == tit for i in p.get("legenda", [])]
         caso("propor (2.50.0): a matriz explica mais/menos, setas, seta dupla e garfo", icones(f2, "Detalhar por níveis") == ["mais_menos", "sobe", "desce", "desce_tudo", "garfo"], str(icones(f2, "Detalhar por níveis")))
+        caso("propor (2.50.0): dois visuais de dados ganham filtro cruzado, no gráfico de barras", icones(f2, "Filtro cruzado") == ["clique", "ctrl", "desfazer"]
+             and [p["alvo"] for p in f2["passos"] if p["titulo"] == "Filtro cruzado"] == [[368, 672, 800, 400]], str(tit2))
+        mapa = lambda **c: js(v2 / "visuals/mp/visual.json", {"name": "mp", "position": {"x": 1400, "y": 384, "width": 504, "height": 320, "z": 60, "tabOrder": 60},
+                              "visual": {"visualType": "azureMap", "objects": {"mapControls": [{"properties": {k: lit(v) for k, v in c.items()}}]}}})
+        prop = lambda: json.loads(rodar(PASSEIO, "propor", pbip2, "--pagina", "Visao Geral")[1])
+        mapa(); fm = prop()
+        caso("propor (2.50.0): mapa do Azure explica os cinco botões, com o cartão à esquerda", icones(fm, "Botões do mapa") == ["estilo", "zoom", "inclinar", "bussola", "selecao"]
+             and [p["cartao"] for p in fm["passos"] if p["titulo"] == "Botões do mapa"] == ["esquerda"], str(icones(fm, "Botões do mapa")))
+        mapa(showStylePicker="false", showNavigationControls="false")
+        caso("propor (2.50.0): botão desligado no mapa não é explicado", icones(prop(), "Botões do mapa") == ["selecao"])
+        mapa(showStylePicker="false", showNavigationControls="false", showSelectionControl="false")
+        caso("propor (2.50.0): mapa sem botões não ganha passo", icones(prop(), "Botões do mapa") == [])
+        import shutil; shutil.rmtree(v2 / "visuals/mp")
+        mudo = dict(pj2, visualInteractions=[{"source": a, "target": b, "type": "NoFilter"} for a, b in (("gr", "mx"), ("mx", "gr"))]); js(v2 / "page.json", mudo)
+        caso("propor (2.50.0): visuais que não se filtram não ganham filtro cruzado", icones(prop(), "Filtro cruzado") == [])
+        js(v2 / "page.json", pj2)
+        caso("propor (2.50.0): página com um só gráfico não ganha filtro cruzado", "Filtro cruzado" not in [p["titulo"] for p in f["passos"]])
         caso("propor (2.50.0): botões de ação logo depois do drill", tit2[-2:] == ["Detalhar por níveis", "Botões de ação"] and icones(f2, "Botões de ação") == ["funil", "foco", "pontos"], str(tit2))
         pv2["visual"]["visualType"] = "areaChart"; pv2["visual"]["query"]["queryState"] = {"Category": {"projections": [campo("Calendário", "Ano"), campo("Calendário", "Mês")]}}
         pv2["position"].update(height=928); js(v2 / "visuals/mx/visual.json", pv2); ficha4 = t / "ficha4.json"
