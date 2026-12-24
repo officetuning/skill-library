@@ -121,19 +121,6 @@ A cena SVG aceita largura e altura próprias (`cena.py`), para ter o mesmo taman
 
 O passeio guiado entra sozinho: a `criar-relatorio` o propõe no plano de todo relatório com barra de filtros, e a auditoria pergunta quando um relatório com filtros não tem passeio.
 
-### 2.45.0 (23/12/2026)
-
-Skill nova `tutorial-do-relatorio`: passeio guiado dentro da página do relatório (botão "Como usar", telas escurecidas com o alvo em destaque, cartão e botões no estilo do Background Builder, ligados por favoritos). O `passeio.py` propõe os passos a partir da página e monta imagens, botões e favoritos; o auditor acusa botão de ação que aponta para favorito inexistente.
-
-# Versionamento
-
-Edite a skill, suba a `version` em `.claude-plugin/plugin.json` **e em**
-`.claude-plugin/marketplace.json`, registre a versão nova no `CHANGELOG.md` e no
-bloco "Novidades" acima, que guarda só as 5 versões mais recentes (ao incluir uma, tire a
-mais antiga). O workflow `.github/workflows/versao.yml` confere se as quatro versões
-coincidem, o limite do bloco e roda os autotestes. Registre no commit o que mudou. Datas de vigência (preview, descontinuações) ficam no
-próprio texto da skill.
-
 ## Aviso de uso
 
 - **Sem garantia.** O plugin é distribuído como está (licença MIT). Quem o usa responde pelo ambiente em que o roda e
