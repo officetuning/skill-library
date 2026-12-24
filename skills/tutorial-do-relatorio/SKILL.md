@@ -32,7 +32,8 @@ substitui** a documentação: ensina a usar, não explica as medidas.
 - Um passeio por página, de **3 a 5 passos** (boas-vindas incluída). Mais que isso, ninguém lê. Dois passos **entram sempre** que a
   página tiver o caso, mesmo passando de 5 (corte os de menor valor): **interação editada** (algum visual ignora uma segmentação ou
   outro visual: o passo mostra esse visual e manda passar o mouse no ícone de ajuda do cabeçalho) e **drill** (matriz ou gráfico com
-  mais de um nível no mesmo eixo ou linha: o passo explica a seta para cima, a seta para baixo e o garfo). `propor` já os sugere.
+  mais de um campo no mesmo eixo, linha ou coluna: o passo explica a seta para cima, a seta para baixo e o garfo, e, quando há
+  níveis na linha **e** na coluna, o seletor Linha/Coluna). `propor` já os sugere.
 - Sem barra de filtros e sem Dica não há o que ensinar: uma frase na Sobre basta.
 
 ## Caminho

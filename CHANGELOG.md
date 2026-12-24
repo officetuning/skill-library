@@ -8,10 +8,11 @@ Visual que ignora um filtro avisa o leitor, o Aviso Legal próprio ganha método
 
 - **Dica de ajuda no cabeçalho** (`cartoes-e-titulos.md`): todo visual com interação editada leva o ícone de ajuda com o texto "não é filtrado por ...". `auditar_visuais.py` **reprova** o visual que ignora uma **segmentação** sem a dica e **pergunta** quando ignora **outro visual**. Propriedades gravadas: `visualHeader.show`, `showTooltipButton` e `visualHeaderTooltip.text`.
 - **Aviso Legal próprio em três parágrafos** (`ficha-json.md`): estrutura do padrão (finalidade e confiabilidade; valores não oficiais, primeira frase em negrito; validação e responsabilidade), adaptação a dados fictícios, públicos ou reais e um modelo. A auditoria reprova texto próprio com outro número de parágrafos ou sem o negrito. A `criar-relatorio` aponta para o método.
-- **Passeio guiado** (`tutorial-do-relatorio`): `propor` sugere o passo "Visuais que não mudam com o filtro" (interação editada) e o passo "Detalhar por níveis" (matriz ou gráfico com mais de um campo no mesmo eixo ou linha, com os botões de drill). Pode passar de 5 passos.
+- **Passeio guiado** (`tutorial-do-relatorio`): `propor` sugere o passo "Visuais que não mudam com o filtro" (interação editada) e o passo "Detalhar por níveis" (matriz ou gráfico com mais de um campo no mesmo eixo, linha ou coluna, com os botões de drill; com níveis na linha e na coluna ao mesmo tempo, o texto explica o seletor Linha/Coluna). Pode passar de 5 passos.
+- **Título e subtítulo da cena seguem o tema** (`cena-composta.md`, `cena.py`): fonte, tamanho e cor são os do título e do subtítulo do gráfico, lidos do tema. `Tema` ganha `fonte`, `titulo_px`, `subtitulo_px`, `cor_titulo` e `cor_subtitulo` (padrão 20 e 16 px, `#242424` e `#616161`, medidos num gráfico do Desktop de dezembro de 2026), `tipografia_do_tema` e `--tipografia-do-tema <Tema.json> --base <Fluent2.json>` leem do tema, e a linha de base acompanha o tamanho.
 - **Título automático com nome técnico** (`cartoes-e-titulos.md`): a auditoria pergunta por "Cód." e por Latitude e Longitude fora do mapa com título à mão.
 - **Aviso sobre o salvamento do Desktop**: ao salvar, ele pode reordenar medidas, renomear arquivos do modelo e mexer na câmera do mapa; confira o `git diff`.
-- **Catálogo e testes.** Regras VI2, VI8 e FU5 atualizadas; `autoteste_qa.py` 317 casos (+9), `autoteste_passeio.py` 34 (+4).
+- **Catálogo e testes.** Regras VI2, VI8 e FU5 atualizadas; `autoteste_qa.py` 317 casos (+9), `autoteste_passeio.py` 36 (+6), `autoteste_cena.py` 178 (+7).
 
 ## 2.48.0 (23/12/2026)
 

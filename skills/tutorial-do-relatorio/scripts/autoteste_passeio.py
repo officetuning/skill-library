@@ -85,6 +85,14 @@ def main():
         f2 = json.loads(ficha2.read_text(encoding="utf-8")); tit2 = [p["titulo"] for p in f2["passos"]]
         caso("propor (2.49.0): visual que ignora um filtro ganha passo de interação", "Visuais que não mudam com o filtro" in tit2, str(tit2))
         caso("propor (2.49.0): matriz com dois níveis na linha ganha passo de drill", "Detalhar por níveis" in tit2, str(tit2))
+        corpo1 = [p["corpo"] for p in f2["passos"] if p["titulo"] == "Detalhar por níveis"][0]
+        caso("propor (2.49.0): com níveis só na linha não fala do seletor Linha/Coluna", "Linha/Coluna" not in corpo1, corpo1)
+        pv2 = json.loads((v2 / "visuals/mx/visual.json").read_text(encoding="utf-8"))
+        pv2["visual"]["query"]["queryState"]["Columns"] = {"projections": [campo("Produto", "Categoria"), campo("Produto", "Cor")]}
+        js(v2 / "visuals/mx/visual.json", pv2)
+        ficha3 = t / "ficha3.json"; rodar(PASSEIO, "propor", pbip2, "--pagina", "Visao Geral", "-o", ficha3)
+        corpo2 = [p["corpo"] for p in json.loads(ficha3.read_text(encoding="utf-8"))["passos"] if p["titulo"] == "Detalhar por níveis"][0]
+        caso("propor (2.49.0): níveis na linha e na coluna explicam o seletor Linha/Coluna", "Linha/Coluna" in corpo2, corpo2)
         caso("propor (2.49.0): o passo de drill aponta para a matriz", [p["alvo"] for p in f2["passos"] if p["titulo"] == "Detalhar por níveis"] == [[368, 128, 800, 416]])
         if AUDITOR.is_file():
             caso("auditoria: relatório com filtros e sem passeio pergunta", "sem passeio guiado" in rodar(AUDITOR, rel / "definition")[1])

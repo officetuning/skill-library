@@ -17,6 +17,7 @@ Sem escrever Python (qualquer assistente), com um JSON de cenas:
 
     python cena.py --cenas cenas.json --saida Cenas
     # {"tema": {"destaque": "#RRGGBB", "navy": "#RRGGBB"},
+    #  (opcional, do tema: "fonte", "titulo_px", "subtitulo_px", "cor_titulo", "cor_subtitulo"; `--tipografia-do-tema` lê do Tema.json)
     #  "cenas": [{"titulo": "...", "subtitulo": "...", "chamada": "...", "legenda": "...", "valor": "[Medida]",
     #             "sujeito": "caixas", "cenario": "cidade", "nota": "...", "exemplo": 0.7, "exemplo_nota": "..."}]}
 
@@ -50,15 +51,53 @@ def _misturar(cor, com, quanto):
 class Tema:
     """As cores da cena saem do tema do relatório: destaque e navy; a secundária é o contraponto quente."""
 
-    def __init__(self, destaque="#7548d6", navy="#132845", secundaria="#ffad52"):
-        for cor in (destaque, navy, secundaria):
+    def __init__(self, destaque="#7548d6", navy="#132845", secundaria="#ffad52", fonte="Segoe UI", titulo_px=20, subtitulo_px=16,
+                 cor_titulo="#242424", cor_subtitulo="#616161"):
+        # título e subtítulo da cena têm o tamanho, a fonte e a cor do título e do subtítulo do gráfico, que vêm do tema
+        # (use `tipografia_do_tema` ou `--tipografia-do-tema` para ler do Tema.json em vez de digitar)
+        for cor in (destaque, navy, secundaria, cor_titulo, cor_subtitulo):
             if not re.fullmatch(r"#[0-9a-fA-F]{6}", cor):
                 raise ValueError("cor precisa ser #RRGGBB: %r" % cor)
+        if not (8 <= titulo_px <= 28 and 8 <= subtitulo_px <= 22):
+            raise ValueError("titulo_px entre 8 e 28 e subtitulo_px entre 8 e 22 (o quadro da cena começa em y=77)")
+        self.fonte, self.titulo_px, self.subtitulo_px = fonte, int(titulo_px), int(subtitulo_px)
+        self.cor_titulo, self.cor_subtitulo = cor_titulo, cor_subtitulo
         self.destaque, self.navy, self.secundaria, self.branco = destaque, navy, secundaria, "#ffffff"
         self.claro = _misturar(destaque, "#ffffff", 0.4)
         self.escuro = _misturar(destaque, navy, 0.35)
         self.azul = _misturar(navy, "#6f9fd8", 0.35)
         self.neve = _misturar(destaque, "#ffffff", 0.93)
+
+
+def tipografia_do_tema(tema_json, base_json=None):
+    """Título e subtítulo da cena = os do gráfico, que o tema determina. Devolve os campos de `tema` do JSON de cenas.
+
+    Fonte e tamanho do título vêm do `textClasses.title` do Tema.json; o subtítulo, do `subTitle.fontSize` (em pt, ×4/3 em px) do
+    tema personalizado ou, sem ele, do tema base; as cores do título e do subtítulo são `foreground` e `foregroundNeutralSecondary`
+    do tema base Fluent 2 (o que o gráfico mostra no Desktop de dezembro de 2026). Sem o tema base, ficam os padrões."""
+    def ler(a):
+        return json.loads(pathlib.Path(a).read_text(encoding="utf-8-sig")) if a else {}
+    tema, base = ler(tema_json), ler(base_json)
+
+    def sub_pt(d):
+        try:
+            return d["visualStyles"]["*"]["*"]["subTitle"][0]["fontSize"]
+        except (KeyError, IndexError, TypeError):
+            return None
+    saida = {}
+    classe = (tema.get("textClasses") or {}).get("title") or {}
+    if classe.get("fontFace"):
+        saida["fonte"] = classe["fontFace"]
+    if classe.get("fontSize"):
+        saida["titulo_px"] = int(round(classe["fontSize"]))
+    pt = sub_pt(tema) or sub_pt(base)
+    if pt:
+        saida["subtitulo_px"] = int(round(pt * 4 / 3))
+    if base.get("foreground"):
+        saida["cor_titulo"] = base["foreground"]
+    if base.get("foregroundNeutralSecondary"):
+        saida["cor_subtitulo"] = base["foregroundNeutralSecondary"]
+    return saida
 
 
 # ---------------------------------------------------------------- primitivas
@@ -309,8 +348,10 @@ class Cena:
                   f"<stop offset='.5' stop-color='{t.neve}' stop-opacity='0'/></linearGradient>"
                 + f"<clipPath id='quadro'><rect width='{ql}' height='{qa}' rx='10'/></clipPath>")
         a = (f"<svg xmlns='http://www.w3.org/2000/svg' width='{self.largura}' height='{self.altura}' viewBox='0 0 {self.largura} {self.altura}' "
-             f"font-family='Segoe UI'><defs>{defs}</defs>")
-        a += texto(17, 36, 20, xml(self.titulo), "#252423") + texto(17, 60, 16, xml(self.subtitulo), "#605e5c")
+             f"font-family='{t.fonte}'><defs>{defs}</defs>")
+        y_tit = 16 + t.titulo_px  # 20 px: linha de base em y=36; 16 px de subtítulo: y=60
+        a += (texto(17, y_tit, t.titulo_px, xml(self.titulo), t.cor_titulo)
+              + texto(17, y_tit + round(1.5 * t.subtitulo_px), t.subtitulo_px, xml(self.subtitulo), t.cor_subtitulo))
         escala = "" if self._s >= 1 else " scale(%s)" % ("%.4f" % self._s).rstrip("0")
         a += "<g transform='translate(17 77)%s' clip-path='url(#quadro)'>" % escala
         if vazio:
@@ -477,9 +518,14 @@ if __name__ == "__main__":
     modo = ap.add_mutually_exclusive_group(required=True)
     modo.add_argument("--cenas", metavar="JSON")
     modo.add_argument("--exemplo", metavar="PASTA")
+    modo.add_argument("--tipografia-do-tema", metavar="TEMA_JSON", help="imprime fonte, tamanhos e cores do título e subtítulo do tema")
+    ap.add_argument("--base", metavar="TEMA_BASE_JSON", help="com --tipografia-do-tema: o tema base (Fluent2-....json)")
     ap.add_argument("--saida", default="Cenas")
     ap.add_argument("--sem-foto", action="store_true")
     a = ap.parse_args()
+    if a.tipografia_do_tema:
+        print(json.dumps(tipografia_do_tema(a.tipografia_do_tema, a.base), ensure_ascii=False))
+        sys.exit(0)
     try:
         r = de_json(a.cenas, a.saida, not a.sem_foto) if a.cenas else exemplo(a.exemplo, foto=not a.sem_foto)
     except (ValueError, OSError) as e:

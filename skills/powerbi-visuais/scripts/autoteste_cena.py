@@ -119,4 +119,26 @@ with tempfile.TemporaryDirectory() as tmp:
     r2 = cena.de_json(j2, pathlib.Path(tmp) / "o", foto=False)
     conferir("json aceita largura e altura", "width='760' height='456'" in (pathlib.Path(tmp) / "o" / "01.svg").read_text(encoding="utf-8"))
 
+# 2.49.0: título e subtítulo seguem o tema (fonte, tamanho e cor do gráfico)
+tema_t = cena.Tema(destaque="#336699", navy="#001133", fonte="Georgia", titulo_px=24, subtitulo_px=18, cor_titulo="#101010", cor_subtitulo="#707070")
+svg_t = ET.fromstring(cena.Cena(**base).svg(tema_t))
+txt = list(svg_t.iter("{http://www.w3.org/2000/svg}text"))[:2]
+conferir("tema com 24 e 18 px: tamanho, linha de base, cor e fonte do título e do subtítulo",
+         [(e.get("font-size"), e.get("y"), e.get("fill")) for e in txt] == [("24", "40", "#101010"), ("18", "67", "#707070")] and svg_t.get("font-family") == "Georgia")
+padrao = [(e.get("font-size"), e.get("y"), e.get("fill")) for e in list(ET.fromstring(cena.Cena(**base).svg(cena.Tema())).iter("{http://www.w3.org/2000/svg}text"))[:2]]
+conferir("sem tema, o padrão é 20 e 16 px com as cores do tema base (#242424 e #616161)", padrao == [("20", "36", "#242424"), ("16", "60", "#616161")])
+for bad in (dict(titulo_px=40), dict(subtitulo_px=4), dict(cor_titulo="azul")):
+    try:
+        cena.Tema(**bad); conferir("recusa %s" % bad, False)
+    except ValueError:
+        conferir("recusa %s" % bad, True)
+tmp = tempfile.mkdtemp()
+jt = pathlib.Path(tmp) / "tema.json"; jb = pathlib.Path(tmp) / "base.json"
+jt.write_text(json.dumps({"textClasses": {"title": {"fontFace": "Segoe UI", "fontSize": 22}}, "visualStyles": {"*": {"*": {"subTitle": [{"fontSize": 14}]}}}}), encoding="utf-8")
+jb.write_text(json.dumps({"foreground": "#242424", "foregroundNeutralSecondary": "#616161", "visualStyles": {"*": {"*": {"subTitle": [{"fontSize": 12}]}}}}), encoding="utf-8")
+conferir("tipografia_do_tema lê fonte, 22 px, 14 pt (19 px) e as cores do tema base",
+         cena.tipografia_do_tema(jt, jb) == {"fonte": "Segoe UI", "titulo_px": 22, "subtitulo_px": 19, "cor_titulo": "#242424", "cor_subtitulo": "#616161"})
+conferir("tipografia_do_tema sem o subtítulo no tema usa o do tema base (12 pt = 16 px)",
+         cena.tipografia_do_tema(jb, jb).get("subtitulo_px") == 16)
+
 print(f"Autoteste aprovado: {feitos} casos")
