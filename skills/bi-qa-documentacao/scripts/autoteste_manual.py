@@ -173,7 +173,9 @@ def testar_gerar(T):
     caso("gerar: esqueleto não sobrescreve", "gerar_manual.py", args + ["--esqueleto"], 2, ["já existe"])
     caso("gerar: seção vazia reprova", "gerar_manual.py", args, 1, ["seção vazia"])
     conferir("gerar: reprovado não grava", not saida.exists())
-    preenchido = cheio(paginas=paginas)
+    escrever(texto, cheio(paginas=paginas))
+    caso("gerar: texto antigo sem o capítulo de uso reprova", "gerar_manual.py", args, 1, ["Como usar: Ver mais sobre um item", "Consulta rápida"])
+    preenchido = cheio(paginas=paginas) + "## Como usar: Ver mais sobre um item\nTexto.\n### Experimente\nx\n\n## Consulta rápida\nTexto.\n"
     escrever(texto, preenchido)
     caso("gerar: completo", "gerar_manual.py", args, 0, ["Página Antiga"])
     caso("gerar: de novo", "gerar_manual.py", args, 0)
@@ -188,6 +190,85 @@ def testar_gerar(T):
     caso("gerar: destino preso", "gerar_manual.py", args[:-1] + [preso], 2, ["feche no Word"])
     ligado = projeto(T, ligado=True)
     caso("gerar: modelo publicado", "gerar_manual.py", ["usuario", ligado] + args[2:], 2, ["byConnection"])
+
+
+def testar_navegar(T):
+    """2.51.0: capítulo "Como usar o relatório", só com o que o relatório tem."""
+    import json
+    import re
+    import zipfile
+    import gerar_manual as gm
+    import manual_navegar as mn
+    import manual_texto as mt
+
+    lit = lambda v: {"expr": {"Literal": {"Value": v}}}
+    pbip = projeto(T / "nav")
+    rel = pbip.parent / "P.Report"
+    pages = rel / "definition/pages"
+    escrever(pages / "pages.json", json.dumps({"pageOrder": ["a", "b", "c"]}))
+    escrever(pages / "a/page.json", json.dumps({"displayName": "Visão Geral", "width": 1920, "height": 1080,
+             "visualInteractions": [{"source": "s", "target": "m", "type": "NoFilter"}]}))
+    escrever(pages / "c/page.json", json.dumps({"displayName": "Dica do Canal", "type": "Tooltip"}))
+    campo = lambda c: {"field": {"Column": {"Expression": {"SourceRef": {"Entity": "Vendas"}}, "Property": c}}}
+
+    def v(nome, tipo, x, y, w, h, papeis=None, conteiner=None, objetos=None):
+        escrever(pages / f"a/visuals/{nome}/visual.json", json.dumps({"name": nome, "position": {"x": x, "y": y, "width": w, "height": h}, "visual": {
+            "visualType": tipo, "query": {"queryState": {p: {"projections": [campo(c) for c in cs]} for p, cs in (papeis or {}).items()}},
+            "visualContainerObjects": conteiner or {}, "objects": objetos or {}}}))
+    v("n", "pageNavigator", 480, 16, 1152, 96)
+    v("s", "slicer", 40, 200, 296, 80, {"Values": ["Ano"]})
+    v("l", "actionButton", 200, 152, 136, 32, None, {"visualLink": [{"properties": {"type": lit("'ClearAllSlicers'")}}]})
+    v("g", "barChart", 376, 136, 480, 320, {"Category": ["Canal"], "Y": ["Faturado", "Pedidos"]}, {"visualTooltip": [{"properties": {"section": lit("'c'")}}]})
+    v("m", "pivotTable", 880, 136, 480, 320, {"Rows": ["Ano", "Mês"], "Values": ["Faturado"]})
+    v("z", "azureMap", 1376, 136, 504, 416, {"Category": ["UF"], "Size": ["Faturado"]}, None, {"mapControls": [{"properties": {"showStylePicker": lit("false")}}]})
+    paginas = gm.ler_paginas(rel)
+    assuntos = mn.assuntos_do_relatorio(rel, paginas, gm.titulo_ou_campos)
+    por = {a["id"]: a for a in assuntos}
+    conferir("navegar: um assunto por recurso do relatório", [a["id"] for a in assuntos] == ["cruzado", "drill", "acoes", "mapa", "mais", "interacao", "consulta"], str(list(por)))
+    conferir("navegar: nome igual ao título automático da tela", por["cruzado"]["visual"] == "Faturado e Pedidos por Canal", por["cruzado"]["visual"])
+    conferir("navegar: botão desligado no mapa fica de fora", "estilo" not in [i for i, _ in por["mapa"]["icones"]] and "zoom" in [i for i, _ in por["mapa"]["icones"]])
+    conferir("navegar: a figura do filtro cruzado marca o gráfico e quem responde", len(por["cruzado"]["pontos"]) == 2, str(por["cruzado"]["pontos"]))
+    simples = mn.assuntos_do_relatorio(projeto(T / "nav2").parent / "P.Report", gm.ler_paginas(projeto(T / "nav2").parent / "P.Report"), gm.titulo_ou_campos)
+    conferir("navegar: relatório simples não ensina drill nem mapa", [a["id"] for a in simples] == ["mais", "consulta"], str([a["id"] for a in simples]))
+
+    esq = mt.esqueleto("usuario", paginas, assuntos)
+    falta = mn.conferir_assuntos(mt.ler(esq), assuntos)
+    conferir("navegar: Experimente vazio reprova em cada assunto", len(falta) == 6 and all("Experimente" in f for f in falta), str(falta))
+    pronto = esq.replace("### Experimente\n", "### Experimente\nQual canal vendeu mais? O Balcão.\n")
+    pronto = re.sub(r"(## [^\n]+\n<!--[^\n]*-->\n)\n(?=## |\Z)", r"\1Texto do cliente.\n\n", pronto)
+    conferir("navegar: texto completo passa", mn.conferir_assuntos(mt.ler(pronto), assuntos) == [], str(mn.conferir_assuntos(mt.ler(pronto), assuntos)))
+    sem = mn.conferir_assuntos(mt.ler(re.sub(r"\| \[icone:garfo\][^\n]*\n", "", pronto, count=1)), assuntos)
+    conferir("navegar: botão do relatório sem explicação reprova", any("sem explicação" in p and "garfo" in p for p in sem), str(sem))
+    demais = mn.conferir_assuntos(mt.ler(pronto.replace("| [icone:zoom] |", "| [icone:estilo] |\n| [icone:zoom] |", 1)), assuntos)
+    conferir("navegar: botão que o relatório não mostra reprova", any("não mostra" in p and "estilo" in p for p in demais), str(demais))
+    conferir("navegar: ícone desconhecido reprova", any("foguete" in p for p in mn.conferir_assuntos(mt.ler(pronto.replace("[icone:zoom]", "[icone:foguete]")), assuntos)))
+
+    from PIL import Image, ImageDraw
+    limpa = Image.new("RGB", (400, 300), "#FFFFFF")
+    ImageDraw.Draw(limpa).rectangle([40, 60, 120, 200], fill="#001942")
+    ImageDraw.Draw(limpa).line([200, 20, 200, 280], fill="#001942")
+    com_grade = limpa.copy()
+    for x in range(0, 400, 5):
+        com_grade.putpixel((x, 250 if x != 200 else 251), (0, 0, 0))
+    com_grade.putpixel((300, 100), (0, 0, 0))
+    limpa.putpixel((300, 100), (0, 0, 0))
+    feita = mn.sem_grade(com_grade)
+    conferir("navegar: grade de edição some, linha fina e ponto solto ficam", feita.getpixel((300, 250)) == (255, 255, 255)
+             and all(feita.getpixel(p) == limpa.getpixel(p) for p in ((200, 100), (40, 60), (300, 100), (80, 150))))
+
+    telas, texto, saida = T / "telas-n", T / "nav.md", T / "nav.docx"
+    for nome in ("01-Visão Geral", "02-Detalhe", "03-Dica do Canal"):
+        png(telas / f"{nome}.png", 960, 540)
+    escrever(texto, pronto)
+    caso("navegar: gera o manual", "gerar_manual.py", ["usuario", pbip, "--texto", texto, "--capturas", telas, "--saida", saida], 0)
+    if saida.exists():
+        with zipfile.ZipFile(saida) as z:
+            corpo = z.read("word/document.xml").decode("utf-8")
+        import xml.dom.minidom
+        xml.dom.minidom.parseString(corpo.encode("utf-8"))
+        conferir("navegar: ícones viram imagem com texto alternativo", "[icone:" not in corpo and 'descr="Garfo"' in corpo)
+        conferir("navegar: capítulo, caixa de exemplo e consulta rápida", all(t in corpo for t in ("Como usar o relatório", "Experimente", "Se algo parecer errado", "Consulta rápida")))
+        conferir("navegar: figura descrita", "com os pontos do passo a passo" in corpo and "Limpar filtros numerados" in corpo)
 
 
 def testar_power_query(T):
