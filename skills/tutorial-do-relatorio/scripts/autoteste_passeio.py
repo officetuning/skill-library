@@ -85,15 +85,54 @@ def main():
         f2 = json.loads(ficha2.read_text(encoding="utf-8")); tit2 = [p["titulo"] for p in f2["passos"]]
         caso("propor (2.49.0): visual que ignora um filtro ganha passo de interação", "Visuais que não mudam com o filtro" in tit2, str(tit2))
         caso("propor (2.49.0): matriz com dois níveis na linha ganha passo de drill", "Detalhar por níveis" in tit2, str(tit2))
-        corpo1 = [p["corpo"] for p in f2["passos"] if p["titulo"] == "Detalhar por níveis"][0]
+        corpo1 = [json.dumps(p, ensure_ascii=False) for p in f2["passos"] if p["titulo"] == "Detalhar por níveis"][0]
         caso("propor (2.49.0): com níveis só na linha não fala do seletor Linha/Coluna", "Linha/Coluna" not in corpo1, corpo1)
         pv2 = json.loads((v2 / "visuals/mx/visual.json").read_text(encoding="utf-8"))
         pv2["visual"]["query"]["queryState"]["Columns"] = {"projections": [campo("Produto", "Categoria"), campo("Produto", "Cor")]}
         js(v2 / "visuals/mx/visual.json", pv2)
         ficha3 = t / "ficha3.json"; rodar(PASSEIO, "propor", pbip2, "--pagina", "Visao Geral", "-o", ficha3)
-        corpo2 = [p["corpo"] for p in json.loads(ficha3.read_text(encoding="utf-8"))["passos"] if p["titulo"] == "Detalhar por níveis"][0]
+        corpo2 = [json.dumps(p, ensure_ascii=False) for p in json.loads(ficha3.read_text(encoding="utf-8"))["passos"] if p["titulo"] == "Detalhar por níveis"][0]
         caso("propor (2.49.0): níveis na linha e na coluna explicam o seletor Linha/Coluna", "Linha/Coluna" in corpo2, corpo2)
         caso("propor (2.49.0): o passo de drill aponta para a matriz", [p["alvo"] for p in f2["passos"] if p["titulo"] == "Detalhar por níveis"] == [[368, 128, 800, 416]])
+        # 2.50.0: legenda com os ícones desenhados, passo dos botões de ação, passeio sem boas-vindas, cartão ao lado
+        icones = lambda f_, tit: [i["icone"] for p in f_["passos"] if p["titulo"] == tit for i in p.get("legenda", [])]
+        caso("propor (2.50.0): a matriz explica mais/menos, setas, seta dupla e garfo", icones(f2, "Detalhar por níveis") == ["mais_menos", "sobe", "desce", "desce_tudo", "garfo"], str(icones(f2, "Detalhar por níveis")))
+        caso("propor (2.50.0): dois visuais de dados ganham filtro cruzado, no gráfico de barras", icones(f2, "Filtro cruzado") == ["clique", "ctrl", "desfazer"]
+             and [p["alvo"] for p in f2["passos"] if p["titulo"] == "Filtro cruzado"] == [[368, 672, 800, 400]], str(tit2))
+        mapa = lambda alt=416, **c: js(v2 / "visuals/mp/visual.json", {"name": "mp", "position": {"x": 1400, "y": 384, "width": 504, "height": alt, "z": 60, "tabOrder": 60},
+                              "visual": {"visualType": "azureMap", "objects": {"mapControls": [{"properties": {k: lit(v) for k, v in c.items()}}]}}})
+        prop = lambda: json.loads(rodar(PASSEIO, "propor", pbip2, "--pagina", "Visao Geral")[1])
+        mapa(); fm = prop()
+        caso("propor (2.50.0): mapa do Azure explica os cinco botões, com o cartão à esquerda", icones(fm, "Botões do mapa") == ["estilo", "zoom", "inclinar", "bussola", "selecao"]
+             and [p["cartao"] for p in fm["passos"] if p["titulo"] == "Botões do mapa"] == ["esquerda"], str(icones(fm, "Botões do mapa")))
+        mapa(alt=320)
+        caso("propor (2.50.0): em mapa baixo o botão de seleção, que fica cortado, não é explicado", icones(prop(), "Botões do mapa") == ["estilo", "zoom", "inclinar", "bussola"])
+        mapa(showStylePicker="false", showNavigationControls="false")
+        caso("propor (2.50.0): botão desligado no mapa não é explicado", icones(prop(), "Botões do mapa") == ["selecao"])
+        mapa(showStylePicker="false", showNavigationControls="false", showSelectionControl="false")
+        caso("propor (2.50.0): mapa sem botões não ganha passo", icones(prop(), "Botões do mapa") == [])
+        import shutil; shutil.rmtree(v2 / "visuals/mp")
+        mudo = dict(pj2, visualInteractions=[{"source": a, "target": b, "type": "NoFilter"} for a, b in (("gr", "mx"), ("mx", "gr"))]); js(v2 / "page.json", mudo)
+        caso("propor (2.50.0): visuais que não se filtram não ganham filtro cruzado", icones(prop(), "Filtro cruzado") == [])
+        js(v2 / "page.json", pj2)
+        caso("propor (2.50.0): página com um só gráfico não ganha filtro cruzado", "Filtro cruzado" not in [p["titulo"] for p in f["passos"]])
+        caso("propor (2.50.0): botões de ação logo depois do drill", tit2[-2:] == ["Detalhar por níveis", "Botões de ação"] and icones(f2, "Botões de ação") == ["funil", "foco", "pontos"], str(tit2))
+        pv2["visual"]["visualType"] = "areaChart"; pv2["visual"]["query"]["queryState"] = {"Category": {"projections": [campo("Calendário", "Ano"), campo("Calendário", "Mês")]}}
+        pv2["position"].update(height=928); js(v2 / "visuals/mx/visual.json", pv2); ficha4 = t / "ficha4.json"
+        rodar(PASSEIO, "propor", pbip2, "--pagina", "Visao Geral", "-o", ficha4); f4 = json.loads(ficha4.read_text(encoding="utf-8"))
+        caso("propor (2.50.0): gráfico não fala de mais/menos", icones(f4, "Detalhar por níveis") == ["sobe", "desce", "desce_tudo", "garfo"], str(icones(f4, "Detalhar por níveis")))
+        caso("propor (2.50.0): visual da altura da página leva o cartão ao lado", [p["cartao"] for p in f4["passos"] if p["titulo"] == "Botões de ação"] == ["direita"])
+        pv2["visual"]["visualContainerObjects"] = {"visualHeader": [{"properties": {"show": lit("false")}}]}; js(v2 / "visuals/mx/visual.json", pv2)
+        caso("propor (2.50.0): visual com cabeçalho desligado não ganha os passos", "Botões de ação" not in rodar(PASSEIO, "propor", pbip2, "--pagina", "Visao Geral")[1])
+        so = [p for p in f4["passos"] if p["titulo"] == "Detalhar por níveis"]; js(ficha4, dict(f4, passos=so))
+        cod, saida = rodar(PASSEIO, "montar", pbip2, "--ficha", ficha4)
+        nomes_fav = [json.loads(p.read_bytes().decode("utf-8-sig"))["displayName"] for p in (rel2 / "definition/bookmarks").glob("*.bookmark.json")]
+        caso("montar (2.50.0): um passo sem boas-vindas é aceito e numerado a partir de 1", cod == 0 and sorted(nomes_fav) == ["Passeio – 1 Detalhar por níveis", "Passeio – fechado"], saida + str(nomes_fav))
+        textos_alt = "".join(p.read_text(encoding="utf-8-sig") for p in v2.glob("visuals/*/visual.json"))
+        caso("montar (2.50.0): o texto alternativo diz o que cada ícone faz", "Seta dupla para baixo: leva todos ao próximo nível." in textos_alt)
+        js(ficha4, dict(f4, passos=[dict(so[0], legenda=[{"icone": "foguete", "texto": "x"}])]))
+        cod, saida = rodar(PASSEIO, "montar", pbip2, "--ficha", ficha4)
+        caso("montar (2.50.0): ícone desconhecido na legenda é recusado", cod != 0 and "foguete" in saida, saida)
         if AUDITOR.is_file():
             caso("auditoria: relatório com filtros e sem passeio pergunta", "sem passeio guiado" in rodar(AUDITOR, rel / "definition")[1])
         cod, saida = rodar(PASSEIO, "montar", pbip, "--ficha", ficha)
