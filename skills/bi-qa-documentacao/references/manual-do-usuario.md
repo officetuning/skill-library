@@ -29,10 +29,13 @@ O gerador lê as páginas à vista (a mesma leitura do `passeio.py propor`) e cr
 |---|---|
 | Filtrar clicando em um gráfico | há visuais que respondem uns aos outros |
 | Abrir os níveis de um quadro | matriz ou gráfico com mais de um campo no mesmo eixo |
-| Botões de cada quadro | junto com o anterior |
+| Botões de cada quadro | algum quadro de dados tem o cabeçalho ligado |
+| Abrir a árvore ramo a ramo | há árvore de decomposição |
 | Usar o mapa | mapa do Azure com algum botão ligado |
 | Ver mais sobre um item | há Dica ou Detalhe |
 | Quadros que não mudam com o filtro | há interação editada |
+
+O gesto quase sempre é **geral**: o texto diz onde vale ("Vale em todas as páginas") e apresenta a figura como exemplo.
 
 Cada assunto tem a mesma forma: para que serve, **figura** (recorte da captura com pontos numerados), **Passo a passo** (o número do
 passo é o do ponto da figura), tabela dos botões com o ícone, **Experimente** e **Se algo parecer errado**. No fim, a

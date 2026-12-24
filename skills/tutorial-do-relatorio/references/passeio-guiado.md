@@ -12,14 +12,19 @@ um projeto de portfólio, no Desktop 2.161 (dezembro de 2026). Nada do exemplo f
 
 ## Passos que entram sempre que a página tem o caso [regra do autor, dez/2026]
 
-`passeio.py propor` sugere, além de boas-vindas, filtros, menu e Dica, cinco passos por leitura da página:
+O leitor é leigo e pode começar por qualquer página: cada página de análise ensina **todos** os gestos que valem nela. `passeio.py propor`
+sugere, sempre nesta ordem: boas-vindas, filtros, menu, Dica, filtro cruzado, Detalhe, botões de cada quadro, níveis, árvore, mapa e quadros que
+não mudam com o filtro. Dica, filtro cruzado, Detalhe e níveis que faltam na página, mas existem em outra, entram com o cartão no centro, o
+selo "Vale nas outras páginas" e o nome de até duas páginas onde ver. Cada passo leva um `selo` com o alcance do gesto.
 
 | Passo | Quando | Alvo | O que o texto explica |
 |---|---|---|---|
+| Detalhe | algum quadro mostra o campo de uma página de detalhamento (`pageBinding` do tipo `Drillthrough`) | o primeiro quadro assim | botão direito no item, Drillthrough ou Detalhamento, e o botão Voltar |
+| Árvore | `decompositionTreeVisual` à vista | a árvore | clicar abre o ramo, o × fecha a coluna, o + abre mais um nível e as setas mostram o que não coube |
 | Filtro cruzado | dois ou mais visuais de dados na página, com ao menos um que filtra outro | o primeiro gráfico de barras, colunas, rosca ou pizza (senão, o primeiro visual) | clicar em um item filtra ou destaca os outros visuais, Ctrl + clique seleciona vários e clicar de novo desfaz |
-| Visuais que não mudam com o filtro | `visualInteractions` da página tem `NoFilter` para um visual visível (de uma segmentação ou de outro visual) | os visuais que ignoram | que o visual ignora um filtro de propósito e que o ícone de ajuda do cabeçalho diz qual (`cartoes-e-titulos.md`, "Visual com interação editada") |
-| Detalhar por níveis | matriz ou gráfico com **mais de um campo no mesmo eixo, linha ou coluna** (`Category`, `Axis`, `Rows` ou `Columns`; pode haver vários campos na linha, na coluna ou nas duas) | o primeiro visual assim (de cima para baixo, da esquerda para a direita) | + e − (só na matriz) abrem e fecham um item, a seta para cima volta um nível, a seta para baixo liga o modo detalhar, a **seta dupla** leva todos ao próximo nível e o garfo abre o próximo nível mantendo o atual. **Com mais de um campo na linha e na coluna ao mesmo tempo**, o cabeçalho ganha um seletor **Linha/Coluna** que diz em qual dos dois os botões atuam: a legenda do passo explica isso |
-| Botões de ação | junto com o passo de drill, no mesmo visual | o mesmo visual | o funil lista os filtros que agem no visual, o quadro com seta amplia (modo de foco) e os três pontos trazem mais opções (ordenar, exportar, se permitido) |
+| Quadros que não mudam com o filtro | `visualInteractions` da página tem `NoFilter` para um visual visível (de uma segmentação ou de outro visual) | os visuais que ignoram | que o visual ignora um filtro de propósito e que o ícone de ajuda do cabeçalho diz qual (`cartoes-e-titulos.md`, "Visual com interação editada") |
+| Abrir e fechar níveis | matriz ou gráfico com **mais de um campo no mesmo eixo, linha ou coluna** (`Category`, `Axis`, `Rows` ou `Columns`; pode haver vários campos na linha, na coluna ou nas duas) | o primeiro visual assim (de cima para baixo, da esquerda para a direita) | + e − (só na matriz) abrem e fecham um item, a seta para cima volta um nível, a seta para baixo liga o modo detalhar, a **seta dupla** leva todos ao próximo nível e o garfo abre o próximo nível mantendo o atual. **Com mais de um campo na linha e na coluna ao mesmo tempo**, o cabeçalho ganha um seletor **Linha/Coluna** que diz em qual dos dois os botões atuam: a legenda do passo explica isso |
+| Botões de cada quadro | qualquer quadro de dados com o cabeçalho ligado | o que tem níveis, ou o primeiro | o funil lista os filtros que agem no visual, o quadro com seta amplia (modo de foco) e os três pontos trazem mais opções (ordenar, exportar, se permitido) |
 | Botões do mapa | `azureMap` com algum botão ligado | o mapa | só os botões **ligados** em `mapControls`: `showStylePicker` (estilo), `showNavigationControls` (zoom, inclinar, girar) e `showSelectionControl` (seleção por área). Propriedade ausente vale ligado |
 
 Os botões do mapa ficam sempre à vista, na borda direita dele. Em mapa com menos de 352 px de altura o último (seleção) fica
@@ -27,11 +32,12 @@ cortado, e o passo não o explica [visto no Desktop, dez/2026]. Fonte: documenta
 
 Visual com o cabeçalho desligado (`visualHeader.show` falso) não ganha os passos de drill e de botões de ação: não há botão para explicar.
 
-Com esses passos a página pode passar de 5; corte os de menor valor com a pessoa. Os botões de drill só aparecem com o mouse
+Não corte passo para encurtar: há o botão Pular (até 12 passos). Os botões de drill só aparecem com o mouse
 sobre o visual: o passo diz isso. Com o passeio aberto por cima da página, o leitor não os vê; por isso o cartão **desenha** cada
 ícone na `legenda`, ao lado do que ele faz.
 
 O script escolhe o lado do cartão que não cobre o alvo; visual da altura da página leva o cartão à direita ou à esquerda.
+Se não couber fora de jeito nenhum, o cartão fica no canto direito do alvo, sem seta (a seta atravessava o texto).
 
 ## Favorito só dos visuais do passeio
 
@@ -77,10 +83,14 @@ favorito foi criado.
 }
 ```
 
-`legenda` (opcional, até 6 linhas de uns 50 caracteres) põe ícone e texto no cartão, e os dois entram no texto alternativo:
+`legenda` (opcional, até 6 itens de uma ou duas linhas) põe ícone e texto no cartão, e os dois entram no texto alternativo:
 `"legenda": [{"icone": "sobe", "texto": "volta um nível"}]`. Ícones: `mais_menos`, `sobe`, `desce`, `desce_tudo`, `garfo`,
-`seletor`, `funil`, `foco`, `pontos`, `ajuda`, `clique`, `ctrl`,
-`desfazer`, `estilo`, `zoom`, `inclinar`, `bussola` e `selecao`. Troque o texto genérico pelo do relatório ("abre os meses mantendo os anos").
+`seletor`, `direito`, `menu`, `volta`, `fecha`, `mais`, `setas`, `funil`, `foco`, `pontos`, `ajuda`, `clique`, `ctrl`,
+`desfazer`, `estilo`, `zoom`, `inclinar`, `bussola` e `selecao`. 
+
+**Ícones: legibilidade antes de arte** [pedido do autor, dez/2026]. Uma seta curva para "desfazer" e uma miniatura para "estilo do mapa" não
+foram entendidas. O que funcionou: mostrar o **gesto e o resultado** (gráfico com uma coluna cheia e o ponteiro; depois, todas cheias de
+novo) e a forma conhecida (mapa dobrado). Traço de 2,2 px, 24 a 36 px, área de 44×40. Veja no tamanho real antes de aprovar.
 
 Primeiro passo com `alvo` vazio é boas-vindas (botão Começar, fora da contagem). Sem ele, a contagem começa no primeiro passo.
 

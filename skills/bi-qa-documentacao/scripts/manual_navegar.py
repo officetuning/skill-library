@@ -14,27 +14,32 @@ EXPERIMENTE, ERRADO = "Experimente", "Se algo parecer errado"
 INSTRUCAO = ("Adapte o texto ao relatório (nomes que aparecem na tela). Em Experimente, escreva uma pergunta do negócio que o "
              "leitor responde com este recurso e a resposta conferida nos dados.")
 
-TITULO = {"cruzado": "Filtrar clicando em um gráfico", "drill": "Abrir os níveis de um quadro", "acoes": "Botões de cada quadro",
-          "mapa": "Usar o mapa", "mais": "Ver mais sobre um item", "interacao": "Quadros que não mudam com o filtro"}
+TITULO = {"cruzado": "Filtrar clicando em um gráfico", "mais": "Ver mais sobre um item", "acoes": "Botões de cada quadro",
+          "drill": "Abrir os níveis de um quadro", "arvore": "Abrir a árvore ramo a ramo", "mapa": "Usar o mapa",
+          "interacao": "Quadros que não mudam com o filtro"}
 ORDEM = list(TITULO)
+# (para que serve, onde vale, passos, se algo parecer errado); o gesto é geral, a figura é um exemplo
 CORPO = {
-    "cruzado": ("Serve para ver a página inteira só com o que você escolheu, sem mexer nos filtros.",
-                ["Clique em um item de **{visual}**.", "Veja os outros quadros acompanharem a escolha.",
+    "cruzado": ("Serve para ver a página inteira só com o que você escolheu, sem mexer nos filtros.", "Vale em todas as páginas",
+                ["Clique em um item do gráfico, como uma coluna ou uma barra.", "Veja os outros quadros acompanharem a escolha.",
                  "Para escolher mais de um item, segure a tecla **Ctrl** e clique nos outros.", "Para desfazer, clique de novo no mesmo item."],
                 "Os números mudaram sozinhos? Deve haver um item selecionado. Clique nele de novo ou em uma área vazia do gráfico."),
-    "drill": ("Serve para começar pelo resumo e abrir só o que interessa.",
-              ["Passe o mouse sobre **{visual}**: os botões aparecem no canto marcado na figura.", "Escolha o botão pela tabela abaixo."],
-              "O clique abre um nível em vez de selecionar? A seta para baixo ficou ligada. Clique nela de novo para desligar."),
-    "acoes": ("Servem para conferir, ampliar ou levar o conteúdo de um quadro.",
+    "drill": ("Serve para começar pelo resumo e abrir só o que interessa: do ano para o mês, por exemplo.", "Vale em todo quadro com níveis",
+              ["Passe o mouse sobre o quadro: os botões aparecem no canto marcado na figura.", "Escolha o botão pela tabela abaixo."],
+              "Botão apagado? Não há mais nível para abrir. O clique abre um nível em vez de selecionar? A seta para baixo ficou ligada. Clique nela de novo para desligar."),
+    "acoes": ("Servem para conferir, ampliar ou levar o conteúdo de um quadro.", "Vale em todas as páginas",
               ["Passe o mouse sobre o quadro: os botões aparecem no canto marcado na figura.", "Escolha o botão pela tabela abaixo."],
               "Não achou a opção de exportar? Ela depende da permissão dada por quem publicou o relatório."),
-    "mapa": ("Serve para ver onde os números acontecem.",
-             ["Passe o mouse sobre um círculo de **{visual}** para ler os valores. Arraste o mapa para mover; a roda do mouse aproxima.",
+    "arvore": ("Serve para descobrir de onde vem um número, dividindo-o passo a passo.", "Só nesta página",
+               ["Leia da esquerda para a direita: cada coluna divide o valor da anterior.", "Use os cliques da tabela abaixo para abrir e fechar os ramos."],
+               "Perdeu-se nos ramos? Feche as colunas da direita para a esquerda, pelo × no alto, até voltar ao começo."),
+    "mapa": ("Serve para ver onde os números acontecem.", "Vale em todos os mapas",
+             ["Passe o mouse sobre um círculo para ler os valores. Arraste o mapa para mover; a roda do mouse aproxima.",
               "Use os botões da direita, explicados na tabela abaixo."],
              "Perdeu o lugar no mapa? Afaste com o botão de menos até ver tudo de novo. O mapa precisa de internet para aparecer."),
-    "mais": ("Serve para sair do resumo e conhecer um item de perto.", [], "A opção não aparece no menu? Clique bem em cima de um item, não no fundo do gráfico."),
-    "interacao": ("Alguns quadros ignoram um filtro de propósito, para permitir a comparação.",
-                  ["Passe o mouse sobre **{visual}** e procure o ícone [icone:ajuda] no canto marcado na figura.", "Pare o mouse no ícone para ler qual filtro não vale ali."],
+    "mais": ("Serve para sair do resumo e conhecer um item de perto.", "Vale em todas as páginas", [], "A opção não aparece no menu? Clique bem em cima de um item, não no fundo do gráfico."),
+    "interacao": ("Alguns quadros ignoram um filtro de propósito, para permitir a comparação.", "Só em alguns quadros",
+                  ["Passe o mouse sobre o quadro e procure o ícone [icone:ajuda] no canto marcado na figura.", "Pare o mouse no ícone para ler qual filtro não vale ali."],
                   "O filtro mudou a página, mas este quadro ficou igual? É o esperado: ele mostra sempre o conjunto completo."),
 }
 QUERO = {
@@ -42,6 +47,7 @@ QUERO = {
     "drill": [("abrir ou voltar um nível", "passo o mouse no quadro e uso [icone:garfo] para abrir e [icone:sobe] para voltar")],
     "acoes": [("ver um quadro maior", "passo o mouse nele e clico em [icone:foco]"), ("saber quais filtros agem num quadro", "passo o mouse nele e paro em [icone:funil]"),
               ("ordenar ou exportar", "passo o mouse no quadro e clico em [icone:pontos]")],
+    "arvore": [("abrir um ramo da árvore", "clico no item; o [icone:fecha] no alto da coluna fecha o nível")],
     "mapa": [("aproximar o mapa", "uso a roda do mouse ou [icone:zoom]")],
     "mais": [("um resumo rápido de um item", "paro o mouse em cima dele"), ("a página só daquele item", "clico com o botão direito nele e escolho o detalhamento")],
     "interacao": [("saber por que um quadro não mudou", "passo o mouse nele e paro em [icone:ajuda]")],
@@ -99,15 +105,15 @@ def assuntos_do_relatorio(relatorio, paginas, nome_de):
         pasta, pj = ps.achar_pagina(pathlib.Path(relatorio), p["id"])
         visiveis = [(d, pos) for d, pos in ps.visuais(pasta) if not d.get("isHidden") and d.get("visual")]
         tela = (pj.get("width") or 1280, pj.get("height") or 720)
-        passos = {s["tipo"]: s for s in ps.propor(pathlib.Path(relatorio), p["id"], "pt-BR", so_padrao=False)["passos"]}
+        passos = {s["tipo"]: s for s in ps.propor(pathlib.Path(relatorio), p["id"], "pt-BR", so_padrao=False, completar=False)["passos"]}
         for d, pos in sorted(visiveis, key=lambda x: (x[1].get("y", 0), x[1].get("x", 0))):
             alvo = _literal(d["visual"], "visualTooltip", "section")
             if alvo in por_id and "mais" not in passos:
                 passos["mais"] = {"alvo": ps.uniao([ps.caixa(pos)], 8), "dica": por_id[alvo]}
         for tipo, passo in passos.items():
-            if tipo not in TITULO:
+            if tipo not in TITULO or not passo["alvo"]:
                 continue
-            icones = [(i["icone"], i["texto"].replace("visuais", "quadros").replace("visual", "quadro")) for i in passo.get("legenda", [])]
+            icones = [(i["icone"], i["texto"]) for i in passo.get("legenda", [])]
             if tipo in achados and len(icones) <= len(achados[tipo]["icones"]):
                 continue  # fica a página que mostra mais botões; no empate, a primeira
             dono = [(d, pos) for d, pos in visiveis if _dentro(passo["alvo"], ps.caixa(pos))]
@@ -116,7 +122,7 @@ def assuntos_do_relatorio(relatorio, paginas, nome_de):
             canto = (caixa[0] + caixa[2] - 28, caixa[1] + 26)
             centro = (caixa[0] + caixa[2] / 2, caixa[1] + caixa[3] * .6)
             recorte, pontos = ps.uniao([caixa], 2), [(1, *centro)]
-            corte = {"drill": .5, "acoes": .28}.get(tipo)  # basta o topo: é onde os botões aparecem
+            corte = {"drill": .5, "acoes": .28, "arvore": .5}.get(tipo)  # basta o topo: é onde os botões aparecem
             if corte:
                 recorte[3] = min(recorte[3], int(recorte[2] * corte))
             if tipo in ("drill", "acoes", "interacao"):
@@ -150,12 +156,13 @@ def assuntos_do_relatorio(relatorio, paginas, nome_de):
 
 
 def _texto(a, tem_detalhe):
-    serve, passos, errado = CORPO[a["id"]]
+    serve, vale, passos, errado = CORPO[a["id"]]
+    exemplo = f" A figura mostra um exemplo: **{a['visual']}**, em {a['pagina']}." if a["visual"] and a["pagina"] else ""
     if a["id"] == "mais":
-        passos = (["Pare o mouse sobre um item de **{visual}**.", "Leia o resumo que aparece ao lado."] if a["dica"] else []) + (
+        passos = (["Pare o mouse sobre um item do gráfico, sem clicar.", "Leia o resumo que aparece ao lado."] if a["dica"] else []) + (
             ["Para ir mais fundo, clique com o botão direito no item, escolha **Drillthrough/Detalhamento** e a página de destino.",
              "Use o botão **Voltar** da página para retornar."] if tem_detalhe else [])
-    linhas = ["", serve, "", "### Passo a passo"] + [f"{n}. {t.replace('{visual}', a['visual'] or 'um gráfico')}" for n, t in enumerate(passos, 1)]
+    linhas = ["", f"{serve} **{vale}.**{exemplo}", "", "### Passo a passo"] + [f"{n}. {t}" for n, t in enumerate(passos, 1)]
     if a["icones"]:
         linhas += ["", "| Botão | O que faz |", "|---|---|"] + [f"| [icone:{i}] | {t[:1].upper() + t[1:]} |" for i, t in a["icones"]]
     return "\n".join(linhas + ["", f"### {EXPERIMENTE}", "", f"### {ERRADO}", errado, ""])

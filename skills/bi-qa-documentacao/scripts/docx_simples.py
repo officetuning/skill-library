@@ -93,7 +93,7 @@ class Documento:
         saida = []
         for i, parte in enumerate(re.split(r"\[icone:(\w+)\]", str(texto))):
             if i % 2 and parte in self.icones:
-                saida.append(self._imagem(*self.icones[parte][:1], 20 * 12700, 17 * 12700, self.icones[parte][1], "<w:rPr><w:position w:val=\"-10\"/></w:rPr>"))
+                saida.append(self._imagem(*self.icones[parte][:1], 24 * 12700, 22 * 12700, self.icones[parte][1], "<w:rPr><w:position w:val=\"-14\"/></w:rPr>"))
             elif parte:
                 saida.append(_runs(parte, props))
         return "".join(saida)

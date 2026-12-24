@@ -1359,8 +1359,11 @@ def testar_telas_e_modelos(T):
     segs = [visual("slicer", sem_consulta=True), visual("slicer", sem_consulta=True)]
     caso("passeio: filtros sem passeio perguntam", "auditar_visuais.py", [relatorio(T / "ps_sem", segs)], 1, [msg])
     com_ps = relatorio(T / "ps_com", segs)
-    escrever(com_ps.parent / "StaticResources/RegisteredResources/passeio_p1_0.png", "x", "utf-8")
+    escrever(com_ps.parent / "StaticResources/RegisteredResources/passeio_pppppppppppppppppppp_0.png", "x", "utf-8")
     caso("passeio: com as imagens do passeio não pergunta", "auditar_visuais.py", [com_ps], 1, [], [msg])
+    outra = relatorio(T / "ps_outra", segs)
+    escrever(outra.parent / "StaticResources/RegisteredResources/passeio_outra_0.png", "x", "utf-8")
+    caso("passeio: o passeio de outra página não vale para esta", "auditar_visuais.py", [outra], 1, [msg])
     caso("passeio: um filtro só não pergunta", "auditar_visuais.py", [relatorio(T / "ps_um", segs[:1])], 1, [], [msg])
 
     # unidade de exibição ausente (automática) também reprova; 1D passa

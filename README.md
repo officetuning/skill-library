@@ -101,6 +101,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.52.0 (24/12/2026)
+
+O passeio guiado ensina a um leigo todos os gestos de cada página (filtros, menu, dica, filtro cruzado, detalhe pelo botão direito, botões, níveis, árvore e mapa), diz se cada um vale em toda parte ou só ali, e usa ícones redesenhados para serem lidos no tamanho real; o manual do usuário acompanha.
+
 ### 2.51.0 (24/12/2026)
 
 O manual do usuário ganha o capítulo "Como usar o relatório": um assunto por recurso que o relatório tem (filtro cruzado, níveis, botões, mapa, Dica e Detalhe), com figura numerada, passo a passo, exemplo e solução de problemas, mais uma folha de consulta rápida; o conferidor reprova botão sem explicação.
@@ -116,10 +120,6 @@ Visual que ignora um filtro avisa o leitor com a dica de ajuda do cabeçalho (re
 ### 2.48.0 (23/12/2026)
 
 A cena SVG cabe em espaços menores (de 464 × 264), com título e subtítulo sempre em 20 e 16 px; entram por escrito as regras de título da cena, de mapa com latitude e longitude, de eixo abreviado e de ano corrente incompleto.
-
-### 2.47.0 (23/12/2026)
-
-A auditoria pega visuais de um par com tamanho diferente, linhas abaixo do cartão largo na ordem errada e cartão largo sem título; `checar_svg.py` reprova cena em caixa de outro tamanho.
 
 # Versionamento
 
