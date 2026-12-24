@@ -9,7 +9,7 @@ import re
 
 PASSEIO = pathlib.Path(__file__).resolve().parents[2] / "tutorial-do-relatorio/scripts/passeio.py"
 PREFIXO = "Como usar: "
-ALTURA_FIGURA = 3900  # DXA: com cinco botões na tabela, o assunto ainda cabe numa folha
+ALTURA_FIGURA = 3200  # DXA: com cinco botões na tabela, o assunto ainda cabe numa folha
 EXPERIMENTE, ERRADO = "Experimente", "Se algo parecer errado"
 INSTRUCAO = ("Adapte o texto ao relatório (nomes que aparecem na tela). Em Experimente, escreva uma pergunta do negócio que o "
              "leitor responde com este recurso e a resposta conferida nos dados.")
@@ -20,7 +20,7 @@ TITULO = {"cruzado": "Filtrar clicando em um gráfico", "mais": "Ver mais sobre 
 ORDEM = list(TITULO)
 # (para que serve, onde vale, passos, se algo parecer errado); o gesto é geral, a figura é um exemplo
 CORPO = {
-    "cruzado": ("Serve para ver a página inteira só com o que você escolheu, sem mexer nos filtros.", "Vale em todas as páginas",
+    "cruzado": ("Serve para ver a página inteira só com o que você escolheu, sem mexer nos filtros.", "Vale em quase todas as páginas",
                 ["Clique em um item do gráfico, como uma coluna ou uma barra.", "Veja os outros quadros acompanharem a escolha.",
                  "Para escolher mais de um item, segure a tecla **Ctrl** e clique nos outros.", "Para desfazer, clique de novo no mesmo item."],
                 "Os números mudaram sozinhos? Deve haver um item selecionado. Clique nele de novo ou em uma área vazia do gráfico."),
@@ -30,14 +30,14 @@ CORPO = {
     "acoes": ("Servem para conferir, ampliar ou levar o conteúdo de um quadro.", "Vale em todas as páginas",
               ["Passe o mouse sobre o quadro: os botões aparecem no canto marcado na figura.", "Escolha o botão pela tabela abaixo."],
               "Não achou a opção de exportar? Ela depende da permissão dada por quem publicou o relatório."),
-    "arvore": ("Serve para descobrir de onde vem um número, dividindo-o passo a passo.", "Só nesta página",
+    "arvore": ("Serve para descobrir de onde vem um número, dividindo-o passo a passo.", "Vale em toda árvore como esta",
                ["Leia da esquerda para a direita: cada coluna divide o valor da anterior.", "Use os cliques da tabela abaixo para abrir e fechar os ramos."],
                "Perdeu-se nos ramos? Feche as colunas da direita para a esquerda, pelo × no alto, até voltar ao começo."),
     "mapa": ("Serve para ver onde os números acontecem.", "Vale em todos os mapas",
              ["Passe o mouse sobre um círculo para ler os valores. Arraste o mapa para mover; a roda do mouse aproxima.",
               "Use os botões da direita, explicados na tabela abaixo."],
              "Perdeu o lugar no mapa? Afaste com o botão de menos até ver tudo de novo. O mapa precisa de internet para aparecer."),
-    "mais": ("Serve para sair do resumo e conhecer um item de perto.", "Vale em todas as páginas", [], "A opção não aparece no menu? Clique bem em cima de um item, não no fundo do gráfico."),
+    "mais": ("Serve para sair do resumo e conhecer um item de perto.", "Vale em quase todas as páginas", [], "A opção não aparece no menu? Clique bem em cima de um item, não no fundo do gráfico."),
     "interacao": ("Alguns quadros ignoram um filtro de propósito, para permitir a comparação.", "Só em alguns quadros",
                   ["Passe o mouse sobre o quadro e procure o ícone [icone:ajuda] no canto marcado na figura.", "Pare o mouse no ícone para ler qual filtro não vale ali."],
                   "O filtro mudou a página, mas este quadro ficou igual? É o esperado: ele mostra sempre o conjunto completo."),
@@ -157,7 +157,7 @@ def assuntos_do_relatorio(relatorio, paginas, nome_de):
 
 def _texto(a, tem_detalhe):
     serve, vale, passos, errado = CORPO[a["id"]]
-    exemplo = f" A figura mostra um exemplo: **{a['visual']}**, em {a['pagina']}." if a["visual"] and a["pagina"] else ""
+    exemplo = f" A figura mostra um exemplo: **{a['visual']}**, na página {a['pagina']}." if a["visual"] and a["pagina"] else ""
     if a["id"] == "mais":
         passos = (["Pare o mouse sobre um item do gráfico, sem clicar.", "Leia o resumo que aparece ao lado."] if a["dica"] else []) + (
             ["Para ir mais fundo, clique com o botão direito no item, escolha **Drillthrough/Detalhamento** e a página de destino.",
