@@ -148,7 +148,7 @@ def projeto(T, ligado=False):
             {"field": {"Column": {"Expression": {"SourceRef": {"Entity": "Vendas"}}, "Property": coluna}}}]}}}}
         if titulo:
             corpo["visualContainerObjects"] = {"title": [{"properties": {"text": {"expr": {"Literal": {"Value": f"'{titulo}'"}}}}}]}
-        return json.dumps({"name": coluna, "visual": corpo})
+        return json.dumps({"name": coluna, "position": {"x": 376, "y": 384, "width": 496, "height": 320}, "visual": corpo})
 
     escrever(pages / "a/visuals/s/visual.json", v("slicer", "Ano"))
     escrever(pages / "a/visuals/g/visual.json", v("barChart", "Valor", "Faturado por mês"))
@@ -175,7 +175,7 @@ def testar_gerar(T):
     conferir("gerar: reprovado não grava", not saida.exists())
     escrever(texto, cheio(paginas=paginas))
     caso("gerar: texto antigo sem o capítulo de uso reprova", "gerar_manual.py", args, 1, ["Como usar: Ver mais sobre um item", "Consulta rápida"])
-    preenchido = cheio(paginas=paginas) + "## Como usar: Ver mais sobre um item\nTexto.\n### Experimente\nx\n\n## Consulta rápida\nTexto.\n"
+    preenchido = cheio(paginas=paginas) + "## Como usar: Ver mais sobre um item\nTexto.\n### Experimente\nx\n\n## Como usar: Botões de cada quadro\n[icone:funil] [icone:foco] [icone:pontos]\n### Experimente\nx\n\n## Consulta rápida\nTexto.\n"
     escrever(texto, preenchido)
     caso("gerar: completo", "gerar_manual.py", args, 0, ["Página Antiga"])
     caso("gerar: de novo", "gerar_manual.py", args, 0)
@@ -183,7 +183,7 @@ def testar_gerar(T):
     with zipfile.ZipFile(saida) as z:
         corpo = z.read("word/document.xml").decode("utf-8")
         figuras = [n for n in z.namelist() if n.startswith("word/media/")]
-    conferir("gerar: só imagens de páginas que existem", len(figuras) == 2, str(figuras))
+    conferir("gerar: só imagens de páginas que existem (duas telas, a figura dos botões e os três ícones)", len(figuras) == 6, str(figuras))
     conferir("gerar: tabela de filtros", "Filtro" in corpo and "Ano" in corpo)
     preso = T / "preso.docx"
     preso.mkdir()  # destino que não se deixa gravar, como um .docx aberto no Word
@@ -224,13 +224,14 @@ def testar_navegar(T):
     paginas = gm.ler_paginas(rel)
     assuntos = mn.assuntos_do_relatorio(rel, paginas, gm.titulo_ou_campos)
     por = {a["id"]: a for a in assuntos}
-    conferir("navegar: um assunto por recurso do relatório", [a["id"] for a in assuntos] == ["cruzado", "drill", "acoes", "mapa", "mais", "interacao", "consulta"], str(list(por)))
+    conferir("navegar: um assunto por recurso do relatório", [a["id"] for a in assuntos] == ["cruzado", "mais", "acoes", "drill", "mapa", "interacao", "consulta"], str(list(por)))
     conferir("navegar: nome igual ao título automático da tela", por["cruzado"]["visual"] == "Faturado e Pedidos por Canal", por["cruzado"]["visual"])
     conferir("navegar: botão desligado no mapa fica de fora", "estilo" not in [i for i, _ in por["mapa"]["icones"]] and "zoom" in [i for i, _ in por["mapa"]["icones"]])
     conferir("navegar: a figura do filtro cruzado marca o gráfico e quem responde", len(por["cruzado"]["pontos"]) == 2, str(por["cruzado"]["pontos"]))
     simples = mn.assuntos_do_relatorio(projeto(T / "nav2").parent / "P.Report", gm.ler_paginas(projeto(T / "nav2").parent / "P.Report"), gm.titulo_ou_campos)
-    conferir("navegar: relatório simples não ensina drill nem mapa", [a["id"] for a in simples] == ["mais", "consulta"], str([a["id"] for a in simples]))
+    conferir("navegar: relatório simples não ensina drill nem mapa", [a["id"] for a in simples] == ["mais", "acoes", "consulta"], str([a["id"] for a in simples]))
 
+    conferir("navegar: o texto diz onde o gesto vale e trata a figura como exemplo", "**Vale em todas as páginas.** A figura mostra um exemplo" in por["acoes"]["texto"], por["acoes"]["texto"][:200])
     esq = mt.esqueleto("usuario", paginas, assuntos)
     falta = mn.conferir_assuntos(mt.ler(esq), assuntos)
     conferir("navegar: Experimente vazio reprova em cada assunto", len(falta) == 6 and all("Experimente" in f for f in falta), str(falta))

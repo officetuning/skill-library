@@ -28,17 +28,15 @@ substitui** a documentação: ensina a usar, não explica as medidas.
 - **Relatório existente:** `auditar_visuais.py` pergunta ("relatório com filtros e sem passeio guiado"); leve a pergunta à pessoa e,
   se ela quiser, monte. Sem passeio e sem recusa registrada, o fechamento (FE5) não está completo.
 - **Pedido direto:** tutorial, tour guiado, walkthrough, onboarding ou "ensinar o leitor a usar o relatório".
-- Vale numa página de análise (a de entrada do relatório). **Início e Sobre ficam no padrão**, sem o botão do passeio.
-- Um passeio por página, de **3 a 5 passos** (boas-vindas incluída). Mais que isso, ninguém lê. Dois passos **entram sempre** que a
-  página tiver o caso, mesmo passando de 5 (corte os de menor valor): **interação editada** (algum visual ignora uma segmentação ou
-  outro visual: o passo mostra esse visual e manda passar o mouse no ícone de ajuda do cabeçalho) e **drill** (matriz ou gráfico com
-  mais de um campo no mesmo eixo, linha ou coluna: o passo explica + e −, as setas, a seta dupla e o garfo, e, quando há
-  níveis na linha **e** na coluna, o seletor Linha/Coluna), seguido do passo dos **botões de ação** (funil, foco e "…"). `propor` já
-  os sugere, com os ícones desenhados (`legenda`), porque os reais só aparecem com o mouse sobre o visual.
-- **Filtro cruzado** e **botões do mapa do Azure** também entram por leitura da página: dois ou mais visuais de dados que respondem uns
-  aos outros; mapa com algum botão ligado (estilo, zoom, inclinar, girar, seleção).
-- **Outra página com um desses casos ganha passeio próprio**, sem boas-vindas e sem repetir filtros, menu e filtro cruzado, que a página de
-  entrada já ensina: apague esses passos da ficha. Sem boas-vindas, um passo só já vale.
+- **O leitor é leigo: ensine tudo.** Ele talvez nunca tenha aberto um relatório do Power BI, e pode começar por qualquer página. Por isso
+  **toda página de análise** ganha o seu passeio, com **todos** os gestos que valem ali: filtros, menu, Dica, filtro cruzado, Detalhe (botão
+  direito), botões de cada quadro, níveis (drill), árvore, mapa e quadro que ignora um filtro. Não troque um pelo outro nem corte para
+  encurtar: há o botão Pular. O limite é 12 passos. **Início e Sobre ficam no padrão**, sem o botão.
+- **Geral ou desta página?** O gesto que vale em toda parte é escrito como geral ("em qualquer gráfico"), e o quadro destacado é só o
+  exemplo. O **selo** do cartão diz onde vale: em todas as páginas, em todo quadro com níveis, em todos os mapas, nesta página ou, quando
+  a página não tem o caso, nas outras páginas (cartão no centro, dizendo onde ver). `propor` já faz isso; mantenha ao editar.
+- **Palavras de leigo:** "quadro", "item", "clique", "pare o mouse"; nada de visual, drill, eixo ou cabeçalho. Diga o gesto e o que acontece.
+- **Ícone se reconhece no tamanho real** (24 px ou mais, traço de 2,2). Legibilidade vem antes de arte: olhe cada um no cartão pronto.
 - Sem barra de filtros e sem Dica não há o que ensinar: uma frase na Sobre basta.
 
 ## Caminho
@@ -46,9 +44,9 @@ substitui** a documentação: ensina a usar, não explica as medidas.
 1. **Ler a página** (nada é gravado): `python scripts/passeio.py propor <projeto>.pbip --pagina "<página>" -o ficha.json`
    (acrescente `--idioma en-US` ou `es-ES` quando o relatório não for em português). O script lê o `visual.json`
    e sugere: boas-vindas; **filtros** (a barra lateral do Builder, ou o conjunto de segmentações); **menu**
-   (`pageNavigator`); **Dica** (visuais com `visualTooltip` ligado). Canvas só 1920×1080.
+   (`pageNavigator`); **Dica** (visuais com página de Dica); e os demais gestos da lista em `references/passeio-guiado.md`. Canvas só 1920×1080.
 2. **Revisar a ficha com a pessoa.** Cada passo tem `titulo`, `corpo` (até 4 linhas de uns 55 caracteres), `alvo`
-   `[x, y, largura, altura]` e `cartao` (`direita`, `esquerda`, `abaixo`, `acima` ou `centro`) e, se quiser, `legenda` (ícone e texto de uma linha). Tire passo que não ajuda; acrescente
+   `[x, y, largura, altura]` e `cartao` (`direita`, `esquerda`, `abaixo`, `acima` ou `centro`) e, se quiser, `legenda` (ícone e texto de até duas linhas) e `selo` (onde o gesto vale). Troque as boas-vindas pelo que a página responde; acrescente
    um para algo próprio do relatório (por exemplo, o botão Reset). A `entrada` é onde fica o botão "Como usar":
    o padrão é o pé da barra de filtros (x 40, y 1016).
 3. **Fonte.** O Builder desenha com **Poppins**; o script a procura nas fontes do Windows e, sem ela, usa Segoe UI e

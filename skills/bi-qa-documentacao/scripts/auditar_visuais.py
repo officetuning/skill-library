@@ -943,21 +943,17 @@ def main():
         versao = tema_.get("reportVersionAtImport") if isinstance(tema_, dict) else None
         if not isinstance(versao, str) and not (isinstance(versao, dict) and {"visual", "report", "page"} <= set(versao)):
             achados["report.json: reportVersionAtImport sem visual, report e page em um tema (o Desktop recusa abrir)"].append(papel)
-    # relatório com barra de filtros e sem passeio guiado: pergunta (skill tutorial-do-relatorio; num relatório novo o padrão é montar)
-    if not list((R.parent / "StaticResources" / "RegisteredResources").glob("passeio_*.png")):
-        com_filtros = []
-        for pid_, pj_ in paginas.items():
-            if pj_.get("visibility") == "HiddenInViewMode" or pj_.get("type") == "Tooltip" or pj_.get("displayName") in ("Início", "Sobre", "Inicio"):
-                continue
-            n_seg = 0
-            for vf_ in (pages / pid_).glob("visuals/*/visual.json"):
-                v_ = ler_json(vf_)
-                if v_.get("visual", {}).get("visualType") == "slicer" and not v_.get("isHidden"):
-                    n_seg += 1
-            if n_seg >= 2:
-                com_filtros.append(pj_.get("displayName", pid_))
-        if com_filtros:
-            decidir["[decidir] relatório com filtros e sem passeio guiado (skill tutorial-do-relatorio; num relatório novo, monte na página de entrada)"].append(com_filtros[0])
+    # página de análise com filtros e sem passeio guiado: pergunta (o leitor leigo pode começar por qualquer uma)
+    recursos_ = R.parent / "StaticResources" / "RegisteredResources"
+    for pid_, pj_ in paginas.items():
+        if pj_.get("visibility") == "HiddenInViewMode" or pj_.get("type") == "Tooltip" or pj_.get("displayName") in ("Início", "Sobre", "Inicio"):
+            continue
+        marca = "".join(c for c in pid_.lower() if c.isalnum())[:20]  # mesmo nome que passeio.py grava
+        if any(recursos_.glob(f"passeio_{marca}_*.png")):
+            continue
+        filtros_ = [v_ for v_ in map(ler_json, (pages / pid_).glob("visuals/*/visual.json")) if v_.get("visual", {}).get("visualType") == "slicer" and not v_.get("isHidden")]
+        if len(filtros_) >= 2:
+            decidir["[decidir] relatório com filtros e sem passeio guiado na página (skill tutorial-do-relatorio; num relatório novo, monte em cada página de análise)"].append(pj_.get("displayName", pid_))
     arq_paginas = pages / "pages.json"
     if arq_paginas.is_file() and not ler_json(arq_paginas).get("landingPageName"):
         achados["pages.json sem landingPageName (a página de abertura é explícita; a aba ativa pode ser outra)"].append("pages.json")

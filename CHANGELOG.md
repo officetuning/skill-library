@@ -2,6 +2,19 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.52.0 (24/12/2026)
+
+O passeio guiado ensina tudo a quem nunca usou o Power BI, em cada página (pedido do autor, visto num projeto de portfólio).
+
+- **Passeio completo por página** (`tutorial-do-relatorio`): cada página de análise ensina todos os gestos que valem nela, na mesma ordem, em palavras de leigo. O que falta na página e existe em outra entra com o nome de onde ver. Limite de 12 passos.
+- **Passos novos**: Detalhe pelo botão direito e árvore de decomposição. Os botões do cabeçalho deixam de depender do passo de níveis.
+- **Geral ou desta página**: cada cartão tem um selo que diz onde o gesto vale, e o texto trata o quadro destacado como exemplo.
+- **Ícones redesenhados**: maiores e com traço mais forte; "desfazer" e "estilo do mapa" foram refeitos. O manual do usuário usa os mesmos.
+- **Correções**: Dica gravada só com a página de destino não era reconhecida; a seta atravessava o cartão quando ele não cabia fora do alvo; o contraste do selo "Passo i de n" era baixo.
+- **Auditoria por página**: `auditar_visuais.py` pergunta por cada página de análise com filtros e sem passeio; antes, um passeio em qualquer página bastava.
+- **Manual do usuário**: os assuntos dizem onde o gesto vale, a figura é apresentada como exemplo e há assunto para a árvore. Texto de manual antigo precisa ser revisto.
+- **Testes.** `autoteste_passeio.py` 59 casos (+8) e `autoteste_manual.py` 118 (+1).
+
 ## 2.51.0 (24/12/2026)
 
 O manual do usuário ensina a usar o relatório, e não só a ler os números (pedido do autor, montado num projeto de portfólio).
