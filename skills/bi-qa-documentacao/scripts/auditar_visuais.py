@@ -52,6 +52,7 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   ou com outro nome em outra tabela [decidir] · cena SVG (imagem por medida de 400 px ou mais) com a
   borda do contêiner desligada, ou o fundo desligado [decidir] · medida `Última Atualização` sem o
   status (`UTCNOW`) · medida de farol em emoji, em tabela ou matriz, sem coluna centralizada ·
+  farol `(Δi)` com os sinais da `Última Atualização` (✔️ ⚠️ ❗) [decidir] ·
   segmentação de data com `DateSpan` em data literal (o seletor mostra um ano e filtra outro), ou
   com intervalo fixo [decidir] · rodapé da Dica sem o texto e as ênfases do padrão ·
   JSON gravado com BOM (o Desktop recusa abrir) · medida `Última Atualização` sem os três estados
@@ -943,6 +944,11 @@ def main():
         decidir["[decidir] relatório sem página de Detalhe nem Dica (veja powerbi-detalhe-dica)"].append(
             f"{com_dados} páginas de dados")
 
+    # o farol do comparativo não repete os sinais da data de atualização (2.54.0)
+    repetidos = sorted(nm for (_t, nm), e in medidas.items() if nm.endswith("(Δi)") and re.search("[\"'][✔⚠❗]", e))
+    if repetidos:
+        decidir["[decidir] farol (Δi) com os sinais da Última Atualização (✔️ ⚠️ ❗): o padrão é ▲ ⚊ ▼ com a cor em (Δi Cor); relatório já aprovado pode ficar (comparativo-ano-anterior.md)"].extend(repetidos)
+
     # Detalhe e Dica que existem e o leitor não alcança (2.53.0)
     sem_entrada, sem_uso, desligadas = entradas_de_detalhe_e_dica(R, paginas)
     if sem_entrada:
@@ -1202,7 +1208,8 @@ def main():
     print(f"{len(paginas)} páginas auditadas\n")
     if a.novo:  # num relatório que o assistente está criando, o padrão do plugin não é pergunta
         for chave in [k for k in decidir if k.startswith(("[decidir] topo do dicionário", "[decidir] Dica sem gráfico",
-                                                          "[decidir] página sem cena SVG", "[decidir] indicadores divididos"))]:
+                                                          "[decidir] página sem cena SVG", "[decidir] indicadores divididos",
+                                                          "[decidir] farol (Δi)"))]:
             achados[chave.replace("[decidir] ", "relatório novo: ")].extend(decidir.pop(chave))
     fixos = 0
     for k, v in achados.items():

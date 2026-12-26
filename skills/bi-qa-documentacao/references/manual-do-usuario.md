@@ -7,7 +7,7 @@ reais: gere um arquivo local, marque "uso interno" e não publique fora.
 
 ## Roteiro
 1. **Para que serve:** tabela "pergunta → onde olhar" e um passo a passo de cinco minutos.
-2. **Palavras do relatório:** cada termo e sinal visual (✔️ ⚠️ ❗, vazio, data de atualização).
+2. **Palavras do relatório:** cada termo e sinal visual (▲ ⚊ ▼ e o que a cor diz, ✔️ ⚠️ ❗ da data de atualização, vazio).
 3. **De onde vêm os dados:** fontes, o que é lido de cada uma, o tratamento em passos
    numerados, o que o preenchimento atual provoca (campos em branco, nomes diferentes
    entre fontes) e como atualizar. **Pergunte se o público pode ver as pendências da fonte.**

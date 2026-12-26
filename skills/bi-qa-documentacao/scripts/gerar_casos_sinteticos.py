@@ -51,7 +51,7 @@ def regra(av, aa):
         return None, None, None
     delta = av - aa
     pct = None if aa == 0 else float(Decimal(delta) / Decimal(abs(aa)))
-    farol = '✔️' if delta > 0 else '⚠️' if delta == 0 else '❗'
+    farol = '▲' if delta > 0 else '⚊' if delta == 0 else '▼'
     return delta, pct, farol
 
 

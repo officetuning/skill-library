@@ -116,9 +116,9 @@ try {
     $certo = @(
         $null, $null, $null,
         $null, $null, $null,
-        100,   $null, '✔️',
-        50,    '5.E-1', '✔️',
-        0,     0,     '⚠️'
+        100,   $null, '▲',
+        50,    '5.E-1', '▲',
+        0,     0,     '⚊'
     )
     $respostasCertas = @($certo | ForEach-Object { Resposta $_ })
     Conferir 'cinco casos corretos passam' $casosComparativo $respostasCertas 0 15
@@ -172,7 +172,7 @@ try {
     Conferir 'texto vazio não é em branco'          (UmCaso 'null') @(Resposta '') 1
     Conferir 'xsi:nil conta como em branco' (UmCaso 'null') @(
         Envelope '<row xmlns="urn:schemas-microsoft-com:xml-analysis:rowset"><_x005B_sentinela_x005D_>1</_x005B_sentinela_x005D_><_x005B_valor_x005D_ xsi:nil="true"/></row>') 0
-    Conferir 'farol trocado reprova'                (UmCaso '"✔️"') @(Resposta '❗') 1
+    Conferir 'farol trocado reprova'                (UmCaso '"▲"') @(Resposta '▼') 1
     Conferir 'texto onde se esperava número reprova' (UmCaso '50') @(Resposta '50' 'string') 1
     Conferir 'número onde se esperava texto reprova' (UmCaso '"50"') @(Resposta '50' 'long') 1
     Conferir 'diferença dentro da tolerância passa' (UmCaso '0.5') @(Resposta '0.5000001') 0

@@ -1,7 +1,7 @@
 # Ícones nativos por formatação condicional
 
 **Onde servem:** só em **tabela e matriz**. Cartões e gráficos **não** aceitam os ícones nativos
-[regra do autor]; neles use o farol em texto `(Δi)` (✔️ ⚠️ ❗) e a cor `(Δ Cor)`
+[regra do autor]; neles use o farol em texto `(Δi)` (▲ ⚊ ▼) e a cor `(Δi Cor)`
 (`comparativo-ano-anterior.md`), que continuam sendo o padrão da casa.
 
 ## Como funciona

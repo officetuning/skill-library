@@ -101,6 +101,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.54.0 (25/12/2026)
+
+O farol do comparativo com o ano anterior passa a usar ▲ ⚊ ▼: a seta segue o número e a cor diz se a mudança é boa ou ruim, sem repetir o ✔️ ⚠️ ❗ da data de atualização; a auditoria pergunta quando os dois são iguais.
+
 ### 2.53.0 (24/12/2026)
 
 A auditoria do relatório acusa a página de Detalhe que nenhum visual consegue abrir, a página de Dica que nenhum visual usa e a Dica escolhida numa tabela ou matriz mas desligada.
@@ -116,10 +120,6 @@ O manual do usuário ganha o capítulo "Como usar o relatório": um assunto por 
 ### 2.50.0 (24/12/2026)
 
 O passeio guiado explica todos os botões do cabeçalho do visual (+ e −, setas, seta dupla, garfo, funil, foco e "…") com os ícones desenhados no cartão, e ganha passos para o filtro cruzado e para os botões do mapa do Azure; páginas além da de entrada podem ter passeio próprio, sem boas-vindas; o cartão não cobre mais o visual da altura da página.
-
-### 2.49.0 (24/12/2026)
-
-Visual que ignora um filtro avisa o leitor com a dica de ajuda do cabeçalho (reprovado quando ignora uma segmentação, pergunta quando ignora outro visual); o Aviso Legal próprio segue os três parágrafos do padrão, com método de escrita e modelo; o passeio guiado sugere passos para interação editada e para os botões de drill (com o seletor Linha/Coluna quando há níveis nos dois); título e subtítulo da cena seguem fonte, tamanho e cor do tema; a auditoria pergunta por nome técnico (Cód., Latitude, Longitude) no título automático.
 
 # Versionamento
 

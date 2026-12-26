@@ -1060,6 +1060,24 @@ def testar_entrada_2530(T):
          dica={"pageBinding": {"name": "z", "type": "Tooltip", "parameters": [{"name": "q"}]}}), [], [uso])
 
 
+def testar_farol_2540(T):
+    """2.54.0: o farol (Δi) não repete os sinais da Última Atualização."""
+    def projeto(nome, dax, medida="Faturado (Δi)"):
+        base = T / nome
+        escrever(base / "M.SemanticModel/definition/tables/Vendas.tmdl",
+                 f"table Vendas\n\n\tmeasure '{medida}' = {dax}\n\t\tformatString: @\n")
+        return relatorio(base, [visual("barChart", {"Category": {"projections": [campo("Vendas", "Cor")]}})], pasta="M.Report")
+
+    antigo = 'SWITCH ( TRUE (), [D] > 0, "✔️", [D] = 0, "⚠️", "❗" )'
+    novo = 'SWITCH ( TRUE (), [D] > 0, "▲", [D] = 0, "⚊", "▼" )'
+    acusa = "farol (Δi) com os sinais da Última Atualização"
+    caso("farol (2.54.0): sinais da data perguntam", "auditar_visuais.py", [projeto("fa_a", antigo)], 0, ["[decidir] " + acusa, "Faturado (Δi)"], [])
+    caso("farol (2.54.0): em relatório novo reprova", "auditar_visuais.py", [projeto("fa_b", antigo), "--novo"], 1, ["relatório novo: " + acusa], [])
+    caso("farol (2.54.0): setas passam", "auditar_visuais.py", [projeto("fa_c", novo)], 0, [], [acusa])
+    caso("farol (2.54.0): a data de atualização não é acusada", "auditar_visuais.py",
+         [projeto("fa_d", antigo, "Última Atualização")], 0, [], [acusa])
+
+
 def testar_licoes_2420(T):
     """Dicionário em zlib/gzip (o Power Query só lê deflate puro) e captura que diz quando ficou sem dados."""
     import base64
@@ -1765,6 +1783,7 @@ def main():
         testar_licoes_2420(T)
         testar_dica_de_ajuda_2490(T)
         testar_entrada_2530(T)
+        testar_farol_2540(T)
         testar_licoes_2430(T)
         testar_licoes_2440(T)
         testar_uso_real(T)
