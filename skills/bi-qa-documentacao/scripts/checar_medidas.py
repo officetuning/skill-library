@@ -50,7 +50,7 @@ def oculta(coluna):
 
 
 FORMATO_DELTA_PCT = "#,0.00%;(#,0.00%);#,0.00%"
-SUFIXOS = (" (AV)", " (AA)", " (Δ)", " (Δ%)", " (Δi)", " (Δ Cor)")
+SUFIXOS = (" (AV)", " (AA)", " (Δ)", " (Δ%)", " (Δi)", " (Δ Cor)", " (Δi Cor)")
 
 
 def desvios_do_comparativo(modelo):

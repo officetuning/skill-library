@@ -128,7 +128,7 @@ medida-base sem sufixo. Use o símbolo literal.
 | `(AA)` | Ano Anterior (mesmo período) | `Faturado (AA)` |
 | `(Δ)` | Variação absoluta (AV − AA) | `Faturado (Δ)` |
 | `(Δ%)` | Variação percentual | `Faturado (Δ%)` |
-| `(Δi)` | Farol: ✔️ positivo │ ⚠️ estável │ ❗ negativo | `Faturado (Δi)` |
+| `(Δi)` | Farol: ▲ subiu │ ⚊ estável │ ▼ caiu; a cor diz se é bom ou ruim | `Faturado (Δi)` |
 
 ```dax
 Faturado (AV) = SUM ( 'Vendas'[Valor da Venda] )
@@ -150,17 +150,17 @@ RETURN
     SWITCH (
         TRUE (),
         ISBLANK ( vDelta ), BLANK (),   -- falta um dos períodos: sem farol
-        vDelta > 0, "✔️",
-        vDelta = 0, "⚠️",
-        "❗"
+        vDelta > 0, "▲",
+        vDelta = 0, "⚊",
+        "▼"
     )
 ```
 
-Regra de cálculo, casos de teste e indicadores em que **menor é melhor** (farol
-invertido): `powerbi-visuais/references/comparativo-ano-anterior.md`.
+Regra de cálculo, cores, casos de teste e indicadores em que **menor é melhor** (a seta
+não muda, a cor se inverte): `powerbi-visuais/references/comparativo-ano-anterior.md`.
 
 As variações ficam em ordem alfabética logo abaixo da base no painel Dados.
-O farol mora no **valor**, não no nome. ⚠️ `SAMEPERIODLASTYEAR` exige o
+O farol mora no **valor**, não no nome. ✔️ ⚠️ ❗ são só da `Última Atualização`. ⚠️ `SAMEPERIODLASTYEAR` exige o
 calendário marcado como Tabela de Datas. Com a inteligência de tempo baseada
 em calendário (prévia), a referência passa a ser o calendário:
 `SAMEPERIODLASTYEAR ( 'Gregoriano' )`; qual modo usar e os padrões YTD, MTD,

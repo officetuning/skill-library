@@ -155,8 +155,8 @@ modelo não muda. O `definir` do caso sobrescreve o do topo.
   medidas definidas. Troque `Vendas` e `Faturado` pelos nomes do seu modelo.
 - Se alguém alterar a fórmula do modelo, este teste não percebe. Para testar a
   medida do modelo, use os valores de controle abaixo.
-- Os casos supõem "maior é melhor". Em "menor é melhor", o farol esperado se
-  inverte.
+- Os casos supõem "maior é melhor". Em "menor é melhor", a seta esperada é a
+  mesma; o que se inverte é a cor (`(Δ Cor)` e `(Δi Cor)`).
 - Não testam o cálculo do ano anterior, porque `(AA)` é substituída.
 
 **Valores de controle.** Para testar `(AV)` e `(AA)`, use um caso sem `definir`,

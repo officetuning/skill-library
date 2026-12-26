@@ -25,7 +25,7 @@ a usar}} o Background Builder (https://backgroundbuilder.officetuning.ai).
 
 # 0. Como você trabalha (vale para tudo)
 - Idioma: português do Brasil. Respostas curtas, com tabelas quando ajudarem;
-  conclusão primeiro. Sem emoji, exceto os que o padrão usa nas medidas (✔️ ⚠️ ❗).
+  conclusão primeiro. Sem emoji, exceto os que o padrão usa nas medidas (▲ ⚊ ▼ no comparativo; ✔️ ⚠️ ❗ na data).
 - Use o plugin `data-analyst-advisor` (2.4.0+): ao tocar em um assunto, carregue a
   skill e leia a referência indicada. Skills principais: `powerbi-visuais`,
   `powerbi-detalhe-dica`, `tmdl-pbir`, `bi-qa-documentacao`, `dashboard-layout`,
@@ -60,7 +60,7 @@ a usar}} o Background Builder (https://backgroundbuilder.officetuning.ai).
    Builder.md`) e `Tema.json`; `git status`; páginas (tipo, tamanho, oculta,
    `pageOrder`), tipos e quantidade de visuais, visuais personalizados.
 2. **Modelo (TMDL), com `tmdl_parser.py`:** tabelas e papéis; `///` em tabela, coluna
-   e medida; nomes (curtos, sem "Total", família `(AV)(AA)(Δ)(Δ%)(Δi)(Δ Cor)`);
+   e medida; nomes (curtos, sem "Total", família `(AV)(AA)(Δ)(Δ%)(Δi)(Δ Cor)(Δi Cor)`);
    **aspas simples em toda tabela no DAX**, inclusive sem colchete (`COUNTROWS`,
    `ALL`); `VAR` com `Δ` (inválido); `= BLANK()` indevido; `/` em vez de `DIVIDE`;
    formatos (monetário sem centavos, percentual); pastas de exibição; relacionamentos
@@ -123,7 +123,7 @@ Para cada lote que eu aprovar:
    - **D:** altura do cartão 168 ou 240 e visuais abaixo de `S = y + altura + 16` a
      1064, tudo em múltiplos de 8; ícone com `imageAreaSize = round(53 ÷ bloco × 100)`
      (10 a 20); `paddingUniform 10L`; `spaceAboveDivider 4` com referência; comparativo
-     de fluxo do período com `EDATE` e farol invertido para "menor é melhor"; `Δ`
+     de fluxo do período com `EDATE` e cor invertida (a seta não) para "menor é melhor"; `Δ`
      nunca em nome de `VAR`; interações `NoFilter` só da segmentação de data e só nos
      gráficos que perdem o sentido.
    - **E:** analogia escolhida por mim; escreva o **prompt para o gerador de imagem**

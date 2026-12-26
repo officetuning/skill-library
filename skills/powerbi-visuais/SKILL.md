@@ -53,7 +53,7 @@ dimensões:
 - **Tabela e matriz** (largura, cabeçalho, `rowHeaders`) e **cor fixa por valor**
   (ex.: Sexo): `references/tabelas-matrizes-e-cores-fixas.md`.
 - **Comparativo com o ano anterior** (família `(AV)`, `(AA)`, `(Δ)`, `(Δ%)`,
-  `(Δi)`, `(Δ Cor)` e cartão único de 240): `references/comparativo-ano-anterior.md`.
+  `(Δi)`, `(Δ Cor)`, `(Δi Cor)` e cartão único de 240): `references/comparativo-ano-anterior.md`.
 - **Ícones por medida**, nativos ou imagem em URL/base64 (só tabela e matriz; nomes e JSON):
   `references/icones-formatacao-condicional.md`.
 - **Imagens e ícones** (visual `image` dinâmico como padrão para a entidade

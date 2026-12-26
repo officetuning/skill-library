@@ -2,6 +2,18 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.54.0 (25/12/2026)
+
+O farol do comparativo deixa de repetir o da data de atualização (pedido do autor, visto num projeto de portfólio).
+
+- **Farol `(Δi)`**: de ✔️ ⚠️ ❗ para ▲ ⚊ ▼. A seta segue o sinal do número e a cor diz se é bom ou ruim. ✔️ ⚠️ ❗ ficam só na `Última Atualização`.
+- **Menor é melhor**: a seta não muda, só a cor se inverte. Antes o sinal também se invertia.
+- **Medida nova `(Δi Cor)`**: a cor do farol, igual à do número, com um ouro mais vivo no traço de estável.
+- **Auditoria**: pergunta quando o `(Δi)` usa os sinais da data; num relatório novo (`--novo`) vira pendência. Relatório já aprovado pode ficar como está.
+- **Regras**: VI16 no catálogo por fase; explicação, cores e sinais descartados em `comparativo-ano-anterior.md`.
+- **Falta conferir**: o desenho do traço ⚊ em celular e navegador.
+- **Testes.** `autoteste_qa.py` 334 casos (+4); os casos de medidas acompanham o farol novo.
+
 ## 2.53.0 (24/12/2026)
 
 A auditoria acusa Detalhe e Dica que existem e o leitor não alcança (visto num projeto de portfólio: a auditoria dava zero pendências).

@@ -71,7 +71,7 @@
         },
         {
           "expressao": "CALCULATE ( [Faturado (Δi)], 'Calendário'[Ano] = 2026, 'Calendário'[Mês #] = 3 )",
-          "esperado": "✔️"
+          "esperado": "▲"
         }
       ]
     },
@@ -96,7 +96,7 @@
         },
         {
           "expressao": "CALCULATE ( [Faturado (Δi)], 'Calendário'[Ano] = 2026, 'Calendário'[Mês #] = 4 )",
-          "esperado": "✔️"
+          "esperado": "▲"
         }
       ]
     },
@@ -121,7 +121,7 @@
         },
         {
           "expressao": "CALCULATE ( [Faturado (Δi)], 'Calendário'[Ano] = 2026, 'Calendário'[Mês #] = 5 )",
-          "esperado": "⚠️"
+          "esperado": "⚊"
         }
       ]
     },
@@ -146,7 +146,7 @@
         },
         {
           "expressao": "CALCULATE ( [Faturado (Δi)], 'Calendário'[Ano] = 2026, 'Calendário'[Mês #] = 6 )",
-          "esperado": "❗"
+          "esperado": "▼"
         }
       ]
     },
@@ -196,7 +196,7 @@
         },
         {
           "expressao": "CALCULATE ( [Faturado (Δi)], 'Calendário'[Ano] = 2026 )",
-          "esperado": "✔️"
+          "esperado": "▲"
         }
       ]
     },
