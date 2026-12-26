@@ -101,6 +101,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.56.0 (26/12/2026)
+
+A auditoria acusa a matriz com níveis sem as setas e o garfo e o tipo de gráfico empilhado que não existe, e aceita calendário só por ano com o motivo registrado; o passeio não cobre mais os botões do quadro; o manual técnico sai sem as peças ocultas do passeio.
+
 ### 2.55.0 (26/12/2026)
 
 O passeio guiado e o manual explicam o clique em um gráfico como ele é: o item se destaca, o resto fica esmaecido, e cartões, tabelas e matrizes mostram só ele; quando a página tem cena, dizem que ela responde, mas não filtra ao ser clicada.
@@ -116,10 +120,6 @@ A auditoria do relatório acusa a página de Detalhe que nenhum visual consegue 
 ### 2.52.0 (24/12/2026)
 
 O passeio guiado ensina a um leigo todos os gestos de cada página (filtros, menu, dica, filtro cruzado, detalhe pelo botão direito, botões, níveis, árvore e mapa), diz se cada um vale em toda parte ou só ali, e usa ícones redesenhados para serem lidos no tamanho real; o manual do usuário acompanha.
-
-### 2.51.0 (24/12/2026)
-
-O manual do usuário ganha o capítulo "Como usar o relatório": um assunto por recurso que o relatório tem (filtro cruzado, níveis, botões, mapa, Dica e Detalhe), com figura numerada, passo a passo, exemplo e solução de problemas, mais uma folha de consulta rápida; o conferidor reprova botão sem explicação.
 
 # Versionamento
 

@@ -327,6 +327,12 @@ def testar_tecnico(T):
     escrever(grafico, json.dumps(v))
     escrever(pages / "a/visuals/i/visual.json", json.dumps({"visual": {"visualType": "image", "objects": {"general": [{"properties": {
         "imageUrl": {"expr": {"Measure": {"Expression": {"SourceRef": {"Entity": "Medidas"}}, "Property": "Anel"}}}}}]}}}))
+    for k in range(3):  # 2.56.0: peças ocultas do passeio
+        escrever(pages / f"a/visuals/oc{k}/visual.json", json.dumps({"isHidden": True, "position": {"x": 7770 + k},
+                 "visual": {"visualType": "actionButton" if k else "image"}}))
+    escrever(base_ / "P.SemanticModel/definition/tables/Digitada.tmdl",
+             "table Digitada\n\n\tcolumn A\n\t\tdataType: string\n\n\tpartition Digitada = m\n\t\tmode: import\n\t\tsource =\n"
+             "\t\t\t\tlet\n\t\t\t\t    F = \"" + "x" * 6000 + "\"\n\t\t\t\tin\n\t\t\t\t    F\n")
     texto, saida, telas = T / "manual-tecnico.md", T / "tecnico.docx", T / "telas-t"
     png(telas / "01-Visão Geral.png")
     png(telas / "02-Detalhe.png")
@@ -372,6 +378,10 @@ def testar_tecnico(T):
              "Filtro: Vendas[Ano]" in corpo and "Dica: Detalhe" in corpo)
     conferir("técnico: segmentação, botão e navegador também listados",
              all(f"NaoListar {t}" in corpo for t in ("pageNavigator", "actionButton", "listSlicer")))
+    conferir("técnico (2.56.0): peças ocultas do passeio saem da lista e viram uma frase",
+             "x 777" not in corpo and "Fora da lista: 3 imagens e botões ocultos" in corpo)
+    conferir("técnico (2.56.0): tabela digitada não diz um número de linhas errado",
+             "Dados digitados no próprio modelo; o conteúdo fica no projeto." in corpo and "x" * 100 not in corpo)
     conferir("técnico: RLS e filtro salvo não entram", "SEGREDO" not in corpo)
 
 

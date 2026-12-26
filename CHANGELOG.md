@@ -2,6 +2,18 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.56.0 (26/12/2026)
+
+Lições da padronização de um projeto de portfólio com fonte anual e tabela em níveis.
+
+- **Matriz com níveis e cabeçalho desligado** (`auditar_visuais.py`, regra VI17): sem o cabeçalho, as setas e o garfo não aparecem e o passeio deixava de ensiná-los sem avisar.
+- **`stackedBarChart` e `stackedColumnChart` não existem** (VI18): a auditoria acusa e diz o tipo certo (`barChart`, `columnChart`).
+- **Calendário só por ano** (MO12): quando a fonte só tem um valor por ano, a auditoria pergunta o motivo em vez de exigir coluna de data, calendário aprimorado e colunas do Builder.
+- **Passeio**: quando o cartão não cabe fora do quadro, nos passos de botões e de níveis ele fica à esquerda, para não cobrir os botões.
+- **Manual técnico**: as peças ocultas do passeio saem da lista de visuais e viram uma frase; a tabela digitada não informa mais um número de linhas errado; a coluna "Oculta" não quebra.
+- **`docs/como-usar-skills.md`**: instalação do Copilot CLI no Windows e os terminais que a documentação cita.
+- **Testes.** `autoteste_qa.py` (+9), `autoteste_manual.py` (+2) e `autoteste_passeio.py` (+1).
+
 ## 2.55.0 (26/12/2026)
 
 O passeio e o manual do usuário explicam direito o que acontece ao clicar em um gráfico (correção do autor, vista num projeto de portfólio).

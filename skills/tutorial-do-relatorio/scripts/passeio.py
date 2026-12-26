@@ -484,7 +484,8 @@ def desenhar(ficha, rel, saida_png, fontes_dir):
             else: cx, cy = x + w // 2 - CW // 2, y - CH - 72
         cx = g8(min(max(cx, 16), 1920 - 16 - CW)); cy = g8(min(max(cy, 16), 1080 - 16 - CH))
         cobre = bool(alvo) and cx < alvo[0] + alvo[2] and cx + CW > alvo[0] and cy < alvo[1] + alvo[3] and cy + CH > alvo[1]
-        if cobre: cx = g8(min(alvo[0] + alvo[2] - CW - 24, 1920 - 16 - CW))  # não coube fora: canto direito, sem seta
+        if cobre and st.get("tipo") in ("acoes", "drill"): cx = g8(alvo[0] + 24)  # os botões ficam no alto à direita do quadro: cartão à esquerda
+        elif cobre: cx = g8(min(alvo[0] + alvo[2] - CW - 24, 1920 - 16 - CW))  # não coube fora: canto direito, sem seta
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dim = Image.new("RGBA", (W, H), NAVY + (165,))
         if alvo:
             m = Image.new("L", (W, H), 255); rr(ImageDraw.Draw(m), (alvo[0] - 6, alvo[1] - 6, alvo[0] + alvo[2] + 6, alvo[1] + alvo[3] + 6), 24, fill=0)

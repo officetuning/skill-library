@@ -230,6 +230,17 @@ def main():
             caso("auditoria: com o passeio montado não pergunta mais", "sem passeio guiado" not in saida, saida[-400:])
             caso("auditoria: nenhum botão aponta para favorito inexistente", "favorito que não existe" not in saida, saida[-400:])
             caso("auditoria: nada fora da grade de 8 nem imagem esticada vindos do passeio", "fora da grade" not in saida and "imagem esticada" not in saida, saida[-400:])
+        # 2.56.0: quadro largo e alto, sem espaço fora: nos passos de botões e de níveis o cartão fica à esquerda
+        pbip6, rel6 = projeto(t / "e6"); lados = {}
+        largo = dict(titulo="T", corpo="C", alvo=[368, 376, 1544, 696], cartao="acima",
+                     legenda=[dict(icone=k, texto="texto") for k in ("mais_menos", "sobe", "desce", "desce_tudo", "garfo")])
+        for tipo in ("drill", "acoes", "cruzado"):
+            js(ficha, dict(f, passos=[dict(titulo="A", corpo="C", alvo=None, cartao="centro"), dict(largo, tipo=tipo)]))
+            cod, saida = rodar(PASSEIO, "montar", pbip6, "--ficha", ficha)
+            xs = [json.loads(p.read_bytes().decode("utf-8-sig")) for p in (rel6 / "definition/pages/p_vis/visuals").glob("*/visual.json")]
+            lados[tipo] = max(d["position"]["x"] for d in xs if d.get("isHidden") and d["visual"]["visualType"] == "actionButton" and d["position"]["width"] == 136) if cod == 0 else saida
+        caso("montar (2.56.0): o cartão que cobre o quadro não esconde os botões dele",
+             all(isinstance(x, (int, float)) for x in lados.values()) and lados["drill"] == lados["acoes"] < lados["cruzado"], str(lados))
         # canvas diferente
         pbip2, rel2 = projeto(t / "b", largura=1280, altura=720)
         cod, saida = rodar(PASSEIO, "montar", pbip2, "--ficha", ficha)

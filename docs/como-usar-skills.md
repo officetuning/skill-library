@@ -268,6 +268,15 @@ pelo nome:
 /power-query-m revise esta consulta e diga onde o folding quebra
 ```
 
+**Copilot CLI no Windows** (conferido na documentação em 26/12/2026):
+
+- Instalar: `winget install GitHub.Copilot`.
+- Terminal: a documentação cita o **PowerShell** e o WSL, e não cita o Prompt de Comando. O guia de instalação
+  aceita o Windows PowerShell 5.1, que já vem no Windows; o README do projeto ainda pede a versão 6 ou superior.
+
+📎 [Instalar o Copilot CLI](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli) ·
+[Sobre o Copilot CLI](https://docs.github.com/en/copilot/concepts/agents/about-copilot-cli)
+
 Pelo GitHub CLI (versão 2.90.0 ou superior, recurso em preview):
 
 ```bash
