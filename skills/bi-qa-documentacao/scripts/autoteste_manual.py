@@ -228,6 +228,11 @@ def testar_navegar(T):
     conferir("navegar: nome igual ao título automático da tela", por["cruzado"]["visual"] == "Faturado e Pedidos por Canal", por["cruzado"]["visual"])
     conferir("navegar: botão desligado no mapa fica de fora", "estilo" not in [i for i, _ in por["mapa"]["icones"]] and "zoom" in [i for i, _ in por["mapa"]["icones"]])
     conferir("navegar: a figura do filtro cruzado marca o gráfico e quem responde", len(por["cruzado"]["pontos"]) == 2, str(por["cruzado"]["pontos"]))
+    conferir("navegar (2.55.0): sem cena, o clique destaca nos gráficos e não fala de painel ilustrado", "esmaecido" in por["cruzado"]["texto"] and "ilustrado" not in por["cruzado"]["texto"], por["cruzado"]["texto"])
+    v("cn", "image", 376, 480, 480, 320, None, None, {"image": [{"properties": {"sourceUrl": {"expr": {"Measure": {"Property": "Imagem"}}}}}]})
+    com_cena = {a["id"]: a for a in mn.assuntos_do_relatorio(rel, paginas, gm.titulo_ou_campos)}["cruzado"]["texto"]
+    conferir("navegar (2.55.0): com cena, explica que clicar nela não filtra", "painéis ilustrados mostram só ele" in com_cena and "Cliquei em um painel ilustrado e nada aconteceu?" in com_cena, com_cena)
+    shutil.rmtree(pages / "a/visuals/cn")
     simples = mn.assuntos_do_relatorio(projeto(T / "nav2").parent / "P.Report", gm.ler_paginas(projeto(T / "nav2").parent / "P.Report"), gm.titulo_ou_campos)
     conferir("navegar: relatório simples não ensina drill nem mapa", [a["id"] for a in simples] == ["mais", "acoes", "consulta"], str([a["id"] for a in simples]))
 

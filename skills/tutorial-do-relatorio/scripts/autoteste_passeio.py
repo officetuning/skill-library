@@ -99,6 +99,17 @@ def main():
         caso("propor (2.50.0): a matriz explica mais/menos, setas, seta dupla e garfo", icones(f2, "Abrir e fechar níveis") == ["mais_menos", "sobe", "desce", "desce_tudo", "garfo"], str(icones(f2, "Abrir e fechar níveis")))
         caso("propor (2.50.0): dois visuais de dados ganham filtro cruzado, no gráfico de barras", icones(f2, "Clique em um item para filtrar") == ["clique", "ctrl", "desfazer"]
              and [p["alvo"] for p in f2["passos"] if p["titulo"] == "Clique em um item para filtrar"] == [[368, 672, 800, 400]], str(tit2))
+        cruz = lambda pag="Visao Geral", idi="pt-BR": [p["corpo"] for p in json.loads(rodar(PASSEIO, "propor", pbip2, "--pagina", pag, "--idioma", idi)[1])["passos"] if p.get("tipo") == "cruzado"]
+        c0 = cruz()
+        caso("propor (2.55.0): sem cena, o clique destaca nos gráficos e filtra cartões, tabelas e matrizes", len(c0) == 1 and "esmaecido" in c0[0] and "painel ilustrado" not in c0[0], str(c0))
+        img = lambda **o: js(v2 / "visuals/cn/visual.json", dict({"name": "cn", "position": {"x": 1200, "y": 136, "width": 400, "height": 300, "z": 70, "tabOrder": 70},
+                             "visual": {"visualType": "image", "objects": {"image": [{"properties": o}]}}}))
+        img(sourceUrl=lit("'https://exemplo/logo.png'"))
+        caso("propor (2.55.0): imagem fixa não é cena", cruz() == c0, str(cruz()))
+        img(sourceType=lit("'imageData'"), sourceField={"expr": {"Measure": {"Expression": {"SourceRef": {"Entity": "Vendas"}}, "Property": "Imagem"}}})
+        caso("propor (2.55.0): com cena, diz que clicar nela não muda nada", "Clicar em um painel ilustrado não muda nada" in cruz()[0], str(cruz()))
+        caso("propor (2.55.0): o texto da cena existe em inglês e espanhol", "illustrated panel changes nothing" in cruz(idi="en-US")[0] and "panel ilustrado no cambia nada" in cruz(idi="es-ES")[0])
+        import shutil; shutil.rmtree(v2 / "visuals/cn")
         mapa = lambda alt=416, **c: js(v2 / "visuals/mp/visual.json", {"name": "mp", "position": {"x": 1400, "y": 384, "width": 504, "height": alt, "z": 60, "tabOrder": 60},
                               "visual": {"visualType": "azureMap", "objects": {"mapControls": [{"properties": {k: lit(v) for k, v in c.items()}}]}}})
         prop = lambda: json.loads(rodar(PASSEIO, "propor", pbip2, "--pagina", "Visao Geral")[1])

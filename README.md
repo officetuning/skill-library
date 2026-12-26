@@ -101,6 +101,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.55.0 (26/12/2026)
+
+O passeio guiado e o manual explicam o clique em um gráfico como ele é: o item se destaca, o resto fica esmaecido, e cartões, tabelas e matrizes mostram só ele; quando a página tem cena, dizem que ela responde, mas não filtra ao ser clicada.
+
 ### 2.54.0 (25/12/2026)
 
 O farol do comparativo com o ano anterior passa a usar ▲ ⚊ ▼: a seta segue o número e a cor diz se a mudança é boa ou ruim, sem repetir o ✔️ ⚠️ ❗ da data de atualização; a auditoria pergunta quando os dois são iguais.
@@ -116,10 +120,6 @@ O passeio guiado ensina a um leigo todos os gestos de cada página (filtros, men
 ### 2.51.0 (24/12/2026)
 
 O manual do usuário ganha o capítulo "Como usar o relatório": um assunto por recurso que o relatório tem (filtro cruzado, níveis, botões, mapa, Dica e Detalhe), com figura numerada, passo a passo, exemplo e solução de problemas, mais uma folha de consulta rápida; o conferidor reprova botão sem explicação.
-
-### 2.50.0 (24/12/2026)
-
-O passeio guiado explica todos os botões do cabeçalho do visual (+ e −, setas, seta dupla, garfo, funil, foco e "…") com os ícones desenhados no cartão, e ganha passos para o filtro cruzado e para os botões do mapa do Azure; páginas além da de entrada podem ter passeio próprio, sem boas-vindas; o cartão não cobre mais o visual da altura da página.
 
 # Versionamento
 

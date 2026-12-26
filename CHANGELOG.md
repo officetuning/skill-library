@@ -2,6 +2,17 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.55.0 (26/12/2026)
+
+O passeio e o manual do usuário explicam direito o que acontece ao clicar em um gráfico (correção do autor, vista num projeto de portfólio).
+
+- **Clique em um item**: antes dizia que "os outros quadros mostram só ele". Agora diz que o item se destaca e o resto fica esmaecido, também nos outros gráficos, e que cartões, tabelas e matrizes mostram só ele.
+- **Cena** (imagem desenhada por medida): responde como um cartão, mas clicar nela não muda nada. O texto só fala disso quando a página tem cena.
+- **Manual**: "Cliquei em um painel ilustrado e nada aconteceu?" entra em "Se algo parecer errado" quando o relatório tem cena.
+- **Espanhol**: este passo do passeio ganhou texto próprio; os demais passos ainda saem em inglês.
+- **Passeio já montado não muda sozinho**: ajuste a ficha e monte de novo.
+- **Testes.** `autoteste_passeio.py` (+4) e `autoteste_manual.py` (+2).
+
 ## 2.54.0 (25/12/2026)
 
 O farol do comparativo deixa de repetir o da data de atualização (pedido do autor, visto num projeto de portfólio).
