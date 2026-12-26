@@ -41,8 +41,9 @@ TEXTOS = {
                   acoes=("Botões de cada quadro", "Passe o mouse sobre qualquer quadro, em qualquer página: estes botões aparecem no canto dele."),
                   leg_acoes=dict(funil="Pare o mouse aqui para ver os filtros que agem no quadro", foco="Amplia o quadro. Para sair, Voltar ao relatório, no alto",
                                  pontos="Mais opções, como ordenar e exportar, se permitido"),
-                  cruzado=("Clique em um item para filtrar", "Um clique em qualquer gráfico filtra os outros quadros da página."),
-                  leg_cruzado=dict(clique="Clique em um item: os outros quadros mostram só ele", ctrl="Segure Ctrl e clique para escolher mais de um",
+                  cruzado=("Clique em um item para filtrar", "O item clicado se destaca e o resto fica esmaecido, também nos outros gráficos. Cartões, tabelas e matrizes mostram só ele."),
+                  cruzado_cena="O item clicado se destaca e o resto fica esmaecido, também nos outros gráficos. Cartões, tabelas, matrizes e painéis ilustrados mostram só ele. Clicar em um painel ilustrado não muda nada: ele só responde.",
+                  leg_cruzado=dict(clique="Clique em um item para destacá-lo na página", ctrl="Segure Ctrl e clique para escolher mais de um",
                                    desfazer="Clique de novo no mesmo item: todos voltam"),
                   detalhe=("Abra a página de um item só", "Alguns itens têm uma página própria, com tudo sobre eles."),
                   leg_detalhe=dict(direito="Clique no item com o botão direito do mouse", menu="Escolha Drillthrough (ou Detalhamento) e a página",
@@ -75,8 +76,9 @@ TEXTOS = {
                   acoes=("Buttons on every visual", "Hover any visual, on any page: these buttons appear at its corner."),
                   leg_acoes=dict(funil="Hover here to see the filters acting on the visual", foco="Enlarges the visual. To leave, Back to report, at the top",
                                  pontos="More options, such as sort and export, if allowed"),
-                  cruzado=("Click an item to filter", "One click on any chart filters the other visuals on the page."),
-                  leg_cruzado=dict(clique="Click an item: the other visuals show only it", ctrl="Hold Ctrl and click to pick more than one",
+                  cruzado=("Click an item to filter", "The item you click stands out and the rest fades, in the other charts too. Cards, tables and matrices show only that item."),
+                  cruzado_cena="The item you click stands out and the rest fades, in the other charts too. Cards, tables, matrices and illustrated panels show only that item. Clicking an illustrated panel changes nothing: it only responds.",
+                  leg_cruzado=dict(clique="Click an item to highlight it on the page", ctrl="Hold Ctrl and click to pick more than one",
                                    desfazer="Click the same item again: everything comes back"),
                   detalhe=("Open the page of a single item", "Some items have their own page, with everything about them."),
                   leg_detalhe=dict(direito="Click the item with the right mouse button", menu="Choose Drill through and the page",
@@ -97,7 +99,11 @@ TEXTOS = {
                   tip_prox="Next step", tip_prev="Previous step", tip_pular="Skip the tour", tip_comecar="Start the tour", tip_concluir="Finish the tour"),
 }
 TEXTOS["es-ES"] = dict(TEXTOS["en-US"], voltar="Atrás", proximo="Siguiente", pular="Omitir", comecar="Empezar", concluir="Terminar",
-                       passo="Paso {i} de {n}", guiado="Recorrido guiado", entrada="Cómo usar")
+                       passo="Paso {i} de {n}", guiado="Recorrido guiado", entrada="Cómo usar",
+                       cruzado=("Haga clic en un elemento para filtrar", "El elemento elegido se destaca y el resto se atenúa, también en los otros gráficos. Las tarjetas, tablas y matrices muestran solo ese elemento."),
+                       cruzado_cena="El elemento elegido se destaca y el resto se atenúa, también en los otros gráficos. Tarjetas, tablas, matrices y paneles ilustrados muestran solo ese elemento. Hacer clic en un panel ilustrado no cambia nada: solo responde.",
+                       leg_cruzado=dict(clique="Haga clic en un elemento para destacarlo en la página", ctrl="Mantenga Ctrl y haga clic para elegir varios",
+                                        desfazer="Haga clic de nuevo en el mismo elemento: todo vuelve"))
 
 
 def sem_acento(t):
@@ -202,6 +208,11 @@ def quadros_com_niveis(vs):
     return sorted(niveis, key=lambda c: (c[1], c[0]))
 
 
+def tem_cena(pares):
+    """Cena: visual de imagem desenhado por uma medida. Responde aos filtros, mas não filtra nada quando é clicada."""
+    return any(d.get("visual", {}).get("visualType") == "image" and not d.get("isHidden") and '"Measure"' in json.dumps(d["visual"].get("objects", {})) for d, _ in pares)
+
+
 def licoes_das_outras(rel, pasta, idioma, faltam):
     """Gestos que a página não tem, mas o relatório tem: quem começa por ela também aprende (cartão no centro, sem alvo)."""
     T = TEXTOS.get(idioma, TEXTOS["pt-BR"]); raiz = rel / "definition" / "pages"
@@ -215,6 +226,8 @@ def licoes_das_outras(rel, pasta, idioma, faltam):
     saida = []
     for lista in achados.values():
         st = max((s for _, s in lista), key=lambda s: len(s.get("legenda") or []))
+        if st["tipo"] == "cruzado":  # a cena citada é a desta página, não a da outra
+            st = dict(st, corpo=T["cruzado_cena"] if tem_cena(visuais(pasta)) else T["cruzado"][1])
         saida.append(dict(st, corpo=f"{st['corpo']} {T['veja'].format(paginas=T['e'].join(n for n, _ in lista[:2]))}", alvo=None, cartao="centro", selo=T["selos"]["fora"]))
     return saida
 
@@ -255,7 +268,7 @@ def propor(rel, pagina, idioma, so_padrao=True, completar=True):
     if fontes_cruz:  # o clique é mais claro em barra, coluna ou rosca
         fontes_cruz.sort(key=lambda x: (not any(k in x[0].lower() for k in faceis), x[1][1], x[1][0]))
         u = uniao([fontes_cruz[0][1]], 8); leg = legenda(T["leg_cruzado"], ["clique", "ctrl", "desfazer"])
-        passos.append(dict(tipo="cruzado", titulo=T["cruzado"][0], corpo=T["cruzado"][1], legenda=leg, alvo=u, cartao=lado_do_cartao(u, altura_com_legenda(leg))))
+        passos.append(dict(tipo="cruzado", titulo=T["cruzado"][0], corpo=T["cruzado_cena"] if tem_cena(visiveis) else T["cruzado"][1], legenda=leg, alvo=u, cartao=lado_do_cartao(u, altura_com_legenda(leg))))
     # Detalhe: algum visual da página mostra o campo que abre uma página de detalhamento do relatório
     chaves_det = set()
     for outra in (rel / "definition" / "pages").glob("*/page.json"):

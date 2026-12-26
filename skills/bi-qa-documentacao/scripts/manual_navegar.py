@@ -20,8 +20,8 @@ TITULO = {"cruzado": "Filtrar clicando em um gráfico", "mais": "Ver mais sobre 
 ORDEM = list(TITULO)
 # (para que serve, onde vale, passos, se algo parecer errado); o gesto é geral, a figura é um exemplo
 CORPO = {
-    "cruzado": ("Serve para ver a página inteira só com o que você escolheu, sem mexer nos filtros.", "Vale em quase todas as páginas",
-                ["Clique em um item do gráfico, como uma coluna ou uma barra.", "Veja os outros quadros acompanharem a escolha.",
+    "cruzado": ("Serve para destacar um item na página inteira, sem mexer nos filtros.", "Vale em quase todas as páginas",
+                ["Clique em um item do gráfico, como uma coluna ou uma barra.", "Veja a página responder: o item clicado se destaca e o resto fica esmaecido, também nos outros gráficos. Cartões, tabelas e matrizes mostram só ele.",
                  "Para escolher mais de um item, segure a tecla **Ctrl** e clique nos outros.", "Para desfazer, clique de novo no mesmo item."],
                 "Os números mudaram sozinhos? Deve haver um item selecionado. Clique nele de novo ou em uma área vazia do gráfico."),
     "drill": ("Serve para começar pelo resumo e abrir só o que interessa: do ano para o mês, por exemplo.", "Vale em todo quadro com níveis",
@@ -42,8 +42,12 @@ CORPO = {
                   ["Passe o mouse sobre o quadro e procure o ícone [icone:ajuda] no canto marcado na figura.", "Pare o mouse no ícone para ler qual filtro não vale ali."],
                   "O filtro mudou a página, mas este quadro ficou igual? É o esperado: ele mostra sempre o conjunto completo."),
 }
+# relatório com cena (imagem desenhada por medida): ela responde ao clique dos gráficos, mas não filtra
+CENA_PASSO = ("Cartões, tabelas e matrizes mostram", "Cartões, tabelas, matrizes e painéis ilustrados mostram")
+CENA_ERRADO = ("**Cliquei em um painel ilustrado e nada aconteceu?** É o esperado. Esses painéis são desenhos que acompanham os filtros e os "
+               "cliques feitos nos gráficos, mas não filtram a página. Para filtrar, clique em um dos gráficos ou use os filtros.")
 QUERO = {
-    "cruzado": [("ver a página só de um item", "clico nele; clico de novo para desfazer"), ("escolher vários itens", "seguro Ctrl e clico em cada um")],
+    "cruzado": [("destacar um item na página", "clico nele; clico de novo para desfazer"), ("escolher vários itens", "seguro Ctrl e clico em cada um")],
     "drill": [("abrir ou voltar um nível", "passo o mouse no quadro e uso [icone:garfo] para abrir e [icone:sobe] para voltar")],
     "acoes": [("ver um quadro maior", "passo o mouse nele e clico em [icone:foco]"), ("saber quais filtros agem num quadro", "passo o mouse nele e paro em [icone:funil]"),
               ("ordenar ou exportar", "passo o mouse no quadro e clico em [icone:pontos]")],
@@ -97,6 +101,7 @@ def nome_na_tela(visual, reserva):
 def assuntos_do_relatorio(relatorio, paginas, nome_de):
     """[{id, secao, pagina, visual, caixa, pontos, icones, tela, instrucao, texto}] do que as páginas à vista têm."""
     ps = _passeio()
+    cena = False
     achados, por_id = {}, {p["id"]: p["nome"] for p in paginas if p["tipo"] == "dica"}
     tem_detalhe = any(p["tipo"] == "detalhe" for p in paginas)
     for p in paginas:
@@ -104,6 +109,7 @@ def assuntos_do_relatorio(relatorio, paginas, nome_de):
             continue
         pasta, pj = ps.achar_pagina(pathlib.Path(relatorio), p["id"])
         visiveis = [(d, pos) for d, pos in ps.visuais(pasta) if not d.get("isHidden") and d.get("visual")]
+        cena = cena or ps.tem_cena(visiveis)
         tela = (pj.get("width") or 1280, pj.get("height") or 720)
         passos = {s["tipo"]: s for s in ps.propor(pathlib.Path(relatorio), p["id"], "pt-BR", so_padrao=False, completar=False)["passos"]}
         for d, pos in sorted(visiveis, key=lambda x: (x[1].get("y", 0), x[1].get("x", 0))):
@@ -145,7 +151,7 @@ def assuntos_do_relatorio(relatorio, paginas, nome_de):
     saida = [achados[t] for t in ORDEM if t in achados]
     for a in saida:
         a["instrucao"] = INSTRUCAO + (f" Figura: página {a['pagina']}." if a["pagina"] else "")
-        a["texto"] = _texto(a, tem_detalhe)
+        a["texto"] = _texto(a, tem_detalhe, cena)
     if saida:
         linhas = [("mudar de página", "uso o menu no topo"), ("voltar à visão completa", "clico em Limpar filtros")] + [q for a in saida for q in QUERO[a["id"]]
                   if a["id"] != "mais" or (a["dica"] if "resumo" in q[0] else tem_detalhe)]
@@ -155,8 +161,10 @@ def assuntos_do_relatorio(relatorio, paginas, nome_de):
     return saida
 
 
-def _texto(a, tem_detalhe):
+def _texto(a, tem_detalhe, cena=False):
     serve, vale, passos, errado = CORPO[a["id"]]
+    if a["id"] == "cruzado" and cena:
+        passos, errado = [p.replace(*CENA_PASSO) for p in passos], f"{errado}\n\n{CENA_ERRADO}"
     exemplo = f" A figura mostra um exemplo: **{a['visual']}**, na página {a['pagina']}." if a["visual"] and a["pagina"] else ""
     if a["id"] == "mais":
         passos = (["Pare o mouse sobre um item do gráfico, sem clicar.", "Leia o resumo que aparece ao lado."] if a["dica"] else []) + (

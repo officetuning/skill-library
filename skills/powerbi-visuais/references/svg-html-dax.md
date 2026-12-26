@@ -163,6 +163,9 @@ escolhe a faixa pelo valor arredondado.
 ### Infográfico inteiro num visual de imagem [verificado]
 - Visual `image` com `objects.image` em `sourceType 'imageData'` e `sourceField` =
   medida `dataCategory: ImageUrl`. A imagem reage aos filtros da página; não tem dica.
+- **A cena responde, mas não comanda.** Ao clicar em um gráfico, ela age como um cartão (mostra só o item), não como
+  um gráfico nativo (que destaca e esmaece). Clicar na cena não filtra nem abre drill: diga isso no passeio e no manual,
+  e deixe um gráfico nativo na página para quem quer filtrar [regra do autor, dez/2026].
 - No data URI, **`%` vira `%25`** (inclusive em textos como "131% do ritmo"); acento e
   símbolos como ▲ funcionam em `utf8`.
 - **Texto alternativo por medida** (`general.altText.expr.Measure`) com os mesmos
