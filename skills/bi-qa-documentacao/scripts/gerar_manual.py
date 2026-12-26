@@ -114,11 +114,13 @@ def ler_paginas(relatorio):
     for ident, pagina in paginas.items():
         tipo = ("dica" if pagina.get("type") == "Tooltip"
                 else "detalhe" if pagina.get("pageBinding", {}).get("type") == "Drillthrough" else "pagina")
-        filtros, quadros, elementos = [], [], []
+        filtros, quadros, elementos, ocultos = [], [], [], 0
         for arq in sorted((base / ident / "visuals").glob("*/visual.json")):
             dados = ler_json(arq)
             visual = dados.get("visual", {})
-            if visual:
+            if dados.get("isHidden") and visual.get("visualType") in ("image", "actionButton"):
+                ocultos += 1  # peças do passeio: dezenas por página, sem campo nenhum
+            elif visual:
                 elementos.append(elemento(dados, nomes))
             if visual.get("visualType") in SEM_QUADRO:
                 continue
@@ -126,7 +128,7 @@ def ler_paginas(relatorio):
             if nome:
                 (filtros if "slicer" in visual["visualType"].lower() else quadros).append(nome)
         saida.append({"id": ident, "nome": pagina.get("displayName", ident), "tipo": tipo, "filtros": filtros, "quadros": quadros,
-                      "elementos": sorted(elementos, key=lambda e: e["ordem"]), "oculta": pagina.get("visibility") == "HiddenInViewMode",
+                      "elementos": sorted(elementos, key=lambda e: e["ordem"]), "oculta": pagina.get("visibility") == "HiddenInViewMode", "ocultos": ocultos,
                       "tamanho": f"{pagina.get('width', 1280):.0f} × {pagina.get('height', 720):.0f}"})
     return saida
 

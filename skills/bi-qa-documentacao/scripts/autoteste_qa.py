@@ -1060,6 +1060,45 @@ def testar_entrada_2530(T):
          dica={"pageBinding": {"name": "z", "type": "Tooltip", "parameters": [{"name": "q"}]}}), [], [uso])
 
 
+def testar_licoes_2560(T):
+    """2.56.0: matriz com níveis sem cabeçalho, tipo empilhado que não existe e calendário só por ano."""
+    def matriz(n, cabecalho, eixo="Rows"):
+        v = visual("pivotTable", {eixo: {"projections": [campo("Vendas", c) for c in ("Setor", "Subsetor")[:n]]}})
+        v["visual"]["visualContainerObjects"]["visualHeader"] = [{"properties": {"show": lit(cabecalho)}}]
+        return v
+
+    acusa = "matriz com níveis e cabeçalho desligado"
+    for i, (nome, v, tem) in enumerate((("dois níveis sem cabeçalho reprova", matriz(2, "false"), True),
+                                        ("dois níveis na coluna também", matriz(2, "false", "Columns"), True),
+                                        ("com cabeçalho passa", matriz(2, "true"), False),
+                                        ("um nível só passa", matriz(1, "false"), False))):
+        caso(f"matriz (2.56.0): {nome}", "auditar_visuais.py", [relatorio(T / f"mz_{i}", [v])],
+             1, [acusa] if tem else [], [] if tem else [acusa])
+    tipo = "tipo de visual que não existe"
+    eixo = {"Category": {"projections": [campo("Vendas", "Setor")]}}
+    caso("tipo (2.56.0): stackedBarChart reprova e diz o certo", "auditar_visuais.py",
+         [relatorio(T / "tp_a", [visual("stackedBarChart", eixo)])], 1, [tipo, "use barChart"], [])
+    caso("tipo (2.56.0): barChart passa", "auditar_visuais.py", [relatorio(T / "tp_b", [visual("barChart", eixo)])], 0, [], [tipo])
+
+    def cal(nome, tabela):
+        base = T / nome
+        escrever(base / "P.SemanticModel/definition.pbism", "{}")
+        escrever(base / "P.SemanticModel/definition/database.tmdl", "database\n\tcompatibilityLevel: 1702\n")
+        escrever(base / "P.SemanticModel/definition/tables/Atualização.tmdl",
+                 "table Atualização\n\n\tcolumn 'Momento da Última Atualização'\n\t\tdataType: dateTime\n")
+        escrever(base / "P.SemanticModel/definition/tables/Calendário.tmdl", tabela)
+        return relatorio(base, [visual("barChart", eixo)], pasta="P.Report")
+
+    anual, marca = "[decidir] calendário só por ano", "tabela de datas sem"
+    outros = [marca, "calendário clássico num modelo", "calendário sem as colunas do mapa"]
+    so_ano = "table Calendário\n\n\tcolumn Ano\n\t\tdataType: int64\n\t\tisKey\n\n\tcolumn Década\n\t\tdataType: string\n"
+    caso("calendário (2.56.0): só por ano é uma pergunta, não pendência", "auditar_visuais.py", [cal("ca_a", so_ano)], 0, [anual], outros)
+    caso("calendário (2.56.0): com mês segue a regra da data", "auditar_visuais.py",
+         [cal("ca_b", so_ano + "\n\tcolumn Mês\n\t\tdataType: string\n")], 1, [marca], [anual])
+    caso("calendário (2.56.0): com coluna dateTime segue a regra da data", "auditar_visuais.py",
+         [cal("ca_c", so_ano + "\n\tcolumn Referência\n\t\tdataType: dateTime\n")], 1, [marca], [anual])
+
+
 def testar_farol_2540(T):
     """2.54.0: o farol (Δi) não repete os sinais da Última Atualização."""
     def projeto(nome, dax, medida="Faturado (Δi)"):
@@ -1784,6 +1823,7 @@ def main():
         testar_dica_de_ajuda_2490(T)
         testar_entrada_2530(T)
         testar_farol_2540(T)
+        testar_licoes_2560(T)
         testar_licoes_2430(T)
         testar_licoes_2440(T)
         testar_uso_real(T)

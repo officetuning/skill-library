@@ -30,14 +30,15 @@ selo "Vale nas outras páginas" e o nome de até duas páginas onde ver. Cada pa
 Os botões do mapa ficam sempre à vista, na borda direita dele. Em mapa com menos de 352 px de altura o último (seleção) fica
 cortado, e o passo não o explica [visto no Desktop, dez/2026]. Fonte: documentação da Microsoft (visual do Azure Maps, "Controls").
 
-Visual com o cabeçalho desligado (`visualHeader.show` falso) não ganha os passos de drill e de botões de ação: não há botão para explicar.
+Visual com o cabeçalho desligado (`visualHeader.show` falso) não ganha os passos de drill e de botões de ação: não há botão para explicar. Em matriz com níveis, ligue o cabeçalho antes de propor (a auditoria acusa).
 
 Não corte passo para encurtar: há o botão Pular (até 12 passos). Os botões de drill só aparecem com o mouse
 sobre o visual: o passo diz isso. Com o passeio aberto por cima da página, o leitor não os vê; por isso o cartão **desenha** cada
 ícone na `legenda`, ao lado do que ele faz.
 
 O script escolhe o lado do cartão que não cobre o alvo; visual da altura da página leva o cartão à direita ou à esquerda.
-Se não couber fora de jeito nenhum, o cartão fica no canto direito do alvo, sem seta (a seta atravessava o texto).
+Se não couber fora de jeito nenhum, o cartão fica no canto direito do alvo, sem seta (a seta atravessava o texto); nos passos de
+botões e de níveis fica no esquerdo, porque os botões do quadro aparecem no alto à direita.
 
 ## Favorito só dos visuais do passeio
 

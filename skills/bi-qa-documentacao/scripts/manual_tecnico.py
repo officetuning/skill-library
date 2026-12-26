@@ -27,7 +27,7 @@ def montar_tecnico(doc, texto, modelo, paginas, blocos, capturas, codigo_svg=Fal
 
     def codigo(conteudo, lingua):
         if len(conteudo) > LIMITE_CODIGO:
-            doc.paragrafo(f"Dados digitados no próprio modelo ({len(conteudo.splitlines())} linhas); ver o projeto.")
+            doc.paragrafo("Dados digitados no próprio modelo; o conteúdo fica no projeto.")
         else:
             doc.codigo(formatar(conteudo, lingua), lingua)
 
@@ -37,7 +37,7 @@ def montar_tecnico(doc, texto, modelo, paginas, blocos, capturas, codigo_svg=Fal
     doc.tabela([["Tabela", "Papel", "Armazenamento", "Colunas", "Medidas", "Oculta"]] + [
         [t["nome"], t["papel"], t["modo"] or "-", str(len(t["colunas"])), str(len(t["medidas"])),
          "sim" if t["oculta"] else "não"] for t in tabelas],
-        [4, 2, 3, 2, 2, 1])
+        [8, 4, 5, 4, 4, 3])
     if modelo["relacionamentos"]:
         doc.titulo("Relacionamentos", 2)
         doc.tabela([["De", "Para", "Cardinalidade", "Filtro", "Ativo"]] + [
@@ -114,6 +114,8 @@ def montar_tecnico(doc, texto, modelo, paginas, blocos, capturas, codigo_svg=Fal
             doc.tabela([["Visual", "Posição e tamanho", "Campos", "Outras propriedades"]] + [
                 [e["tipo"] + (f": {e['titulo']}" if e["titulo"] else ""), e["posicao"],
                  "; ".join(e["campos"]), "; ".join(e["extras"])] for e in p["elementos"]], [3, 2, 4, 3])
+        if p.get("ocultos"):
+            doc.paragrafo(f"Fora da lista: {p['ocultos']} imagens e botões ocultos, que só um favorito mostra (como os do passeio guiado).")
 
     secao("Operação e atualização")
     secao("Pendências e histórico")

@@ -114,6 +114,18 @@ RODAPE_DICA = (("🔍", None), ("Para explorar o detalhe", "italic"), ("botão d
                ("escolha a página de destino no menu", None))
 
 
+# nomes que parecem certos e o Desktop não desenha: barras e colunas empilhadas são barChart e columnChart
+TIPO_INVALIDO = {"stackedBarChart": "barChart", "stackedColumnChart": "columnChart"}
+
+
+def calendario_so_por_ano(texto_tabela):
+    """Tabela de calendário com coluna de ano e nenhuma mais fina: a fonte só tem um valor por ano."""
+    nomes = [(a or b).replace("''", "'") for a, b in re.findall(r"(?m)^\s*column\s+(?:'((?:[^']|'')+)'|([^\s=]+))", texto_tabela)]
+    fina = re.compile(r"data|date|fecha|m[eê]s|month|dia\b|day|semana|week|trimestre|quarter|semestre|bimestre", re.I)
+    return (any(re.fullmatch(r"ano|year|año", n, re.I) for n in nomes) and not any(fina.search(n) for n in nomes)
+            and not re.search(r"(?m)^\s*dataType:\s*dateTime\b", texto_tabela))
+
+
 # visuais em que vale o título automático do Power BI
 GRAFICOS = {
     "barChart", "columnChart", "clusteredBarChart", "clusteredColumnChart", "hundredPercentStackedBarChart",
@@ -471,6 +483,13 @@ def main():
             raiz_dentro = [k for k in ("howCreated", "name", "position", "filterConfig", "parentGroupName") if k in vv]
             if raiz_dentro:
                 achados["chave de raiz do visual.json dentro de `visual` (o Desktop recusa; howCreated, name, position, filterConfig e parentGroupName ficam na raiz)"].append(f"{tag} {', '.join(raiz_dentro)}")
+            if t in TIPO_INVALIDO:
+                achados["tipo de visual que não existe (o Desktop não desenha): empilhado é barChart ou columnChart"].append(f"{tag}: use {TIPO_INVALIDO[t]}")
+            # matriz com níveis e cabeçalho desligado: setas e garfo não aparecem, e o passeio deixa de ensiná-los
+            papeis_ = (vv.get("query") or {}).get("queryState") or {}
+            if (t == "pivotTable" and not dica and L(obj(c, "visualHeader").get("show", {})) == "false"
+                    and any(len((papeis_.get(k) or {}).get("projections") or []) > 1 for k in ("Rows", "Columns"))):
+                achados["matriz com níveis e cabeçalho desligado (visualHeader show false esconde as setas e o garfo de abrir níveis)"].append(tag)
             # cartão de uma medida sobre balão de arte (largura < 400) segue a arte, não a grade
             sobre_arte = t == "cardVisual" and pos["width"] < 400
             if not dica and not sobre_arte:
@@ -1082,6 +1101,9 @@ def main():
             texto_tabela = tf.read_text(encoding="utf-8-sig")
             if re.search(r"(?m)^\s*calendar\b", texto_tabela):  # calendário do modelo novo: outra marcação
                 continue
+            if calendario_so_por_ano(texto_tabela):  # sem coluna de data não há o que marcar
+                decidir["[decidir] calendário só por ano (sem coluna de data): se a fonte só tem valor anual, registre o motivo; senão, adote o Calendário do Builder"].append(tf.stem)
+                continue
             if not re.search(r"(?m)^\s*dataCategory:\s*Time\b", texto_tabela):
                 achados["tabela de datas sem dataCategory: Time (marque como tabela de data)"].append(tf.stem)
             blocos = re.split(r"(?m)^\s*column ", texto_tabela)[1:]
@@ -1138,7 +1160,8 @@ def main():
     for modelo in sorted(raiz_projeto.glob("*.SemanticModel")):
         base_ = modelo / "definition"
         nivel = re.search(r"compatibilityLevel:\s*(\d+)", (base_ / "database.tmdl").read_text(encoding="utf-8-sig")) if (base_ / "database.tmdl").is_file() else None
-        datas = [tf for tf in (base_ / "tables").glob("*.tmdl") if a.entidade_calendario.lower() in tf.stem.lower()]
+        datas = [tf for tf in (base_ / "tables").glob("*.tmdl") if a.entidade_calendario.lower() in tf.stem.lower()
+                 and not calendario_so_por_ano(tf.read_text(encoding="utf-8-sig"))]
         if nivel and int(nivel.group(1)) >= 1702 and datas and not any(
                 re.search(r"(?m)^\s*calendar\b", tf.read_text(encoding="utf-8-sig")) for tf in datas):
             decidir["[decidir] calendário clássico num modelo 1702+: o calendário aprimorado foi tentado? Registre o teste e o erro, ou o motivo, na documentação (calendario-inteligencia-tempo)"].append(modelo.name)
@@ -1152,7 +1175,7 @@ def main():
                    for tf in tabelas_.glob("*.tmdl")):
             continue
         for tf in tabelas_.glob("*.tmdl"):
-            if a.entidade_calendario.lower() not in tf.stem.lower():
+            if a.entidade_calendario.lower() not in tf.stem.lower() or calendario_so_por_ano(tf.read_text(encoding="utf-8-sig")):
                 continue
             nomes_ = {m_[0] or m_[1] for m_ in re.findall(r"(?m)^\s*column\s+(?:'((?:[^']|'')+)'|(\S+))", tf.read_text(encoding="utf-8-sig"))}
             nomes_ = {n_.replace("''", "'") for n_ in nomes_}
