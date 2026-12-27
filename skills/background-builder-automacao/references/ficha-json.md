@@ -128,27 +128,55 @@ Não utilize estas informações para decisões financeiras, contratuais ou oper
 ## Temas (`theme`)
 
 **A lista viva está no Builder.** Antes de propor o tema, leia-a: `node scripts/exportar-colecao.cjs --listar-temas`
-(ou `exportar-colecao.py --listar-temas`) devolve grupos, chaves e nomes de hoje. A tabela abaixo é a da 1.037, para
+(ou `exportar-colecao.py --listar-temas`) devolve grupos, chaves e nomes de hoje. A tabela abaixo é a da 1.039, para
 quando não houver conexão. Tema que o Builder não conhece é ignorado por ele **sem aviso** (a coleção sai com outra
 arte); o exportador para e lista os que existem.
 
 | Família (accent) | Chaves |
 |---|---|
 | Comercial (#FF8C42) | `vendas`, `crm`, `rfm` |
-| Finanças (#E8A13D) | `financeiro`, `controladoria`, `credito_cobranca`, `investimentos`, `contabil` |
-| Pessoas (#3FA34D) | `rs`, `dp`, `td`, `endomarketing` |
-| Cadeia & Operações (#7B4FC9) | `operacoes`, `compras`, `logistica`, `comex` |
+| Finanças (#E8A13D) | `financeiro`, `controladoria`, `credito_cobranca`, `investimentos`, `contabil`, `fiscal-e-tributario`, `bancos` |
+| Pessoas (#3FA34D) | `rs`, `dp`, `td`, `endomarketing`, `gestao-de-desempenho`, `remuneracao-e-beneficios`, `diversidade-e-inclusao` |
+| Cadeia & Operações (#7B4FC9) | `operacoes`, `compras`, `logistica`, `comex`, `estoque-e-armazenagem` |
+| Transporte e Mobilidade (#2A7FB0) | `transporte-de-passageiros`, `aviacao`, `setor-automotivo` |
+| Indústria e Energia (#C4622D) | `producao-industrial`, `manutencao`, `energia`, `construcao-civil`, `petroleo-gas-mineracao` |
+| Varejo e Serviços (#B8479E) | `varejo`, `e-commerce`, `restaurantes`, `hotelaria-turismo`, `mercado-imobiliario`, `academias-e-esporte`, `beleza-e-estetica` |
 | Marketing & Mercado (#D64541) | `marketing_digital`, `nps`, `churn`, `customer-journey` |
-| Projetos (#E2B93B) | `pmo`, `kpis` |
-| Qualidade (#1B9E8F) | `qa_garantia`, `qa_controle`, `esg`, `governanca`, `compliance` |
-| TI (#5B7A99) | `bi` (Governança de Dados), `tco`, `finops`, `service-desk`, `infra-ti`, `ciberseguranca` |
-| SSMA (#A6447A) | `hse`, `seguranca-trabalho`, `saude-ocupacional`, `meio-ambiente` |
-| Cidades e Cultura (cor por tema) | `sao-paulo` (São Paulo, #E02D3C), `carnaval-de-rua` (Carnaval de Rua, #E02585) |
+| Projetos (#E2B93B) | `pmo`, `kpis`, `visao-executiva` |
+| Qualidade (#1B9E8F) | `qa_garantia`, `qa_controle` |
+| Governança & ESG (#4C63D2) | `esg` (#2E9E5B), `governanca`, `compliance`, `prevencao-a-fraudes`, `juridico` |
+| TI (#1592B8) | `bi` (Governança de Dados), `tco`, `finops`, `service-desk`, `infra-ti`, `ciberseguranca`, `telecomunicacoes` |
+| SSMA (#A6447A) | `hse`, `seguranca-trabalho`, `saude-ocupacional`, `meio-ambiente` (#4E9A3B) |
+| Saúde (#E85D75) | `hospital` (Hospitais e Clínicas), `planos-de-saude`, `farmacias`, `odontologia` |
+| Seguros (#9C45C4) | `sinistros`, `apolices-e-subscricao` |
+| Educação (#3D6FE0) | `escolas`, `ensino-superior` |
+| Agronegócio (#6B9E2E) | `agricultura`, `pecuaria` |
+| Setor Público (#1F7A5C) | `orcamento-publico`, `servicos-ao-cidadao`, `seguranca-publica`, `saneamento` |
+| Cidades e Cultura (cor por tema) | `sao-paulo` (São Paulo, #E02D3C), `carnaval-de-rua` (Carnaval de Rua, #E02585), `futebol` (#2E9E4F), `festa-junina` (#E8742C), `livros` (#A65A3A), `musica-e-cinema` (#7A52D6) |
+| Datas e Causas (cor por tema) | `volta-as-aulas` (Volta às Aulas, #2E9BD6), `mulheres-na-ciencia` (Mulheres na Ciência, #1FA2B8), `mulheres` (Mulheres, #E0568F), `consumidor` (Consumidor, #E07A2F), `povos-indigenas` (Povos Indígenas, #C4512D), `trabalho-e-emprego` (Trabalho e Emprego, #3B7DD8), `maes` (Mães, #E2647C), `cafe` (Café, #B06A3C), `imigrantes` (Imigrantes, #1F9E8F), `orgulho-lgbtqia` (Orgulho LGBTQIA+, #7B57D6), `homens` (Homens, #2F7FD6), `pais` (Pais, #2C8C99), `pessoas-com-deficiencia` (Pessoas com Deficiência, #4A78E0), `pessoas-idosas` (Pessoas Idosas, #8A63C9), `criancas` (Crianças, #F2A93B), `professores` (Professores, #2F9E62), `pets` (Animais de Estimação, #E38B3A), `consciencia-negra` (Consciência Negra, #C8871E) |
+| Campanhas de Conscientização (cor por tema) | `saude-mental` (Saúde Mental (Janeiro Branco), #5FB0B7), `doacao-de-medula` (Leucemia e Doação de Medula (Fevereiro Laranja), #F07F2E), `autismo` (Autismo (Abril Azul), #2C86DD), `transito` (Trânsito (Maio Amarelo), #E8B51F), `doacao-de-sangue` (Doação de Sangue (Junho Vermelho), #D63A3A), `vacinacao` (Vacinação, #27A38B), `hepatites` (Hepatites (Julho Amarelo), #DDA91C), `violencia-contra-a-mulher` (Fim da Violência contra a Mulher (Agosto Lilás), #A77BD6), `amamentacao` (Amamentação (Agosto Dourado), #D4A02A), `valorizacao-da-vida` (Valorização da Vida (Setembro Amarelo), #F0BE2C), `doacao-de-orgaos` (Doação de Órgãos (Setembro Verde), #35A35A), `cancer-de-mama` (Câncer de Mama (Outubro Rosa), #EC6FA5), `cancer-de-prostata` (Câncer de Próstata (Novembro Azul), #2B6FD0), `diabetes` (Diabetes, #3E9BDC), `hiv-aids` (HIV e Aids (Dezembro Vermelho), #CE3540) |
 
-**Cidades e Cultura** exige o Builder **1.037 ou mais novo** e não aparece na galeria de modelos do site, só na lista de
-temas do editor e na Ficha. Os dois temas têm desenho próprio na página Detalhe; nos outros, o Detalhe repete o canto
-esquerdo das páginas de análise. As cores deles ficam perto da cor de resultado ruim: ícones em cinza neutro, e o
-vermelho ou magenta só na identidade, nunca como sinal de bom ou ruim.
+**Datas e campanhas** (`datas`, `campanhas`) servem a relatório ligado ao assunto (saúde, RH, ONG, prefeitura, ação interna) ou à
+comunicação do mês. Proponha-os só quando o assunto pedir; em relatório de área, use o tema da área. Campanha de saúde
+trata de pessoas: texto respeitoso, sem alarme e sem orientação médica.
+
+A tabela é a do Builder **1.039** (115 temas, 21 grupos). Cópia mais antiga não conhece todos: `--listar-temas` diz o que o
+site tem. **Todos** os temas têm página própria na galeria, que tem busca por nome, data, campanha e profissão.
+
+**Ilustração a caminho.** Na 1.039 os desenhos dos temas novos chegam em lotes. Tema ainda sem desenho sai com um **kit
+neutro**: cinco desenhos de escritório e dados, sem pessoas, na cor exata do tema, em todos os PNGs. O relatório fica
+apresentável, mas o desenho não fala do assunto, e o exportador não avisa. Antes de
+propor um tema, abra `https://backgroundbuilder.officetuning.ai/templates/<chave>`: a frase "A ilustração própria deste tema está sendo desenhada"
+diz que falta. Conte à pessoa antes do ok e ofereça três saídas: outro tema que já tem desenho, imagem própria colocada
+no editor, ou usar o kit neutro e exportar de novo depois (a mesma Ficha serve). Depois de exportar, abra o PNG da Início e confira.
+
+**Projeto antigo (1.037 ou anterior) exportado de novo muda de aparência:** os desenhos de todos os temas foram refeitos (menos
+São Paulo e Carnaval de Rua) e a cor de destaque mudou em TI (era #5B7A99), Governança, Compliance e ESG (eram
+#1B9E8F) e Meio Ambiente (era #A6447A). Avise a pessoa antes; para manter a cor antiga, use `customAccent`. Aplique
+sempre os PNGs **e** o `Tema.json` da mesma exportação. Tema com o desenho pronto tem arte própria na página Detalhe.
+
+Cor de destaque perto da cor de resultado ruim ou bom (vermelho, rosa, magenta, laranja, verde): ícones em cinza neutro,
+e o destaque só na identidade, nunca como sinal de bom ou ruim.
 
 ## O que vem no ZIP
 

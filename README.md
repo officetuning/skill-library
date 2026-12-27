@@ -101,6 +101,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.58.0 (27/12/2026)
+
+A IA conhece os 115 temas do Background Builder 1.039, com setenta e seis novos (saúde, educação, transporte, setor público, cultura, datas do ano, campanhas e outros), avisa quando a ilustração de um tema ainda está a caminho e quando exportar de novo um projeto antigo muda os desenhos ou a cor.
+
 ### 2.57.0 (26/12/2026)
 
 A IA lê os temas direto do Background Builder (`--listar-temas`), conhece os novos São Paulo e Carnaval de Rua e para com um erro claro quando o tema da ficha não existe, em vez de exportar com outra arte.
@@ -116,19 +120,6 @@ O passeio guiado e o manual explicam o clique em um gráfico como ele é: o item
 ### 2.54.0 (25/12/2026)
 
 O farol do comparativo com o ano anterior passa a usar ▲ ⚊ ▼: a seta segue o número e a cor diz se a mudança é boa ou ruim, sem repetir o ✔️ ⚠️ ❗ da data de atualização; a auditoria pergunta quando os dois são iguais.
-
-### 2.53.0 (24/12/2026)
-
-A auditoria do relatório acusa a página de Detalhe que nenhum visual consegue abrir, a página de Dica que nenhum visual usa e a Dica escolhida numa tabela ou matriz mas desligada.
-
-# Versionamento
-
-Edite a skill, suba a `version` em `.claude-plugin/plugin.json` **e em**
-`.claude-plugin/marketplace.json`, registre a versão nova no `CHANGELOG.md` e no
-bloco "Novidades" acima, que guarda só as 5 versões mais recentes (ao incluir uma, tire a
-mais antiga). O workflow `.github/workflows/versao.yml` confere se as quatro versões
-coincidem, o limite do bloco e roda os autotestes. Registre no commit o que mudou. Datas de vigência (preview, descontinuações) ficam no
-próprio texto da skill.
 
 ## Aviso de uso
 
