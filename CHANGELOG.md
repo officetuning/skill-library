@@ -7,7 +7,7 @@ Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente 
 Temas do Background Builder 1.039.
 
 - **Setenta e seis temas novos e grupos reorganizados** em `ficha-json.md`: 115 temas em 21 grupos, com indústria, varejo, saúde, seguros, educação, agronegócio, transporte, setor público, cultura, datas do ano e campanhas de conscientização.
-- **Ilustração a caminho:** enquanto o desenho de um tema não chega ao site, os fundos saem com o símbolo do Builder; a IA confere na página do tema e avisa antes de exportar.
+- **Ilustração a caminho:** enquanto o desenho de um tema não chega ao site, os fundos saem com um kit neutro de cinco desenhos, sem pessoas, na cor do tema; a IA confere na página do tema e avisa antes de exportar.
 - **Aviso para projeto antigo:** exportar de novo troca os desenhos e, em alguns temas, a cor de destaque; o texto diz quais e como manter a cor antiga (`customAccent`).
 
 ## 2.57.0 (26/12/2026)

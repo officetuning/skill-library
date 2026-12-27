@@ -163,11 +163,12 @@ trata de pessoas: texto respeitoso, sem alarme e sem orientação médica.
 A tabela é a do Builder **1.039** (115 temas, 21 grupos). Cópia mais antiga não conhece todos: `--listar-temas` diz o que o
 site tem. **Todos** os temas têm página própria na galeria, que tem busca por nome, data, campanha e profissão.
 
-**Ilustração a caminho.** Na 1.039 os desenhos dos temas novos chegam em lotes. Tema ainda sem desenho sai com o **símbolo do
-Background Builder** no lugar das ilustrações (Início, cantos e Detalhe), em todos os PNGs; o exportador não avisa. Antes de
-propor um tema, abra `https://backgroundbuilder.officetuning.ai/templates/<chave>`: a frase "A ilustração deste tema está sendo desenhada"
+**Ilustração a caminho.** Na 1.039 os desenhos dos temas novos chegam em lotes. Tema ainda sem desenho sai com um **kit
+neutro**: cinco desenhos de escritório e dados, sem pessoas, na cor exata do tema, em todos os PNGs. O relatório fica
+apresentável, mas o desenho não fala do assunto, e o exportador não avisa. Antes de
+propor um tema, abra `https://backgroundbuilder.officetuning.ai/templates/<chave>`: a frase "A ilustração própria deste tema está sendo desenhada"
 diz que falta. Conte à pessoa antes do ok e ofereça três saídas: outro tema que já tem desenho, imagem própria colocada
-no editor, ou usar assim e exportar de novo depois (a mesma Ficha serve). Depois de exportar, abra o PNG da Início e confira.
+no editor, ou usar o kit neutro e exportar de novo depois (a mesma Ficha serve). Depois de exportar, abra o PNG da Início e confira.
 
 **Projeto antigo (1.037 ou anterior) exportado de novo muda de aparência:** os desenhos de todos os temas foram refeitos (menos
 São Paulo e Carnaval de Rua) e a cor de destaque mudou em TI (era #5B7A99), Governança, Compliance e ESG (eram
