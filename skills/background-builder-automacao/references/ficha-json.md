@@ -128,7 +128,7 @@ Não utilize estas informações para decisões financeiras, contratuais ou oper
 ## Temas (`theme`)
 
 **A lista viva está no Builder.** Antes de propor o tema, leia-a: `node scripts/exportar-colecao.cjs --listar-temas`
-(ou `exportar-colecao.py --listar-temas`) devolve grupos, chaves e nomes de hoje. A tabela abaixo é a da 1.037, para
+(ou `exportar-colecao.py --listar-temas`) devolve grupos, chaves e nomes de hoje. A tabela abaixo é a da 1.038, para
 quando não houver conexão. Tema que o Builder não conhece é ignorado por ele **sem aviso** (a coleção sai com outra
 arte); o exportador para e lista os que existem.
 
@@ -138,17 +138,32 @@ arte); o exportador para e lista os que existem.
 | Finanças (#E8A13D) | `financeiro`, `controladoria`, `credito_cobranca`, `investimentos`, `contabil` |
 | Pessoas (#3FA34D) | `rs`, `dp`, `td`, `endomarketing` |
 | Cadeia & Operações (#7B4FC9) | `operacoes`, `compras`, `logistica`, `comex` |
+| Indústria e Energia (#C4622D) | `producao-industrial`, `manutencao`, `energia`, `construcao-civil` |
+| Varejo e Serviços (#B8479E) | `varejo`, `e-commerce`, `restaurantes`, `hotelaria-turismo` |
 | Marketing & Mercado (#D64541) | `marketing_digital`, `nps`, `churn`, `customer-journey` |
 | Projetos (#E2B93B) | `pmo`, `kpis` |
-| Qualidade (#1B9E8F) | `qa_garantia`, `qa_controle`, `esg`, `governanca`, `compliance` |
-| TI (#5B7A99) | `bi` (Governança de Dados), `tco`, `finops`, `service-desk`, `infra-ti`, `ciberseguranca` |
-| SSMA (#A6447A) | `hse`, `seguranca-trabalho`, `saude-ocupacional`, `meio-ambiente` |
-| Cidades e Cultura (cor por tema) | `sao-paulo` (São Paulo, #E02D3C), `carnaval-de-rua` (Carnaval de Rua, #E02585) |
+| Qualidade (#1B9E8F) | `qa_garantia`, `qa_controle` |
+| Governança & ESG (#4C63D2) | `governanca`, `compliance`, `esg` (#2E9E5B) |
+| TI (#1592B8) | `bi` (Governança de Dados), `tco`, `finops`, `service-desk`, `infra-ti`, `ciberseguranca` |
+| SSMA (#A6447A) | `hse`, `seguranca-trabalho`, `saude-ocupacional`, `meio-ambiente` (#4E9A3B) |
+| Saúde (#E85D75) | `hospital` (Hospitais e Clínicas), `planos-de-saude` |
+| Educação (#3D6FE0) | `escolas`, `ensino-superior` |
+| Agronegócio (#6B9E2E) | `agricultura`, `pecuaria` |
+| Setor Público (#1F7A5C) | `orcamento-publico`, `servicos-ao-cidadao` |
+| Cidades e Cultura (cor por tema) | `sao-paulo` (São Paulo, #E02D3C), `carnaval-de-rua` (Carnaval de Rua, #E02585), `futebol` (#2E9E4F), `festa-junina` (#E8742C), `livros` (#A65A3A), `musica-e-cinema` (#7A52D6) |
 
-**Cidades e Cultura** exige o Builder **1.037 ou mais novo** e não aparece na galeria de modelos do site, só na lista de
-temas do editor e na Ficha. Os dois temas têm desenho próprio na página Detalhe; nos outros, o Detalhe repete o canto
-esquerdo das páginas de análise. As cores deles ficam perto da cor de resultado ruim: ícones em cinza neutro, e o
-vermelho ou magenta só na identidade, nunca como sinal de bom ou ruim.
+Os grupos Indústria e Energia, Varejo e Serviços, Governança & ESG, Saúde, Educação, Agronegócio e Setor Público, e
+os temas Futebol, Festa Junina, Livros e Música e Cinema, exigem o Builder **1.038 ou mais novo** (`--listar-temas` diz
+se o site já os tem). **Cidades e Cultura** não aparece na galeria de modelos do site, só na lista de temas do editor e
+na Ficha.
+
+**Projeto antigo exportado de novo na 1.038 muda de aparência:** os desenhos de todos os temas foram refeitos (menos
+São Paulo e Carnaval de Rua) e a cor de destaque mudou em TI (era #5B7A99), Governança, Compliance e ESG (eram
+#1B9E8F) e Meio Ambiente (era #A6447A). Avise a pessoa antes; para manter a cor antiga, use `customAccent`. Aplique
+sempre os PNGs **e** o `Tema.json` da mesma exportação. Cada tema tem desenho próprio na página Detalhe.
+
+Cor de destaque perto da cor de resultado ruim ou bom (vermelho, rosa, magenta, laranja, verde): ícones em cinza neutro,
+e o destaque só na identidade, nunca como sinal de bom ou ruim.
 
 ## O que vem no ZIP
 

@@ -2,6 +2,13 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.58.0 (27/12/2026)
+
+Temas do Background Builder 1.038.
+
+- **Vinte temas novos e grupos reorganizados** em `ficha-json.md`: Indústria e Energia, Varejo e Serviços, Governança & ESG, Saúde, Educação, Agronegócio, Setor Público e mais quatro em Cidades e Cultura.
+- **Aviso para projeto antigo:** exportar de novo na 1.038 troca os desenhos e, em alguns temas, a cor de destaque; o texto diz quais e como manter a cor antiga (`customAccent`).
+
 ## 2.57.0 (26/12/2026)
 
 Temas do Background Builder: os dois novos e o fim do tema trocado sem aviso.
