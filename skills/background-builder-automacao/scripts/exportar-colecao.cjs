@@ -5,6 +5,8 @@
  * Uso:
  *   node exportar-colecao.cjs --ficha "<arquivo .md ou .json>" --saida "<pasta>" [--url <endereço>] [--navegador msedge|chrome|chromium] [--visivel] [--sem-marca]
  *
+ *   node exportar-colecao.cjs --listar-temas   (só mostra os temas que o Builder tem hoje)
+ *
  * O que faz:
  *   1. Lê a Ficha Técnica (.md com bloco ```json no fim) ou um .json puro.
  *   2. Remove os campos só de saída (_appVersion, resolvedPalette, filtrosForaDoPainel)
@@ -16,7 +18,7 @@
  *
  * Requisito: o pacote "playwright" (npm). Por padrão usa o Microsoft Edge já
  * instalado no Windows, então não precisa baixar navegador.
- * Saída: imprime uma linha JSON com { ok, zip, paginas, versaoBuilder } ou { ok:false, erro }.
+ * Saída: imprime uma linha JSON com { ok, zip, paginas, versaoBuilder, avisos } ou { ok:false, erro }.
  */
 const fs = require("fs");
 const os = require("os");
@@ -33,9 +35,10 @@ function args() {
     else if (k === "--navegador") out.navegador = a[++i];
     else if (k === "--visivel") out.visivel = true;
     else if (k === "--sem-marca") out.semMarca = true;
+    else if (k === "--listar-temas") out.listarTemas = true;
   }
-  if (!out.ficha || !out.saida) {
-    throw new Error('Informe --ficha "<arquivo>" e --saida "<pasta>".');
+  if (!out.listarTemas && (!out.ficha || !out.saida)) {
+    throw new Error('Informe --ficha "<arquivo>" e --saida "<pasta>" (ou só --listar-temas).');
   }
   return out;
 }
@@ -93,6 +96,30 @@ async function carregarFicha(page, arquivo, h1) {
   throw new Error(`O Builder não aplicou a ficha (H1 não apareceu em ${TENTATIVAS} tentativas). Rode de novo; se repetir, confira a conexão e a ficha: a interface pode ter mudado.`);
 }
 
+const lerTemas = (page) => page.evaluate(() => {
+  const lista = [...document.querySelectorAll("select")].find((s) => s.querySelector("optgroup"));
+  if (!lista) return null;
+  return { atual: lista.value, grupos: [...lista.querySelectorAll("optgroup")].map((g) => ({
+    grupo: g.label.replace("●", "").trim(),
+    temas: [...g.querySelectorAll("option")].map((t) => ({ chave: t.value, nome: t.textContent.trim() })),
+  })) };
+});
+
+/** O Builder ignora, sem avisar, um tema que ele não conhece; aqui isso vira erro. */
+async function conferirTema(page, tema) {
+  if (!tema) return [];
+  const lista = await lerTemas(page);
+  if (!lista) return ["Tema: não achei a lista de temas do Builder para conferir o da ficha. Abra o PNG do Início e veja se a ilustração é a do tema pedido."];
+  const chaves = lista.grupos.flatMap((g) => g.temas.map((t) => t.chave));
+  if (!chaves.includes(tema)) {
+    throw new Error(`O Builder não conhece o tema "${tema}" da ficha e usaria outro sem avisar. Temas de hoje: ${chaves.join(", ")}.`);
+  }
+  if (lista.atual !== tema) {
+    throw new Error(`O Builder não aplicou o tema "${tema}" da ficha (ficou "${lista.atual}"). Rode de novo; se repetir, a interface pode ter mudado.`);
+  }
+  return [];
+}
+
 // O que o Builder corta sem avisar. Medido na 1.036: o cartão Fonte de Dados mostra 3 linhas.
 function avisos(ficha) {
   const linhas = String(ficha.dataSources || "").split("\n").map((f) => f.trim()).filter(Boolean)
@@ -105,10 +132,12 @@ function avisos(ficha) {
 async function main() {
   const o = args();
   const { chromium } = carregarPlaywright();
-  const { limpo, md } = montarFicha(lerColecao(o.ficha));
+  const { limpo, md } = o.listarTemas ? {} : montarFicha(lerColecao(o.ficha));
   const tmp = path.join(os.tmpdir(), `bb-ficha-${Date.now()}.md`);
-  fs.writeFileSync(tmp, md, "utf8");
-  fs.mkdirSync(o.saida, { recursive: true });
+  if (md) {
+    fs.writeFileSync(tmp, md, "utf8");
+    fs.mkdirSync(o.saida, { recursive: true });
+  }
 
   const lancar = { headless: !o.visivel };
   if (o.navegador !== "chromium") lancar.channel = o.navegador;
@@ -125,12 +154,21 @@ async function main() {
     await page.goto(o.url, { waitUntil: "domcontentloaded", timeout: 90000 });
     await page.waitForLoadState("networkidle", { timeout: 30000 }).catch(() => {});
 
+    const lerVersao = () => page.evaluate(() => document.body.innerText.match(/v\d+\.\d+/)?.[0] ?? null);
+    if (o.listarTemas) {
+      const lista = await lerTemas(page);
+      if (!lista) throw new Error("Não achei a lista de temas na página do Builder; a interface pode ter mudado.");
+      console.log(JSON.stringify({ ok: true, versaoBuilder: await lerVersao(), temas: lista.grupos }));
+      return;
+    }
+
     const h1 = limpo.h1.trim();
     await carregarFicha(page, tmp, h1);
+    const avisosTema = await conferirTema(page, limpo.theme);
 
     // Modo sem marca (white label): a assinatura vertical do rodapé sai dos PNGs
     if (o.semMarca) { await page.keyboard.press("Control+Alt+8"); await page.waitForTimeout(1500); }
-    const versaoBuilder = await page.evaluate(() => document.body.innerText.match(/v\d+\.\d+/)?.[0] ?? null);
+    const versaoBuilder = await lerVersao();
     const botao = page.locator('[role=toolbar] button.bg-accent').first();
     const [download] = await Promise.all([
       page.waitForEvent("download", { timeout: 240000 }),
@@ -147,7 +185,7 @@ async function main() {
     await download.saveAs(zip);
     const paginas = await page.$$eval("[role=region] tbody tr", (linhas) =>
       linhas.map((tr) => ({ pagina: tr.cells[0]?.innerText.trim(), ok: !tr.innerText.includes("✗") })));
-    console.log(JSON.stringify({ ok: true, zip, paginas, versaoBuilder, avisos: avisos(limpo) }));
+    console.log(JSON.stringify({ ok: true, zip, paginas, versaoBuilder, avisos: [...avisosTema, ...avisos(limpo)] }));
   } finally {
     await browser.close();
     fs.rmSync(tmp, { force: true });

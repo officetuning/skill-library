@@ -127,6 +127,11 @@ Não utilize estas informações para decisões financeiras, contratuais ou oper
 
 ## Temas (`theme`)
 
+**A lista viva está no Builder.** Antes de propor o tema, leia-a: `node scripts/exportar-colecao.cjs --listar-temas`
+(ou `exportar-colecao.py --listar-temas`) devolve grupos, chaves e nomes de hoje. A tabela abaixo é a da 1.037, para
+quando não houver conexão. Tema que o Builder não conhece é ignorado por ele **sem aviso** (a coleção sai com outra
+arte); o exportador para e lista os que existem.
+
 | Família (accent) | Chaves |
 |---|---|
 | Comercial (#FF8C42) | `vendas`, `crm`, `rfm` |
@@ -138,6 +143,12 @@ Não utilize estas informações para decisões financeiras, contratuais ou oper
 | Qualidade (#1B9E8F) | `qa_garantia`, `qa_controle`, `esg`, `governanca`, `compliance` |
 | TI (#5B7A99) | `bi` (Governança de Dados), `tco`, `finops`, `service-desk`, `infra-ti`, `ciberseguranca` |
 | SSMA (#A6447A) | `hse`, `seguranca-trabalho`, `saude-ocupacional`, `meio-ambiente` |
+| Cidades e Cultura (cor por tema) | `sao-paulo` (São Paulo, #E02D3C), `carnaval-de-rua` (Carnaval de Rua, #E02585) |
+
+**Cidades e Cultura** exige o Builder **1.037 ou mais novo** e não aparece na galeria de modelos do site, só na lista de
+temas do editor e na Ficha. Os dois temas têm desenho próprio na página Detalhe; nos outros, o Detalhe repete o canto
+esquerdo das páginas de análise. As cores deles ficam perto da cor de resultado ruim: ícones em cinza neutro, e o
+vermelho ou magenta só na identidade, nunca como sinal de bom ou ruim.
 
 ## O que vem no ZIP
 
