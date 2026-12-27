@@ -121,19 +121,6 @@ O passeio guiado e o manual explicam o clique em um gráfico como ele é: o item
 
 O farol do comparativo com o ano anterior passa a usar ▲ ⚊ ▼: a seta segue o número e a cor diz se a mudança é boa ou ruim, sem repetir o ✔️ ⚠️ ❗ da data de atualização; a auditoria pergunta quando os dois são iguais.
 
-### 2.53.0 (24/12/2026)
-
-A auditoria do relatório acusa a página de Detalhe que nenhum visual consegue abrir, a página de Dica que nenhum visual usa e a Dica escolhida numa tabela ou matriz mas desligada.
-
-# Versionamento
-
-Edite a skill, suba a `version` em `.claude-plugin/plugin.json` **e em**
-`.claude-plugin/marketplace.json`, registre a versão nova no `CHANGELOG.md` e no
-bloco "Novidades" acima, que guarda só as 5 versões mais recentes (ao incluir uma, tire a
-mais antiga). O workflow `.github/workflows/versao.yml` confere se as quatro versões
-coincidem, o limite do bloco e roda os autotestes. Registre no commit o que mudou. Datas de vigência (preview, descontinuações) ficam no
-próprio texto da skill.
-
 ## Aviso de uso
 
 - **Sem garantia.** O plugin é distribuído como está (licença MIT). Quem o usa responde pelo ambiente em que o roda e
