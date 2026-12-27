@@ -156,8 +156,8 @@ arte); o exportador para e lista os que existem.
 Os grupos Indústria e Energia, Varejo e Serviços, Governança & ESG, Saúde, Seguros, Educação, Agronegócio e Setor
 Público, e os temas `fiscal-e-tributario`, `gestao-de-desempenho`, `remuneracao-e-beneficios`, `diversidade-e-inclusao`,
 `estoque-e-armazenagem`, `visao-executiva`, `futebol`, `festa-junina`, `livros` e `musica-e-cinema`, exigem o Builder **1.038 ou mais novo** (`--listar-temas` diz
-se o site já os tem). **Cidades e Cultura** não aparece na galeria de modelos do site, só na lista de temas do editor e
-na Ficha.
+se o site já os tem). Desde a 1.038, **todos** os temas têm página própria na galeria de
+modelos do site, inclusive os de Cidades e Cultura.
 
 **Projeto antigo exportado de novo na 1.038 muda de aparência:** os desenhos de todos os temas foram refeitos (menos
 São Paulo e Carnaval de Rua) e a cor de destaque mudou em TI (era #5B7A99), Governança, Compliance e ESG (eram
