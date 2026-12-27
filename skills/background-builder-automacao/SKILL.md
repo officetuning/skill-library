@@ -48,7 +48,7 @@ JSON preparado pelo agente, **Exportar coleção**, salvar o ZIP. O script
 
    Saída em uma linha JSON: `{ ok, zip, paginas[], versaoBuilder, avisos[] }` (**trate cada aviso**) ou
    `{ ok:false, erro }`. O script tira os campos só de saída (`_appVersion`,
-   `resolvedPalette`, `filtrosForaDoPainel`), confere se o H1 chegou ao
+   `resolvedPalette`, `filtrosForaDoPainel`), confere se o H1 e o tema chegaram ao
    formulário e só salva o ZIP se a verificação de pixels do Builder passar.
 5. **Conferir o ZIP.** Descompactar (`Expand-Archive`) numa pasta com a data ou
    a versão, e ler a Ficha que veio dentro:
@@ -88,8 +88,8 @@ JSON preparado pelo agente, **Exportar coleção**, salvar o ZIP. O script
   ↔ preenchido muda todos os PNGs.
 - **Tagline** = o que o relatório entrega. Cada promessa precisa existir no
   conteúdo.
-- **Tema** = a família do assunto (lista em `references/ficha-json.md`); ele
-  define o accent e as ilustrações.
+- **Tema** = a família do assunto; ele define o accent e as ilustrações. Leia a lista
+  de hoje com `--listar-temas` (sem conexão, `references/ficha-json.md`).
 
 **Páginas de corpo** (`bodyPages`): nome descreve o conteúdo, nunca é nome de
 medida. Início, Sobre, Detalhe e Dica são geradas pelo Builder e não entram na
@@ -173,6 +173,7 @@ escolha pela primeira linha que se aplicar:
 |---|---|---|
 | Playwright não instalado | Primeira vez nesta máquina | Rodar a instalação acima e repetir |
 | H1 não apareceu no formulário | Carga lenta (o script já tenta 4 vezes), JSON inválido ou interface do Builder mudada | Rodar de novo; se repetir, validar o JSON; se estiver certo, abrir a ficha à mão em **Projeto › Abrir Ficha Técnica** e avisar que o script precisa de ajuste. Até a 2.12.4 o script entregava a ficha uma vez só e falhava em carga lenta |
+| O Builder não conhece o tema | Chave errada ou tema mais novo que o Builder aberto | Trocar por uma das chaves que a mensagem lista |
 | ZIP bloqueado pela verificação de pixels | Uma página saiu chapada | Exportar de novo; se repetir, é problema no Builder: informar a página |
 | Medida `Data da Última Atualização` com erro depois do script | Builder 1.033 ou anterior gerou `Atualização[...]` sem aspas | Trocar por `'Atualização'[Momento da Última Atualização]` |
 | Tempo esgotado no download | Muitas páginas ou máquina lenta | Rodar de novo com `--visivel` para ver onde para |

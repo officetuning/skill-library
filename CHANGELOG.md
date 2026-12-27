@@ -2,6 +2,15 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.57.0 (26/12/2026)
+
+Temas do Background Builder: os dois novos e o fim do tema trocado sem aviso.
+
+- **Temas São Paulo e Carnaval de Rua** (`sao-paulo`, `carnaval-de-rua`), no grupo Cidades e Cultura, com o Builder 1.037 ou mais novo; os dois têm desenho próprio na página Detalhe.
+- **`--listar-temas`** nos dois exportadores: a lista de temas vem do próprio Builder e não envelhece no plugin.
+- **Tema inexistente ou não aplicado** passa a parar a exportação com a lista dos que existem; antes o Builder ignorava a chave e a coleção saía com outra arte. Se a lista não for encontrada na página, o exportador segue e avisa.
+- **Testes.** `autoteste_exportadores.py` (+5 casos por exportador).
+
 ## 2.56.0 (26/12/2026)
 
 Lições da padronização de um projeto de portfólio com fonte anual e tabela em níveis.

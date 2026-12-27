@@ -28,17 +28,23 @@ SCRIPTS = pathlib.Path(__file__).resolve().parent
 PAGINA = """<!doctype html><meta charset="utf-8"><title>Builder falso</title>
 <input type="file" accept=".md,text/markdown">
 <input id="h1">
+<select hidden><optgroup label="Comercial  ●"><option value="vendas">Vendas</option></optgroup>
+<optgroup label="Cidades  ●"><option value="sao-paulo">São Paulo</option></optgroup></select>
 <div role="toolbar"><button class="bg-accent">Exportar coleção</button></div>
 <script>
 const q = new URLSearchParams(location.search);
 const atraso = Number(q.get("atraso"));          // ms até ligar o campo; -1 = nunca
+if (q.has("semlista")) document.querySelector("select").remove();   // interface mudou
 if (q.has("ocupada")) fetch("/pendura");          // a rede nunca fica ociosa
 if (atraso >= 0) setTimeout(() => {
   document.querySelector("input[type=file]").addEventListener("change", async (e) => {
     const arquivo = e.target.files[0];
     if (!arquivo) return;
     const bloco = (await arquivo.text()).match(/```json\\s*([\\s\\S]*?)```/);
-    document.getElementById("h1").value = JSON.parse(bloco[1]).h1;
+    const ficha = JSON.parse(bloco[1]), lista = document.querySelector("select");
+    document.getElementById("h1").value = ficha.h1;
+    // como o Builder: tema que ele não conhece é ignorado sem aviso
+    if (lista && [...lista.options].some((x) => x.value === ficha.theme) && !q.has("ignora")) lista.value = ficha.theme;
     fetch("/aplicada");
   });
 }, atraso);
@@ -126,8 +132,49 @@ def main():
         ("fonte longa ocupa duas linhas: avisa o corte", "Planilha " * 9 + "\nDois\nTrês", True),
         ("três fontes curtas: sem aviso", "Um\nDois\nTrês\n", False),
     ]
+    temas = [  # nome, tema da ficha, consulta, trecho do erro ("" = exporta), deve avisar
+        ("tema que o Builder conhece: exporta", "sao-paulo", "atraso=0", "", False),
+        ("tema inexistente: para e lista os que existem", "nao-existe", "atraso=0", "sao-paulo", False),
+        ("tema conhecido mas não aplicado: para", "sao-paulo", "atraso=0&ignora=1", "não aplicou o tema", False),
+        ("lista de temas não encontrada: exporta e avisa", "sao-paulo", "atraso=0&semlista=1", "", True),
+    ]
+
+    def rodar(comando, *argumentos):
+        r = subprocess.run([*comando, *argumentos, "--navegador", o.navegador], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", env=ambiente, timeout=300)
+        try:
+            return r, json.loads(r.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            return r, {}
+
+    def anotar(certo, extensao, nome, r):
+        print(f"{'OK    ' if certo else 'FALHA '} {extensao}: {nome}", flush=True)
+        if not certo:
+            falhas.append(nome)
+            print(f"       {(r.stdout + r.stderr).strip()[-400:]}")
+
     try:
         with tempfile.TemporaryDirectory() as pasta:
+            for extensao, comando in runners.items():
+                for nome, tema, consulta, erro, deve_avisar in temas:
+                    ficha_t = pathlib.Path(pasta) / "tema.json"
+                    ficha_t.write_text(json.dumps({"h1": "Teste Ação", "theme": tema}), encoding="utf-8")
+                    saida = pathlib.Path(pasta) / f"t{total}"
+                    r, resposta = rodar(comando, "--ficha", str(ficha_t), "--saida", str(saida), "--url", f"{base}?{consulta}")
+                    zips = any(saida.glob("*.zip"))
+                    if erro:
+                        certo = r.returncode == 1 and erro in resposta.get("erro", "") and not zips
+                    else:
+                        avisou = any("Tema:" in a for a in resposta.get("avisos", []))
+                        certo = r.returncode == 0 and zips and avisou == deve_avisar
+                    total += 1
+                    anotar(certo, extensao, nome, r)
+                r, resposta = rodar(comando, "--listar-temas", "--url", f"{base}?atraso=0")
+                esperado = [{"grupo": "Comercial", "temas": [{"chave": "vendas", "nome": "Vendas"}]},
+                            {"grupo": "Cidades", "temas": [{"chave": "sao-paulo", "nome": "São Paulo"}]}]
+                total += 1
+                anotar(r.returncode == 0 and resposta.get("temas") == esperado, extensao, "--listar-temas sem ficha", r)
+
             for extensao, comando in runners.items():
                 for nome, texto, deve_avisar in fontes:
                     ficha_f = pathlib.Path(pasta) / "fontes.json"
