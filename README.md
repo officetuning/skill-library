@@ -103,7 +103,7 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ### 2.58.0 (27/12/2026)
 
-A IA conhece os vinte e nove temas novos do Background Builder 1.038 (saúde, seguros, educação, agronegócio, indústria, varejo, setor público e cultura) e avisa quando exportar de novo um projeto antigo muda os desenhos ou a cor.
+A IA conhece os 115 temas do Background Builder 1.039, com setenta e seis novos (saúde, educação, transporte, setor público, cultura, datas do ano, campanhas e outros), avisa quando a ilustração de um tema ainda está a caminho e quando exportar de novo um projeto antigo muda os desenhos ou a cor.
 
 ### 2.57.0 (26/12/2026)
 
