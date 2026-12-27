@@ -135,25 +135,27 @@ arte); o exportador para e lista os que existem.
 | Família (accent) | Chaves |
 |---|---|
 | Comercial (#FF8C42) | `vendas`, `crm`, `rfm` |
-| Finanças (#E8A13D) | `financeiro`, `controladoria`, `credito_cobranca`, `investimentos`, `contabil` |
-| Pessoas (#3FA34D) | `rs`, `dp`, `td`, `endomarketing` |
-| Cadeia & Operações (#7B4FC9) | `operacoes`, `compras`, `logistica`, `comex` |
+| Finanças (#E8A13D) | `financeiro`, `controladoria`, `credito_cobranca`, `investimentos`, `contabil`, `fiscal-e-tributario` |
+| Pessoas (#3FA34D) | `rs`, `dp`, `td`, `endomarketing`, `gestao-de-desempenho`, `remuneracao-e-beneficios`, `diversidade-e-inclusao` |
+| Cadeia & Operações (#7B4FC9) | `operacoes`, `compras`, `logistica`, `comex`, `estoque-e-armazenagem` |
 | Indústria e Energia (#C4622D) | `producao-industrial`, `manutencao`, `energia`, `construcao-civil` |
 | Varejo e Serviços (#B8479E) | `varejo`, `e-commerce`, `restaurantes`, `hotelaria-turismo` |
 | Marketing & Mercado (#D64541) | `marketing_digital`, `nps`, `churn`, `customer-journey` |
-| Projetos (#E2B93B) | `pmo`, `kpis` |
+| Projetos (#E2B93B) | `pmo`, `kpis`, `visao-executiva` |
 | Qualidade (#1B9E8F) | `qa_garantia`, `qa_controle` |
-| Governança & ESG (#4C63D2) | `governanca`, `compliance`, `esg` (#2E9E5B) |
+| Governança & ESG (#4C63D2) | `governanca`, `compliance`, `esg` (#2E9E5B), `prevencao-a-fraudes` |
 | TI (#1592B8) | `bi` (Governança de Dados), `tco`, `finops`, `service-desk`, `infra-ti`, `ciberseguranca` |
 | SSMA (#A6447A) | `hse`, `seguranca-trabalho`, `saude-ocupacional`, `meio-ambiente` (#4E9A3B) |
 | Saúde (#E85D75) | `hospital` (Hospitais e Clínicas), `planos-de-saude` |
+| Seguros (#9C45C4) | `sinistros`, `apolices-e-subscricao` |
 | Educação (#3D6FE0) | `escolas`, `ensino-superior` |
 | Agronegócio (#6B9E2E) | `agricultura`, `pecuaria` |
 | Setor Público (#1F7A5C) | `orcamento-publico`, `servicos-ao-cidadao` |
 | Cidades e Cultura (cor por tema) | `sao-paulo` (São Paulo, #E02D3C), `carnaval-de-rua` (Carnaval de Rua, #E02585), `futebol` (#2E9E4F), `festa-junina` (#E8742C), `livros` (#A65A3A), `musica-e-cinema` (#7A52D6) |
 
-Os grupos Indústria e Energia, Varejo e Serviços, Governança & ESG, Saúde, Educação, Agronegócio e Setor Público, e
-os temas Futebol, Festa Junina, Livros e Música e Cinema, exigem o Builder **1.038 ou mais novo** (`--listar-temas` diz
+Os grupos Indústria e Energia, Varejo e Serviços, Governança & ESG, Saúde, Seguros, Educação, Agronegócio e Setor
+Público, e os temas `fiscal-e-tributario`, `gestao-de-desempenho`, `remuneracao-e-beneficios`, `diversidade-e-inclusao`,
+`estoque-e-armazenagem`, `visao-executiva`, `futebol`, `festa-junina`, `livros` e `musica-e-cinema`, exigem o Builder **1.038 ou mais novo** (`--listar-temas` diz
 se o site já os tem). **Cidades e Cultura** não aparece na galeria de modelos do site, só na lista de temas do editor e
 na Ficha.
 
