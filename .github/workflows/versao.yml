@@ -99,6 +99,13 @@ jobs:
       - name: Autoteste da checagem de ambiente (PowerShell 7)
         run: pwsh -NoProfile -File skills/checar-ambiente/scripts/autoteste_ambiente.ps1
 
+      - name: Autoteste da desinstalação (Windows PowerShell 5.1)
+        shell: powershell
+        run: powershell -NoProfile -File skills/desinstalar/scripts/autoteste_desinstalar.ps1
+
+      - name: Autoteste da desinstalação (PowerShell 7)
+        run: pwsh -NoProfile -File skills/desinstalar/scripts/autoteste_desinstalar.ps1
+
       - name: Autoteste do teste de medidas (Windows PowerShell 5.1)
         shell: powershell
         run: powershell -NoProfile -File skills/bi-qa-documentacao/scripts/testar_medidas.autoteste.ps1

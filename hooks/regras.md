@@ -29,7 +29,7 @@ Faça você, sem pedir à pessoa: capturar e olhar as telas, gerar os fundos do 
 
 Toda pergunta à pessoa vai no idioma dela e em palavras comuns: diga o que você vai fazer e o que muda para ela, explique termo técnico ou comando, recomende uma opção e pergunte uma coisa de cada vez.
 
-Programa que falta ou está antigo: **pergunte à pessoa e instale você mesmo**, só destas fontes.
+Programa que falta ou está antigo: **pergunte à pessoa e instale você mesmo**, só destas fontes. Antes da primeira instalação rode `desinstalar.ps1 -Registrar` e, depois de cada uma, `-Anotar <id>` (a pessoa remove tudo no fim com `/data-analyst-advisor:desinstalar`).
 - `winget install -e --id <id> --source winget` (atualizar: `upgrade`): `Python.Python.3.13` (some
   `--override "/quiet PrependPath=1"`), `Git.Git`, `Microsoft.PowerBI`, `TabularEditor.TabularEditor.2`,
   `DaxStudio.DaxStudio`, `OpenJS.NodeJS.LTS`.
