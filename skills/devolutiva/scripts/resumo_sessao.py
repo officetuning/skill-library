@@ -24,7 +24,7 @@ import sys
 SKILLS = (
     "criar-relatorio", "dashboard-canvas", "dashboard-layout", "powerbi-visuais", "bi-nomenclatura", "data-storytelling",
     "powerbi-detalhe-dica", "background-builder-automacao", "tmdl-pbir", "power-query-m", "calendario-inteligencia-tempo",
-    "powerbi-boas-praticas", "bi-qa-documentacao", "dax-udf", "guiado", "checar-ambiente",
+    "powerbi-boas-praticas", "bi-qa-documentacao", "dax-udf", "guiado", "checar-ambiente", "desinstalar",
 )
 SCRIPTS = (
     "regua.py", "exportar-colecao", "aplicar_tema_base.py", "auditar_visuais.py", "capturar_relatorio.ps1", "checar_svg.py",

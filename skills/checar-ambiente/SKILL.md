@@ -46,5 +46,15 @@ A checagem diz o que foi encontrado, não se a versão é a mais nova.
 
 Ofereça primeiro os vermelhos, um de cada vez, e os amarelos apenas do que ela vai usar. Pergunte antes
 de cada instalação e use somente o comando mostrado em "Resolver", que aponta para a fonte oficial.
+**Antes da primeira instalação**, guarde o que a pessoa já tinha; **depois de cada uma**, anote. É o que permite ao
+`/data-analyst-advisor:desinstalar` remover só o que veio do plugin. Diga à pessoa que esse comando existe.
+
+```powershell
+powershell -NoProfile -File "<pasta das skills>\desinstalar\scripts\desinstalar.ps1" -Registrar
+powershell -NoProfile -File "<pasta das skills>\desinstalar\scripts\desinstalar.ps1" -Anotar <id>
+```
+
+Ids: `sqlserver`, `tabulareditor`, `daxstudio`, `node`, `python`, `git`, `desktop`, `pillow` e `pasta-builder` (o Playwright).
+
 Sem `winget`, bloqueado ou pedindo administrador: mostre o site oficial e pare. Depois de instalar,
 peça para reabrir o Claude Code e rode a checagem de novo.

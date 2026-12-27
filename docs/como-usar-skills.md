@@ -63,6 +63,7 @@ conversão.
 | `dashboard-html-ia` | Dashboard em HTML com IA a partir de CSV, Excel no OneDrive ou Google Sheets; qual IA usar |
 | `background-builder-automacao` | Gerar ou atualizar os fundos do Background Builder sem abrir o site |
 | `calendario-inteligencia-tempo` | Ano anterior, acumulado no ano, tabela de datas, calendário |
+| `desinstalar` | Não dispara sozinha: só quando você chama o comando (veja [Desinstalar depois](#desinstalar-depois)) |
 | `checar-ambiente` | Não dispara sozinha: só quando você chama o comando (veja [Checar o computador](#checar-o-computador-antes-de-começar)) |
 | `guiado` | Não dispara sozinha: só quando você chama o comando (veja [Modo guiado](#modo-guiado-conferir-uma-planilha)) |
 
@@ -134,6 +135,16 @@ nada é instalado sem você pedir. Só Windows, e não precisa de Python.
 
 ```text
 /data-analyst-advisor:checar-ambiente
+```
+
+### Desinstalar depois
+
+Para quando você não precisar mais dos programas. Mostra o que o plugin instalou, separa o que você já tinha
+e remove item por item, sempre com a sua confirmação. Os seus projetos e relatórios não são apagados, e a
+assinatura da IA não é cancelada por aqui. Só Windows.
+
+```text
+/data-analyst-advisor:desinstalar
 ```
 
 ### Modo guiado: conferir uma planilha

@@ -97,7 +97,7 @@ não duas) e monte o plano em **uma tabela curta**, em português:
 | Créditos | quem assina idealização, especificação do negócio e realização (nunca preencha com texto genérico) |
 | Passeio guiado | **Padrão em relatório com barra de filtros:** um passeio em cada página de análise, que ensina a um leigo todos os gestos que valem nela, com botão "Como usar" (`tutorial-do-relatorio`). Liste os passos propostos; a pessoa pode recusar, e a recusa fica no plano. Sem filtros, escreva "não se aplica" |
 | Aviso Legal | o da Sobre é o padrão do idioma (fala de pagamentos e remunerações) ou um texto próprio. **Proponha o texto próprio** quando os dados forem fictícios, públicos ou de cliente, ou quando o padrão não combinar; o texto é da pessoa (ou do jurídico do cliente), nunca seu. Sempre em **três parágrafos** como o padrão (finalidade e confiabilidade dos dados; valores não oficiais, com a primeira frase em negrito; validação e responsabilidade do usuário): `ficha-json.md` ensina a escrever e a adaptar à natureza dos dados. Até 1200 caracteres e 6 linhas na Sobre, linha em branco separa parágrafos e `**negrito**` |
-| Preciso instalar | o que falta nesta máquina (`checar-ambiente`), por exemplo o módulo `SqlServer` para atualizar os dados |
+| Preciso instalar | o que falta nesta máquina (`checar-ambiente`), por exemplo o módulo `SqlServer` para atualizar os dados; antes de instalar, registre o que já existe (`desinstalar`, `-Registrar`) |
 | Fica sem conferir | o que não tem fonte para conferir, dito sem rodeio |
 
 Acrescente a seção **"o que será cobrado"** com a saída de:

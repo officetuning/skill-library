@@ -2,6 +2,14 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.59.0 (27/12/2026)
+
+Comando para desinstalar o que o plugin instalou.
+
+- **`/data-analyst-advisor:desinstalar`** (Windows): mostra o que pode sair do computador, por que está na lista e o que se perde sem ele; remove item por item, só com o sim da pessoa, e deixa o plugin por último. Nunca apaga projetos nem relatórios.
+- **Registro do que já existia:** antes da primeira instalação, `checar-ambiente` e `criar-relatorio` guardam no próprio computador a lista do que a pessoa já tinha e anotam o que o plugin instala. O que já existia aparece como "manter"; sem registro, tudo vira pergunta.
+- **Testes.** `autoteste_desinstalar.ps1` (24 casos, no Windows PowerShell 5.1 e no 7).
+
 ## 2.58.0 (27/12/2026)
 
 Temas do Background Builder 1.039.

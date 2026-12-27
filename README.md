@@ -31,6 +31,7 @@ de conhecimento `conhecimento-01` a `09` (v3.0, 2026-09-07).
 | [`background-builder-automacao`](skills/background-builder-automacao/SKILL.md) | Agente preenche o Background Builder a partir do PBIP e baixa o ZIP sozinho (ficha JSON + script Playwright) | — | 2.1.0 |
 | [`calendario-inteligencia-tempo`](skills/calendario-inteligencia-tempo/SKILL.md) | Comparativo com ano anterior, YTD/MTD/WTD, 12M; calendário da prévia (TMDL) ou tabela de data clássica, escolhidos sozinhos | — | 2.2.0 |
 | [`checar-ambiente`](skills/checar-ambiente/SKILL.md) | Só por comando: semáforo do que o computador tem para usar o plugin (Windows) | — | 2.33.0 |
+| [`desinstalar`](skills/desinstalar/SKILL.md) | Só por comando: desinstalar o que o plugin instalou, item por item, sem mexer no que a pessoa já tinha (Windows) | — | 2.59.0 |
 | [`guiado`](skills/guiado/SKILL.md) | Só por comando: examinar uma planilha Excel ou CSV e conferir os totais que a pessoa conhece (Windows) | — | 2.13.0 |
 
 **Origem:** número do arquivo da base `conhecimento-01` a `09` de que a skill foi
@@ -101,6 +102,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.59.0 (27/12/2026)
+
+Comando novo `/data-analyst-advisor:desinstalar`: mostra o que o plugin instalou no computador, separa o que você já tinha e remove item por item, só com a sua confirmação. Projetos e relatórios nunca são apagados.
+
 ### 2.58.0 (27/12/2026)
 
 A IA conhece os 115 temas do Background Builder 1.039, com setenta e seis novos (saúde, educação, transporte, setor público, cultura, datas do ano, campanhas e outros), avisa quando a ilustração de um tema ainda está a caminho e quando exportar de novo um projeto antigo muda os desenhos ou a cor.
@@ -116,10 +121,6 @@ A auditoria acusa a matriz com níveis sem as setas e o garfo e o tipo de gráfi
 ### 2.55.0 (26/12/2026)
 
 O passeio guiado e o manual explicam o clique em um gráfico como ele é: o item se destaca, o resto fica esmaecido, e cartões, tabelas e matrizes mostram só ele; quando a página tem cena, dizem que ela responde, mas não filtra ao ser clicada.
-
-### 2.54.0 (25/12/2026)
-
-O farol do comparativo com o ano anterior passa a usar ▲ ⚊ ▼: a seta segue o número e a cor diz se a mudança é boa ou ruim, sem repetir o ✔️ ⚠️ ❗ da data de atualização; a auditoria pergunta quando os dois são iguais.
 
 ## Aviso de uso
 
