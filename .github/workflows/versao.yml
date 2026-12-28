@@ -70,6 +70,9 @@ jobs:
       - name: Autoteste dos scripts de QA
         run: python skills/bi-qa-documentacao/scripts/autoteste_qa.py
 
+      - name: Autoteste da entrega (relações, fontes e folha sem a IA)
+        run: python skills/bi-qa-documentacao/scripts/autoteste_entrega.py
+
       - name: Autoteste dos manuais
         run: python skills/bi-qa-documentacao/scripts/autoteste_manual.py
 

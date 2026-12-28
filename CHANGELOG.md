@@ -2,6 +2,19 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.62.0 (28/12/2026)
+
+O relatório continua de pé depois da entrega: atualiza, volta atrás e aceita ajuste sem a IA.
+
+- **Relações antes das medidas** (`conferir_relacoes.py`, regra MO13): tipos diferentes, filtro nos dois sentidos, relação inativa sem uso, tabela solta e tabela marcada como removida na fonte. Grava as consultas que contam chaves sem par no motor.
+- **Depois de publicar** (`conferir_fontes.py`, `references/depois-de-publicar.md`, regra FE8): acha caminho do computador, pasta de rede, servidor da empresa e OneDrive de uma pessoa; orienta gateway e agendamento; lista o que uma cópia sem dados ainda leva.
+- **"Como mexer sem a IA"** (`folha_sem_ia.py`, regra FE9): Word curto com os nomes do próprio relatório para trocar cor, filtro e conta e atualizar os dados, avisando o que está desenhado em imagem.
+- **Ponto de retorno por fase** (`criar-relatorio`, regra PL5): commit local ou cópia com data ao fim de cada fase, com uma aprovação só, no plano. Nunca envia para fora.
+- **Empresa e TI** (`checar-ambiente/references/empresa-e-ti.md`): o que instala, que sites acessa, para onde vão os dados, texto pronto para pedir a liberação e o que fazer se a resposta for não.
+- **Por que usar** (`docs/por-que-usar.md`): uma leitura para quem vai usar e outra para quem precisa aprovar, com o que reduz o risco, onde verificar no código e o que o plugin não faz.
+- **README** começa pelo que o plugin faz e por quem responde pelo número.
+- **Testes.** `autoteste_entrega.py`, no CI.
+
 ## 2.61.0 (28/12/2026)
 
 Mais significado na tela: bandeiras prontas, cor que o leitor já conhece e comparações com fonte.

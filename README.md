@@ -1,11 +1,23 @@
 # skill-library
 
-Biblioteca de skills para IAs, facilitando a importação de habilidades a partir do GitHub.
+**A IA constrói. Você pede, aprova e confere.**
 
-Primeiro pacote: **Data Analyst Advisor** — Power BI, DAX, UDF, Power Query M,
-modelagem dimensional, storytelling, layout, TMDL/PBIR, Git, MCP, QA e dashboard HTML
-com IA, convertido da base
-de conhecimento `conhecimento-01` a `09` (v3.0, 2026-09-07).
+O **Data Analyst Advisor** é um plugin gratuito e aberto que ensina o seu assistente de IA a montar relatórios do Power BI com
+visuais nativos, que qualquer pessoa abre e edita. O que o diferencia não é a velocidade: é a conferência.
+
+- **Nada é montado sem o seu ok.** Primeiro vem o plano: para quem é, quais páginas, quais contas.
+- **Número só é certo depois de conferido** contra a fonte. O que não deu para conferir é dito com todas as letras.
+- **A IA olha as telas** e passa por uma régua de regras a cada fase, antes de dizer que está pronto.
+- **Você não fica preso à IA:** no fim, uma folha mostra como mudar cor, filtro e conta com as próprias mãos.
+
+Quem responde pelo número publicado é você. O plugin existe para que essa resposta seja fácil de dar.
+
+É gratuito, de código aberto (MIT) e **sem garantia**. Autoria: Paulo André Jesus, OfficeTuning.
+
+**Vai usar?** Veja [o que muda no seu dia](docs/por-que-usar.md#para-quem-vai-usar). **Precisa aprovar?** Veja
+[o que reduz o risco e o que ele não faz](docs/por-que-usar.md#para-quem-precisa-aprovar).
+
+**Comece por aqui:** [instalar](#como-instalar) · [usar numa empresa e falar com a TI](skills/checar-ambiente/references/empresa-e-ti.md) · [aviso de uso](#aviso-de-uso)
 
 ## Skills
 
@@ -102,6 +114,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.62.0 (28/12/2026)
+
+O cuidado continua depois da entrega: a IA confere as ligações entre as tabelas antes de criar as contas, avisa se os dados não vão se atualizar depois de publicado, guarda um ponto de retorno por fase e gera a folha "Como mexer sem a IA", com os nomes do seu relatório. Para quem trabalha em empresa, há um texto pronto para falar com a TI.
+
 ### 2.61.0 (28/12/2026)
 
 Bandeiras de países, estados e municípios prontas para tabelas e Dicas; a cor do gráfico passa a ser a que o leitor já conhece (a cor real do produto, do verde ao maduro, a cor da campanha), sempre conforme o contexto; e um banco de medidas com fonte para comparar números grandes ("cerca de 3 Maracanãs lotados").
@@ -117,10 +133,6 @@ Comando novo `/data-analyst-advisor:desinstalar`: mostra o que o plugin instalou
 ### 2.58.0 (27/12/2026)
 
 A IA conhece os 115 temas do Background Builder 1.039, com setenta e seis novos (saúde, educação, transporte, setor público, cultura, datas do ano, campanhas e outros), avisa quando a ilustração de um tema ainda está a caminho e quando exportar de novo um projeto antigo muda os desenhos ou a cor.
-
-### 2.57.0 (26/12/2026)
-
-A IA lê os temas direto do Background Builder (`--listar-temas`), conhece os novos São Paulo e Carnaval de Rua e para com um erro claro quando o tema da ficha não existe, em vez de exportar com outra arte.
 
 ## Aviso de uso
 

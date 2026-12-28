@@ -1,0 +1,63 @@
+# Depois de publicar: atualizar sozinho, entregar cópia e deixar a folha de manutenção
+
+Leia no fechamento, antes de dizer que está pronto. Um relatório que não se atualiza envelhece no dia seguinte.
+
+## 1. Os dados chegam ao serviço?
+
+```
+python scripts/conferir_fontes.py "<Projeto>.pbip"
+```
+
+O serviço do Power BI roda na nuvem e não enxerga `C:\`. O script lista o que achou e o que fazer. É pergunta para a
+pessoa, não erro: relatório de estudo ou atualizado à mão pode continuar com arquivo local, e isso fica escrito.
+
+| Onde estão os dados | Para atualizar sozinho |
+|---|---|
+| Arquivo neste computador ou na rede | Gateway instalado e ligado, e o computador do arquivo ligado na hora ([fontes de dados](https://learn.microsoft.com/power-bi/connect-data/service-get-data#data-refresh)); ou levar o arquivo para a nuvem |
+| OneDrive da empresa ou SharePoint | Endereço da web do arquivo, sem gateway; prefira o site da equipe ao OneDrive de uma pessoa |
+| Banco dentro da empresa | Gateway, em geral com a TI |
+| Tabela digitada no próprio modelo | Não atualiza: muda só quando alguém edita e publica de novo |
+
+Trocar o caminho local pelo da nuvem é mudança de fonte: faça num ponto de retorno guardado e confira os totais de novo.
+
+## 2. Agendar e provar
+
+No serviço: modelo semântico, **Atualizar**, **Agendar atualização** (credenciais, gateway e horários).
+
+1. **Atualize uma vez pelo serviço e espere terminar.** Agendamento salvo não prova que funciona.
+2. Confira a data da última atualização e um total **no relatório publicado**, não no Desktop.
+3. Deixe ligado o aviso de falha por e-mail e acrescente quem cuida do relatório.
+
+Limites [conferidos na Microsoft em 28/12/2026](https://learn.microsoft.com/power-bi/connect-data/refresh-scheduled-refresh#scheduled-refresh):
+até 8 horários por dia no espaço comum e 48 em capacidade Premium, Fabric ou por usuário; a atualização pode começar com até uma
+hora de atraso; **depois de dois meses sem ninguém abrir o relatório, o agendamento é pausado**. Confirme antes de prometer:
+muda com o tempo. Preço e licença ficam fora do plugin.
+
+Credencial é da pessoa: ela digita, você nunca pede nem guarda.
+
+## 3. Cópia sem dados
+
+No Desktop: **Arquivo, Exportar, Modelo do Power BI** (`.pbit`). Serve para entregar o relatório sem as linhas carregadas.
+**Não é uma cópia anônima.** Ela ainda leva:
+
+- as consultas, com caminhos, servidores e endereços;
+- tabelas com o conteúdo dentro do próprio arquivo (digitadas, ou como o `Dicionário`);
+- valores escolhidos em filtros e segmentações ([documentado pela Microsoft](https://learn.microsoft.com/power-bi/create-reports/desktop-templates));
+- imagens, textos e nomes de páginas.
+
+O `conferir_fontes.py` lista esses pontos. Mostre à pessoa antes de ela enviar. A pasta do projeto (`.pbip`) sem o
+`.pbi\cache.abf` tem o mesmo cuidado.
+
+## 4. A folha "Como mexer sem a IA"
+
+```
+python scripts/folha_sem_ia.py "<Projeto>.pbip" --cor <cor do tema>
+```
+
+Um Word curto, com os nomes deste relatório, para quem vai cuidar dele sem o assistente: trocar cor, tirar ou acrescentar
+filtro, mudar uma conta, atualizar os dados e o que não mexer. É diferente do manual do usuário, que ensina a ler o relatório.
+
+- Avisa o que não muda com o tema: imagem de fundo do Background Builder, cor escrita em medida e telas do passeio.
+- **Abra e leia inteira antes de entregar.** Ela mostra caminhos e fórmulas: em entrega para fora, confira se podem aparecer.
+- Medida sem descrição sai como "Sem descrição": preencha o `///` e gere de novo.
+- Mudou medida, filtro ou fonte? Gere de novo.
