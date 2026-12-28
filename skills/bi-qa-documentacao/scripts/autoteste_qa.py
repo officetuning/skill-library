@@ -1609,6 +1609,14 @@ def testar_uso_real(T):
         caso(f"início: {nome}", "auditar_visuais.py",
              [relatorio(T / f"ini {nome}", vs, pagina_json={"displayName": "Início"})], 0, tem, nao)
 
+    msg = "caixa de texto por cima do texto do fundo da Sobre"
+    for nome, caixa, saida, tem, nao in (("sobre a Fonte de Dados reprova", (56, 664, 568, 48), 1, [msg], []),
+                                         ("na Versão não é acusada", (1672, 672, 200, 40), 1, ["Versão ou Data da Sobre fora"], [msg])):
+        v = visual("textbox")
+        v["position"] = dict(zip(("x", "y", "width", "height"), caixa))
+        caso(f"sobre: caixa de texto {nome}", "auditar_visuais.py",
+             [relatorio(T / f"sob {nome}", [v], pagina_json={"displayName": "Sobre"})], saida, tem, nao)
+
     fluent = T / "temas/Fluent2-CY26SU11.json"
     escrever(fluent, '{"name": "Fluent2-CY26SU11"}')
     meu = T / "temas/Tema.json"

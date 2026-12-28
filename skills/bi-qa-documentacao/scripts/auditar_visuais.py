@@ -848,6 +848,11 @@ def main():
             jj = ler_json(vf)
             if jj.get("visual") and jj["visual"].get("visualType") in ("textbox", "cardVisual", "tableEx", "pageNavigator"):
                 itens.append((jj["visual"]["visualType"], jj["name"][:6], jj["position"]))
+        for tipo, nome_caixa, p in itens:
+            # Aviso Legal, Fonte e Equipe já vêm escritos no PNG; só Versão e Data (à direita) são caixas de texto
+            if pn == "Sobre" and tipo == "textbox" and p["x"] < 1360 and p["y"] >= 128:
+                achados["caixa de texto por cima do texto do fundo da Sobre (preencha na Ficha do Builder e exporte de novo)"].append(
+                    f"{pn} / {nome_caixa} {tuple(round(p[k]) for k in ('x', 'y', 'width', 'height'))}")
         for i, (t1, n1, p1) in enumerate(itens):
             for t2, n2, p2 in itens[i + 1:]:
                 if "textbox" not in (t1, t2):
@@ -919,7 +924,7 @@ def main():
 
     # filtro de Detalhe salvo com um item escolhido, e objetos a mais em Início e Sobre
     permitidos = {"Início": {"pageNavigator": 1, "cardVisual": 1},
-                  "Sobre": {"pageNavigator": 1, "cardVisual": 1, "tableEx": 1, "textbox": 3}}
+                  "Sobre": {"pageNavigator": 1, "cardVisual": 1, "tableEx": 1, "textbox": 2}}
     for arq in sorted(R.glob("pages/*/page.json")):
         pagina = ler_json(arq)
         nome_pagina = pagina.get("displayName", arq.parent.name)

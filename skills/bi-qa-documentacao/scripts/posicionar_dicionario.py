@@ -6,7 +6,7 @@
 
 A conta é uma só, e o auditor (`auditar_visuais.py`) usa esta mesma função: cartão "Dicionário de Dados" do
 fundo em uso, lido do layout.json da coleção do Builder; x + 8, y + 80, largura - 16, altura - 88.
-O slot `dictionaryTable` do layout.json é ignorado: até o Builder 1.043 ele traz outra área, menor.
+O slot `dictionaryTable` do layout.json é ignorado: até o Builder 1.042 ele traz outra área, menor.
 
 Sem o layout.json da coleção na pasta do projeto, só vale a Sobre padrão (656, 592) 608x376 ou, com
 `--feito-com`, a Sobre com o bloco "Feito com": (568, 592) 784x376.

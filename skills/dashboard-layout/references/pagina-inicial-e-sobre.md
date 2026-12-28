@@ -23,6 +23,10 @@ Técnica dividem um cartão; a Versão fica alinhada). O texto é o padrão do i
 (`background-builder-automacao`, `ficha-json.md`). Ele mora no PNG: depois de exportar, **abra a Sobre** e confira que
 o texto coube. Dados fictícios, públicos ou de cliente pedem texto próprio, aprovado pela pessoa.
 
+**Aviso Legal, Fonte de Dados e Equipe Técnica nunca viram caixa de texto por cima do fundo.** Texto que mudou se
+muda na Ficha (`avisoLegal`, `dataSources`, `idealizacao`...), exporta e troca o PNG. A Fonte tem **três linhas** ao
+todo: frase que quebra ocupa duas, e o que passa vira "…". Olhe o PNG.
+
 ## "Feito com" na Sobre (opcional, Builder 1.043)
 `feitoCom` na Ficha credita as ferramentas e IAs que construíram o relatório; `feitoComLink` desenha um convite discreto.
 Com ele, a Sobre muda de posições, lidas do `layout.json`, menos a tabela do dicionário, que

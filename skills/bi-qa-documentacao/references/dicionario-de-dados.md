@@ -31,7 +31,7 @@ projetos, só dois tinham; os outros dois não tinham a tabela nem as descriçõ
   | Com "Feito com" (Builder 1.043) | (568, 592) 784×376 |
 
   Outro número está errado, venha de onde vier. O engano mais comum é o slot `dictionaryTable` do `layout.json` e o
-  passo 11 do guia do ZIP, que até o Builder 1.043 trazem uma área menor e mais baixa, como (680, 672) 560×256.
+  passo 11 do guia do ZIP, que até o Builder 1.042 trazem uma área menor e mais baixa, como (680, 672) 560×256.
 - **Colunas do visual:** Campo/Medida, Tipo de Dados, Tipo, Descrição e Tabela (Tabela antes de Descrição também vale).
   Descrição da Tabela e Fórmula DAX ficam na tabela (para o `.docx` e para consulta), fora do visual. Com texto
   alternativo e sem título próprio (o cartão já nomeia). Ordem de tabulação: menu, atualização, tabela, textos.
