@@ -164,7 +164,8 @@ recibo da fase `fundos`.
 ### 4. Páginas e visuais
 
 Régua antes, **para cada página**: `regua.py paginas visuais` (e `detalhe-dica`, `svg` se a página usar). Posições
-vêm do `layout.json` do Builder, nunca dos "suggested". Parta de um visual salvo pelo Desktop ou dos moldes de
+vêm do `layout.json` do Builder, nunca dos "suggested". **Exceção: a tabela do dicionário na Sobre** entra com
+`posicionar_dicionario.py --criar` (`bi-qa-documentacao`), nunca pelo slot `dictionaryTable`. Parta de um visual salvo pelo Desktop ou dos moldes de
 `powerbi-visuais/references/modelos`. Início e Sobre ficam no padrão, sem arte nem elementos extras. Detalhe e Dica:
 `powerbi-detalhe-dica`; cena SVG: `svg-html-dax.md`.
 

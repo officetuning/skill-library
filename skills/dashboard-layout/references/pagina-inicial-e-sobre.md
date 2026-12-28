@@ -25,8 +25,8 @@ o texto coube. Dados fictícios, públicos ou de cliente pedem texto próprio, a
 
 ## "Feito com" na Sobre (opcional, Builder 1.043)
 `feitoCom` na Ficha credita as ferramentas e IAs que construíram o relatório; `feitoComLink` desenha um convite discreto.
-Com ele, a Sobre muda de posições, sempre lidas do `layout.json`: dicionário no cartão (560, 512) 800×464, com a tabela em
-**x 568, y 592, 784×376** e colunas 200, 110, 66, 296 e 78 (a soma até 754 não abre rolagem lateral); Versão em
+Com ele, a Sobre muda de posições, lidas do `layout.json`, menos a tabela do dicionário, que
+`posicionar_dicionario.py` coloca em (568, 592) 784×376 (`bi-qa-documentacao`, `dicionario-de-dados.md`); Versão em
 (1672, 608) e Data em (1672, 656). Os três espaços de tempo recebem **só tempo medido**; sem medição, ficam vazios. O link
 é um botão transparente com ação de URL. **[verificado no Desktop, dez/2026]**
 

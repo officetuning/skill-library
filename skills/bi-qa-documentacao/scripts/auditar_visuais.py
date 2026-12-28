@@ -40,9 +40,8 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   gráfico com título ou subtítulo próprio [decidir] (exceto título por medida em Dica) ·
   segmentação ou cartão largo sem campo · cartão largo com subtítulo escrito · cartão largo sem título ·
   visuais vizinhos de tamanho diferente [decidir] · linhas abaixo do cartão largo na ordem errada ·
-  dicionário da página Sobre fora do nicho (x 656, largura 608; com "Feito com", x 568, largura 784; base em y 968, topo até
-  y 656; topo diferente do cartão do layout.json + 80, ou de 656 sem ele, vira [decidir])
-  ou com título próprio ·
+  dicionário da página Sobre fora do lugar calculado por posicionar_dicionario.py (cartão do
+  fundo em uso), com colunas mais largas que a tabela ou com título próprio ·
   cartão de Dica sem um bloco por medida (`maxTiles` e colunas × linhas) ou fora da
   disposição em Grade (`orientation 0D`) ·
   Dica sem cartão com título por medida, ou com mais de um cartão · Dica estreita com
@@ -77,6 +76,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from tmdl_parser import caminho_longo, visuais_ilegiveis, parse_model  # noqa: E402
 from aplicar_tema_base import edicao, fluent_mais_novo  # noqa: E402
 from marca_telas import conferidas  # noqa: E402
+from posicionar_dicionario import (ANTIGO as DIC_ANTIGO, FEITO_COM as DIC_FEITO_COM, PADRAO as DIC_PADRAO,  # noqa: E402
+                                   paginas_do_builder, retangulo, soma_que_passa)
 from conferir_guardado import situacao as situacao_do_git  # noqa: E402
 from registro_projeto import BLOCO as BLOCO_DO_REGISTRO  # noqa: E402
 
@@ -304,33 +305,6 @@ def sugerir_subtitulo(vv):
 MAX_CAMPOS = 6
 COLUNA_LONGA = re.compile(r"url|sinopse|descri|observa|coment", re.I)
 
-# nicho "Dicionário de Dados" do fundo da Sobre (bi-qa-documentacao/references/dicionario-de-dados.md):
-# laterais e base são fixas; o topo é o do cartão do fundo + 80, lido do layout.json da coleção quando ele
-# está na pasta do projeto; sem ele, só o topo 656 passa sem pergunta
-DICIONARIO_BASE, DICIONARIO_TOPO = 968, 656
-# (x, largura): Sobre padrão; Sobre com o bloco "Feito com" (Builder 1.043), de dicionário mais largo
-DICIONARIO_NICHOS = ((656, 608), (568, 784))
-
-
-def paginas_do_builder(definicao):
-    """Páginas dos layout.json do Builder cujo PNG é o registrado no relatório (o fundo que está em uso)."""
-    relatorio = definicao.resolve().parent
-    try:
-        registrados = {f.read_bytes() for f in (relatorio / "StaticResources/RegisteredResources").glob("*.png")}
-        layouts = list(relatorio.parent.rglob("*- layout.json"))
-    except OSError:
-        return []
-    paginas = []
-    for arquivo in layouts:
-        try:
-            for pagina in json.loads(arquivo.read_text(encoding="utf-8-sig"))["pages"]:
-                if (arquivo.parent / pagina["png"]).read_bytes() in registrados:
-                    paginas.append(pagina)
-        except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            continue  # arquivo que não é um layout do Builder
-    return paginas
-
-
 def fundo_tem_carimbo(definicao):
     """True/False: os fundos em uso reservam o espaço da última atualização? None = não dá para saber."""
     # sem o slot do menu, o layout é de outro formato e nada se conclui
@@ -340,16 +314,6 @@ def fundo_tem_carimbo(definicao):
         return None
     com = {"lastRefreshCard" in t for t in tipos}
     return com.pop() if len(com) == 1 else None
-
-
-def topo_do_cartao(definicao):
-    """y do cartão do dicionário + 80, segundo o layout.json cujo PNG da Sobre é o registrado no relatório."""
-    try:
-        topos = {round(s["y"]) + 80 for p in paginas_do_builder(definicao) if p.get("type") == "sobre"
-                 for s in p["slots"] if s.get("role") == "dicionario"}
-    except (KeyError, TypeError, AttributeError):
-        return None  # layout de formato desconhecido
-    return topos.pop() if len(topos) == 1 else None
 
 
 def situacao_das_telas(definicao):
@@ -618,17 +582,14 @@ def main():
             eh_dicionario = j["name"] in dicionarios
             if eh_dicionario:
                 atual = tuple(round(pos[k]) for k in ("x", "y", "width", "height"))
-                x, y, largura, altura = atual
-                if (x, largura) not in DICIONARIO_NICHOS or y + altura != DICIONARIO_BASE or y > DICIONARIO_TOPO:
-                    achados["dicionário fora do nicho (x 656, largura 608; com \"Feito com\", x 568, largura 784; base em y 968)"].append(f"{tag} {atual}")
-                else:
-                    cartao = topo_do_cartao(R)
-                    if cartao is not None and y != cartao:
-                        decidir[f"[decidir] topo do dicionário diferente do cartão do fundo + 80 = {cartao} (layout.json)"].append(
-                            f"{tag} y={y}")
-                    elif cartao is None and y != DICIONARIO_TOPO:
-                        decidir["[decidir] topo do dicionário diferente de 656: confira se é o topo do cartão do fundo + 80"].append(
-                            f"{tag} y={y}")
+                certo = retangulo(R)
+                if atual != certo and (certo or atual not in (DIC_PADRAO, DIC_FEITO_COM, DIC_ANTIGO)):
+                    achados["dicionário fora do nicho (rode posicionar_dicionario.py --aplicar: ele calcula o lugar pelo fundo)"].append(
+                        f"{tag} {atual}; certo: {certo or DIC_PADRAO}")
+                elif not certo and atual == DIC_ANTIGO:
+                    decidir["[decidir] dicionário na posição do fundo antigo (topo 656): confira na captura se não sobra vão sob o título do cartão"].append(tag)
+                if soma := soma_que_passa(vv, atual[2]):
+                    achados["colunas do dicionário mais largas que a tabela (abre rolagem lateral)"].append(f"{tag} somam {soma}, cabem {atual[2] - 25}")
                 titulo_proprio = obj(c, "title")
                 if texto_ligado(titulo_proprio.get("text")) and L(titulo_proprio.get("show", {})) != "false":
                     achados["dicionário com título próprio (o nicho já nomeia)"].append(tag)

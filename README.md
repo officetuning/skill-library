@@ -114,6 +114,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.63.0 (28/12/2026)
+
+A tabela do dicionário entra sozinha no lugar certo da página Sobre; relatório histórico deixa de mostrar a data da última atualização; países e continentes ganham as cores que o leitor já associa a eles.
+
 ### 2.62.0 (28/12/2026)
 
 O cuidado continua depois da entrega: a IA confere as ligações entre as tabelas antes de criar as contas, avisa se os dados não vão se atualizar depois de publicado, guarda um ponto de retorno por fase e gera a folha "Como mexer sem a IA", com os nomes do seu relatório. Para quem trabalha em empresa, há um texto pronto para falar com a TI.
@@ -129,10 +133,6 @@ A IA confere se o relatório pronto está mesmo guardado: a auditoria avisa quan
 ### 2.59.0 (27/12/2026)
 
 Comando novo `/data-analyst-advisor:desinstalar`: mostra o que o plugin instalou no computador, separa o que você já tinha e remove item por item, só com a sua confirmação. Projetos e relatórios nunca são apagados.
-
-### 2.58.0 (27/12/2026)
-
-A IA conhece os 115 temas do Background Builder 1.039, com setenta e seis novos (saúde, educação, transporte, setor público, cultura, datas do ano, campanhas e outros), avisa quando a ilustração de um tema ainda está a caminho e quando exportar de novo um projeto antigo muda os desenhos ou a cor.
 
 ## Aviso de uso
 
