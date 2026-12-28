@@ -114,6 +114,8 @@ tabela de analogias e exemplo: `references/storytelling-com-imagem.md`.
   (a banheira foi trocada pelo ponto de ônibus). Prefira cena do cotidiano.
 - **Uma analogia por página**, mesma família visual, cenas diferentes (nunca a
   estrada em toda página).
+- **Número grande pede comparação conhecida** ("cerca de 3 Maracanãs lotados"): banco com fonte e script que sugere em
+  `references/medidas-para-analogias.md`. Nunca de memória.
 - **A imagem afirma uma identidade**: prove-a com as medidas e teste com
   `EVALUATE ROW(...)`; desenhe neutro (marcadores no mesmo nível).
 

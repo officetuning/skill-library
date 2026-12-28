@@ -60,12 +60,18 @@ dos titulares citados.
    - Power BI Desktop e SQL Server (licenças da Microsoft; a edição Developer do SQL Server é para
      desenvolvimento e teste, não para produção).
 
-4. MARCAS
+4. BANDEIRAS
+   As imagens de skills/powerbi-visuais/bandeiras/png vêm do Wikimedia Commons, só de arquivos marcados lá como
+   domínio público ou CC0, redimensionados e com um contorno. O arquivo e a licença de cada uma estão em
+   bandeiras.csv e municipios.csv. Bandeiras são símbolos oficiais: o uso pode ter regras próprias em cada lugar,
+   e a presença aqui não significa apoio de nenhum governo.
+
+5. MARCAS
    Microsoft, Power BI, Power BI Desktop, Fabric, Excel, SQL Server, Windows e PowerShell são marcas da
    Microsoft Corporation. Tabular Editor, DAX Studio, Measure Killer, SQLBI, Claude, Anthropic, Codex,
    OpenAI, ChatGPT, Gemini, Copilot e demais nomes citados são marcas de seus respectivos titulares. São
    usados só para identificar os produtos com que o plugin trabalha.
 
-5. EXEMPLOS E DADOS DE TESTE
+6. EXEMPLOS E DADOS DE TESTE
    Os nomes, números e arquivos usados em exemplos, testes e projetos de demonstração são inventados ou
    públicos. Nenhum dado de cliente faz parte deste repositório.

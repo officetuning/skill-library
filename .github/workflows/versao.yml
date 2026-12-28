@@ -82,6 +82,12 @@ jobs:
       - name: Cenas e ícones
         run: python skills/powerbi-visuais/scripts/autoteste_cena.py
 
+      - name: Bandeiras e medidas para analogias (sem rede)
+        run: |
+          python skills/powerbi-visuais/scripts/autoteste_bandeiras.py
+          if ($LASTEXITCODE) { exit 1 }
+          python skills/data-storytelling/scripts/autoteste_analogias.py
+
       - name: Autoteste da avaliação
         run: python evals/autoteste_evals.py
 

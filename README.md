@@ -102,6 +102,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.61.0 (28/12/2026)
+
+Bandeiras de países, estados e municípios prontas para tabelas e Dicas; a cor do gráfico passa a ser a que o leitor já conhece (a cor real do produto, do verde ao maduro, a cor da campanha), sempre conforme o contexto; e um banco de medidas com fonte para comparar números grandes ("cerca de 3 Maracanãs lotados").
+
 ### 2.60.0 (28/12/2026)
 
 A IA confere se o relatório pronto está mesmo guardado: a auditoria avisa quando há arquivos sem commit, o projeto novo já nasce com a lista do que não deve ir para o Git, e o registro do projeto (tabelas, medidas, páginas e link) é escrito a partir dos arquivos, sem mexer no que você escreveu.
@@ -117,10 +121,6 @@ A IA conhece os 115 temas do Background Builder 1.039, com setenta e seis novos 
 ### 2.57.0 (26/12/2026)
 
 A IA lê os temas direto do Background Builder (`--listar-temas`), conhece os novos São Paulo e Carnaval de Rua e para com um erro claro quando o tema da ficha não existe, em vez de exportar com outra arte.
-
-### 2.56.0 (26/12/2026)
-
-A auditoria acusa a matriz com níveis sem as setas e o garfo e o tipo de gráfico empilhado que não existe, e aceita calendário só por ano com o motivo registrado; o passeio não cobre mais os botões do quadro; o manual técnico sai sem as peças ocultas do passeio.
 
 ## Aviso de uso
 
