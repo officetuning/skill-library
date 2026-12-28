@@ -2,6 +2,17 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.63.0 (28/12/2026)
+
+A Sobre sem erro de posição, data só para quem atualiza e cores de países e continentes.
+
+- **Tabela do dicionário no lugar certo, por script** (`posicionar_dicionario.py`, regra PA5): lê o cartão do fundo em uso e grava posição, tamanho, preenchimento e larguras; cria a tabela se faltar. O auditor usa a mesma conta e acusa colunas mais largas que a tabela (rolagem lateral). Antes, o texto, o auditor e o guia do Builder davam três posições diferentes.
+- **Nada de remendo na Sobre** (regra PA3): caixa de texto por cima do Aviso Legal, da Fonte ou da Equipe agora é acusada; o texto se muda na Ficha do Builder.
+- **Dados fixos** (regras PL6 e PA8): relatório histórico não leva a data da última atualização. O plano pergunta, a Ficha leva `dadosFixos` e o auditor acusa o cartão que sobrar.
+- **Cores de países e continentes** (regra VI19): a cor vem da bandeira ou da associação que o leitor já tem, nunca da pele; uma cor, um significado no relatório.
+- **"Feito com" na Sobre**: ferramentas, tempos medidos e convite, com as posições de cada peça.
+- **Dicionário no idioma do relatório**: Texto, Número inteiro, Moeda, Data, em vez de Text, Integer, Currency, Date.
+
 ## 2.62.0 (28/12/2026)
 
 O relatório continua de pé depois da entrega: atualiza, volta atrás e aceita ajuste sem a IA.

@@ -234,6 +234,7 @@ Para quem usa o relatório e não é de BI (como clicar, filtrar e navegar; font
 |---|---|---|
 | `scripts/tmdl_parser.py` | Lê tabelas, colunas, medidas multilinha e relacionamentos do TMDL | Python 3.9+ |
 | `scripts/check_visual_bindings.py` | Camada 3; exit 1 se houver campo quebrado, 2 se o relatório não puder ser lido | Python 3.9+ |
+| `scripts/posicionar_dicionario.py` | Põe (ou cria) a tabela do dicionário no lugar certo da Sobre, pelo cartão do fundo em uso; a mesma conta que o auditor cobra. Sem `--aplicar` só mostra | Python 3.9+ |
 | `scripts/conferir_dicionario.py` | Decodifica a tabela `Dicionário` e confere linhas, descrições (`///`) e fórmulas DAX contra o modelo; exit 1 se divergir, 2 se não achar ou não ler a tabela | Python 3.9+ |
 | `scripts/auditar_visuais.py` | Audita segmentações, tabelas, cartões, eixo de tempo, grade de 8 px, tema registrado e formatação com seletor órfão; exit 1 se houver pendência fixa, 2 se o relatório não puder ser lido | Python 3.9+ |
 | `scripts/conferir_relacoes.py` | Confere as relações nos arquivos e grava as consultas que contam chaves sem par; exit 1 se houver erro fixo | Python 3.9+ |

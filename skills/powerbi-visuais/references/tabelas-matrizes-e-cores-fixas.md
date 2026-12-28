@@ -58,12 +58,19 @@ para este valor?* Se sim, use-a. Se não, use as cores do tema; não invente sig
 | **Bandeira tarifária de energia, semáforo** | Verde, amarela e vermelha, como o próprio nome |
 | **Coleta seletiva** ([Conama 275/2001](https://www.legisweb.com.br/legislacao/?id=97507)) | Azul papel, vermelho plástico, verde vidro, amarelo metal, marrom orgânico, preto madeira, cinza não reciclável, laranja perigoso, branco saúde, roxo radioativo |
 | **Material ou alimento** (água, ouro, café, vinho) | A cor do material |
-| **País, estado, município** | A bandeira ao lado do nome (`bandeiras.md`), não uma cor por lugar |
+| **País** (poucos, em legenda) | A cor da bandeira que melhor distingue o país dos outros do gráfico: Brasil verde, Japão vermelho, Argentina azul-celeste |
+| **Continente ou bloco** | Europa azul `#003399`, o da bandeira europeia. Os outros não têm cor oficial: tire das bandeiras dos países que mais aparecem nos dados (África com muito Quênia, vermelho `#A3182B`; América com Colômbia e Equador, amarelo `#F2B233`) |
+| **Muitos países, estados ou municípios** | A bandeira ao lado do nome (`bandeiras.md`), não uma cor por lugar |
 
 **Regras**
 - **O contexto decide, não a tabela.** As cores acima são ponto de partida: o assunto do relatório, a campanha, a marca e o
   tema podem pedir outra. O mesmo campo pode ter cores diferentes em relatórios diferentes; dentro de um relatório, a cor
   é uma só. Diga no plano qual cor escolheu e por quê.
+- **Continente nunca recebe cor por associação com a pele das pessoas** (África marrom ou preta, Ásia amarela). Diga no
+  plano de qual bandeira a cor saiu.
+- **Duas bandeiras com a mesma cor** no gráfico: fique com a cor mais conhecida no país mais importante e use a segunda
+  cor da bandeira do outro. Uma cor não pode ter dois significados na página: se o azul claro já é Homens, a Europa
+  leva o azul escuro.
 - **Feminino em vermelho ou magenta?** Se a página usa vermelho para resultado ruim, use magenta.
 - **Primeiro o modelo:** procure uma coluna ou medida tipo "Cor do Sexo", "Hexa da Área" ou "Cor do Status"
   (`grep -ri "Hexa\|Cor d" *.SemanticModel`) e use-a na formatação condicional. Se não houver e o campo aparece em

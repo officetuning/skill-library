@@ -24,7 +24,7 @@ ENV = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
 PREFIXO = "\\\\?\\"
 falhas: list[str] = []
 total = 0
-TRAVADOS = ("mover_medidas.py", "aplicar_tema_base.py")  # recusam gravar com o Desktop aberto
+TRAVADOS = ("posicionar_dicionario.py", "mover_medidas.py", "aplicar_tema_base.py")  # recusam gravar com o Desktop aberto
 # troca só o `tasklist` pelo conteúdo de AUTOTESTE_TASKLIST: o resultado não depende do que está aberto
 SEM_DESKTOP = """
 import os, runpy, subprocess, sys
@@ -316,7 +316,7 @@ def testar_padrao_visual(T):
     sobre = {"displayName": "Sobre"}
     msg = "dicionário fora do nicho"
     auditar("dicionário fora do nicho reprova", dicionario(680, 672, 560, 256), tem=[msg], pagina_json=sobre)
-    auditar("dicionário no nicho passa, sem perguntar pelo título", dicionario(656, 656, 608, 312),
+    auditar("dicionário no nicho passa, sem perguntar pelo título", dicionario(656, 592, 608, 376),
             tem=["0 pendência"], nao_tem=[msg, "[decidir] tabela"], saida=0, pagina_json=sobre)
     # dicionário numa tabela de outro nome: continua reconhecido pela Sobre, e o nome é acusado
     def outro_nome(*caixa):
@@ -327,23 +327,71 @@ def testar_padrao_visual(T):
     fora_do_padrao = "tabela do dicionário fora do nome padrão"
     auditar("dicionário com outro nome e fora do nicho reprova", outro_nome(680, 672, 560, 256),
             tem=[msg, fora_do_padrao], nao_tem=["[decidir] tabela/matriz sem título"], pagina_json=sobre)
-    auditar("dicionário com outro nome no nicho acusa só o nome", outro_nome(656, 656, 608, 312),
+    auditar("dicionário com outro nome no nicho acusa só o nome", outro_nome(656, 592, 608, 376),
             tem=[fora_do_padrao], nao_tem=[msg], pagina_json=sobre)
     auditar("tabela de outro nome fora da Sobre não é dicionário", outro_nome(680, 672, 560, 256),
             nao_tem=[msg, fora_do_padrao], saida=0)
-    topo = "[decidir] topo do dicionário"
-    auditar("cartão do fundo mais alto: passa e pergunta pelo topo", dicionario(656, 592, 608, 376),
+    topo = "[decidir] dicionário na posição do fundo antigo"
+    auditar("posição do fundo antigo: passa e pergunta", dicionario(656, 656, 608, 312),
             tem=["0 pendência", topo], nao_tem=[msg], saida=0, pagina_json=sobre)
-    auditar("topo padrão não é perguntado", dicionario(656, 656, 608, 312),
+    auditar("posição padrão não é perguntada", dicionario(656, 592, 608, 376),
             nao_tem=[topo], saida=0, pagina_json=sobre)
     for nome, caixa in (("base errada", (656, 592, 608, 312)), ("largura errada", (656, 656, 560, 312)),
                         ("topo abaixo do padrão", (656, 700, 608, 268))):
         auditar(f"dicionário com {nome} reprova", dicionario(*caixa), tem=[msg], pagina_json=sobre)
+    auditar("dicionário no nicho da Sobre com Feito com passa", dicionario(568, 592, 784, 376), nao_tem=[msg], saida=0, pagina_json=sobre)
+    auditar("posição de um nicho com a largura do outro reprova", dicionario(568, 592, 608, 376), tem=[msg], pagina_json=sobre)
+    # posicionar_dicionario.py: a mesma conta do auditor
+    def larg(v, soma):
+        v["visual"]["objects"]["columnWidth"] = [{"properties": {"value": lit(f"{soma}D")}, "selector": {"metadata": "Dicionário.Campo/Medida"}}]
+        return v
+
+    auditar("colunas do dicionário mais largas que a tabela reprovam", larg(dicionario(656, 592, 608, 376), 583),
+            tem=["mais largas que a tabela"], pagina_json=sobre)
+    auditar("colunas do dicionário que cabem passam", larg(dicionario(656, 592, 608, 376), 580),
+            nao_tem=["mais largas que a tabela"], saida=0, pagina_json=sobre)
+    for k, (nome, card, feito, caixa) in enumerate((
+            ("sem layout, Sobre padrão", None, [], (656, 592, 608, 376)),
+            ("sem layout, com Feito com", None, ["--feito-com"], (568, 592, 784, 376)),
+            ("cartão do fundo padrão", (648, 512, 624, 464), [], (656, 592, 608, 376)),
+            ("cartão do fundo com Feito com", (560, 512, 800, 464), [], (568, 592, 784, 376)),
+            ("cartão do fundo antigo", (648, 576, 624, 400), [], (656, 656, 608, 312)))):
+        base = T / f"posdic{k}"
+        definicao = relatorio(base, [larg(dicionario(680, 672, 560, 256), 400)], pagina_json=sobre)
+        escrever(base / "R/StaticResources/RegisteredResources/Sobre.png", "PNG")
+        if card:
+            escrever(base / "BB/X - Sobre.png", "PNG")
+            escrever(base / "BB/X - layout.json", json.dumps({"pages": [{"type": "sobre", "png": "X - Sobre.png", "slots": [
+                {"kind": "aboutCard", "role": "dicionario", **dict(zip("xywh", card))},
+                {"kind": "dictionaryTable", "x": 680, "y": 672, "w": 560, "h": 256}]}]}))
+        caso(f"posicionar: {nome}: só mostra", "posicionar_dicionario.py", [definicao, *feito], 1, [str(caixa), "Nada foi gravado"])
+        caso(f"posicionar: {nome}: grava", "posicionar_dicionario.py", [definicao, "--aplicar", *feito], 0, [str(caixa), "Gravado"])
+        caso(f"posicionar: {nome}: rodar de novo não muda", "posicionar_dicionario.py", [definicao, "--aplicar", *feito], 0, ["no lugar"])
+        caso(f"posicionar: {nome}: o auditor aprova", "auditar_visuais.py", [definicao], 0, ["0 pendência"], [msg, "mais largas"])
+    vazio_ = relatorio(T / "posdic_criar", [], pagina_json=sobre)
+    caso("posicionar: Sobre sem a tabela avisa", "posicionar_dicionario.py", [vazio_], 1, ["--criar"])
+    caso("posicionar: --criar monta a tabela", "posicionar_dicionario.py", [vazio_, "--criar"], 0, ["(656, 592, 608, 376)", "Gravado"])
+    caso("posicionar: a tabela criada passa no auditor", "auditar_visuais.py", [vazio_], 0, ["0 pendência"], [msg])
+    caso("posicionar: larguras que não cabem são recusadas", "posicionar_dicionario.py", [vazio_, "--aplicar", "--larguras",
+         "Campo/Medida=300,Tipo de Dados=80,Tipo=66,Descrição=188,Tabela=68"], 2, ["rolagem lateral", "Nada mudou"])
+    caso("posicionar: larguras escolhidas que cabem", "posicionar_dicionario.py", [vazio_, "--aplicar", "--larguras",
+         "Campo/Medida=170,Tipo de Dados=80,Tipo=66,Descrição=168,Tabela=68"], 0, ["Gravado"])
+    # largura já escolhida fica; só a que falta é completada
+    sys.path.insert(0, str(SCRIPTS))
+    import posicionar_dicionario as posdic
+    parcial = json.loads(posdic.MOLDE.read_text(encoding="utf-8"))
+    grupo = [e for e in parcial["visual"]["objects"]["columnWidth"] if e["selector"]["metadata"] != "Dicionário.Campo/Medida"]
+    grupo[-1]["properties"]["value"] = lit("90D")
+    parcial["visual"]["objects"]["columnWidth"] = grupo
+    larguras = posdic.larguras_de(posdic.ajustar(parcial, posdic.PADRAO)["visual"])[1]
+    conferir("posicionar: completa a largura que falta e mantém as escolhidas",
+             larguras["Dicionário.Campo/Medida"] == 150 and larguras["Dicionário.Tabela"] == 90, str(larguras))
     # topo lido do layout.json da coleção cujo fundo da Sobre está registrado no relatório
     for nome, fundo, y, tem, nao_tem in (
             ("cartão do layout.json: topo certo não é perguntado", "PNG", 592, ["0 pendência"], [topo, msg]),
-            ("cartão do layout.json: topo errado é perguntado com o número", "PNG", 656, ["cartão do fundo + 80 = 592"], [msg]),
-            ("layout.json de outro fundo é ignorado", "outro", 592, [topo], ["cartão do fundo + 80 ="])):
+            ("cartão do layout.json: topo errado é perguntado com o número", "PNG", 656, [msg, "certo: (656, 592, 608, 376)"], [topo]),
+            ("layout.json de outro fundo é ignorado", "outro", 592, ["0 pendência"], [msg]),
+            ("layout.json de outro fundo não resolve o topo antigo", "outro", 656, [topo], [msg])):
         n += 1
         base = T / f"layout{n}"
         definicao = relatorio(base, [dicionario(656, y, 608, 968 - y)], pagina_json=sobre)
@@ -351,7 +399,7 @@ def testar_padrao_visual(T):
         escrever(base / "Background Builder/v1/X - Sobre.png", fundo)
         escrever(base / "Background Builder/v1/X - layout.json", json.dumps({"pages": [{"type": "sobre", "png": "X - Sobre.png",
                  "slots": [{"role": "dicionario", "x": 648, "y": 512, "w": 624, "h": 464}]}]}))
-        caso(f"padrão: {nome}", "auditar_visuais.py", [definicao], 0, tem, nao_tem)
+        caso(f"padrão: {nome}", "auditar_visuais.py", [definicao], 1 if msg in tem else 0, tem, nao_tem)
     auditar("dicionário com título próprio reprova",
             com_titulos(dicionario(656, 656, 608, 312), title={"show": lit("true"), "text": lit("'Dicionário'")}),
             tem=["dicionário com título próprio"], pagina_json=sobre)
@@ -1312,6 +1360,26 @@ def testar_licoes_2360(T):
     duplos = [cartao(400, 128, 1500, 160, "Frete"), cartao(400, 304, 1500, 160, "Entregas")]
     d = relatorio(T / "c236", [cartao(1728, 48, 160, 32, "Momento da Atualização"), *duplos], pasta="P.Report")
     escrever(T / "c236/P.pbip", "{}")
+    fixo, vazio = "cartão de última atualização num fundo de dados fixos", "espaço da última atualização vazio"
+    ultima = cartao(1728, 48, 160, 32, "Última Atualização")
+    for k, (nome, slots, visuais, tem, nao) in enumerate((
+            ("fundo sem espaço e sem cartão: nada", ["pageNavigator"], duplos[:1], [], [fixo, vazio]),
+            ("fundo sem espaço e com cartão: acusa", ["pageNavigator"], [ultima], [fixo], [vazio]),
+            ("fundo com espaço e sem cartão: pergunta", ["pageNavigator", "lastRefreshCard"], duplos[:1], [vazio], [fixo]),
+            ("fundo com espaço e com cartão: nada", ["pageNavigator", "lastRefreshCard"], [ultima], [], [fixo, vazio]),
+            ("sem layout.json não conclui", None, duplos[:1], [], [fixo, vazio]),
+            ("layout de outro formato não conclui", ["outro"], [ultima], [], [fixo, vazio]))):
+        b = T / f"carimbo{k}"
+        dc = relatorio(b, visuais, pasta="P.Report")
+        escrever(b / "P.pbip", "{}")
+        pj_ = next((dc / "pages").glob("*/page.json"))
+        nome_pg = json.loads(pj_.read_text(encoding="utf-8")).get("displayName")
+        escrever(b / "P.Report/StaticResources/RegisteredResources/f.png", "PNG")
+        if slots is not None:
+            escrever(b / "BB/X - f.png", "PNG")
+            escrever(b / "BB/X - layout.json", json.dumps({"pages": [{"type": "body", "name": nome_pg, "png": "X - f.png", "slots": [{"kind": s_} for s_ in slots]}]}))
+        _, saida_ = rodar("auditar_visuais.py", dc)
+        conferir(f"carimbo: {nome}", "auditada" in saida_ and all(x in saida_ for x in tem) and not any(x in saida_ for x in nao), saida_)
     caso("data alternativa no nicho e cartões divididos aparecem", "auditar_visuais.py", [d], 1, [nicho, dividido])
     caso("--novo: cartões divididos viram pendência", "auditar_visuais.py", [d, "--novo"], 1, ["relatório novo: indicadores divididos"],
          ["[decidir] indicadores divididos"])
@@ -1540,6 +1608,14 @@ def testar_uso_real(T):
                                ("navegador e atualização passam", [visual("pageNavigator"), visual("cardVisual")], [], [msg])):
         caso(f"início: {nome}", "auditar_visuais.py",
              [relatorio(T / f"ini {nome}", vs, pagina_json={"displayName": "Início"})], 0, tem, nao)
+
+    msg = "caixa de texto por cima do texto do fundo da Sobre"
+    for nome, caixa, saida, tem, nao in (("sobre a Fonte de Dados reprova", (56, 664, 568, 48), 1, [msg], []),
+                                         ("na Versão não é acusada", (1672, 672, 200, 40), 1, ["Versão ou Data da Sobre fora"], [msg])):
+        v = visual("textbox")
+        v["position"] = dict(zip(("x", "y", "width", "height"), caixa))
+        caso(f"sobre: caixa de texto {nome}", "auditar_visuais.py",
+             [relatorio(T / f"sob {nome}", [v], pagina_json={"displayName": "Sobre"})], saida, tem, nao)
 
     fluent = T / "temas/Fluent2-CY26SU11.json"
     escrever(fluent, '{"name": "Fluent2-CY26SU11"}')

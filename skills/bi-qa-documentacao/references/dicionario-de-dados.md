@@ -9,26 +9,39 @@ projetos, só dois tinham; os outros dois não tinham a tabela nem as descriçõ
   das descrições; sem elas, a linha sai vazia.
 - **Tabela `Dicionário`** (grupo de consultas Internas, oculta) (estática) com 7 colunas: Tabela, Descrição da
   Tabela, Tipo (Campo, Campo Calculado ou Medida), Campo/Medida, Fórmula DAX (em
-  uma linha), Descrição, Tipo de Dados (Text, Integer, Number, Currency, Date, Boolean).
-  Na medida, o tipo sai do formato: `@` (ou sem formato) é **Text**, não Integer. Coluna em
-  Decimal Fixo sai como Currency, mesmo que guarde dias ou percentual.
+  uma linha), Descrição, Tipo de Dados no idioma do relatório (em português: Texto, Número inteiro,
+  Número decimal, Moeda, Data, Sim/Não).
+  Na medida, o tipo sai do formato: `@` (ou sem formato) é **Texto**, não Número inteiro. Coluna em
+  Decimal Fixo sai como Moeda, mesmo que guarde dias ou percentual.
   Sem relacionamentos. Campo Calculado = coluna calculada em DAX; Campo = coluna
   que vem da origem ou do Power Query.
-- **Visual Tabela no nicho "Dicionário de Dados" da página Sobre**, posicionado **a partir do
-  cartão do fundo** (`layout.json` da coleção, slot de `role: "dicionario"`): x = cartão + 8,
-  y = cartão + 80 (o título do cartão), largura = cartão − 16, altura = cartão − 88. Cartão em
-  (648, 576) 624×400 dá x656, y656, 608×312; cartão em (648, 512) 624×464 dá x656, y592,
-  608×376. **Não copie a coordenada de outro projeto:** o cartão muda de altura entre coleções.
-  Para a tabela, esta conta vale no lugar do slot `dictionaryTable`, que começa mais abaixo.
-  Confira na tela que não sobra vão entre o título do cartão e a tabela. Com texto alternativo e sem título próprio (o
-  nicho já tem nome). Mostra 5 colunas, nesta ordem: **Campo/Medida, Tipo de
-  Dados, Tipo, Tabela, Descrição**. Descrição da Tabela e Fórmula DAX ficam na
-  tabela (para o `.docx` e para consulta), fora do visual. Ordem de tabulação: menu, atualização, tabela, textos.
-- **Larguras que cabem no nicho de 608** (só `growToFit` deixa a Descrição fora, com barra
-  horizontal): `columnHeaders` com `columnAdjustment 'growToFit'`, `autoSizeColumnWidth false`,
-  `wordWrap true`; `columnWidth` por `metadata`: Campo/Medida 150, Tipo de Dados 80, Tipo 66,
-  Tabela 68, Descrição 188. Depois de salvar no Desktop, rode a auditoria: em um caso o ajuste
-  voltou como `fitToContent`.
+- **Posição e tamanho da tabela na Sobre: não calcule, não meça, não copie. Rode o script** (Desktop fechado):
+
+  ```powershell
+  python scripts/posicionar_dicionario.py "<Projeto>.Report/definition" --criar     # a Sobre ainda não tem a tabela
+  python scripts/posicionar_dicionario.py "<Projeto>.Report/definition" --aplicar   # já tem: põe no lugar
+  ```
+
+  Ele acha o cartão do fundo em uso no `layout.json` da coleção e grava posição, tamanho, preenchimento 8, fundo, borda,
+  título e botões desligados. O auditor usa a mesma conta, então o que o script grava ele aprova.
+
+  | Sobre | Tabela (x, y, largura, altura) |
+  |---|---|
+  | Padrão | (656, 592) 608×376 |
+  | Com "Feito com" (Builder 1.043) | (568, 592) 784×376 |
+
+  Outro número está errado, venha de onde vier. O engano mais comum é o slot `dictionaryTable` do `layout.json` e o
+  passo 11 do guia do ZIP, que até o Builder 1.042 trazem uma área menor e mais baixa, como (680, 672) 560×256.
+- **Colunas do visual:** Campo/Medida, Tipo de Dados, Tipo, Descrição e Tabela (Tabela antes de Descrição também vale).
+  Descrição da Tabela e Fórmula DAX ficam na tabela (para o `.docx` e para consulta), fora do visual. Com texto
+  alternativo e sem título próprio (o cartão já nomeia). Ordem de tabulação: menu, atualização, tabela, textos.
+- **Largura das colunas é caso a caso.** O script começa com 150, 80, 66, 188 e 68 (ou 200, 110, 66, 296 e 78 na Sobre
+  com "Feito com") e respeita as que já existem e cabem. Para dar mais espaço a um nome longo, passe `--larguras`. A soma
+  não passa de **largura da tabela − 28** (580 ou 756): acima disso aparece rolagem lateral, e o script recusa.
+  Meça pelos nomes reais: a coluna precisa caber a **maior palavra** dela (uns 8 px por letra com fonte 12, 6 com fonte 9,
+  mais 11 de margem). `Medidas` pede 75 e quebrava em 68; `Calculado` pede 80. Nome técnico longo, sem espaço
+  (`TabDimMotivoDesligamento`), quebra em qualquer largura razoável: o certo é a tabela ter nome de negócio.
+- **Olhe a captura da Sobre:** tabela logo abaixo do título do cartão, sem rolagem lateral, sem palavra cortada.
 - **Regenerar** sempre que tabela, coluna ou medida for criada, renomeada ou
   tiver a descrição alterada. Antes de publicar, rode
   `python scripts/conferir_dicionario.py "<Projeto>.SemanticModel/definition"`: ele decodifica a
@@ -64,8 +77,8 @@ projetos, só dois tinham; os outros dois não tinham a tabela nem as descriçõ
   alfabética de Campo/Medida; para a ordem do modelo (fato, calendário, demais)
   acrescente uma coluna de ordem oculta.
 - **Tipo de dado de coluna calculada sem `dataType`:** o parser devolve vazio e
-  o tipo cai em Text. Infira: nome terminado em "#", Ano, Dia, Dia do Ano e
-  Semana do Mês viram Integer; Data Referência vira Date.
+  o tipo cai em Texto. Infira: nome terminado em "#", Ano, Dia, Dia do Ano e
+  Semana do Mês viram Número inteiro; Data Referência vira Data.
 - **Descrição de calendário e município:** reaproveite as de um projeto
   maduro (as colunas são as mesmas).
 - **Aspas:** o parser TMDL e a DAX Query View escapam aspas de forma diferente;

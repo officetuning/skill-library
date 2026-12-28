@@ -54,7 +54,7 @@ páginas de Dica e, no `filterButton`, `action`, `label` e `iconOnly`.
 | Dica | `dicaArea` |
 
 - **`dictionaryTable` não é a posição da tabela do dicionário**: começa mais abaixo e deixa vão sob o título
-  do cartão. Calcule pelo `aboutCard` de `role: "dicionario"`
+  do cartão. Quem calcula é `posicionar_dicionario.py`, pelo `aboutCard` de `role: "dicionario"`
   (`bi-qa-documentacao/references/dicionario-de-dados.md`).
 - O `pageNavigator` traz `step`, `fontSize`, `activeIndex`, `labels` (nomes das
   páginas) e `items` (o texto com as quebras de linha). **Case as páginas por
@@ -112,13 +112,18 @@ páginas de Dica e, no `filterButton`, `action`, `label` e `iconOnly`.
 
 A página Detalhe **não** leva o card de última atualização.
 
+**Dados fixos** (históricos, ou trocados uma vez por ano): nenhuma página leva o card. Grave `dadosFixos: true` na Ficha
+(Builder 1.044 ou mais novo): os fundos saem sem o ícone e sem o espaço, e o script sem a tabela `Atualização`. O
+período dos dados fica escrito na Sobre; a versão e a data da versão continuam. Num relatório já pronto, retire também o
+cartão de cada página e a tabela `Atualização`, e refaça o dicionário.
+
 ### Cartões da página Sobre
 
 | Cartão | Conteúdo |
 |---|---|
 | Aviso Legal | Já vem no PNG: texto padrão do idioma ou o `avisoLegal` da Ficha (1.036+), em até 6 linhas |
 | Equipe Técnica | Já vem no PNG: **Idealização:** nomes dos idealizadores; **Especificação de Negócio:** nomes dos especificadores de negócio; **Realização:** nomes dos realizadores (campos `idealizacao`, `especificacaoNegocio`, `realizacao` da Ficha; nomes, não descrição) |
-| Dicionário de Dados | Visual **Tabela** sobre o nicho, com as colunas Campo/Medida, Tipo de Dados, Tipo (Campo, Campo Calculado ou Medida), Tabela e Descrição. Tabela `Dicionário` em `bi-qa-documentacao` (`references/dicionario-de-dados.md`) |
+| Dicionário de Dados | Visual **Tabela** colocado por `posicionar_dicionario.py` (`bi-qa-documentacao`): (656, 592) 608×376 na Sobre padrão. **Não use** o slot `dictionaryTable` do `layout.json` nem a posição do guia do ZIP. Tabela `Dicionário` em `bi-qa-documentacao` (`references/dicionario-de-dados.md`) |
 | Versão | Duas **caixas de texto** ao lado de "Versão:" e "Data:", fonte **Segoe UI Semibold**, tamanho **12**, centralizadas. Versão no formato `1.001`; data no formato `Ter 24/11/2026` (dia da semana abreviado + dd/mm/aaaa) |
 
 No Builder 1.033 e anteriores, a Especificação era um texto descritivo de até
