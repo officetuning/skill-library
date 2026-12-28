@@ -102,6 +102,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.60.0 (28/12/2026)
+
+A IA confere se o relatório pronto está mesmo guardado: a auditoria avisa quando há arquivos sem commit, o projeto novo já nasce com a lista do que não deve ir para o Git, e o registro do projeto (tabelas, medidas, páginas e link) é escrito a partir dos arquivos, sem mexer no que você escreveu.
+
 ### 2.59.0 (27/12/2026)
 
 Comando novo `/data-analyst-advisor:desinstalar`: mostra o que o plugin instalou no computador, separa o que você já tinha e remove item por item, só com a sua confirmação. Projetos e relatórios nunca são apagados.
@@ -117,10 +121,6 @@ A IA lê os temas direto do Background Builder (`--listar-temas`), conhece os no
 ### 2.56.0 (26/12/2026)
 
 A auditoria acusa a matriz com níveis sem as setas e o garfo e o tipo de gráfico empilhado que não existe, e aceita calendário só por ano com o motivo registrado; o passeio não cobre mais os botões do quadro; o manual técnico sai sem as peças ocultas do passeio.
-
-### 2.55.0 (26/12/2026)
-
-O passeio guiado e o manual explicam o clique em um gráfico como ele é: o item se destaca, o resto fica esmaecido, e cartões, tabelas e matrizes mostram só ele; quando a página tem cena, dizem que ela responde, mas não filtra ao ser clicada.
 
 ## Aviso de uso
 

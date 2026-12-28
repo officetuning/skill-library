@@ -29,6 +29,7 @@ SKILLS = (
 SCRIPTS = (
     "regua.py", "exportar-colecao", "aplicar_tema_base.py", "auditar_visuais.py", "capturar_relatorio.ps1", "checar_svg.py",
     "checar_medidas.py", "conferir_dicionario.py", "consulta_motor.ps1", "planilha.ps1", "checar_devolutiva.py",
+    "registro_projeto.py", "conferir_guardado.py",
 )
 LIMITE_DA_LINHA = 6000
 
