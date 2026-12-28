@@ -56,5 +56,8 @@ powershell -NoProfile -File "<pasta das skills>\desinstalar\scripts\desinstalar.
 
 Ids: `sqlserver`, `tabulareditor`, `daxstudio`, `node`, `python`, `git`, `desktop`, `pillow` e `pasta-builder` (o Playwright).
 
+**Computador de empresa:** antes de instalar, ofereça o texto pronto para a TI e o que fazer se ela disser não:
+`references/empresa-e-ti.md`.
+
 Sem `winget`, bloqueado ou pedindo administrador: mostre o site oficial e pare. Depois de instalar,
 peça para reabrir o Claude Code e rode a checagem de novo.

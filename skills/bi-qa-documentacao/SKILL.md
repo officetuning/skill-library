@@ -1,6 +1,6 @@
 ---
 name: bi-qa-documentacao
-description: Documentar e validar um modelo Power BI antes de publicar — descrição de medida com /// na DAX Query View, QA em três camadas (Best Practice Analyzer pelo Tabular Editor CLI, smoke test e teste de valores esperados de medidas via XMLA, binding visual.json × TMDL), pipeline de CI/CD e geração de documentação .docx a partir do TMDL/PBIR. Use para documentar medida no código, check-up do banco SQL Server que alimenta o modelo (views, índices, tempos, permissões), checklist de publicação automatizado, validar PBIP, CI/CD Power BI, testar medidas por script, visual quebrado, dicionário de dados, handoff ou "gerar Word do modelo". Regras de boas práticas em si ficam em powerbi-boas-praticas; sintaxe dos arquivos em tmdl-pbir.
+description: Documentar e validar um modelo Power BI antes de publicar — descrição de medida com /// na DAX Query View, QA em três camadas (Best Practice Analyzer pelo Tabular Editor CLI, smoke test e teste de valores esperados de medidas via XMLA, binding visual.json × TMDL), pipeline de CI/CD e geração de documentação .docx a partir do TMDL/PBIR. Use para documentar medida no código, check-up do banco SQL Server que alimenta o modelo (views, índices, tempos, permissões), checklist de publicação automatizado, validar PBIP, CI/CD Power BI, testar medidas por script, visual quebrado, dicionário de dados, conferir relacionamentos, atualização agendada, gateway, cópia sem dados (.pbit), mexer no relatório sem IA, handoff ou "gerar Word do modelo". Regras de boas práticas em si ficam em powerbi-boas-praticas; sintaxe dos arquivos em tmdl-pbir.
 ---
 
 # QA e documentação de modelos Power BI
@@ -202,15 +202,27 @@ o script falhar, relate o erro antes de pedir.
 ## Guardar a versão entregue
 A auditoria termina com **"Guardado?"**. Se a resposta não for "projeto guardado", diga à pessoa em palavras comuns
 e proponha o commit (ou, sem Git, uma cópia da pasta com a data no nome); nunca faça nenhum dos dois sem o sim.
+O sim dado no plano aos pontos de retorno (`criar-relatorio`) vale para os commits ou cópias daquele projeto.
 `scripts/conferir_guardado.py` lista os arquivos; antes dele, `scripts/registro_projeto.py` atualiza o
 `Registro do projeto.md`. O script preserva o texto escrito à mão: releia-o, porque é ele que envelhece.
 Commit guarda neste computador; cópia fora dele (GitHub, OneDrive) é decisão da pessoa.
+
+## Conferir as relações antes das medidas
+Relação errada contamina todos os números em silêncio. `scripts/conferir_relacoes.py "<Modelo>/definition" --consultas relacoes.dax`
+lê os arquivos (tipos, sentido, inativas, tabelas soltas) e grava as consultas que contam **chaves sem par**, vazias e repetidas;
+rode-as com `scripts/consulta_motor.ps1`. Chave sem par diferente de zero vai para a pessoa decidir: cadastro faltando ou erro de carga?
+Tabela que aparece como "removida" na fonte (`PBI_RemovedChildren`): guarde uma cópia, abra no Desktop e veja se ela continua
+lá; não apague a marca por conta própria. [há relatos na comunidade; aqui testado só em arquivo]
 
 ## Conferir os números na fonte
 Número que o relatório mostra se confere contra o banco por `SELECT` de leitura, feito por você, sem pedir
 instalação nem conferência à pessoa: `references/conferir-numeros-na-fonte.md`.
 
 Relatório com RLS: `references/conferir-rls.md` (a captura não mostra o que cada pessoa vê).
+
+## Entregar: atualização, cópia sem dados e folha de manutenção
+O relatório vai se atualizar depois de publicado? O que uma cópia `.pbit` ainda revela? Quem mexe nele quando a IA não estiver?
+`scripts/conferir_fontes.py`, `scripts/folha_sem_ia.py` e `references/depois-de-publicar.md`.
 
 ## Manual do usuário
 Para quem usa o relatório e não é de BI (como clicar, filtrar e navegar; fontes, páginas, Dica e Detalhe), siga
@@ -224,6 +236,10 @@ Para quem usa o relatório e não é de BI (como clicar, filtrar e navegar; font
 | `scripts/check_visual_bindings.py` | Camada 3; exit 1 se houver campo quebrado, 2 se o relatório não puder ser lido | Python 3.9+ |
 | `scripts/conferir_dicionario.py` | Decodifica a tabela `Dicionário` e confere linhas, descrições (`///`) e fórmulas DAX contra o modelo; exit 1 se divergir, 2 se não achar ou não ler a tabela | Python 3.9+ |
 | `scripts/auditar_visuais.py` | Audita segmentações, tabelas, cartões, eixo de tempo, grade de 8 px, tema registrado e formatação com seletor órfão; exit 1 se houver pendência fixa, 2 se o relatório não puder ser lido | Python 3.9+ |
+| `scripts/conferir_relacoes.py` | Confere as relações nos arquivos e grava as consultas que contam chaves sem par; exit 1 se houver erro fixo | Python 3.9+ |
+| `scripts/conferir_fontes.py` | Acha caminho local, rede e servidor da empresa no código M, e o que uma cópia sem dados ainda leva; exit 1 se houver algo a resolver | Python 3.9+ |
+| `scripts/folha_sem_ia.py` | Gera "Como mexer sem a IA.docx" com os nomes do relatório | Python 3.9+ |
+| `scripts/autoteste_entrega.py` | Confere os três scripts acima com um projeto mínimo inventado | Python 3.9+ |
 | `scripts/registro_projeto.py` | Escreve ou confere (`--conferir`) o `Registro do projeto.md` a partir dos arquivos: tabelas, medidas, páginas e link | Python 3.9+ |
 | `scripts/conferir_guardado.py` | Diz se a versão atual está no Git; só lê; exit 1 se não estiver, 2 se não deu para conferir | Python 3.9+; Git |
 | `scripts/gerar_manual.py` | Manual do usuário ou técnico `.docx` a partir do PBIP, de um texto Markdown e das capturas; reprova seção vazia, página sem imagem e, no do usuário, termo técnico, recurso sem exemplo e botão sem explicação | Python 3.9+; `pillow` no do usuário |

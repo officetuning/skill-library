@@ -97,6 +97,8 @@ não duas) e monte o plano em **uma tabela curta**, em português:
 | Créditos | quem assina idealização, especificação do negócio e realização (nunca preencha com texto genérico) |
 | Passeio guiado | **Padrão em relatório com barra de filtros:** um passeio em cada página de análise, que ensina a um leigo todos os gestos que valem nela, com botão "Como usar" (`tutorial-do-relatorio`). Liste os passos propostos; a pessoa pode recusar, e a recusa fica no plano. Sem filtros, escreva "não se aplica" |
 | Aviso Legal | o da Sobre é o padrão do idioma (fala de pagamentos e remunerações) ou um texto próprio. **Proponha o texto próprio** quando os dados forem fictícios, públicos ou de cliente, ou quando o padrão não combinar; o texto é da pessoa (ou do jurídico do cliente), nunca seu. Sempre em **três parágrafos** como o padrão (finalidade e confiabilidade dos dados; valores não oficiais, com a primeira frase em negrito; validação e responsabilidade do usuário): `ficha-json.md` ensina a escrever e a adaptar à natureza dos dados. Até 1200 caracteres e 6 linhas na Sobre, linha em branco separa parágrafos e `**negrito**` |
+| Pontos de retorno | "ao fim de cada fase conferida, guardo uma versão neste computador, para poder voltar". O sim ao plano vale para todas as fases; a pessoa pode recusar, e a recusa fica no plano |
+| Atualização | quem vai atualizar os dados depois de pronto: sozinho no serviço ou à mão, e onde o arquivo vai morar (`bi-qa-documentacao`, `depois-de-publicar.md`) |
 | Preciso instalar | o que falta nesta máquina (`checar-ambiente`), por exemplo o módulo `SqlServer` para atualizar os dados; antes de instalar, registre o que já existe (`desinstalar`, `-Registrar`) |
 | Fica sem conferir | o que não tem fonte para conferir, dito sem rodeio |
 
@@ -121,6 +123,15 @@ python "<pasta desta skill>\scripts\regua.py" --recibo <fase> "<pasta do projeto
 Saída 0 = recibo completo. Saída 1 lista as regras que faltam: confira-as, não preencha de qualquer jeito.
 O recibo não prova que a regra foi cumprida: ele obriga a olhar cada uma. A prova é a auditoria e a captura.
 
+## Ponto de retorno (ao fim de cada fase, se o plano aprovou)
+
+Com o recibo da fase completo e o **Power BI Desktop fechado**, guarde a versão:
+- **Com Git:** só a pasta do projeto (`git add -- "<pasta do projeto>"`, depois `git commit -m "Fase <nome> conferida" -- "<pasta do projeto>"`).
+  Nunca `git add -A` num repositório com outros projetos, nunca `push`: enviar para fora é outra aprovação.
+- **Sem Git:** cópia da pasta, ao lado, com a data, a hora e a fase no nome. Não apague cópia antiga sem perguntar.
+- **Antes de mudança grande fora de fase** (trocar a fonte, mover medidas, trazer tabela de outro modelo), guarde também.
+Para voltar, mostre à pessoa o que se perde e espere o sim.
+
 ### 2. Fundação (modelo)
 
 Régua antes: `regua.py modelo`. Depois:
@@ -133,6 +144,7 @@ Régua antes: `regua.py modelo`. Depois:
    medidas. Não escreva estilo que o tema já dá (veja `tmdl-pbir/references/edicao-por-script-e-desktop.md`).
 2. Consultas em camadas, modelo, relações, calendário (`power-query-m`, `calendario-inteligencia-tempo`), medidas
    com `///` (`bi-nomenclatura`, `powerbi-boas-praticas`), e a tabela `Dicionário`.
+   **Relações antes das medidas:** `conferir_relacoes.py --consultas` e as consultas no motor (`bi-qa-documentacao`).
 3. Abra no Power BI Desktop, atualize e **salve**: ele regrava os arquivos do jeito que espera. Se uma janela pedir
    credencial, diga qual e peça à pessoa.
 4. **Calendário:** no modo clássico, `dataCategory: Time` e uma coluna de data com `isKey`; só ter datas não basta.
@@ -194,10 +206,13 @@ Régua: `regua.py fechamento`. Abra `bi-qa-documentacao`: auditoria final, captu
 novas), rode de novo `checar_medidas.py` e `conferir_dicionario.py` e regere o dicionário: o recibo de Modelo
 envelhece, e a régua de fechamento tem uma linha para isso (FE4). Entregue à pessoa o que foi conferido, o que não foi, e o caminho dos arquivos.
 
+**O que fica com a pessoa** (`bi-qa-documentacao/references/depois-de-publicar.md`): `conferir_fontes.py` diz se o relatório vai se
+atualizar depois de publicado, e `folha_sem_ia.py` gera a folha "Como mexer sem a IA". Abra e leia a folha antes de entregar.
+
 **Antes de encerrar, guarde a versão** (relatório pronto já foi publicado sem nenhum commit), nesta ordem:
 1. `registro_projeto.py "<Projeto>.pbip"` (`--link` se já foi publicado); releia o que houver escrito à mão.
 2. Recibo da fase `fechamento`; em FE7, escreva como a versão será guardada (commit, cópia ou recusa da pessoa).
-3. Proponha o commit em palavras comuns ("guardar esta versão para poder voltar a ela") e faça só com o sim. Sem Git, proponha
+3. Proponha o commit em palavras comuns ("guardar esta versão para poder voltar a ela") e faça só com o sim (o dos pontos de retorno, no plano, já vale). Sem Git, proponha
    uma cópia da pasta com a data no nome.
 4. `conferir_guardado.py "<pasta do projeto>"`: 0 está guardado, 1 falta algo, 2 não deu para conferir.
 
