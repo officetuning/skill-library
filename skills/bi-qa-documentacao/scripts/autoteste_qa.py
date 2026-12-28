@@ -339,6 +339,8 @@ def testar_padrao_visual(T):
     for nome, caixa in (("base errada", (656, 592, 608, 312)), ("largura errada", (656, 656, 560, 312)),
                         ("topo abaixo do padrão", (656, 700, 608, 268))):
         auditar(f"dicionário com {nome} reprova", dicionario(*caixa), tem=[msg], pagina_json=sobre)
+    auditar("dicionário no nicho da Sobre com Feito com passa", dicionario(568, 592, 784, 376), nao_tem=[msg], saida=0, pagina_json=sobre)
+    auditar("posição de um nicho com a largura do outro reprova", dicionario(568, 592, 608, 376), tem=[msg], pagina_json=sobre)
     # topo lido do layout.json da coleção cujo fundo da Sobre está registrado no relatório
     for nome, fundo, y, tem, nao_tem in (
             ("cartão do layout.json: topo certo não é perguntado", "PNG", 592, ["0 pendência"], [topo, msg]),
@@ -1312,6 +1314,26 @@ def testar_licoes_2360(T):
     duplos = [cartao(400, 128, 1500, 160, "Frete"), cartao(400, 304, 1500, 160, "Entregas")]
     d = relatorio(T / "c236", [cartao(1728, 48, 160, 32, "Momento da Atualização"), *duplos], pasta="P.Report")
     escrever(T / "c236/P.pbip", "{}")
+    fixo, vazio = "cartão de última atualização num fundo de dados fixos", "espaço da última atualização vazio"
+    ultima = cartao(1728, 48, 160, 32, "Última Atualização")
+    for k, (nome, slots, visuais, tem, nao) in enumerate((
+            ("fundo sem espaço e sem cartão: nada", ["pageNavigator"], duplos[:1], [], [fixo, vazio]),
+            ("fundo sem espaço e com cartão: acusa", ["pageNavigator"], [ultima], [fixo], [vazio]),
+            ("fundo com espaço e sem cartão: pergunta", ["pageNavigator", "lastRefreshCard"], duplos[:1], [vazio], [fixo]),
+            ("fundo com espaço e com cartão: nada", ["pageNavigator", "lastRefreshCard"], [ultima], [], [fixo, vazio]),
+            ("sem layout.json não conclui", None, duplos[:1], [], [fixo, vazio]),
+            ("layout de outro formato não conclui", ["outro"], [ultima], [], [fixo, vazio]))):
+        b = T / f"carimbo{k}"
+        dc = relatorio(b, visuais, pasta="P.Report")
+        escrever(b / "P.pbip", "{}")
+        pj_ = next((dc / "pages").glob("*/page.json"))
+        nome_pg = json.loads(pj_.read_text(encoding="utf-8")).get("displayName")
+        escrever(b / "P.Report/StaticResources/RegisteredResources/f.png", "PNG")
+        if slots is not None:
+            escrever(b / "BB/X - f.png", "PNG")
+            escrever(b / "BB/X - layout.json", json.dumps({"pages": [{"type": "body", "name": nome_pg, "png": "X - f.png", "slots": [{"kind": s_} for s_ in slots]}]}))
+        _, saida_ = rodar("auditar_visuais.py", dc)
+        conferir(f"carimbo: {nome}", "auditada" in saida_ and all(x in saida_ for x in tem) and not any(x in saida_ for x in nao), saida_)
     caso("data alternativa no nicho e cartões divididos aparecem", "auditar_visuais.py", [d], 1, [nicho, dividido])
     caso("--novo: cartões divididos viram pendência", "auditar_visuais.py", [d, "--novo"], 1, ["relatório novo: indicadores divididos"],
          ["[decidir] indicadores divididos"])

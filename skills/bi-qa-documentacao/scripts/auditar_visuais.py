@@ -40,7 +40,7 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   gráfico com título ou subtítulo próprio [decidir] (exceto título por medida em Dica) ·
   segmentação ou cartão largo sem campo · cartão largo com subtítulo escrito · cartão largo sem título ·
   visuais vizinhos de tamanho diferente [decidir] · linhas abaixo do cartão largo na ordem errada ·
-  dicionário da página Sobre fora do nicho (x 656, largura 608, base em y 968, topo até
+  dicionário da página Sobre fora do nicho (x 656, largura 608; com "Feito com", x 568, largura 784; base em y 968, topo até
   y 656; topo diferente do cartão do layout.json + 80, ou de 656 sem ele, vira [decidir])
   ou com título próprio ·
   cartão de Dica sem um bloco por medida (`maxTiles` e colunas × linhas) ou fora da
@@ -307,26 +307,48 @@ COLUNA_LONGA = re.compile(r"url|sinopse|descri|observa|coment", re.I)
 # nicho "Dicionário de Dados" do fundo da Sobre (bi-qa-documentacao/references/dicionario-de-dados.md):
 # laterais e base são fixas; o topo é o do cartão do fundo + 80, lido do layout.json da coleção quando ele
 # está na pasta do projeto; sem ele, só o topo 656 passa sem pergunta
-DICIONARIO_X, DICIONARIO_LARGURA, DICIONARIO_BASE, DICIONARIO_TOPO = 656, 608, 968, 656
+DICIONARIO_BASE, DICIONARIO_TOPO = 968, 656
+# (x, largura): Sobre padrão; Sobre com o bloco "Feito com" (Builder 1.043), de dicionário mais largo
+DICIONARIO_NICHOS = ((656, 608), (568, 784))
 
 
-def topo_do_cartao(definicao):
-    """y do cartão do dicionário + 80, segundo o layout.json cujo PNG da Sobre é o registrado no relatório."""
+def paginas_do_builder(definicao):
+    """Páginas dos layout.json do Builder cujo PNG é o registrado no relatório (o fundo que está em uso)."""
     relatorio = definicao.resolve().parent
     try:
         registrados = {f.read_bytes() for f in (relatorio / "StaticResources/RegisteredResources").glob("*.png")}
         layouts = list(relatorio.parent.rglob("*- layout.json"))
     except OSError:
-        return None
-    topos = set()
+        return []
+    paginas = []
     for arquivo in layouts:
         try:
             for pagina in json.loads(arquivo.read_text(encoding="utf-8-sig"))["pages"]:
-                if pagina.get("type") != "sobre" or (arquivo.parent / pagina["png"]).read_bytes() not in registrados:
-                    continue
-                topos.update(round(s["y"]) + 80 for s in pagina["slots"] if s.get("role") == "dicionario")
+                if (arquivo.parent / pagina["png"]).read_bytes() in registrados:
+                    paginas.append(pagina)
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             continue  # arquivo que não é um layout do Builder
+    return paginas
+
+
+def fundo_tem_carimbo(definicao):
+    """True/False: os fundos em uso reservam o espaço da última atualização? None = não dá para saber."""
+    # sem o slot do menu, o layout é de outro formato e nada se conclui
+    usados = [p for p in paginas_do_builder(definicao) if p.get("type") in ("inicio", "body", "sobre")]
+    tipos = [{s.get("kind") for s in p.get("slots", []) if isinstance(s, dict)} for p in usados]
+    if not tipos or not all("pageNavigator" in t for t in tipos):
+        return None
+    com = {"lastRefreshCard" in t for t in tipos}
+    return com.pop() if len(com) == 1 else None
+
+
+def topo_do_cartao(definicao):
+    """y do cartão do dicionário + 80, segundo o layout.json cujo PNG da Sobre é o registrado no relatório."""
+    try:
+        topos = {round(s["y"]) + 80 for p in paginas_do_builder(definicao) if p.get("type") == "sobre"
+                 for s in p["slots"] if s.get("role") == "dicionario"}
+    except (KeyError, TypeError, AttributeError):
+        return None  # layout de formato desconhecido
     return topos.pop() if len(topos) == 1 else None
 
 
@@ -597,8 +619,8 @@ def main():
             if eh_dicionario:
                 atual = tuple(round(pos[k]) for k in ("x", "y", "width", "height"))
                 x, y, largura, altura = atual
-                if (x, largura, y + altura) != (DICIONARIO_X, DICIONARIO_LARGURA, DICIONARIO_BASE) or y > DICIONARIO_TOPO:
-                    achados["dicionário fora do nicho (x 656, largura 608, base em y 968)"].append(f"{tag} {atual}")
+                if (x, largura) not in DICIONARIO_NICHOS or y + altura != DICIONARIO_BASE or y > DICIONARIO_TOPO:
+                    achados["dicionário fora do nicho (x 656, largura 608; com \"Feito com\", x 568, largura 784; base em y 968)"].append(f"{tag} {atual}")
                 else:
                     cartao = topo_do_cartao(R)
                     if cartao is not None and y != cartao:
@@ -1126,6 +1148,8 @@ def main():
     # fundo apontando para imagem que o report.json não registra: a página abre sem fundo e nada avisa
     registrados = {i.get("name") for p_ in (ler_json(R / "report.json") if (R / "report.json").is_file() else {}).get("resourcePackages", []) if isinstance(p_, dict)
                    and p_.get("name") == "RegisteredResources" for i in p_.get("items", [])}
+    carimbo = fundo_tem_carimbo(R)
+    com_carimbo = {p.get("name") for p in paginas_do_builder(R) if p.get("type") in ("inicio", "body", "sobre")}
     for pj in (sorted(pages.glob("*/page.json")) if projeto_real else ()):
         pg = ler_json(pj)
         for fundo_ in ((pg.get("objects") or {}).get("background") or []):
@@ -1145,15 +1169,24 @@ def main():
         cartoes = [ler_json(v) for v in sorted(pj.parent.glob("visuals/*/visual.json"))]
         cartoes = [v for v in cartoes if (v.get("visual") or {}).get("visualType") == "cardVisual"]
         largos = 0
+        no_carimbo = False
         for v in cartoes:
             pos = v.get("position") or {}
             if abs(pos.get("x", 0) - 1728) <= 24 and abs(pos.get("y", 0) - 48) <= 16 and pos.get("height", 99) <= 40:
+                no_carimbo = True
                 usados = list(campos(v["visual"]))
                 if (any(re.search(r"(?i)atualiza|refresh|carga|\bdata\b|momento", str(f[3])) for f in usados)
                         and not any(f[1] == "Measure" and f[3] == "Última Atualização" for f in usados)):
                     achados["cartão no nicho de atualização sem a medida Última Atualização (a data sai com hora ou errada)"].append(
                         str(pg.get("displayName")))
             largos += pos.get("width", 0) >= 700 and pos.get("height", 0) >= 120
+        # o relatório é atualizável ou de dados fixos: quem diz é o fundo em uso; sem layout.json, não se conclui nada
+        if carimbo is False and no_carimbo:
+            achados["cartão de última atualização num fundo de dados fixos (o espaço dele não existe: retire o cartão e a tabela Atualização)"].append(
+                str(pg.get("displayName")))
+        nome_ = str(pg.get("displayName"))
+        if carimbo and not no_carimbo and pg.get("type") != "Tooltip" and nome_ in com_carimbo:
+            decidir["[decidir] espaço da última atualização vazio: ponha o cartão ou, se os dados são fixos, gere os fundos com dadosFixos (Builder 1.044)"].append(nome_)
         if largos > 1 and pg.get("type") != "Tooltip":
             decidir["[decidir] indicadores divididos em mais de um cartão largo (o padrão é um cartão de Grandes Números)"].append(
                 str(pg.get("displayName")))

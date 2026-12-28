@@ -49,6 +49,8 @@ aprovadas na verificação de pixels.
 | `dicaSizes` | lista | `single` `multi` `mini` (até 3) | Ausente = `multi` (400×304) |
 | `dataSources` | texto | 4000 | Uma fonte por linha (`\n`). O cartão mostra **3 linhas** na tela (fonte com mais de uns 50 caracteres ocupa duas) e corta o resto com "…" [Builder 1.036]; o exportador avisa em `avisos` |
 | `avisoLegal` | texto | 1200 | **Opcional, Builder 1.036 ou mais novo.** Aviso Legal da Sobre; ausente ou igual ao padrão = texto padrão do idioma. Ver "Aviso Legal" abaixo |
+| `dadosFixos` | booleano | só `true` vale | **Opcional, Builder 1.044 ou mais novo.** Dados que não mudam depois de publicar (ou mudam uma vez por ano): fundos sem o ícone e o espaço da última atualização, script sem a tabela `Atualização`. Ausente = atualizável |
+| `feitoCom`, `feitoComLink` | texto | 200 e 40 | **Opcionais, Builder 1.043 ou mais novo.** Bloco "Feito com" da Sobre (`**negrito**` no nome das ferramentas) e o convite sob ele. O bloco muda as posições da Sobre: leia o `layout.json` |
 | `idealizacao`, `especificacaoNegocio`, `realizacao` | texto | 300 | Página Sobre, cartão Equipe Técnica: **nomes** dos idealizadores, dos especificadores de negócio e dos realizadores. Até o Builder 1.033, `especificacaoNegocio` aceitava 4000 caracteres de descrição; a partir da 1.034, nomes, cortados em 300 |
 | `pageBackground` | chave | `paper` `white` `ice` `lightgray` `tint` `charcoal` `slate` `navy` `darktint` | Ausente = `paper` |
 | `customAccent`, `customNavy` | `#RRGGBB` | | Marca do cliente. Use cores **diferentes**: iguais, a 1ª e a 3ª cor do tema coincidem e duas séries saem iguais |
@@ -75,6 +77,8 @@ contrato continua 1.028).
 - Linha em branco separa parágrafos; `**texto**` fica em negrito. O texto vale como escrito, sem tradução.
 - O cartão mostra até **6 linhas** e corta o resto com "…", mesmo dentro dos 1200 caracteres. O exportador não
   informa o corte: **abra o PNG da Sobre** depois de exportar.
+- O mesmo vale para `feitoCom` (1.043) e `dadosFixos` (1.044): num Builder mais antigo o fundo sai com o espaço da data e nada
+  avisa. Confira `versaoBuilder` e abra um PNG.
 - Builder anterior à 1.036 descarta o campo sem avisar: confira `versaoBuilder` na saída do exportador.
 - Ficha que já traz `avisoLegal` mantém o campo ao editar; não o apague sem a pessoa pedir.
 

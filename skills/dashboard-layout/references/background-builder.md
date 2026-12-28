@@ -112,6 +112,11 @@ páginas de Dica e, no `filterButton`, `action`, `label` e `iconOnly`.
 
 A página Detalhe **não** leva o card de última atualização.
 
+**Dados fixos** (históricos, ou trocados uma vez por ano): nenhuma página leva o card. Grave `dadosFixos: true` na Ficha
+(Builder 1.044 ou mais novo): os fundos saem sem o ícone e sem o espaço, e o script sem a tabela `Atualização`. O
+período dos dados fica escrito na Sobre; a versão e a data da versão continuam. Num relatório já pronto, retire também o
+cartão de cada página e a tabela `Atualização`, e refaça o dicionário.
+
 ### Cartões da página Sobre
 
 | Cartão | Conteúdo |

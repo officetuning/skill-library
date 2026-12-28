@@ -38,7 +38,8 @@ Duas etapas, mais um cronograma calculado:
 
 ### Fase 2 — Dados
 4. **Origem dos Dados** — sistema, planilha, API; taxonomia de tabela e campo (abaixo).
-5. **Frequência de Atualização** — diário, semanal, tempo real; define refresh
+5. **Frequência de Atualização** — diário, semanal, tempo real ou **dados fixos** (históricos, ou
+   trocados uma vez por ano: sem data de última atualização na tela); define refresh
    completo ou incremental (skill `power-query-m`).
 6. **Horários de Atualização** — janela da fonte e fuso horário (ver o bug de
    "última atualização" na skill `dashboard-layout`).
