@@ -1792,6 +1792,117 @@ def testar_console_sem_utf8(T):
          env=dict(ENV, PYTHONIOENCODING="cp1252"))
 
 
+def testar_guardar_2600(T):
+    """.gitignore do esqueleto, registro do projeto e conferência do Git (28/12)."""
+    gerador = SCRIPTS.parents[1] / "criar-relatorio/scripts/criar_esqueleto.py"
+    G, R = "conferir_guardado.py", "registro_projeto.py"
+
+    def novo(nome, antes=None):
+        base = T / "guardar" / nome
+        if antes is not None:
+            escrever(base / ".gitignore", antes)
+        r = subprocess.run([sys.executable, str(gerador), "--pasta", str(base), "--nome", "Loja", "--paginas", "Simulador"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV)
+        return base, r.stdout + r.stderr
+
+    base, saida = novo("a")
+    ignorar = ler(base / ".gitignore")
+    conferir("esqueleto: cria o .gitignore com o cache e os pacotes",
+             '"gitignore": "criado"' in saida and all(x in ignorar.splitlines() for x in ("**/.pbi/cache.abf", "**/.pbi/localSettings.json", "*.zip")), saida)
+    outro, saida = novo("b", "meu.txt\n")
+    conferir("esqueleto: .gitignore da pessoa fica como está",
+             ler(outro / ".gitignore") == "meu.txt\n" and '"gitignore": "mantido"' in saida, saida)
+
+    # registro
+    pbip, registro = base / "Loja.pbip", base / "Registro do projeto.md"
+    caso("registro: --conferir acusa projeto sem registro e não grava", R, [pbip, "--conferir"], 1, ["sem registro gerado"])
+    conferir("registro: --conferir não criou o arquivo", not registro.exists())
+    caso("registro: projeto sem tabelas é aceito", R, [pbip, "--link", "https://exemplo.test/r"], 0, ["criado"])
+    texto = ler(registro)
+    conferir("registro: traz páginas, ocultas e link", "- Dica de Ferramenta (oculta)" in texto and "- Simulador\n" in texto
+             and "- Relatório publicado: https://exemplo.test/r" in texto and "- Modelo: 0 tabelas e 0 medidas" in texto, texto)
+    escrever(registro, re.sub("Atualizado em .*", "Atualizado em 01/01/2020", texto))
+    caso("registro: sem mudança não regrava", R, [pbip], 0, ["nada foi gravado"])
+    caso("registro: só o título do script não conta como texto à mão", R, [pbip, "--conferir"], 0, ["em dia"], ["releia"])
+    conferir("registro: a data antiga ficou", "01/01/2020" in ler(registro))
+    tabela = base / "Loja.SemanticModel/definition/tables/Vendas.tmdl"
+    escrever(tabela, "table Vendas\n\n\tmeasure Faturado = 1\n\n\tcolumn Valor\n\t\tdataType: int64\n")
+    caso("registro: --conferir acusa tabela e medida novas", R, [pbip, "--conferir"], 1,
+         ["desatualizado", "nos arquivos: - Modelo: 1 tabela e 1 medida", "nos arquivos: - Vendas (1 medida)"])
+    a_mao = "\ufeff# Meu registro\r\n\r\nO relatório está em branco.\r\n"
+    with open(real(registro), "wb") as f:
+        f.write(a_mao.encode("utf-8"))
+    caso("registro: texto à mão é mantido e a pessoa é avisada", R, [pbip], 0, ["escrito à mão", "releia"])
+    with open(real(registro), "rb") as f:
+        bruto = f.read()
+    conferir("registro: preserva texto, BOM e fim de linha", bruto.startswith(a_mao.encode("utf-8")) and b"\n" not in bruto.replace(b"\r\n", b""))
+    caso("registro: em dia com os arquivos", R, [pbip, "--conferir"], 0, ["em dia", "releia"])
+    caso("registro: --link inválido não grava", R, [pbip, "--link", "javascript:x"], 2, ["https://"])
+    escrever(registro, ler(registro).replace("<!-- registro:fim -->", ""))
+    antes = ler(registro)
+    caso("registro: marcador quebrado recusa", R, [pbip], 2, ["marcadores"])
+    conferir("registro: marcador quebrado não muda o arquivo", ler(registro) == antes)
+    escrever(registro, "")
+    caso("registro: refeito", R, [pbip], 0, ["criado"])
+    escrever(base / "X - Background Builder.md", '```json\n{"h1": "X", "_appVersion": "1.036"}\n```\n')
+    caso("aviso legal: página chamada Simulador no bloco do registro não é dado fictício", "auditar_visuais.py",
+         [base / "Loja.Report/definition"], 1, ["Guardado?"], ["projeto com dados fictícios"])
+
+    # Git
+    caso("guardado: pasta inexistente sai 2", G, [T / "nao-existe"], 2, ["não encontrada"])
+    vazio = T / "guardar/sem-git-no-path"
+    os.makedirs(vazio, exist_ok=True)
+    caso("guardado: Git ausente sai 2, nunca guardado", G, [pbip], 2, ["não está instalado"], ["projeto guardado"],
+         env=dict(ENV, PATH=str(vazio)))
+    if not shutil.which("git"):
+        print("PULADO casos com Git (Git não instalado)")
+        return
+    env = {k: v for k, v in ENV.items() if not k.startswith("GIT_")}
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GIT_CEILING_DIRECTORIES=str(T))
+
+    def git(pasta, *args):
+        r = subprocess.run(["git", "-c", "user.name=Teste", "-c", "user.email=teste@exemplo.test", "-c", "core.autocrlf=false",
+                            "-C", str(pasta), *args], capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+        if r.returncode:
+            conferir("git " + " ".join(args), False, r.stderr)
+
+    caso("guardado: sem repositório", G, [pbip], 1, ["NÃO guardado", "repositório Git", "cópia"], env=env)
+    git(base, "init", "-q")
+    caso("guardado: repositório sem nenhum commit", G, [pbip], 1, ["nenhuma versão"], env=env)
+    git(base, "add", "-A")
+    git(base, "commit", "-q", "-m", "v1")
+    escrever(T / "guardar/ruim.cfg", "[sem fim\n")
+    caso("guardado: erro do Git sai 2, nunca guardado", G, [pbip], 2, ["o Git deu erro"], ["projeto guardado"],
+         env=dict(env, GIT_CONFIG_GLOBAL=str(T / "guardar/ruim.cfg")))
+    caso("guardado: tudo no commit", G, [pbip], 0, ["guardado no Git"], ["Ignorados"], env=env)
+    escrever(base / "Loja.SemanticModel/.pbi/cache.abf", "x")
+    escrever(base / "Base Ação.zip", "x")
+    caso("guardado: .zip ignorado aparece, o cache não", G, [base], 0, ["Ignorados", "Base Ação.zip"], ["cache.abf"], env=env)
+    escrever(tabela, "table Vendas\n")
+    escrever(base / "novo.md", "x")
+    os.remove(real(base / "X - Background Builder.md"))
+    antes = foto(base)
+    caso("guardado: alterado, novo e apagado", G, [pbip], 1,
+         ["3 arquivo(s) sem commit", "alterado: Loja.SemanticModel", "novo: novo.md", "apagado: X - Background Builder.md"], env=env)
+    conferir("guardado: a conferência não muda nenhum arquivo", foto(base) == antes)
+    mae = T / "guardar/mae"
+    filho, _ = novo("mae/01 Loja")
+    escrever(mae / ".gitignore", "01 Loja/\n")
+    escrever(mae / "solto.txt", "x")
+    git(mae, "init", "-q")
+    git(mae, "add", "-A")
+    git(mae, "commit", "-q", "-m", "v1")
+    caso("guardado: projeto ignorado pela pasta mãe não passa", G, [filho], 1, ["fora do Git", "Loja.pbip"], env=env)
+    escrever(mae / ".gitignore", "")
+    git(mae, "add", "-A")
+    git(mae, "commit", "-q", "-m", "v2")
+    escrever(mae / "solto.txt", "mudou")
+    caso("guardado: mudança em outro projeto da pasta mãe não conta", G, [filho], 0, ["guardado no Git"], ["solto.txt"], env=env)
+    with open(real(base / ".git/HEAD"), "w") as f:
+        f.write("lixo")
+    caso("guardado: repositório com defeito não passa por guardado", G, [base], 1, ["NÃO guardado"], env=env)
+
+
 def testar_trava_do_desktop(T):
     """mover_medidas.py não grava com o Desktop aberto (a trava só existe no Windows)."""
     if os.name != "nt":
@@ -1832,8 +1943,13 @@ def main():
         testar_catalogo(T)
         testar_cabecalhos(T)
         testar_console_sem_utf8(T)
+        testar_guardar_2600(T)
         testar_trava_do_desktop(T)
     finally:
+        for pasta, _, arquivos in os.walk(real(T)):  # o Git grava objetos só de leitura, que o Windows não apaga
+            for nome in arquivos:
+                if ".git" in pasta:
+                    os.chmod(os.path.join(pasta, nome), 0o600)
         shutil.rmtree(real(T), ignore_errors=True)
     if falhas:
         print(f"\n{len(falhas)} falha(s) em {total} casos")

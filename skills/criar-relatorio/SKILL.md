@@ -193,6 +193,14 @@ Régua: `regua.py fechamento`. Abra `bi-qa-documentacao`: auditoria final, captu
 última mudança, números conferidos. **Se o modelo mudou depois do recibo de Modelo** (medidas das cenas, colunas
 novas), rode de novo `checar_medidas.py` e `conferir_dicionario.py` e regere o dicionário: o recibo de Modelo
 envelhece, e a régua de fechamento tem uma linha para isso (FE4). Entregue à pessoa o que foi conferido, o que não foi, e o caminho dos arquivos.
+
+**Antes de encerrar, guarde a versão** (relatório pronto já foi publicado sem nenhum commit), nesta ordem:
+1. `registro_projeto.py "<Projeto>.pbip"` (`--link` se já foi publicado); releia o que houver escrito à mão.
+2. Recibo da fase `fechamento`; em FE7, escreva como a versão será guardada (commit, cópia ou recusa da pessoa).
+3. Proponha o commit em palavras comuns ("guardar esta versão para poder voltar a ela") e faça só com o sim. Sem Git, proponha
+   uma cópia da pasta com a data no nome.
+4. `conferir_guardado.py "<pasta do projeto>"`: 0 está guardado, 1 falta algo, 2 não deu para conferir.
+
 Ofereça a `devolutiva` para o autor do plugin e, nela, o **primeiro resultado** (pendências da primeira auditoria,
 se o projeto abriu de primeira, rodadas de correção) e o rastro da sessão (`resumo_sessao.py`): é assim que o plugin
 melhora, qualquer que seja o assistente em que você roda.

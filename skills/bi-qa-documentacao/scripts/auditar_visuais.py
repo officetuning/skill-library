@@ -77,6 +77,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from tmdl_parser import caminho_longo, visuais_ilegiveis, parse_model  # noqa: E402
 from aplicar_tema_base import edicao, fluent_mais_novo  # noqa: E402
 from marca_telas import conferidas  # noqa: E402
+from conferir_guardado import situacao as situacao_do_git  # noqa: E402
+from registro_projeto import BLOCO as BLOCO_DO_REGISTRO  # noqa: E402
 
 
 # Saída em UTF-8 mesmo em console cp1252 (Windows) ou com `python -I`.
@@ -1206,7 +1208,8 @@ def main():
             elif not paragrafos_[1].lstrip().startswith("**") or paragrafos_[1].count("**") < 2:
                 achados["avisoLegal da Ficha sem negrito na primeira frase do 2º parágrafo (**frase.**; ficha-json.md)"].append(ficha_.name)
         fict_ = re.compile(r"(?i)fict[ií]ci|sint[eé]tic|inventad|simulad")
-        fala_fict_ = any(fict_.search(m_.read_text(encoding="utf-8-sig", errors="replace")) for m_ in raiz_projeto.glob("*.md")
+        # o bloco gerado do registro só tem nomes de tabelas e páginas ("Simulador" não é dado fictício)
+        fala_fict_ = any(fict_.search(BLOCO_DO_REGISTRO.sub("", m_.read_text(encoding="utf-8-sig", errors="replace"))) for m_ in raiz_projeto.glob("*.md")
                          if "Background Builder" not in m_.name and "Conferência" not in m_.name and not m_.name.startswith("devolutiva"))
         if fala_fict_ and not fict_.search(aviso_):
             decidir["[decidir] projeto com dados fictícios sem Aviso Legal próprio que diga isso (o padrão fala de pagamentos e remunerações): proponha o texto e grave avisoLegal na Ficha (background-builder-automacao, ficha-json.md)"].append(ficha_.name)
@@ -1248,6 +1251,7 @@ def main():
             print("   ", x)
     print(f"\n{fixos} pendência(s) fixa(s); itens [decidir] são perguntas ao autor.")
     print(situacao_das_telas(a.definicao))
+    print("Guardado? " + situacao_do_git(raiz_projeto)[1])
     sys.exit(1 if fixos else 0)
 
 

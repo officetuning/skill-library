@@ -2,6 +2,17 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.60.0 (28/12/2026)
+
+Guardar a versão entregue: relatórios prontos e publicados estavam sem nenhum commit da versão atual.
+
+- **`conferir_guardado.py`**: diz se o projeto está no Git (só lê). Acusa arquivo sem commit, pasta sem repositório, repositório sem versão e projeto ignorado pela pasta mãe; lista o que o `.gitignore` deixa de fora. A auditoria de visuais termina com essa resposta em uma linha ("Guardado?").
+- **`registro_projeto.py`**: escreve o `Registro do projeto.md` a partir dos arquivos (tabelas, medidas, páginas e link), preserva o texto escrito à mão e, com `--conferir`, acusa registro desatualizado.
+- **`criar_esqueleto.py`** cria o `.gitignore` do projeto novo (cache com dados, `.zip`, registros e temporários); se já houver um, não mexe.
+- **Régua de fechamento**: FE6 (registro em dia) e FE7 (versão guardada, com o sim da pessoa; sem Git, cópia com data).
+- **`tmdl-pbir`**: antes de enviar ao GitHub, conferir o que será apagado lá.
+- **Testes.** `autoteste_qa.py` (novos casos de Git, registro e `.gitignore`).
+
 ## 2.59.0 (27/12/2026)
 
 Comando para desinstalar o que o plugin instalou.

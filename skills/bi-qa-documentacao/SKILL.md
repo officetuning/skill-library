@@ -199,6 +199,13 @@ com ela ligada. Peça ao autor só o que exige julgamento dele, o que mexe no ar
 salvar) ou o que o script não alcança (passar o mouse, clique, painel Formatar), dizendo por quê. Se
 o script falhar, relate o erro antes de pedir.
 
+## Guardar a versão entregue
+A auditoria termina com **"Guardado?"**. Se a resposta não for "projeto guardado", diga à pessoa em palavras comuns
+e proponha o commit (ou, sem Git, uma cópia da pasta com a data no nome); nunca faça nenhum dos dois sem o sim.
+`scripts/conferir_guardado.py` lista os arquivos; antes dele, `scripts/registro_projeto.py` atualiza o
+`Registro do projeto.md`. O script preserva o texto escrito à mão: releia-o, porque é ele que envelhece.
+Commit guarda neste computador; cópia fora dele (GitHub, OneDrive) é decisão da pessoa.
+
 ## Conferir os números na fonte
 Número que o relatório mostra se confere contra o banco por `SELECT` de leitura, feito por você, sem pedir
 instalação nem conferência à pessoa: `references/conferir-numeros-na-fonte.md`.
@@ -217,6 +224,8 @@ Para quem usa o relatório e não é de BI (como clicar, filtrar e navegar; font
 | `scripts/check_visual_bindings.py` | Camada 3; exit 1 se houver campo quebrado, 2 se o relatório não puder ser lido | Python 3.9+ |
 | `scripts/conferir_dicionario.py` | Decodifica a tabela `Dicionário` e confere linhas, descrições (`///`) e fórmulas DAX contra o modelo; exit 1 se divergir, 2 se não achar ou não ler a tabela | Python 3.9+ |
 | `scripts/auditar_visuais.py` | Audita segmentações, tabelas, cartões, eixo de tempo, grade de 8 px, tema registrado e formatação com seletor órfão; exit 1 se houver pendência fixa, 2 se o relatório não puder ser lido | Python 3.9+ |
+| `scripts/registro_projeto.py` | Escreve ou confere (`--conferir`) o `Registro do projeto.md` a partir dos arquivos: tabelas, medidas, páginas e link | Python 3.9+ |
+| `scripts/conferir_guardado.py` | Diz se a versão atual está no Git; só lê; exit 1 se não estiver, 2 se não deu para conferir | Python 3.9+; Git |
 | `scripts/gerar_manual.py` | Manual do usuário ou técnico `.docx` a partir do PBIP, de um texto Markdown e das capturas; reprova seção vazia, página sem imagem e, no do usuário, termo técnico, recurso sem exemplo e botão sem explicação | Python 3.9+; `pillow` no do usuário |
 | `scripts/manual_navegar.py` | Capítulo "Como usar o relatório" do manual do usuário: assuntos, figuras numeradas e ícones conforme o que o relatório tem | Python 3.9+ e `pillow` |
 | `scripts/extrair_modelo.py` | JSON intermediário para a documentação | Python 3.9+ |

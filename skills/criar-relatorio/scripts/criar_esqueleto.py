@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cria o esqueleto de um projeto Power BI (.pbip) que o Desktop abre de primeira.
 
-Grava só o que o Desktop recusa quando está errado: .pbip, modelo (definition.pbism,
+Grava um .gitignore (se não houver) e o que o Desktop recusa quando está errado: .pbip, modelo (definition.pbism,
 database, model, parâmetro, cultura), relatório (definition.pbir, version.json,
 report.json com tema e recursos, pages.json com abertura explícita) e as páginas
 Início, Sobre, Detalhe e Dica. Os formatos foram copiados de um projeto salvo pelo
@@ -32,6 +32,21 @@ def gravar(caminho, dados):
     if caminho.suffix == ".tmdl":
         texto = texto.replace("\r\n", "\n").replace("\n", "\r\n")  # o Desktop grava TMDL com CRLF
     caminho.write_bytes(texto.encode("utf-8"))
+
+
+GITIGNORE = """\
+# Cache com os dados e preferências deste computador
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.abf
+# Pacotes e temporários. Base de dados em .zip também fica de fora: guarde-a descompactada ou apague a linha *.zip
+*.zip
+*.log
+*.err
+~$*
+__pycache__/
+_tmp*/
+"""
 
 
 def sem_acento(s):
@@ -194,6 +209,12 @@ def main():
         "artifacts": [{"report": {"path": a.nome + ".Report"}}],
         "settings": {"enableAutoRecovery": True}})
 
+    # ---- .gitignore: o Desktop só cria o dele se não houver um; o da pessoa nunca é trocado
+    ignorar = raiz / ".gitignore"
+    gitignore = "mantido" if ignorar.exists() else "criado"
+    if gitignore == "criado":
+        gravar(ignorar, GITIGNORE)
+
     # ---- modelo
     plat = lambda tipo: {"$schema": SCHEMA + "gitIntegration/platformProperties/2.0.0/schema.json",
                          "metadata": {"type": tipo, "displayName": a.nome},
@@ -294,7 +315,7 @@ def main():
         "activePageName": "p01_inicio", "landingPageName": "p01_inicio"})
 
     print(json.dumps({"ok": True, "pbip": str(raiz / (a.nome + ".pbip")),
-                      "paginas": [p[0] for p in paginas],
+                      "gitignore": gitignore, "paginas": [p[0] for p in paginas],
                       "sem_fundo": [p[0] for p in paginas if not p[2].get("png")]}))
     return 0
 

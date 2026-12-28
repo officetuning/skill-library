@@ -188,7 +188,9 @@ Habilitar, converter, restaurar, recursos avançados, erros comuns e limites:
 ```
 
 `cache.abf` é o cache **com dados**: nunca versionar. Sem ele, o Desktop abre
-o modelo completo, só sem dados (basta atualizar).
+o modelo completo, só sem dados (basta atualizar). O `criar_esqueleto.py` já cria o arquivo com essas linhas e mais
+`*.abf`, `*.zip`, registros e temporários. Em projeto que já existe, acrescente o que faltar; base de dados em `.zip`
+não entra no commit com `*.zip` na lista.
 
 **Começar:** VS Code → abrir a pasta do projeto → Source Control →
 *Initialize Repository* → primeiro commit.
@@ -203,6 +205,10 @@ o modelo completo, só sem dados (basta atualizar).
 ⚠️ **Feche o Power BI Desktop** antes de restaurar, trocar de branch ou fazer
 `git pull`: sem o recurso em preview de recarga externa, o Desktop só relê os
 arquivos ao abrir e pode sobrescrever a versão restaurada ao salvar.
+
+⚠️ **Antes de enviar ou abrir um PR, olhe o que será apagado lá**: arquivo que só existe no GitHub some sem aviso
+quando a branch é montada a partir da pasta local. Depois de `git fetch`:
+`git diff --no-renames --diff-filter=D --name-only origin/main HEAD`. Recupere o que ainda serve antes de enviar.
 
 ⚠️ `unappliedChanges.json` guarda alterações do Power Query ainda não
 aplicadas; ao aplicar, elas sobrescrevem consultas editadas fora do Desktop.
