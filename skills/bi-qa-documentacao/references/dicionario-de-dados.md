@@ -37,7 +37,7 @@ projetos, só dois tinham; os outros dois não tinham a tabela nem as descriçõ
   alternativo e sem título próprio (o cartão já nomeia). Ordem de tabulação: menu, atualização, tabela, textos.
 - **Largura das colunas é caso a caso.** O script começa com 150, 80, 66, 188 e 68 (ou 200, 110, 66, 296 e 78 na Sobre
   com "Feito com") e respeita as que já existem e cabem. Para dar mais espaço a um nome longo, passe `--larguras`. A soma
-  não passa de **largura da tabela − 25** (583 ou 759): acima disso aparece rolagem lateral, e o script recusa.
+  não passa de **largura da tabela − 28** (580 ou 756): acima disso aparece rolagem lateral, e o script recusa.
   Meça pelos nomes reais: a coluna precisa caber a **maior palavra** dela (uns 8 px por letra com fonte 12, 6 com fonte 9,
   mais 11 de margem). `Medidas` pede 75 e quebrava em 68; `Calculado` pede 80. Nome técnico longo, sem espaço
   (`TabDimMotivoDesligamento`), quebra em qualquer largura razoável: o certo é a tabela ter nome de negócio.

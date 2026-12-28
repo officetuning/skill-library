@@ -346,9 +346,9 @@ def testar_padrao_visual(T):
         v["visual"]["objects"]["columnWidth"] = [{"properties": {"value": lit(f"{soma}D")}, "selector": {"metadata": "Dicionário.Campo/Medida"}}]
         return v
 
-    auditar("colunas do dicionário mais largas que a tabela reprovam", larg(dicionario(656, 592, 608, 376), 600),
+    auditar("colunas do dicionário mais largas que a tabela reprovam", larg(dicionario(656, 592, 608, 376), 583),
             tem=["mais largas que a tabela"], pagina_json=sobre)
-    auditar("colunas do dicionário que cabem passam", larg(dicionario(656, 592, 608, 376), 583),
+    auditar("colunas do dicionário que cabem passam", larg(dicionario(656, 592, 608, 376), 580),
             nao_tem=["mais largas que a tabela"], saida=0, pagina_json=sobre)
     for k, (nome, card, feito, caixa) in enumerate((
             ("sem layout, Sobre padrão", None, [], (656, 592, 608, 376)),

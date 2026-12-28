@@ -76,7 +76,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from tmdl_parser import caminho_longo, visuais_ilegiveis, parse_model  # noqa: E402
 from aplicar_tema_base import edicao, fluent_mais_novo  # noqa: E402
 from marca_telas import conferidas  # noqa: E402
-from posicionar_dicionario import (ANTIGO as DIC_ANTIGO, FEITO_COM as DIC_FEITO_COM, PADRAO as DIC_PADRAO,  # noqa: E402
+from posicionar_dicionario import (ANTIGO as DIC_ANTIGO, FEITO_COM as DIC_FEITO_COM, FOLGA as DIC_FOLGA, PADRAO as DIC_PADRAO,  # noqa: E402
                                    paginas_do_builder, retangulo, soma_que_passa)
 from conferir_guardado import situacao as situacao_do_git  # noqa: E402
 from registro_projeto import BLOCO as BLOCO_DO_REGISTRO  # noqa: E402
@@ -589,7 +589,7 @@ def main():
                 elif not certo and atual == DIC_ANTIGO:
                     decidir["[decidir] dicionário na posição do fundo antigo (topo 656): confira na captura se não sobra vão sob o título do cartão"].append(tag)
                 if soma := soma_que_passa(vv, atual[2]):
-                    achados["colunas do dicionário mais largas que a tabela (abre rolagem lateral)"].append(f"{tag} somam {soma}, cabem {atual[2] - 25}")
+                    achados["colunas do dicionário mais largas que a tabela (abre rolagem lateral)"].append(f"{tag} somam {soma}, cabem {atual[2] - DIC_FOLGA}")
                 titulo_proprio = obj(c, "title")
                 if texto_ligado(titulo_proprio.get("text")) and L(titulo_proprio.get("show", {})) != "false":
                     achados["dicionário com título próprio (o nicho já nomeia)"].append(tag)

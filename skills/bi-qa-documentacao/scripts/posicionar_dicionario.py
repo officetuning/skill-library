@@ -30,7 +30,7 @@ PADRAO, FEITO_COM, ANTIGO = (656, 592, 608, 376), (568, 592, 784, 376), (656, 65
 MOLDE = pathlib.Path(__file__).resolve().parents[2] / "powerbi-visuais/references/modelos/dicionario.json"
 COLUNAS = ("Campo/Medida", "Tipo de Dados", "Tipo", "Descrição", "Tabela")
 LARGURAS = {608: (150, 80, 66, 188, 68), 784: (200, 110, 66, 296, 78)}
-FOLGA = 25  # preenchimento 8 + 8 e a barra de rolagem vertical [medido no Desktop]
+FOLGA = 28  # margens e barra vertical [visto no Desktop: em 608, 576 cabe e 583 já rola; em 784, 750 cabe]
 
 
 def paginas_do_builder(definicao):
@@ -93,7 +93,7 @@ def soma_que_passa(visual, largura):
     """Soma das larguras quando todas estão gravadas e não cabem (abre rolagem lateral); senão None."""
     refs, atuais = larguras_de(visual)
     soma = sum(atuais.values())
-    return round(soma) if refs and len(atuais) == len(refs) and soma > largura - FOLGA else None
+    return round(soma) if refs and len(atuais) == len(refs) and round(soma) > largura - FOLGA else None
 
 
 def propriedades(alvo, grupo, **props):
