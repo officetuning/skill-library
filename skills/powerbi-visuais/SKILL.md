@@ -32,7 +32,8 @@ dimensões:
   visuais por página e até 6 campos por visual. Página Full HD (1920 × 1080),
   sem rolagem vertical.
 - Barras sempre com base zero. Rótulo de dado ativo → eixo de valor e grade desligados.
-- Cor só com significado. Teste para daltonismo.
+- Cor só com significado. Teste para daltonismo. **Valor que já tem cor na cabeça do leitor usa essa cor** (sexo, cor do
+  produto, maturação, medalha, coleta seletiva): `references/tabelas-matrizes-e-cores-fixas.md`.
 - Cartões e títulos (tamanho de fonte, `maxTiles`, unidades, título por tipo
   de visual, `displayName`): `references/cartoes-e-titulos.md`.
 - **Uma casa decimal só em percentual e pontos percentuais** (exceção: valor abreviado em mil, mi
@@ -52,6 +53,7 @@ dimensões:
   `references/eixo-temporal-e-interacoes.md`.
 - **Tabela e matriz** (largura, cabeçalho, `rowHeaders`) e **cor fixa por valor**
   (ex.: Sexo): `references/tabelas-matrizes-e-cores-fixas.md`.
+- **Bandeira ao lado de país, estado e município** (prontas ou baixadas por script): `references/bandeiras.md`.
 - **Comparativo com o ano anterior** (família `(AV)`, `(AA)`, `(Δ)`, `(Δ%)`,
   `(Δi)`, `(Δ Cor)`, `(Δi Cor)` e cartão único de 240): `references/comparativo-ano-anterior.md`.
 - **Ícones por medida**, nativos ou imagem em URL/base64 (só tabela e matriz; nomes e JSON):

@@ -2,6 +2,16 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.61.0 (28/12/2026)
+
+Mais significado na tela: bandeiras prontas, cor que o leitor já conhece e comparações com fonte.
+
+- **Bandeiras** (`powerbi-visuais/references/bandeiras.md`, `scripts/bandeiras.py`): países e territórios da ISO, estados, DF e 26 capitais já no plugin, com nomes em português, inglês e espanhol; países que não existem mais, Inglaterra, Escócia e País de Gales. O script gera os PNGs, a coluna de imagem pronta para o Power BI, as fontes e uma prévia, e lista o que não achou.
+- **Municípios brasileiros**: índice dos 5.571 pelo código do IBGE, 3.916 com bandeira em domínio público ou CC0 no Wikimedia Commons (coleta de 28/12/2026). A imagem é baixada só quando pedida; nome repetido pede a UF.
+- **Cor que carrega significado** (`tabelas-matrizes-e-cores-fixas.md`, regra VI19): valor que já tem cor para o leitor usa essa cor (cor do produto, maturação, medalha, coleta seletiva, tons de pele em cor ou raça), igual em todas as páginas. **O contexto decide:** Feminino em geral é magenta ou vermelho, e rosa quando o assunto é rosa (Outubro Rosa); antes o rosa era proibido.
+- **Medidas para analogias** (`data-storytelling/references/medidas-para-analogias.md`, `scripts/analogias.py`): 68 medidas conhecidas (Maracanã, Morumbis, Rio a São Paulo, piscina olímpica, Itaipu e outras), com precisão e fonte, e um script que sugere a comparação para um número.
+- **Testes.** `autoteste_bandeiras.py` e `autoteste_analogias.py`, sem rede, no CI.
+
 ## 2.60.0 (28/12/2026)
 
 Guardar a versão entregue: relatórios prontos e publicados estavam sem nenhum commit da versão atual.
