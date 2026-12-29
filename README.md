@@ -114,6 +114,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.64.0 (28/12/2026)
+
+O relatório publicado à noite deixa de mostrar dados de amanhã, a página abre no último ano até hoje em vez de quase vazia em janeiro, a IA avisa quando um gráfico por mês soma o mesmo mês de dois anos, e pizza e rosca já nascem com o nome e o percentual em cada fatia, sem legenda.
+
 ### 2.63.0 (28/12/2026)
 
 A tabela do dicionário entra sozinha no lugar certo da página Sobre; relatório histórico deixa de mostrar a data da última atualização; países e continentes ganham as cores que o leitor já associa a eles.
@@ -129,10 +133,6 @@ Bandeiras de países, estados e municípios prontas para tabelas e Dicas; a cor 
 ### 2.60.0 (28/12/2026)
 
 A IA confere se o relatório pronto está mesmo guardado: a auditoria avisa quando há arquivos sem commit, o projeto novo já nasce com a lista do que não deve ir para o Git, e o registro do projeto (tabelas, medidas, páginas e link) é escrito a partir dos arquivos, sem mexer no que você escreveu.
-
-### 2.59.0 (27/12/2026)
-
-Comando novo `/data-analyst-advisor:desinstalar`: mostra o que o plugin instalou no computador, separa o que você já tinha e remove item por item, só com a sua confirmação. Projetos e relatórios nunca são apagados.
 
 ## Aviso de uso
 

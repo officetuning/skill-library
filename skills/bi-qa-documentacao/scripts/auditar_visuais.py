@@ -227,6 +227,21 @@ def _campo(fl):
     return k, (f.get("Expression") or {}).get("SourceRef", {}).get("Entity"), f.get("Property")
 
 
+def no_nicho_da_data(pos):
+    """O cartão está no espaço da última atualização do cabeçalho do Builder (160×32 em 1728, 48)."""
+    return abs(pos.get("x", 0) - 1728) <= 24 and abs(pos.get("y", 0) - 48) <= 16 and pos.get("height", 99) <= 40
+
+
+NOME_DE_DATA = re.compile(r"(?i)atualiza|refresh|carga|\bdata\b|momento")
+
+
+def um_ano_ate_hoje(vv):
+    """A segmentação abre no último 1 ano até hoje: período que quase sempre cruza dois anos do calendário."""
+    s = json.dumps(vv.get("objects", {}).get("general", []))
+    return all(x in s for x in ('"Between"', '"DateSpan"', '"DateAdd"', '"Now"')) and bool(
+        re.search(r'"Amount": -1, "TimeUnit": 3\b', s))
+
+
 def campos(vv):
     out = []
     for papel, r in vv.get("query", {}).get("queryState", {}).items():
@@ -449,6 +464,7 @@ def main():
         slic_data = [j["name"] for j in vs if j.get("visual", {}).get("visualType") == "slicer"
                      and any(c[3] in col_data for c in campos(j["visual"]))]
         nofilter = {(i["source"], i["target"]) for i in pj.get("visualInteractions", []) if i.get("type") == "NoFilter"}
+        cruza_anos = [j["name"] for j in vs if j["name"] in slic_data and um_ano_ate_hoje(j["visual"])]
         segs_todas = {j["name"] for j in vs if j.get("visual", {}).get("visualType") == "slicer"}
         # a Sobre tem uma tabela só, a do dicionário: com outro nome de tabela, ela continua sendo conferida
         tabelas_sobre = [j for j in vs if pn == "Sobre" and j.get("visual", {}).get("visualType") == "tableEx"]
@@ -542,6 +558,9 @@ def main():
                     achados["unidade de exibição automática (ausente; deveria ser Nenhum)"].append(f"{tag} rótulos de dados")
             if t in ("scriptVisual", "pythonVisual"):
                 achados["visual R/Python (descontinuado)"].append(tag)
+            if t in ("donutChart", "pieChart") and (
+                    L(obj(o, "legend").get("show", {})) != "false" or L(obj(o, "labels").get("labelStyle", {})) != "'Category, percent of total'"):
+                achados["pizza ou rosca fora do padrão (rótulo com categoria e percentual, legenda desligada)"].append(tag)
             if t in ("gauge", "pieChart"):
                 decidir["[decidir] gauge ou pizza (repete um cartão? mais de 4 fatias?)"].append(tag)
             n_campos = len(campos(vv))
@@ -684,7 +703,10 @@ def main():
                         or L(obj(o, "layout").get("alignment", {})) != "'middle'"):
                     achados["cartão de atualização fora do modelo (rótulo desligado; preenchimento 0 e 8 embaixo; valor centralizado na horizontal e na vertical)"].append(tag)
                 # a margem interna da própria medida também conta: com a padrão, o fim da data vira "…" em 160×32
-                zerada_ = any(str((e.get("selector") or {}).get("metadata", "")).endswith("Última Atualização")
+            data_ = next((f[3] for f in campos(vv) if f[1] == "Measure" and (
+                f[3] == "Última Atualização" or no_nicho_da_data(pos) and NOME_DE_DATA.search(str(f[3])))), None) if t == "cardVisual" else None
+            if data_:  # vale também para medida com outro nome: a data é cortada do mesmo jeito
+                zerada_ = any(str((e.get("selector") or {}).get("metadata", "")).endswith(data_)
                               and all(L(e["properties"].get(k, {})) == "0L" for k in ("topMargin", "leftMargin", "rightMargin", "bottomMargin"))
                               and L(e["properties"].get("paddingIndividual", {})) == "true" for e in o.get("padding", []))
                 if not zerada_:
@@ -821,6 +843,12 @@ def main():
                     ign = any((sd, j["name"]) in nofilter for sd in slic_data)
                     nomes = ",".join(sorted({f[3] for f in eixo}))
                     decidir["[decidir] eixo de tempo (" + ("ignora" if ign else "RESPEITA") + " a segmentação de data)"].append(f"{tag} [{nomes}]")
+                    # "Mês" sozinho junta o mês de dois anos diferentes; com o ano no eixo, na legenda ou nas linhas não junta
+                    papeis_ = [str(f[3]) for f in campos(vv) if f[0] in ("Category", "Axis", "Series", "Rows", "Columns")]
+                    if (any(re.match(r"(?i)m[eê]s\b", p_) and not re.search(r"(?i)\bano\b", p_) for p_ in papeis_)
+                            and not any(re.search(r"(?i)\bano\b|^data\b", p_) for p_ in papeis_)
+                            and any((sd, j["name"]) not in nofilter for sd in cruza_anos)):
+                        decidir["[decidir] eixo só com o mês num período que cruza dois anos (soma dezembro de um ano com o do outro: use Ano/Mês)"].append(f"{tag} [{nomes}]")
 
         if dica:
             cartoes = [j for j in vs if j.get("visual", {}).get("visualType") == "cardVisual"]
@@ -1138,10 +1166,10 @@ def main():
         no_carimbo = False
         for v in cartoes:
             pos = v.get("position") or {}
-            if abs(pos.get("x", 0) - 1728) <= 24 and abs(pos.get("y", 0) - 48) <= 16 and pos.get("height", 99) <= 40:
+            if no_nicho_da_data(pos):
                 no_carimbo = True
                 usados = list(campos(v["visual"]))
-                if (any(re.search(r"(?i)atualiza|refresh|carga|\bdata\b|momento", str(f[3])) for f in usados)
+                if (any(NOME_DE_DATA.search(str(f[3])) for f in usados)
                         and not any(f[1] == "Measure" and f[3] == "Última Atualização" for f in usados)):
                     achados["cartão no nicho de atualização sem a medida Última Atualização (a data sai com hora ou errada)"].append(
                         str(pg.get("displayName")))

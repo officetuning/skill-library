@@ -66,6 +66,9 @@ JSON preparado pelo agente, **Exportar coleção**, salvar o ZIP. O script
      mudar nada, quase tudo sai idêntico (às vezes só a Sobre muda). As três Dicas
      (`dicaSizes`) precisam sair com 320×240, 400×304 e 600×456 se estavam na Ficha.
      Diferença fora do esperado é sinal de Ficha editada ou de Builder novo.
+     **Desenho ou texto já aprovado que mudaria: não troque o PNG inteiro.** Fique com o atual e copie da exportação só a
+     região que precisava mudar (por exemplo, o canto da data no cabeçalho), depois compare de novo; ou mostre as duas
+     versões à pessoa e pergunte.
    - No `Script.TMDL`, toda fórmula DAX com a tabela entre aspas simples
      (`'Atualização'[...]`, `'Calendário'[...]`). Até o Builder 1.033 a medida
      `Data da Última Atualização` sai sem aspas e dá erro: corrigir antes de

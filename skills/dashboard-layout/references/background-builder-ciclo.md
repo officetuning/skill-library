@@ -79,8 +79,8 @@ nunca é nome de medida.
   ordem → mover as segmentações em todas as páginas.
 - Por isso, **toda medida precisa funcionar com todos os filtros** (ex.:
   entradas/saídas com `KEEPFILTERS` se Transação for segmentação).
-- Período: modo relativo ("este ano", a partir da última data) como padrão;
-  sem ele a página abre em todo o histórico.
+- Período: abre no último 1 ano até hoje, com as exceções por assunto de `powerbi-visuais/references/segmentacoes-padrao.md`;
+  sem o filtro gravado a página abre em todo o histórico.
 
 ### Classificação 5W2H dos filtros
 | 5W2H | Filtros típicos |

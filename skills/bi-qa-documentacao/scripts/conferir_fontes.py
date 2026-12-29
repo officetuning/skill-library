@@ -4,6 +4,7 @@
 Uso:
     python conferir_fontes.py <Projeto>.pbip | <Projeto>.SemanticModel/definition
 
+Também acusa "hoje" calculado pelo relógio da máquina: no serviço (UTC), das 21h à meia-noite de Brasília já é amanhã.
 Só lê. Procura, no código M, texto entre aspas que seja caminho deste computador, pasta de rede, servidor local ou
 da empresa e OneDrive de uma pessoa. Não segue caminho montado por partes nem prova que a atualização funciona.
 Saída 0: nada encontrado. 1: há o que resolver antes de agendar a atualização. 2: não deu para ler.
@@ -77,6 +78,23 @@ def achados(modelo):
     return saida
 
 
+HOJE_CERTO = "Date.From(DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(DateTimeZone.FixedUtcNow(), -3)))"
+RELOGIO = re.compile(r"\bDateTime\.(?:Fixed)?LocalNow\b")
+FUSO = re.compile(r"\bDateTimeZone\.(?:Fixed)?(?:Local|Utc)Now\b")
+
+
+def relogio_da_maquina(modelo):
+    """{consulta: motivo} de quem tira "hoje" do relógio de onde roda, e não do fuso escolhido."""
+    saida = {}
+    for onde, bruto in codigos(modelo):
+        codigo = PEDACO.sub(" ", bruto)  # sem comentários e sem textos entre aspas
+        if RELOGIO.search(codigo):
+            saida[onde] = "DateTime.LocalNow usa o relógio da máquina, que no serviço é UTC"
+        elif FUSO.search(codigo) and re.search(r"\bDate(?:Time)?\.From\b", codigo) and "DateTimeZone.RemoveZone" not in codigo:
+            saida[onde] = "Date.From sobre um valor com fuso converte de volta para o fuso da máquina: falta DateTimeZone.RemoveZone"
+    return saida
+
+
 def embutidas(modelo):
     """Tabelas cujo conteúdo mora no próprio arquivo, e por isso viaja numa cópia sem dados."""
     return sorted({t["nome"] for t in modelo["tabelas"] if not t.get("calculada") and any(EMBUTIDA.search(sem_comentario(f)) for f in t["fontes"])})
@@ -128,6 +146,12 @@ def main():
         print(f"- {texto}\n  em: {', '.join(onde[:6])}{' e mais ' + str(len(onde) - 6) if len(onde) > 6 else ''}\n  {O_QUE_FAZER[tipo]}")
     if not lista:
         print("Nenhum caminho deste computador, da rede ou servidor local. Isso não prova que a atualização funciona: teste no serviço.")
+    relogio = relogio_da_maquina(modelo)
+    if relogio:
+        print("\n## A data de hoje depende de onde a consulta roda")
+        for onde, motivo in relogio.items():
+            print(f"- {onde}: {motivo}")
+        print(f"  Troque por (Brasília; ajuste o -3): {HOJE_CERTO}")
     dentro = embutidas(modelo)
     print("\n## O que uma cópia sem dados (.pbit) ainda leva")
     print("- os caminhos e endereços das consultas" + (", como os de cima" if lista else ""))
@@ -136,7 +160,7 @@ def main():
     if salvos:
         print(f"- valores escolhidos em filtros ou segmentações, em {salvos} arquivo(s) do relatório")
     print("Leia antes de mandar a alguém de fora: nome de cliente, servidor ou pessoa pode estar aí.")
-    return 1 if lista else 0
+    return 1 if lista or relogio else 0
 
 
 if __name__ == "__main__":

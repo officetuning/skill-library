@@ -65,6 +65,10 @@ pasta do relatório.
 | 62 | Tabela do dicionário da Sobre com nome diferente de `Dicionário`; o nicho é conferido mesmo assim (`auditar_visuais.py`) | O `conferir_dicionario.py` não a confere e o dicionário envelhece |
 | 63 | Detalhe cujo campo não está em nenhum visual das páginas principais (`auditar_visuais.py`; segmentação não conta, nível de hierarquia e parâmetro de campo contam) | Matriz só com a imagem do item: o botão direito não oferecia o Detalhe |
 | 64 | Página de Dica que nenhum visual usa, ou Dica escolhida em tabela ou matriz sem `show: true` (`auditar_visuais.py`) | Dica pronta que nunca aparecia ao parar o mouse |
+| 65 | Pizza ou rosca sem rótulo de categoria e percentual, ou com legenda (`auditar_visuais.py`) | O leitor vai e volta entre a cor e a legenda |
+| 66 | Eixo só com o mês numa página que abre no último 1 ano (`auditar_visuais.py`, [decidir]; ano no eixo, na legenda ou nas linhas passa) | Dezembro de dois anos somado na mesma coluna |
+| 67 | Margem interna do cartão no nicho da data, com qualquer nome de medida (`auditar_visuais.py`, [decidir]) | A data publicada terminou em "…" |
+| 68 | "Hoje" por `DateTime.LocalNow` ou `Date.From` sem `RemoveZone` (`conferir_fontes.py`) | Dados de amanhã no relatório publicado à noite |
 
 ## Ordem sugerida
 Bindings (camada 3) → Tabular Editor 2 carregando a pasta TMDL → checagens 1 a 33

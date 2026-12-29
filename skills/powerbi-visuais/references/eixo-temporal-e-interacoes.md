@@ -6,15 +6,18 @@ data relativa em todas as páginas de corpo. **[verificado]** = visto em arquivo
 gravado pelo Desktop.
 
 ## O problema
-A segmentação de data padrão do relatório é relativa: **"Este ano a partir da
-última data"**. Um gráfico cujo **eixo é tempo** pode **perder o sentido** sob esse
+A segmentação de data padrão do relatório é relativa: o **último 1 ano até hoje** (até dez/2026, "Este ano a partir da
+última data"). Um gráfico cujo **eixo é tempo** pode **perder o sentido** sob esse
 filtro:
+
+- eixo só com **Mês**: o período começa num ano e termina no outro, e a coluna de dezembro soma o fim de um com o do
+  outro, sem nada na tela avisar. Use **Ano/Mês** no eixo, ou o ano na legenda (a auditoria pergunta);
 
 - colunas por **Ano** viram uma coluna só;
 - matriz "ano a ano" mostra um ano;
 - área 100% por Ano mostra uma fatia de ano;
 - gráfico por **Tempo de Casa**: a data chega à fato pela **data de Entrada**, então
-  "Este ano" deixa só quem entrou neste ano e a curva de tempo de casa some.
+  o filtro deixa só quem entrou no período e a curva de tempo de casa some.
 
 **"Eixo de tempo" inclui o Calendário e também o Tempo de Casa** (e qualquer campo
 que meça tempo decorrido a partir da mesma data que o filtro usa). Tempo de Casa

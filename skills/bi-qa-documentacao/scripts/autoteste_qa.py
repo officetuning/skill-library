@@ -1807,6 +1807,60 @@ def mensagens_do_auditor():
     return sorted(set(achadas))
 
 
+def testar_licoes_2640(T):
+    """Republicação de 22 relatórios (28/12): rosca, mês em período de dois anos e data cortada com medida de outro nome."""
+    msg = "pizza ou rosca fora do padrão"
+    for k, (nome, tipo, legenda, estilo, ruim) in enumerate((
+            ("rosca no padrão", "donutChart", "false", "'Category, percent of total'", False),
+            ("rosca com legenda", "donutChart", "true", "'Category, percent of total'", True),
+            ("pizza só com percentual", "pieChart", "false", "'Percent of total'", True),
+            ("rosca sem nada gravado", "donutChart", None, None, True))):
+        v = visual(tipo, {"Category": {"projections": [campo("Loja", "Canal")]}, "Y": {"projections": [campo("Vendas", "Faturado", "Measure")]}})
+        if legenda:
+            v["visual"].setdefault("objects", {}).update(legend=[{"properties": {"show": lit(legenda)}}], labels=[{"properties": {"labelStyle": lit(estilo)}}])
+        _, saida = rodar("auditar_visuais.py", relatorio(T / f"rosca{k}", [v]))
+        conferir(f"2.64: {nome}", (msg in saida) == ruim and "Traceback" not in saida, saida)
+
+    def periodo(anos):
+        agora = {"Now": {}}
+        amanha = {"DateAdd": {"Expression": agora, "Amount": 1, "TimeUnit": 0}}
+        limite = {"LowerBound": {"DateSpan": {"Expression": {"DateAdd": {"Expression": amanha, "Amount": -1, "TimeUnit": 3}}, "TimeUnit": 0}},
+                  "UpperBound": {"DateSpan": {"Expression": agora, "TimeUnit": 0}}}
+        onde = {"Between": limite} if anos else {"Comparison": {"ComparisonKind": 0, "Right": {"DateSpan": {"Expression": agora, "TimeUnit": 3}}}}
+        s = visual("slicer", {"Values": {"projections": [campo("Calendário", "Data")]}})
+        s["visual"]["objects"] = {"data": [{"properties": {"mode": lit("'RelativeDatePicker'")}}],
+                                  "general": [{"properties": {"filter": {"filter": {"Where": [{"Condition": onde}]}}}}]}
+        return s
+
+    msg = "eixo só com o mês num período que cruza dois anos"
+    for k, (nome, anos, eixo, serie, ignora, ruim) in enumerate((
+            ("mês no último ano", True, "Mês", None, False, True), ("mês abreviado", True, "Mês Abreviado", None, False, True),
+            ("Ano/Mês", True, "Ano/Mês", None, False, False), ("Mês/Ano", True, "Mês/Ano", None, False, False),
+            ("mês com o ano na legenda", True, "Mês", "Ano", False, False),
+            ("mês em este ano", False, "Mês", None, False, False), ("gráfico que ignora a data", True, "Mês", None, True, False))):
+        papeis = {"Category": {"projections": [campo("Calendário", eixo)]}, "Y": {"projections": [campo("Vendas", "Faturado", "Measure")]}}
+        if serie:
+            papeis["Series"] = {"projections": [campo("Calendário", serie)]}
+        g = visual("columnChart", papeis)
+        pagina = {"displayName": "Vendas"}
+        if ignora:
+            pagina["visualInteractions"] = [{"source": f"{0:020d}", "target": f"{1:020d}", "type": "NoFilter"}]
+        _, saida = rodar("auditar_visuais.py", relatorio(T / f"mes{k}", [periodo(anos), g], pagina_json=pagina))
+        conferir(f"2.64: {nome}", (msg in saida) == ruim and "[decidir] eixo de tempo" in saida and "Traceback" not in saida, saida)
+
+    msg = "cartão de atualização sem as margens internas"
+    for k, (nome, x, margem, ruim) in enumerate((("data com outro nome e margem padrão", 1728, None, True),
+                                                 ("data com outro nome e margem zero", 1728, "0L", False),
+                                                 ("cartão fora do nicho", 400, None, False))):
+        v = visual("cardVisual", {"Data": {"projections": [campo("T", "Atualização", "Measure")]}})
+        v["position"] = {"x": x, "y": 48, "width": 160, "height": 32}
+        if margem:
+            v["visual"]["objects"] = {"padding": [{"properties": {**{m: lit(margem) for m in ("topMargin", "leftMargin", "rightMargin", "bottomMargin")},
+                                                                  "paddingIndividual": lit("true")}, "selector": {"metadata": "T.Atualização"}}]}
+        _, saida = rodar("auditar_visuais.py", relatorio(T / f"data{k}", [v]))
+        conferir(f"2.64: {nome}", (msg in saida) == ruim and "Traceback" not in saida, saida)
+
+
 def testar_catalogo(T):
     """O catálogo de regras por fase cobre toda mensagem do auditor, e só cita mensagem que existe."""
     arquivo = SCRIPTS.parent / "references/regras-por-fase.json"
@@ -2016,6 +2070,7 @@ def main():
         testar_uso_real(T)
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)
+        testar_licoes_2640(T)
         testar_catalogo(T)
         testar_cabecalhos(T)
         testar_console_sem_utf8(T)
