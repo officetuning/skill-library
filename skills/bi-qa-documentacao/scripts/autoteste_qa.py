@@ -1859,6 +1859,12 @@ def testar_licoes_2640(T):
                                                                   "paddingIndividual": lit("true")}, "selector": {"metadata": "T.Atualização"}}]}
         _, saida = rodar("auditar_visuais.py", relatorio(T / f"data{k}", [v]))
         conferir(f"2.64: {nome}", (msg in saida) == ruim and "Traceback" not in saida, saida)
+    for tam, ruim in (("10D", True), ("12D", False)):
+        v = visual("cardVisual", {"Data": {"projections": [campo("T", "Atualização", "Measure")]}})
+        v["position"] = {"x": 1728, "y": 48, "width": 160, "height": 32}
+        v["visual"]["objects"] = {"value": [{"properties": {"fontSize": lit(tam)}, "selector": {"id": "default"}}]}
+        _, saida = rodar("auditar_visuais.py", relatorio(T / f"tam{tam}", [v]))
+        conferir(f"2.64: data em {tam}", ("letra fora do tamanho 12" in saida) == ruim and "Traceback" not in saida, saida)
 
 
 def testar_catalogo(T):

@@ -692,7 +692,13 @@ def main():
                     achados["cabeçalho de linha da matriz sem cor do tema"].append(tag)
             # cartão da última atualização: sem rótulo e sem preenchimento, senão a data é cortada;
             # só embaixo cabe preenchimento: 8 centraliza o texto na vertical (medido no Desktop: 0 deixa ~3 px abaixo, 4 deixa 2 px)
-            if t == "cardVisual" and any(f[1] == "Measure" and f[3] == "Última Atualização" for f in campos(vv)):
+            data_ = next((f[3] for f in campos(vv) if f[1] == "Measure" and (
+                f[3] == "Última Atualização" or no_nicho_da_data(pos) and NOME_DE_DATA.search(str(f[3])))), None) if t == "cardVisual" else None
+            if data_:
+                tamanhos = {L(e["properties"]["fontSize"]) for e in o.get("value", []) if "fontSize" in e.get("properties", {})}
+                if tamanhos and tamanhos != {"12D"}:
+                    achados["cartão de atualização com letra fora do tamanho 12 (fica diferente das outras páginas e relatórios)"].append(
+                        f"{tag} {', '.join(sorted(str(x) for x in tamanhos))}")
                 sem_rotulo = any(e.get("selector", {}).get("id") == "default" and L(e["properties"].get("show", {})) == "false"
                                  for e in o.get("label", []))
                 margens = obj(c, "padding")
@@ -703,8 +709,6 @@ def main():
                         or L(obj(o, "layout").get("alignment", {})) != "'middle'"):
                     achados["cartão de atualização fora do modelo (rótulo desligado; preenchimento 0 e 8 embaixo; valor centralizado na horizontal e na vertical)"].append(tag)
                 # a margem interna da própria medida também conta: com a padrão, o fim da data vira "…" em 160×32
-            data_ = next((f[3] for f in campos(vv) if f[1] == "Measure" and (
-                f[3] == "Última Atualização" or no_nicho_da_data(pos) and NOME_DE_DATA.search(str(f[3])))), None) if t == "cardVisual" else None
             if data_:  # vale também para medida com outro nome: a data é cortada do mesmo jeito
                 zerada_ = any(str((e.get("selector") or {}).get("metadata", "")).endswith(data_)
                               and all(L(e["properties"].get(k, {})) == "0L" for k in ("topMargin", "leftMargin", "rightMargin", "bottomMargin"))

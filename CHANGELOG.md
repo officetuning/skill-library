@@ -10,7 +10,7 @@ O que só aparece com o relatório no ar: a data de hoje, o período de abertura
 - **Pizza e rosca** (regra VI20): rótulo com categoria e percentual, legenda desligada; o auditor cobra.
 - **Período de abertura** (regra VI21): último 1 ano até hoje, com exceções por assunto. Substitui "este ano a partir da última data"; relatório aprovado no padrão antigo não precisa mudar.
 - **Eixo só com o mês em período que cruza dois anos** (regra VI21): o auditor pergunta e sugere Ano/Mês.
-- **Cartão da data** (regra VI12): a margem interna passa a ser conferida mesmo quando a medida tem outro nome.
+- **Cartão da data** (regra VI12): margem interna, tamanho 12 e centralização passam a ser conferidos mesmo quando a medida tem outro nome.
 - **`Table.ReplaceValue`** (`padroes-m.md`): a coluna perde o tipo; declare de novo e confira o `dataType` no diff.
 - **Fundos regerados** (`background-builder-automacao`): se um desenho aprovado mudaria, troque só a região necessária.
 - **Correção pequena em relatório publicado** (`depois-de-publicar.md`): também passa pela auditoria e pela captura.

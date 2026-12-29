@@ -68,6 +68,7 @@ pasta do relatório.
 | 65 | Pizza ou rosca sem rótulo de categoria e percentual, ou com legenda (`auditar_visuais.py`) | O leitor vai e volta entre a cor e a legenda |
 | 66 | Eixo só com o mês numa página que abre no último 1 ano (`auditar_visuais.py`, [decidir]; ano no eixo, na legenda ou nas linhas passa) | Dezembro de dois anos somado na mesma coluna |
 | 67 | Margem interna do cartão no nicho da data, com qualquer nome de medida (`auditar_visuais.py`, [decidir]) | A data publicada terminou em "…" |
+| 69 | Tamanho da letra e centralização do cartão da data, com qualquer nome de medida (`auditar_visuais.py`) | A data mudava de tamanho de um relatório para o outro |
 | 68 | "Hoje" por `DateTime.LocalNow` ou `Date.From` sem `RemoveZone` (`conferir_fontes.py`) | Dados de amanhã no relatório publicado à noite |
 
 ## Ordem sugerida
