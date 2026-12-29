@@ -156,7 +156,8 @@ arte); o exportador para e lista os que existem.
 | Educação (#3D6FE0) | `escolas`, `ensino-superior` |
 | Agronegócio (#6B9E2E) | `agricultura`, `pecuaria` |
 | Setor Público (#1F7A5C) | `orcamento-publico`, `servicos-ao-cidadao`, `seguranca-publica`, `saneamento` |
-| Cidades e Cultura (cor por tema) | `sao-paulo` (São Paulo, #E02D3C), `carnaval-de-rua` (Carnaval de Rua, #E02585), `futebol` (#2E9E4F), `festa-junina` (#E8742C), `livros` (#A65A3A), `musica-e-cinema` (#7A52D6) |
+| Cidades e Cultura (cor por tema) | `sao-paulo` (São Paulo, #E02D3C), `rio-de-janeiro` (Rio de Janeiro, #1496A6), `carnaval-de-rua` (Carnaval de Rua, #E02585), `festa-junina` (#E8742C), `livros` (#A65A3A), `musica-e-cinema` (#7A52D6) |
+| Esportes (cor por tema) | `futebol` (Futebol Masculino, #2E9E4F), `futebol-feminino` (Futebol Feminino, #E3A512), `corridas-de-rua` (Corridas de Rua, #EE6A2C), `volei` (Vôlei, de quadra e de praia, #2F7FD6), `automobilismo` (Automobilismo, #D8302F), `jogos-esportivos` (Jogos Esportivos, várias modalidades, #7A52D6) |
 | Datas e Causas (cor por tema) | `volta-as-aulas` (Volta às Aulas, #2E9BD6), `mulheres-na-ciencia` (Mulheres na Ciência, #1FA2B8), `mulheres` (Mulheres, #E0568F), `consumidor` (Consumidor, #E07A2F), `povos-indigenas` (Povos Indígenas, #C4512D), `trabalho-e-emprego` (Trabalho e Emprego, #3B7DD8), `maes` (Mães, #E2647C), `cafe` (Café, #B06A3C), `imigrantes` (Imigrantes, #1F9E8F), `orgulho-lgbtqia` (Orgulho LGBTQIA+, #7B57D6), `homens` (Homens, #2F7FD6), `pais` (Pais, #2C8C99), `pessoas-com-deficiencia` (Pessoas com Deficiência, #4A78E0), `pessoas-idosas` (Pessoas Idosas, #8A63C9), `criancas` (Crianças, #F2A93B), `professores` (Professores, #2F9E62), `pets` (Animais de Estimação, #E38B3A), `consciencia-negra` (Consciência Negra, #C8871E) |
 | Campanhas de Conscientização (cor por tema) | `saude-mental` (Saúde Mental (Janeiro Branco), #5FB0B7), `doacao-de-medula` (Leucemia e Doação de Medula (Fevereiro Laranja), #F07F2E), `autismo` (Autismo (Abril Azul), #2C86DD), `transito` (Trânsito (Maio Amarelo), #E8B51F), `doacao-de-sangue` (Doação de Sangue (Junho Vermelho), #D63A3A), `vacinacao` (Vacinação, #27A38B), `hepatites` (Hepatites (Julho Amarelo), #DDA91C), `violencia-contra-a-mulher` (Fim da Violência contra a Mulher (Agosto Lilás), #A77BD6), `amamentacao` (Amamentação (Agosto Dourado), #D4A02A), `valorizacao-da-vida` (Valorização da Vida (Setembro Amarelo), #F0BE2C), `doacao-de-orgaos` (Doação de Órgãos (Setembro Verde), #35A35A), `cancer-de-mama` (Câncer de Mama (Outubro Rosa), #EC6FA5), `cancer-de-prostata` (Câncer de Próstata (Novembro Azul), #2B6FD0), `diabetes` (Diabetes, #3E9BDC), `hiv-aids` (HIV e Aids (Dezembro Vermelho), #CE3540) |
 
@@ -164,15 +165,18 @@ arte); o exportador para e lista os que existem.
 comunicação do mês. Proponha-os só quando o assunto pedir; em relatório de área, use o tema da área. Campanha de saúde
 trata de pessoas: texto respeitoso, sem alarme e sem orientação médica.
 
-A tabela é a do Builder **1.039** (115 temas, 21 grupos). Cópia mais antiga não conhece todos: `--listar-temas` diz o que o
+A tabela é a do Builder **1.045** (121 temas, 22 grupos). Cópia mais antiga não conhece todos: `--listar-temas` diz o que o
 site tem. **Todos** os temas têm página própria na galeria, que tem busca por nome, data, campanha e profissão.
 
-**Ilustração a caminho.** Na 1.039 os desenhos dos temas novos chegam em lotes. Tema ainda sem desenho sai com um **kit
-neutro**: cinco desenhos de escritório e dados, sem pessoas, na cor exata do tema, em todos os PNGs. O relatório fica
-apresentável, mas o desenho não fala do assunto, e o exportador não avisa. Antes de
-propor um tema, abra `https://backgroundbuilder.officetuning.ai/templates/<chave>`: a frase "A ilustração própria deste tema está sendo desenhada"
-diz que falta. Conte à pessoa antes do ok e ofereça três saídas: outro tema que já tem desenho, imagem própria colocada
-no editor, ou usar o kit neutro e exportar de novo depois (a mesma Ficha serve). Depois de exportar, abra o PNG da Início e confira.
+**Todos os temas têm desenho próprio** (cinco por tema, inclusive na página Detalhe). Depois de exportar, abra o PNG da
+Início e confira se ele fala do assunto do relatório.
+
+**Futebol:** até o Builder 1.044 `futebol` era um tema só, com o nome Futebol. A chave é a mesma, então a Ficha antiga continua
+servindo, mas uma nova exportação troca o desenho da Início: avise a pessoa antes. Para futebol de mulheres use
+`futebol-feminino`; academia e atividade física ficam em `academias-e-esporte`.
+
+**Evento esportivo ou de cidade:** os desenhos não trazem escudo, mascote, troféu nem símbolo oficial. Não acrescente esses sinais
+sem autorização de quem os detém, e diga na Sobre que o relatório é independente.
 
 **Projeto antigo (1.037 ou anterior) exportado de novo muda de aparência:** os desenhos de todos os temas foram refeitos (menos
 São Paulo e Carnaval de Rua) e a cor de destaque mudou em TI (era #5B7A99), Governança, Compliance e ESG (eram

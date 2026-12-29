@@ -114,6 +114,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.65.1 (29/12/2026)
+
+Relatórios de esporte e do Rio de Janeiro ganham fundos próprios: futebol masculino e feminino, corridas de rua, vôlei, automobilismo e jogos com várias modalidades. São 121 temas para escolher, todos com desenho.
+
 ### 2.65.0 (29/12/2026)
 
 Os ícones dos indicadores ficam coloridos, no mesmo desenho das cenas e nas cores do tema do relatório: cerca de 180 para escolher, um diferente para cada indicador. Número comprido ganha o ícone em cima, para nunca aparecer cortado.
@@ -129,10 +133,6 @@ A tabela do dicionário entra sozinha no lugar certo da página Sobre; relatóri
 ### 2.62.0 (28/12/2026)
 
 O cuidado continua depois da entrega: a IA confere as ligações entre as tabelas antes de criar as contas, avisa se os dados não vão se atualizar depois de publicado, guarda um ponto de retorno por fase e gera a folha "Como mexer sem a IA", com os nomes do seu relatório. Para quem trabalha em empresa, há um texto pronto para falar com a TI.
-
-### 2.61.0 (28/12/2026)
-
-Bandeiras de países, estados e municípios prontas para tabelas e Dicas; a cor do gráfico passa a ser a que o leitor já conhece (a cor real do produto, do verde ao maduro, a cor da campanha), sempre conforme o contexto; e um banco de medidas com fonte para comparar números grandes ("cerca de 3 Maracanãs lotados").
 
 ## Aviso de uso
 
