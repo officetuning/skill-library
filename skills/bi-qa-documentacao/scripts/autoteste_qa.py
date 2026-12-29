@@ -579,6 +579,14 @@ def testar_pares_e_cena(T):
             v["visual"]["visualContainerObjects"]["title"] = [{"properties": {"show": lit("true"), "text": lit("'Indicadores'")}}]
         return v
 
+    def com_icone(altura, posicao, area):
+        v = cartao_largo(True)
+        v["position"]["height"] = altura
+        v["visual"]["objects"]["image"] = [{"properties": {"show": lit("true"), "position": lit("'%s'" % posicao), "imageAreaSize": lit("%dL" % area)},
+                                            "selector": {"metadata": "Vendas.Faturado"}}]
+        return v
+
+    altura_errada, tamanho_errado = "cartão largo com altura fora do padrão", "ícone do cartão fora de"
     par = "visuais vizinhos com tamanho diferente"
     linhas = "linhas abaixo do cartão largo na ordem errada"
     sem_titulo = "cartão largo sem título"
@@ -597,6 +605,12 @@ def testar_pares_e_cena(T):
          [], [linhas, par]),
         ("cartão largo sem título reprova", [cartao_largo(False)], [sem_titulo], []),
         ("cartão largo com título passa", [cartao_largo(True)], [], [sem_titulo]),
+        # um bloco de 1856 px: 3% = 56 px, 4% = 74 px, 5% = 93 px
+        ("ícone acima do valor com 240 passa", [com_icone(240, "Top", 4)], [], [altura_errada, tamanho_errado]),
+        ("ícone acima do valor com 160 reprova", [com_icone(160, "Top", 4)], [altura_errada], []),
+        ("ícone acima do valor grande demais reprova", [com_icone(240, "Top", 5)], [tamanho_errado], []),
+        ("ícone ao lado com 240 sem referência reprova", [com_icone(240, "Right", 3)], [altura_errada], [tamanho_errado]),
+        ("ícone ao lado de 74 px reprova", [com_icone(160, "Right", 4)], [tamanho_errado], [altura_errada]),
     )
     for i, (nome, visuais, tem, nao_tem) in enumerate(casos):
         # cartão e KPI de teste trazem outras pendências fixas (ícone, unidade): o que se confere aqui é a mensagem

@@ -811,9 +811,11 @@ def main():
                 if texto_ligado(subtitulo.get("text")) and L(subtitulo.get("show", {})) != "false":
                     achados["cartão largo com subtítulo (padrão: só o título)"].append(tag)
                 tem_ref = bool(o.get("referenceLabel"))
-                esperado = 240 if tem_ref else 160
+                # ícone acima do valor (valor longo demais para ficar ao lado) também pede os 240
+                icone_em_cima = any(L(e.get("properties", {}).get("position", {})) == "'Top'" for e in o.get("image", []))
+                esperado = 240 if tem_ref or icone_em_cima else 160
                 if pos["height"] != esperado:
-                    achados["cartão largo com altura fora do padrão (160 sem / 240 com referência)"].append(f"{tag} h={int(pos['height'])} esperado {esperado}")
+                    achados["cartão largo com altura fora do padrão (160 sem / 240 com referência ou ícone acima do valor)"].append(f"{tag} h={int(pos['height'])} esperado {esperado}")
                 n = len(vv["query"]["queryState"].get("Data", {}).get("projections", [])) or 1
                 bloco = (pos["width"] - 32) / n
                 imgs = o.get("image", [])
@@ -824,7 +826,7 @@ def main():
                     areas = [int(x.rstrip("L")) for x in areas if x]
                     if areas:
                         px = bloco * areas[0] / 100
-                        if not 45 <= px <= 62:
+                        if not 45 <= px <= (90 if icone_em_cima else 62):
                             achados["ícone do cartão fora de ~53 px"].append(f"{tag} {px:.0f} px")
                 pad = [e for e in o.get("layout", []) if e.get("selector", {}).get("id") == "default"]
                 if not pad or L(pad[0]["properties"].get("paddingUniform", {})) not in ("10L",):
