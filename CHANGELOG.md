@@ -2,6 +2,14 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.65.1 (29/12/2026)
+
+Temas novos do Background Builder 1.045 na lista consultada sem conexão.
+
+- **Esportes e Rio de Janeiro** (`ficha-json.md`): 121 temas em 22 grupos. Grupo Esportes com Futebol Masculino (chave `futebol`, a mesma de antes), Futebol Feminino, Corridas de Rua, Vôlei, Automobilismo e Jogos Esportivos; Rio de Janeiro em Cidades e Cultura.
+- **Fim do aviso de desenho a caminho**: todos os temas já têm arte própria.
+- **Símbolo oficial de evento**: só com autorização; o relatório se declara independente na Sobre.
+
 ## 2.65.0 (29/12/2026)
 
 Os ícones do cartão longo passam a ser desenhados como as cenas.
