@@ -58,8 +58,30 @@ Exemplos: 7 blocos → 20%; 5 blocos → 18%; 3 ou 4 blocos → 11%. O ícone fi
 **51 a 55 px em todos os cartões**, e o conjunto parece uma família. Preenchimento
 interno e altura do cartão: `references/cartoes-e-titulos.md`.
 
+### Ícones coloridos, na técnica das cenas: o padrão [regra do autor, dez/2026]
+O cartão longo leva ícones **de várias cores**, desenhados como as cenas: contorno na cor escura do tema, formas
+pintadas, mancha de aquarela atrás e um selo opcional.
+
+```
+python "<pasta da skill>/scripts/icones_cena.py" "<pasta>" --tema "<Tema.json>" faturado=moeda ativos=pessoa+ok prazo=ampulheta
+python "<pasta da skill>/scripts/icones_cena.py" --lista
+```
+
+- **Um desenho por indicador, sem repetir** no relatório; o mesmo indicador leva o mesmo desenho em todas as páginas.
+  O script recusa o mesmo desenho duas vezes. O **selo** (`+ok`, `+x`, `+mais`, `+entra`, `+sai`, `+moeda`...) separa
+  irmãos: ativos, inativos, admitidos.
+- As cores vêm do `Tema.json`. Destaque perto de verde, âmbar ou vermelho **não** obriga ícone cinza: com várias
+  cores no mesmo desenho, o ícone não é lido como bom ou ruim. O farol continua só no número.
+- **Valor longo** (`R$ 754.818.485,22`) não cabe ao lado do ícone: use `position 'Top'` com o cartão em **240** de
+  altura e as linhas de baixo em 384 e 728; `imageAreaSize` em torno de 40, conferido na captura (45 a 90 px).
+  Se a altura não puder mudar (Detalhe), reduza a fonte do valor. Nunca aceite "…" no número.
+- **Ficha de texto** (Status, Cargo, Autor) não é indicador: fica sem ícone.
+- Ao trocar ícones, registre os novos em `report.json` e tire os antigos **só se nenhum outro visual os usar**
+  (procure o nome entre aspas: `moeda.png` também aparece dentro de `cartao_moeda.png`).
+
 ### Ícones por código para um assunto novo
-Use `scripts/icones.py` (um traço, uma cor, PNG de 96 px; `cena-composta.md`). À mão, só para desenho que falte:
+Desenho que falte no kit entra em `desenhos()` do `icones_cena.py`, no mesmo padrão. `scripts/icones.py` (um traço,
+uma cor, PNG de 96 px) fica para relatório que já usa o estilo de linha. À mão, só em último caso:
 SVG de formas simples (círculos, retângulos, caminhos) na cor de destaque do tema,
 renderizado a 96 px com o Edge ou o Chrome sem janela (`--default-background-color=00000000`),
 dá um conjunto coerente em minutos: pessoas, pessoa com ✓ ou ✕ ou + ou −, moeda

@@ -179,8 +179,8 @@ São Paulo e Carnaval de Rua) e a cor de destaque mudou em TI (era #5B7A99), Gov
 #1B9E8F) e Meio Ambiente (era #A6447A). Avise a pessoa antes; para manter a cor antiga, use `customAccent`. Aplique
 sempre os PNGs **e** o `Tema.json` da mesma exportação. Tema com o desenho pronto tem arte própria na página Detalhe.
 
-Cor de destaque perto da cor de resultado ruim ou bom (vermelho, rosa, magenta, laranja, verde): ícones em cinza neutro,
-e o destaque só na identidade, nunca como sinal de bom ou ruim.
+Cor de destaque perto da cor de resultado ruim ou bom (vermelho, rosa, magenta, laranja, verde): ícones de uma cor em cinza neutro
+(os coloridos de `icones_cena.py` não precisam), e o destaque só na identidade, nunca como sinal de bom ou ruim.
 
 ## O que vem no ZIP
 

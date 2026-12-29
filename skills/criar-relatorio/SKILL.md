@@ -169,8 +169,8 @@ vêm do `layout.json` do Builder, nunca dos "suggested". **Exceção: a tabela d
 `powerbi-visuais/references/modelos`. Início e Sobre ficam no padrão, sem arte nem elementos extras. Detalhe e Dica:
 `powerbi-detalhe-dica`; cena SVG: `svg-html-dax.md`.
 
-**Arte pelo kit, não desenho do zero** (`powerbi-visuais`, `references/cena-composta.md`): `scripts/icones.py`
-para os cartões e `scripts/cena.py` para as cenas, com as cores do tema e a `previa.png` olhada antes de aplicar.
+**Arte pelo kit, não desenho do zero** (`powerbi-visuais`, `references/cena-composta.md`): `scripts/icones_cena.py`
+para os cartões (coloridos, na técnica das cenas) e `scripts/cena.py` para as cenas, com as cores do tema e a `previa.png` olhada antes de aplicar.
 
 **Cada indicador leva um ícone próprio** (`powerbi-visuais`, `imagens-e-icones.md`: ícones por código para um assunto
 novo) e **cada página de análise e o Detalhe levam ao menos uma cena SVG por medida** (`svg-html-dax.md`) que reage

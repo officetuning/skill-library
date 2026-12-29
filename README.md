@@ -114,6 +114,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.65.0 (29/12/2026)
+
+Os ícones dos indicadores ficam coloridos, no mesmo desenho das cenas e nas cores do tema do relatório: cerca de 180 para escolher, um diferente para cada indicador. Número comprido ganha o ícone em cima, para nunca aparecer cortado.
+
 ### 2.64.0 (28/12/2026)
 
 O relatório publicado à noite deixa de mostrar dados de amanhã, a página abre no último ano até hoje em vez de quase vazia em janeiro, a IA avisa quando um gráfico por mês soma o mesmo mês de dois anos, e pizza e rosca já nascem com o nome e o percentual em cada fatia, sem legenda.
@@ -129,10 +133,6 @@ O cuidado continua depois da entrega: a IA confere as ligações entre as tabela
 ### 2.61.0 (28/12/2026)
 
 Bandeiras de países, estados e municípios prontas para tabelas e Dicas; a cor do gráfico passa a ser a que o leitor já conhece (a cor real do produto, do verde ao maduro, a cor da campanha), sempre conforme o contexto; e um banco de medidas com fonte para comparar números grandes ("cerca de 3 Maracanãs lotados").
-
-### 2.60.0 (28/12/2026)
-
-A IA confere se o relatório pronto está mesmo guardado: a auditoria avisa quando há arquivos sem commit, o projeto novo já nasce com a lista do que não deve ir para o Git, e o registro do projeto (tabelas, medidas, páginas e link) é escrito a partir dos arquivos, sem mexer no que você escreveu.
 
 ## Aviso de uso
 

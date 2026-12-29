@@ -22,7 +22,7 @@ arquivo gravado pelo Desktop; **[regra do autor]** = decisão de projeto.
   Exceção de espaçamento, regra do autor **[verificado]**: preenchimento do
   contêiner 14 (topo) / 16 / 16 / 16, `cellPadding 16` e vão de 16 entre cartões;
   **altura padrão do cartão de Grandes Números: 160 sem etiquetas de referência
-  e 240 com** (seção abaixo).
+  e 240 com** (seção abaixo); também 240 quando o valor é longo e o ícone fica acima dele.
 - **Cartão com título grava o contêiner inteiro**: o Fluent 2 zera recuo, tela
   de fundo e fronteira só no `cardVisual`, e a frase acima, sozinha, deixa o
   título colado na borda. Em script, parta de
@@ -111,8 +111,9 @@ Confira sempre depois de colar [verificado]:
 - Remova imagens registradas que ficaram sem uso.
 
 ## Ícone e fonte dos cartões [regra do autor]
-- Se o Accent do tema é **próximo da cor de um sentimento** (matiz a ~15° de `good`,
-  `neutral` ou `bad`), **todos** os ícones usam o cinza neutro do tema.
+- Ícones **coloridos, na técnica das cenas** (`icones_cena.py`, `imagens-e-icones.md`). Só o ícone de **uma cor**
+  (`icones.py`) usa o cinza neutro quando o Accent é próximo da cor de um sentimento (matiz a ~15° de `good`,
+  `neutral` ou `bad`).
 - A **fonte do valor é a mesma em todas as páginas**: a maior em que o **pior valor real**
   de cada medida cabe no cartão mais apertado, com folga de cerca de 56 px por bloco.
 - Rótulo que dá "…": nome mais curto **por extenso**, nunca abreviação com ponto.

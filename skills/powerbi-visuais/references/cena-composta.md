@@ -71,10 +71,9 @@ usuário no número; barra e desenho limitados a 100% com o número mostrando o 
 quando a medida é vazia; limite de 32.000 caracteres; XML válido em 0, 1, 25, 50, 100, 136,4 e 220%.
 
 ## Ícones
-`scripts/icones.py <pasta> --cor "#RRGGBB" entregas=caminhao prazo=relogio` gera PNG de 96 px, todos com o
-mesmo traço, pontas redondas e uma cor só (`--lista` mostra os desenhos). Um ícone por indicador, diferente
-entre si. Destaque do tema próximo de cor de sentimento: use cinza neutro. Desenho que faltar entra em
-`DESENHOS` no mesmo padrão (viewBox 48, só contorno, um detalhe que diz o assunto).
+`scripts/icones_cena.py <pasta> --tema <Tema.json> entregas=caminhao prazo=relogio` gera os ícones do cartão longo com a
+mesma técnica das cenas: várias cores, contorno escuro e mancha de aquarela (`--lista` mostra desenhos e selos). Um
+ícone por indicador, diferente entre si. Regras, posição e tamanho: `imagens-e-icones.md`.
 
 [verificado no Desktop, dez/2026: as cinco cenas de exemplo, valor acima de 100%, caracteres especiais no texto
 vindo do dado e o estado sem dados]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Autoteste de cena.py e icones.py, sem navegador (roda no CI)."""
+"""Autoteste de cena.py, icones.py e icones_cena.py, sem navegador (roda no CI)."""
 import json
 import pathlib
 import re
@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import cena  # noqa: E402
 import icones  # noqa: E402
+import icones_cena  # noqa: E402
 
 feitos = 0
 
@@ -73,6 +74,33 @@ with tempfile.TemporaryDirectory() as tmp:
             conferir("recusa ícone", False)
         except ValueError:
             conferir("recusa ícone", True)
+
+# ícones coloridos: todo desenho e todo selo são XML, seguem o tema e não se repetem
+nomes_i = icones_cena.desenhos("#071D41", "#FF8C42")
+conferir("kit colorido completo", len(nomes_i) >= 170)
+for i, nome in enumerate(nomes_i):
+    ET.fromstring(icones_cena.svg(nome, "#071D41", "#FF8C42", i))
+for sel in icones_cena.SELOS:
+    ET.fromstring(icones_cena.svg("pessoa+" + sel, "#071D41", "#FF8C42"))
+conferir("ícone segue as cores do tema", "#123456" in icones_cena.svg("moeda", "#123456", "#FF8C42")
+         and icones_cena.svg("carrinho", "#071D41", "#FF8C42") != icones_cena.svg("carrinho", "#071D41", "#7548D6"))
+vistos = {}
+for nome in nomes_i:
+    vistos.setdefault(nomes_i[nome], []).append(nome)
+conferir("desenho igual com dois nomes: %s" % [v for v in vistos.values() if len(v) > 1], all(len(v) == 1 for v in vistos.values()))
+with tempfile.TemporaryDirectory() as tmp:
+    t_json = pathlib.Path(tmp) / "Tema.json"
+    t_json.write_text(json.dumps({"dataColors": ["#071D41", "#1E88E5", "#FF8C42"], "tableAccent": "#7548D6"}), encoding="utf-8")
+    conferir("cores saem do Tema.json", icones_cena.cores_do_tema(t_json) == ("#071D41", "#7548D6"))
+    conferir("gera a prévia", icones_cena.gerar(tmp, {"a": "moeda", "b": "pessoa+ok"}, "#071D41", "#FF8C42", foto=False)["icones"] == 2
+             and (pathlib.Path(tmp) / "previa.html").exists())
+    for pares, cor in (({"ícone": "moeda"}, "#071D41"), ({"a": "nada"}, "#071D41"), ({"a": "pessoa+nada"}, "#071D41"),
+                       ({"a": "moeda"}, "red"), ({"a": "moeda", "b": "moeda"}, "#071D41")):
+        try:
+            icones_cena.gerar(tmp, pares, cor, "#FF8C42", foto=False)
+            conferir("recusa ícone colorido " + str(pares), False)
+        except ValueError:
+            conferir("recusa ícone colorido", True)
 
 with tempfile.TemporaryDirectory() as tmp:
     j = pathlib.Path(tmp) / "cenas.json"

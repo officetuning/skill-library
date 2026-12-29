@@ -2,6 +2,15 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.65.0 (29/12/2026)
+
+Os ícones do cartão longo passam a ser desenhados como as cenas.
+
+- **Ícones coloridos** (`icones_cena.py`, regras VI5 e VI9): cerca de 180 desenhos e 12 selos, com contorno na cor escura do tema, formas pintadas e mancha de aquarela. As cores saem do `Tema.json`; o mesmo desenho não serve a dois indicadores. `icones.py` (uma cor) continua para relatórios no estilo de linha.
+- **Valor longo** (regra VI5): ícone acima do valor, com o cartão em 240 de altura; o auditor aceita esse caso e o tamanho maior do ícone.
+- **Cor neutra** só para o ícone de uma cor: o colorido não é lido como sinal de bom ou ruim.
+- **Troca de ícones**: como registrar os novos e remover só os antigos sem uso.
+
 ## 2.64.0 (28/12/2026)
 
 O que só aparece com o relatório no ar: a data de hoje, o período de abertura e o cartão que corta.
