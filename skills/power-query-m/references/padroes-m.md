@@ -91,3 +91,18 @@ os totais não batem.
 // Esconde a causa: se a fonte mudar de formato, tudo vira "0" em silêncio
 = Table.AddColumn(Origem, "Valor", each try [ValorTexto] otherwise "0")
 ```
+
+## `Table.ReplaceValue` deixa a coluna sem tipo
+
+Depois de `Table.ReplaceValue` com uma expressão (`each ...`) no valor novo, a coluna volta a `any`. O Power BI Desktop
+atualiza sem erro, mas regrava a coluna no modelo como texto, e o gráfico que usava a data ou o número quebra
+[visto no Desktop, 28/12/2026]. Declare o tipo de novo **no passo seguinte**:
+
+```m
+DataCortada = Table.ReplaceValue(Origem, each [Data de Fim], each if [Data de Fim] > Hoje then null else [Data de Fim],
+    Replacer.ReplaceValue, {"Data de Fim"}),
+ComTipo = Table.TransformColumnTypes(DataCortada, {{"Data de Fim", type date}})
+```
+
+**Confira:** depois de atualizar no Desktop e salvar, procure `dataType` no diff do Git (ou compare o `.tmdl` com a cópia
+de antes). Nenhuma coluna pode ter mudado de tipo sem você ter pedido.

@@ -125,6 +125,13 @@ with tempfile.TemporaryDirectory() as tmp:
     com_filtro, _ = novo()
     gravar(com_filtro / "P.Report/definition/pages/p1/visuals/v3/visual.json", {"visual": {}, "filterConfig": {"filters": [{"filter": {"Where": []}}]}})
     caso("valor escolhido em filtro", rodar(F, com_filtro / "P.pbip"), 0, ["valores escolhidos em filtros", "em 1 arquivo"])
+    aviso = "A data de hoje depende de onde a consulta roda"
+    zona = "DateTimeZone.SwitchZone(DateTimeZone.FixedUtcNow(), -3)"
+    for nome, m, ruim in (("LocalNow", "Date.From(DateTime.LocalNow())", True), ("fuso sem RemoveZone", f"Date.From({zona})", True),
+                          ("fórmula certa", f"Date.From(DateTimeZone.RemoveZone({zona}))", False),
+                          ("LocalNow só em texto", '"DateTime.LocalNow()"', False),
+                          ("tabela Atualização do Builder", '#table({"Momento"}, {{DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(DateTimeZone.UtcNow(), -3, 0))}})', False)):
+        caso(f"hoje: {nome}", rodar(F, novo(fonte=m)[1]), int(ruim), [aviso] if ruim else [], [] if ruim else [aviso])
     caso("projeto que não existe", rodar(F, raiz / "x.pbip"), 2, ["não conferidas"])
 
     base, _ = novo(fonte='File.Contents(Caminho & "\\base.xlsx")', expressoes='expression Caminho = "D:\\Dados" meta [IsParameterQuery=true, Type="Text"]\n')

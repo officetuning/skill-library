@@ -133,7 +133,9 @@ async function main() {
   const o = args();
   const { chromium } = carregarPlaywright();
   const { limpo, md } = o.listarTemas ? {} : montarFicha(lerColecao(o.ficha));
-  const tmp = path.join(os.tmpdir(), `bb-ficha-${Date.now()}.md`);
+  // pasta própria por execução: duas exportações ao mesmo tempo não disputam o mesmo arquivo
+  const pastaTmp = md ? fs.mkdtempSync(path.join(os.tmpdir(), "bb-ficha-")) : null;
+  const tmp = md ? path.join(pastaTmp, "ficha.md") : null;
   if (md) {
     fs.writeFileSync(tmp, md, "utf8");
     fs.mkdirSync(o.saida, { recursive: true });
@@ -188,7 +190,7 @@ async function main() {
     console.log(JSON.stringify({ ok: true, zip, paginas, versaoBuilder, avisos: [...avisosTema, ...avisos(limpo)] }));
   } finally {
     await browser.close();
-    fs.rmSync(tmp, { force: true });
+    if (pastaTmp) fs.rmSync(pastaTmp, { recursive: true, force: true });
   }
 }
 

@@ -15,12 +15,18 @@ Regra do autor para segmentações.
 - **Pesquisar: ligado** em segmentação de texto: `general.selfFilterEnabled =
   true`. **[verificado]** Mais `dropdown.accentBarShow = false` (sem barra de
   destaque).
-- **Data:** `data.mode = 'RelativeDatePicker'` (Seletor de data) com filtro
-  `DateSpan` sobre `ScopedEval ( Max ( Calendário[Data] ) )`, `TimeUnit 3` (ano):
-  a data está no **Este**, unidade **Anos**, ancorada na **última data**,
-  deslocamento 0; o rótulo fica "Este ano a partir da última data". **[verificado]**
+- **Data:** `data.mode = 'RelativeDatePicker'` (Seletor de data), aberto no **último 1 ano até hoje**. **[verificado]**
+  O filtro é um `Between` na coluna de data: de `DateSpan ( DateAdd ( DateAdd ( Now, +1, dia ), -1, ano ), dia )` a
+  `DateSpan ( Now, dia )` (`TimeUnit 0` = dia, `3` = ano). O motivo: em janeiro, "este ano" abre quase vazio; o último
+  ano está sempre cheio.
+  - **Exceções, decididas pelo assunto e escritas no plano:** contabilidade abre no **ano fechado**; vencimentos e
+    contratos olham para a frente (**próximo ano**); cronograma, admissões e histórico, cujo assunto é a trajetória, abrem no
+    **período inteiro**. A exceção pode valer para uma página só.
+  - Relatório aprovado que abre em "Este ano a partir da última data" (`DateSpan` sobre
+    `ScopedEval ( Max ( Calendário[Data] ) )`, padrão até dez/2026) não está errado: mude só com o ok do autor.
+  - Com o último 1 ano, o período cruza dois anos: eixo por mês usa **Ano/Mês** (`eixo-temporal-e-interacoes.md`).
   - O filtro fica em `objects.general[0].properties.filter` (`Version 2`, `From`
-    com a tabela de datas, `Where › Comparison ComparisonKind 0 › Right › DateSpan`).
+    com a tabela de datas, `Where › Condition › Between`, com `LowerBound` e `UpperBound`).
     **Copie de uma segmentação que o Desktop já gravou.** Sem esse bloco o
     `RelativeDatePicker` abre sem recorte nenhum.
   - **Âncora com datas futuras no calendário** [visto no Desktop, 08 Projetos, dez/2026]: se o calendário vai além
@@ -60,7 +66,7 @@ Regra do autor para segmentações.
 - Barra de destaque ligada em segmentação suspensa (`dropdown.accentBarShow`
   precisa ser `false`; mudar só a cor da barra não desliga).
 - Deixar um gráfico de **eixo temporal** obedecer à segmentação de data sem pensar:
-  com "Este ano" ele pode perder o sentido. Ver `references/eixo-temporal-e-interacoes.md`.
+  com o período de abertura ele pode perder o sentido. Ver `references/eixo-temporal-e-interacoes.md`.
 
 ## Depois de "Redefinir para o padrão" [verificado, nov/2026]
 Aplicado a várias segmentações selecionadas no Desktop, o comando **apagou** a

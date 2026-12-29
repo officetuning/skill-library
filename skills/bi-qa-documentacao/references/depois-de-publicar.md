@@ -20,6 +20,13 @@ pessoa, não erro: relatório de estudo ou atualizado à mão pode continuar com
 
 Trocar o caminho local pelo da nuvem é mudança de fonte: faça num ponto de retorno guardado e confira os totais de novo.
 
+O mesmo script acusa **"hoje" pelo relógio da máquina** (`DateTime.LocalNow()` ou `Date.From` sem `RemoveZone`): das 21h à
+meia-noite de Brasília o serviço já está no dia seguinte, e o corte em hoje deixa entrar um dia a mais.
+
+**Correção pequena também passa pela porta.** Relatório que já está no ar e recebe um ajuste (uma medida, um cartão) roda
+`auditar_visuais.py` e tem a página mudada **olhada na captura** antes de publicar de novo. Trocar o texto de um cartão muda
+a largura dele: uma data que ganhou um símbolo saiu cortada na versão publicada, com a fórmula certa.
+
 ## 2. Agendar e provar
 
 No serviço: modelo semântico, **Atualizar**, **Agendar atualização** (credenciais, gateway e horários).

@@ -52,7 +52,8 @@ em `janela-de-historico.md`). Exemplo para ano fiscal que começa em outubro:
 
 ```m
 let
-    Hoje = Date.From(DateTime.LocalNow()),
+    // Brasília (-3); sem RemoveZone, Date.From volta ao fuso da máquina
+    Hoje = Date.From(DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(DateTimeZone.FixedUtcNow(), -3))),
     FimExclusivo = #date(Date.Year(Hoje) + (if Date.Month(Hoje) >= 10 then 1 else 0), 10, 1)
 in
     FimExclusivo
@@ -61,10 +62,12 @@ in
 Onde o limite for inclusivo (o último dia de um calendário gerado por lista, por
 exemplo), use `Date.AddDays(FimExclusivo, -1)`.
 
-No Service, `DateTime.LocalNow()` segue o relógio do servidor (UTC): só importa nas
-horas próximas da virada. O calendário passa a terminar no fim do ano fiscal, sem
+**Nunca `DateTime.LocalNow()` para "hoje".** No Service o relógio é UTC: das 21h à meia-noite de Brasília ele já
+devolve amanhã. Num corte `[Data] <= Hoje`, o relatório publicado nesse horário mostrou as vendas do dia seguinte
+[visto no serviço, 28/12/2026]. `Date.From` direto sobre `SwitchZone` tem o mesmo defeito, porque converte de volta para
+o fuso da máquina: o `RemoveZone` vem antes. `conferir_fontes.py` (`bi-qa-documentacao`) acusa os dois. O calendário passa a terminar no fim do ano fiscal, sem
 ano com um único dia.
 
 **Verificação:** o filtro `DoPeriodo`, o fim exclusivo e o `Date.AddDays` foram
 executados no Power BI Desktop 2.160 com dados inventados e datas fixas no lugar do
-relógio. **Não testado:** `DateTime.LocalNow()`, SharePoint como fonte e o Service.
+relógio. **Não testado** neste exemplo: SharePoint como fonte e o Service. A fórmula de `Hoje` foi testada nos dois.

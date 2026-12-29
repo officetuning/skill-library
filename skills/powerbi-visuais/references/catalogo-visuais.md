@@ -64,8 +64,10 @@ Baseado nos princípios de Stephen Few e na documentação Microsoft Learn.
 ### Pizza e rosca
 - **Aceitável:** 2 a 4 categorias com proporção dominante e óbvia.
 - **Substituto superior:** barras horizontais ordenadas.
-- **Se usar:** máximo 4 fatias, resto em "Outros"; percentual dentro da fatia;
-  sem legenda se o rótulo identifica; na rosca, total no centro via caixa de texto.
+- **Se usar:** máximo 4 fatias, resto em "Outros". **Padrão da casa: rótulo com categoria e percentual, legenda
+  desligada**: `labels.labelStyle = 'Category, percent of total'` e `legend.show = false`. A auditoria cobra. Se o rótulo
+  não couber, aumente o visual ou troque por barras; não religue a legenda.
+- **Rosca com valor central:** `exibir-unidades-nenhum.md`. Se o número sair cortado, tire o valor do centro.
 - [Docs](https://learn.microsoft.com/pt-br/power-bi/visuals/power-bi-visualization-pie-donut-chart)
 
 ### Treemap

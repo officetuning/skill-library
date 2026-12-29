@@ -2,6 +2,20 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.64.0 (28/12/2026)
+
+O que só aparece com o relatório no ar: a data de hoje, o período de abertura e o cartão que corta.
+
+- **Data de hoje sem depender do fuso** (regra MO14): `conferir_fontes.py` acusa `DateTime.LocalNow` e `Date.From` sem `RemoveZone`, que no serviço contam o dia seguinte das 21h à meia-noite. O exemplo de `pasta-com-varios-arquivos.md`, que ensinava a forma errada, foi corrigido.
+- **Pizza e rosca** (regra VI20): rótulo com categoria e percentual, legenda desligada; o auditor cobra.
+- **Período de abertura** (regra VI21): último 1 ano até hoje, com exceções por assunto. Substitui "este ano a partir da última data"; relatório aprovado no padrão antigo não precisa mudar.
+- **Eixo só com o mês em período que cruza dois anos** (regra VI21): o auditor pergunta e sugere Ano/Mês.
+- **Cartão da data** (regra VI12): margem interna, tamanho 12 e centralização passam a ser conferidos mesmo quando a medida tem outro nome.
+- **`Table.ReplaceValue`** (`padroes-m.md`): a coluna perde o tipo; declare de novo e confira o `dataType` no diff.
+- **Fundos regerados** (`background-builder-automacao`): se um desenho aprovado mudaria, troque só a região necessária.
+- **Correção pequena em relatório publicado** (`depois-de-publicar.md`): também passa pela auditoria e pela captura.
+- **Exportador do Builder** (`exportar-colecao.cjs`): duas exportações ao mesmo tempo não disputam mais o mesmo arquivo temporário.
+
 ## 2.63.0 (28/12/2026)
 
 A Sobre sem erro de posição, data só para quem atualiza e cores de países e continentes.
