@@ -42,7 +42,26 @@ muda com o tempo. Preço e licença ficam fora do plugin.
 
 Credencial é da pessoa: ela digita, você nunca pede nem guarda.
 
-## 3. Cópia sem dados
+## 3. Usar o relatório no ar, como um leitor
+
+O auditor lê arquivos e a captura não clica. Menu que não responde, "(Em branco)" na lista de um filtro e Limpar sem efeito
+já passaram por todas as checagens e só apareceram no relatório publicado. **Depois de cada publicação**, com o sim da
+pessoa para usar o link:
+
+```
+python scripts/testar_publicado.py "<link de Publicar na Web>" --saida <pasta das telas> --projeto "<Projeto>.pbip"
+```
+
+Clica em cada página do menu, abre a lista de cada filtro, aplica e limpa uma escolha, percorre o passeio e vai ao Detalhe
+pelo botão direito. Depois, **olhe as telas**: número errado e texto cortado ele não vê.
+
+- Só serve para link de **Publicar na Web**, que é público: qualquer pessoa com o link vê os dados. Nunca publique um
+  relatório assim só para testar. Relatório da empresa: a pessoa clica com a própria conta, no roteiro acima.
+- Filtros, passeio e Detalhe são testados na **primeira página** em que aparecem, e a lista mostra só os primeiros itens.
+  `[não testado]` não é aprovação.
+- Acabou de publicar com coluna nova? Espere uns minutos: o serviço pode mostrar por um tempo campo não reconhecido.
+
+## 4. Cópia sem dados
 
 No Desktop: **Arquivo, Exportar, Modelo do Power BI** (`.pbit`). Serve para entregar o relatório sem as linhas carregadas.
 **Não é uma cópia anônima.** Ela ainda leva:
@@ -55,7 +74,7 @@ No Desktop: **Arquivo, Exportar, Modelo do Power BI** (`.pbit`). Serve para entr
 O `conferir_fontes.py` lista esses pontos. Mostre à pessoa antes de ela enviar. A pasta do projeto (`.pbip`) sem o
 `.pbi\cache.abf` tem o mesmo cuidado.
 
-## 4. A folha "Como mexer sem a IA"
+## 5. A folha "Como mexer sem a IA"
 
 ```
 python scripts/folha_sem_ia.py "<Projeto>.pbip" --cor <cor do tema>

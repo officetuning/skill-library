@@ -32,6 +32,21 @@ Um percentual arredondado para 0% ou 100% esconde poucos casos.
    de concluir erro: filtro de data (`<= hoje`), transformação do Power Query, relacionamento, moeda
    (4 casas) e linhas duplicadas.
 
+## Simulador e calculadora
+Quando a escolha do leitor muda uma conta (tempo da prova, reajuste, número de contratações), não há total na fonte para
+comparar: o relatório pode errar com dados certos. **Obrigatório antes de entregar** (regra MO15):
+1. Escreva a regra em uma frase e de onde ela vem (fórmula publicada, política da empresa, a própria pessoa).
+2. Monte **ao menos cinco casos**: um comum, os dois extremos, um no limite de uma faixa e uma escolha sem resposta.
+3. Refaça cada caso **por outro caminho** (planilha, Python ou papel), sem copiar a DAX: copiar repete o mesmo erro.
+4. Leia o valor do relatório com `scripts/consulta_motor.ps1` e compare com a mesma casa decimal que a tela mostra.
+   Diferença entre dois valores arredondados: subtraia os **arredondados**, ou a conta não fecha para quem lê.
+
+| Caso | Escolhas | Refeito por fora | No relatório | Igual? |
+|---|---|---|---|---|
+| comum | | | | |
+
+Guarde a tabela com o projeto. `conferir_relacoes.py --filtros` aponta as escolhas soltas que alimentam medidas.
+
 ## Primeira atualização de uma fonte nova
 Na primeira vez que o Desktop atualiza uma fonte SQL, ele abre duas janelas que **só a pessoa** responde,
 e o `consulta_motor.ps1` fica esperando (depois de 60 s ele avisa e traz a janela para a tela):

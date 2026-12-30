@@ -208,9 +208,9 @@ O sim dado no plano aos pontos de retorno (`criar-relatorio`) vale para os commi
 Commit guarda neste computador; cópia fora dele (GitHub, OneDrive) é decisão da pessoa.
 
 ## Conferir as relações antes das medidas
-Relação errada contamina todos os números em silêncio. `scripts/conferir_relacoes.py "<Modelo>/definition" --consultas relacoes.dax`
+Relação errada contamina todos os números em silêncio. `scripts/conferir_relacoes.py "<Modelo>/definition" --filtros "<Relatório>/definition" --consultas relacoes.dax`
 lê os arquivos (tipos, sentido, inativas, tabelas soltas) e grava as consultas que contam **chaves sem par**, vazias e repetidas;
-rode-as com `scripts/consulta_motor.ps1`. Chave sem par diferente de zero vai para a pessoa decidir: cadastro faltando ou erro de carga?
+mais os **itens vazios na lista de cada filtro**; rode-as com `scripts/consulta_motor.ps1` e leia com `--ler resposta.json`. Chave sem par diferente de zero vai para a pessoa decidir: cadastro faltando ou erro de carga?
 Tabela que aparece como "removida" na fonte (`PBI_RemovedChildren`): guarde uma cópia, abra no Desktop e veja se ela continua
 lá; não apague a marca por conta própria. [há relatos na comunidade; aqui testado só em arquivo]
 
@@ -220,8 +220,11 @@ instalação nem conferência à pessoa: `references/conferir-numeros-na-fonte.m
 
 Relatório com RLS: `references/conferir-rls.md` (a captura não mostra o que cada pessoa vê).
 
+Simulador ou calculadora: cinco casos refeitos por fora, na mesma referência.
+Erro que o Desktop, o motor ou o serviço devolve sem explicar: `references/armadilhas.md` (sintoma, causa e correção).
+
 ## Entregar: atualização, cópia sem dados e folha de manutenção
-O relatório vai se atualizar depois de publicado? O que uma cópia `.pbit` ainda revela? Quem mexe nele quando a IA não estiver?
+O relatório no ar foi usado como um leitor usaria (`scripts/testar_publicado.py`)? Ele vai se atualizar depois de publicado? O que uma cópia `.pbit` ainda revela? Quem mexe nele quando a IA não estiver?
 `scripts/conferir_fontes.py`, `scripts/folha_sem_ia.py` e `references/depois-de-publicar.md`.
 
 ## Manual do usuário
@@ -237,7 +240,9 @@ Para quem usa o relatório e não é de BI (como clicar, filtrar e navegar; font
 | `scripts/posicionar_dicionario.py` | Põe (ou cria) a tabela do dicionário no lugar certo da Sobre, pelo cartão do fundo em uso; a mesma conta que o auditor cobra. Sem `--aplicar` só mostra | Python 3.9+ |
 | `scripts/conferir_dicionario.py` | Decodifica a tabela `Dicionário` e confere linhas, descrições (`///`) e fórmulas DAX contra o modelo; exit 1 se divergir, 2 se não achar ou não ler a tabela | Python 3.9+ |
 | `scripts/auditar_visuais.py` | Audita segmentações, tabelas, cartões, eixo de tempo, grade de 8 px, tema registrado e formatação com seletor órfão; exit 1 se houver pendência fixa, 2 se o relatório não puder ser lido | Python 3.9+ |
-| `scripts/conferir_relacoes.py` | Confere as relações nos arquivos e grava as consultas que contam chaves sem par; exit 1 se houver erro fixo | Python 3.9+ |
+| `scripts/conferir_relacoes.py` | Confere as relações nos arquivos, grava as consultas que contam chaves sem par e itens vazios nos filtros e lê a resposta (`--ler`); exit 1 se houver erro fixo | Python 3.9+ |
+| `scripts/testar_publicado.py` | Clica no relatório publicado na Web: menu, filtros, Limpar, passeio e Detalhe; exit 1 se algo falhar, 2 se não deu para testar | Python 3.9+, `playwright`, Edge |
+| `scripts/autoteste_publicado.py` | Confere o script acima com uma página falsa local | Python 3.9+, `playwright`, Edge |
 | `scripts/conferir_fontes.py` | Acha caminho local, rede e servidor da empresa no código M, e o que uma cópia sem dados ainda leva; exit 1 se houver algo a resolver | Python 3.9+ |
 | `scripts/folha_sem_ia.py` | Gera "Como mexer sem a IA.docx" com os nomes do relatório | Python 3.9+ |
 | `scripts/autoteste_entrega.py` | Confere os três scripts acima com um projeto mínimo inventado | Python 3.9+ |

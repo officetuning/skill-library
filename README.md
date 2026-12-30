@@ -114,6 +114,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.66.0 (30/12/2026)
+
+Depois de publicado, o relatório passa por um teste de leitor: a IA clica no menu, nos filtros, no botão Limpar, no passeio e no Detalhe, e avisa o que não funciona. Antes de publicar, ela procura o "(Em branco)" que aparece na lista dos filtros e refaz por fora as contas de simuladores e calculadoras.
+
 ### 2.65.1 (29/12/2026)
 
 Relatórios de esporte e do Rio de Janeiro ganham fundos próprios: futebol masculino e feminino, corridas de rua, vôlei, automobilismo e jogos com várias modalidades. São 121 temas para escolher, todos com desenho.
@@ -129,10 +133,6 @@ O relatório publicado à noite deixa de mostrar dados de amanhã, a página abr
 ### 2.63.0 (28/12/2026)
 
 A tabela do dicionário entra sozinha no lugar certo da página Sobre; relatório histórico deixa de mostrar a data da última atualização; países e continentes ganham as cores que o leitor já associa a eles.
-
-### 2.62.0 (28/12/2026)
-
-O cuidado continua depois da entrega: a IA confere as ligações entre as tabelas antes de criar as contas, avisa se os dados não vão se atualizar depois de publicado, guarda um ponto de retorno por fase e gera a folha "Como mexer sem a IA", com os nomes do seu relatório. Para quem trabalha em empresa, há um texto pronto para falar com a TI.
 
 ## Aviso de uso
 
