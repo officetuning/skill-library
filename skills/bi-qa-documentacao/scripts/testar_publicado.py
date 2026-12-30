@@ -96,6 +96,17 @@ class Teste:
             antes = agora
             self.g.wait_for_timeout(500)
 
+    def esperar(self, achou, limite=10.0):
+        """Repete até `achou()` dar resultado: máquina ou rede lenta não pode virar defeito do relatório."""
+        fim = time.monotonic() + limite
+        while not (valor := achou()) and time.monotonic() < fim:
+            self.g.wait_for_timeout(300)
+        return valor
+
+    def filtro_mostra(self, k):
+        listas = self.visiveis(LISTA)
+        return listas[k].inner_text().strip() if k < len(listas) else None
+
     def botao(self, padrao, menos=None):
         for e in self.visiveis(VISUAL):
             if (e.get_attribute("role") or "") in ("button", "link") and padrao.search(e.get_attribute("aria-label") or "") \
@@ -139,6 +150,8 @@ class Teste:
         for i in [*range(1, botoes), 0]:
             antes = "\n".join(self.rotulos())
             self.ir(i)
+            if botoes > 1 and self.esperar(lambda: "\n".join(self.rotulos()) != antes):
+                self.quieto()
             r = self.rotulos()
             agora = "\n".join(r)
             self.foto(f"pagina {i + 1} {self.nome(i)}")
@@ -160,7 +173,7 @@ class Teste:
     def abrir_lista(self, lista):
         self.clicar(lista)
         try:
-            self.g.locator(ITEM).first.wait_for(state="visible", timeout=6000)
+            self.g.locator(ITEM).first.wait_for(state="visible", timeout=10000)
         except Exception:
             return []
         self.g.wait_for_timeout(700)
@@ -201,6 +214,7 @@ class Teste:
                     self.corrigir.append(f"{onde}: o botão Aplicar se apresenta também como Limpar (dica ou texto alternativo trocado)")
                 self.clicar(aplicar)
                 self.quieto(minimo=1.5)
+            self.esperar(lambda: self.filtro_mostra(k) not in (None, inicio[k]))
             depois = [e.inner_text().strip() for e in self.visiveis(LISTA)]
             self.foto(f"filtro {campo}")
             if depois[k] == inicio[k]:
@@ -212,6 +226,7 @@ class Teste:
                     self.nao_testado.append(f"Limpar: nenhum botão com esse nome em {onde}")
                 else:
                     self.clicar(limpar)
+                    self.esperar(lambda: self.filtro_mostra(k) == inicio[k])
                     self.quieto(minimo=1.5)
                     self.foto("limpou")
                     fim = [e.inner_text().strip() for e in self.visiveis(LISTA)]
@@ -228,8 +243,7 @@ class Teste:
         if entrada is None:
             return False
         self.clicar(entrada)
-        self.g.wait_for_timeout(1500)
-        if self.botao(AVANCAR) is None and self.botao(CONCLUIR) is None:
+        if not self.esperar(lambda: self.botao(AVANCAR) or self.botao(CONCLUIR)):
             self.corrigir.append(f"{onde}: o botão do passeio não abriu nada")
             return True
         self.foto("passeio abriu")
@@ -237,8 +251,8 @@ class Teste:
         while (seguinte := self.botao(AVANCAR)) is not None and passos < 15:
             antes = "\n".join(self.rotulos())
             self.clicar(seguinte)
-            self.g.wait_for_timeout(1300)
-            if "\n".join(self.rotulos()) == antes:
+            self.g.wait_for_timeout(800)
+            if not self.esperar(lambda: "\n".join(self.rotulos()) != antes):
                 self.corrigir.append(f"{onde}: o passeio parou no passo {passos}")
                 return True
             passos += 1
@@ -246,8 +260,7 @@ class Teste:
         fim = self.botao(CONCLUIR)
         if fim is not None:
             self.clicar(fim)
-            self.g.wait_for_timeout(1500)
-        if fim is None or self.botao(CONCLUIR) is not None:
+        if fim is None or not self.esperar(lambda: self.botao(CONCLUIR) is None):
             self.corrigir.append(f"{onde}: o passeio não fecha no fim")
         else:
             self.ok.append(f"passeio: {passos} passos, abriu e fechou")
@@ -265,7 +278,7 @@ class Teste:
                 continue
             vistos.add(dono)
             self.g.mouse.click(c["x"] + c["width"] / 2, c["y"] + c["height"] / 2, button="right")
-            self.g.wait_for_timeout(1200)
+            self.esperar(lambda: self.visiveis("[role=menuitem]"), 3)
             opcao = next((e for e in self.visiveis("[role=menuitem]") if DETALHE.search(e.inner_text() or "")), None)
             if opcao is None:
                 self.g.keyboard.press("Escape")
@@ -273,10 +286,10 @@ class Teste:
             antes = "\n".join(self.rotulos())
             menu = {(e.inner_text() or "").strip() for e in self.visiveis("[role=menuitem]")}
             opcao.click()
-            self.g.wait_for_timeout(1200)
-            destinos = [e for e in self.visiveis("[role=menuitem]") if (e.inner_text() or "").strip() not in menu]
+            destinos = self.esperar(lambda: [e for e in self.visiveis("[role=menuitem]") if (e.inner_text() or "").strip() not in menu])
             if destinos:
                 destinos[0].click()
+            self.esperar(lambda: "\n".join(self.rotulos()) != antes)
             self.quieto(minimo=2.0)
             self.foto("detalhe")
             if "\n".join(self.rotulos()) == antes:
@@ -289,8 +302,7 @@ class Teste:
                 self.corrigir.append("Detalhe: sem botão Voltar")
                 return True
             self.clicar(volta)
-            self.quieto()
-            if set(self.rotulos()) != set(antes.split("\n")):
+            if not self.esperar(lambda: set(self.rotulos()) == set(antes.split("\n")), 20):
                 self.corrigir.append("Detalhe: o Voltar não trouxe à página de origem")
             else:
                 self.ok.append(f"Detalhe: abriu a partir de {onde} e voltou")
@@ -320,7 +332,7 @@ def abrir(jogo, endereco, visivel=False):
 
 
 def rodar(teste, endereco, saida, paginas=None, visivel=False):
-    """Um teste em um navegador próprio, para os quatro correrem juntos."""
+    """Um teste em um navegador próprio, para correrem em paralelo."""
     from playwright.sync_api import sync_playwright
     with sync_playwright() as jogo:
         navegador = None
@@ -360,7 +372,8 @@ def main():
         print(f"Não testado: não li as páginas do projeto ({erro}).")
         return 2
     pathlib.Path(a.saida).mkdir(parents=True, exist_ok=True)
-    with ThreadPoolExecutor(len(TESTES)) as fila:
+    # dois navegadores por vez: quatro esgotam a memória de um computador comum que já está em uso
+    with ThreadPoolExecutor(2) as fila:
         feitos = list(fila.map(lambda x: rodar(x, a.link, a.saida, paginas, a.visivel), TESTES))
     corrigir, nao_testado, ok = ([i for t in feitos for i in getattr(t, campo)] for campo in ("corrigir", "nao_testado", "ok"))
     for marca, itens in (("corrigir", corrigir), ("não testado", nao_testado), ("ok", ok)):

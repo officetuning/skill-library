@@ -55,7 +55,7 @@ def main():
             (raiz / n / "page.json").write_text(json.dumps({"displayName": n, **({"visibility": "HiddenInViewMode"} if n == "Detalhe" else {})}), encoding="utf-8")
         (raiz / "pages.json").write_text(json.dumps({"pageOrder": nomes}), encoding="utf-8")
         paginas = T.paginas_do_projeto(pasta / "P.pbip")
-        with ThreadPoolExecutor(4) as fila:
+        with ThreadPoolExecutor(3) as fila:
             feitos = list(fila.map(lambda c: T.rodar(c[1], (pasta / "r.html").as_uri() + "#" + c[0], pasta, paginas), CASOS))
         for (defeito, teste, trecho), t in zip(CASOS, feitos):
             certo = (not t.corrigir if trecho is None else bool(t.corrigir) and trecho in t.corrigir[0]) and not t.nao_testado
