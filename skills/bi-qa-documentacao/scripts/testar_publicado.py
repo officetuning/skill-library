@@ -171,10 +171,13 @@ class Teste:
         self.ok.append(f"menu: {botoes} botões clicados")
 
     def abrir_lista(self, lista):
-        self.clicar(lista)
-        try:
-            self.g.locator(ITEM).first.wait_for(state="visible", timeout=10000)
-        except Exception:
+        for _ in range(2):  # relatório pesado: o primeiro clique pode se perder enquanto os gráficos carregam
+            self.clicar(lista)
+            if self.esperar(lambda: self.visiveis(ITEM)):
+                break
+            self.fechar_lista()
+            self.quieto()
+        else:
             return []
         self.g.wait_for_timeout(700)
         return [(e, (e.inner_text() or "").strip()) for e in self.visiveis(ITEM)]
@@ -202,12 +205,15 @@ class Teste:
                 self.corrigir.append(f"{onde}, filtro {campo}: item (Em branco) na lista (rode conferir_relacoes.py --filtros)")
                 self.foto(f"em branco {campo}")
             elif escolhido is None and len(itens) > 1:
-                self.clicar(itens[1][0])
-                self.quieto(minimo=1.5)
                 escolhido = k, campo, itens[1][1]
             self.fechar_lista()
-        if escolhido:
+        if escolhido:  # só depois de abrir todas: uma escolha encurta, com razão, as listas dos outros filtros
             k, campo, item = escolhido
+            alvo = next((e for e, texto in self.abrir_lista(self.visiveis(LISTA)[k]) if texto == item), None)
+            if alvo is not None:
+                self.clicar(alvo)
+                self.quieto(minimo=1.5)
+            self.fechar_lista()
             aplicar = self.botao(APLICAR)
             if aplicar is not None:  # filtros que só valem depois do botão Aplicar
                 if LIMPAR.search(aplicar.get_attribute("aria-label")):
