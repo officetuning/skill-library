@@ -109,6 +109,37 @@ with tempfile.TemporaryDirectory() as tmp:
     caso("marca de outra tabela é normal", rodar(R, novo(expressoes=REMOVIDA, tabelas=[entidade("[dbo].[metas]")])[1]), 0, [], ["PBI_RemovedChildren"])
     caso("marca de outra fonte é normal", rodar(R, novo(expressoes=REMOVIDA, tabelas=[entidade("[dbo].[vendas]", "Outra")])[1]), 0, [], ["PBI_RemovedChildren"])
     caso("pasta errada", rodar(R, raiz), 2, ["não conferidas"])
+    # corte em hoje: só na dimensão deixa "(Em branco)" no filtro; janela para a frente não é corte
+    hoje = "expression Hoje = Date.From(DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(DateTimeZone.FixedUtcNow(), -3)))\n"
+    linhas = "Table.SelectRows(T, each [Data] {})"
+    for nome, fato, avisa in (("dimensão cortada e fato não", 'Table.SelectColumns(T, {"Código da Minha Loja"})', True),
+                              ("fato com janela para a frente", linhas.format("<= Date.AddDays(Hoje, 90)"), True),
+                              ("os dois cortados", linhas.format("<= Hoje"), False),
+                              ("fato que consulta a dimensão", '(Table.Join(T, "Loja", #"Minha Loja", "Loja"))', False)):
+        _, d2 = novo(fonte=fato, expressoes=hoje)
+        for arq in (d2 / "tables").glob("*.tmdl"):
+            t2 = arq.read_text(encoding="utf-8")
+            if t2.startswith("table 'Minha Loja'"):
+                arq.write_text(re.sub(r"\n\tpartition .*", "", t2, flags=re.S) + "\n\tpartition L = m\n\t\tmode: import\n\t\tsource = " + linhas.format("<= Hoje") + "\n", encoding="utf-8")
+        caso(f"corte em hoje: {nome}", rodar(R, d2), 0, ["Minha Loja descarta"] if avisa else [], [] if avisa else ["descarta"])
+    # filtros do relatório: uma consulta por campo; segmentação solta que alimenta medida é simulador
+    def segmentacao(tabela, coluna):
+        c = {"field": {"Column": {"Expression": {"SourceRef": {"Entity": tabela}}, "Property": coluna}}}
+        return {"visual": {"visualType": "slicer", "query": {"queryState": {"Values": {"projections": [c]}}}}}
+    rel = raiz / "rel/definition"
+    gravar(rel / "pages/p/visuals/a/visual.json", segmentacao("Minha Loja", "Loja"))
+    caso("filtro vira consulta", rodar(R, d, "--filtros", rel, "--consultas", dax), 0, ["2 consulta(s)"], ["simulador"])
+    caso("consulta do filtro", (0, dax.read_text(encoding="utf-8")), 0, ['"Itens vazios"', "VALUES ( 'Minha Loja'[Loja] )"])
+    solta = novo(relacao="", medidas="\n\tmeasure M = SELECTEDVALUE ( 'Minha Loja'[Loja] ) * 2\n")[1]
+    caso("simulador", rodar(R, solta, "--filtros", rel), 0, ["Minha Loja: escolha solta"])
+    def resposta(**linha):
+        campos = "".join(f"<{k}>{v}</{k}>" for k, v in linha.items())
+        gravar(raiz / "resposta.json", {"refresh": "ok", "q1": f'<root xmlns="urn:x"><row>{campos}</row></root>'})
+        return rodar(R, "--ler", raiz / "resposta.json")
+    caso("filtro com vazio", resposta(Filtro="L[Loja]", Itens=3, Itens_x0020_vazios=1), 1, ["filtro L[Loja]: a lista mostra (Em branco)"])
+    caso("filtro limpo", resposta(Filtro="L[Loja]", Itens=3, Itens_x0020_vazios=0), 0, ["1 contagem", "0 a corrigir"])
+    caso("chave sem par", resposta(Relação="V -> L", Chaves_x0020_sem_x0020_par=2, Linhas_x0020_sem_x0020_par=5), 0, ["2 chave(s) sem par em 5 linha(s)"])
+    caso("resposta sem contagem não aprova", resposta(Outra=1), 2, ["nada foi conferido"])
 
     F = "conferir_fontes.py"
     caso("fonte na nuvem", rodar(F, base / "P.pbip"), 0, ["Nenhum caminho deste computador", "teste no serviço"])

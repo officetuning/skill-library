@@ -58,7 +58,8 @@ páginas de Dica e, no `filterButton`, `action`, `label` e `iconOnly`.
   (`bi-qa-documentacao/references/dicionario-de-dados.md`).
 - O `pageNavigator` traz `step`, `fontSize`, `activeIndex`, `labels` (nomes das
   páginas) e `items` (o texto com as quebras de linha). **Case as páginas por
-  `labels`.**
+  `labels`.** No `visual.json`, grave em toda página `objects.pages[0].properties.showHiddenPages` = `false`
+  (sem isso as ocultas contam e o clique abre a página errada); `layout.orientation` só em número (`0D`, `1D`, `2D`).
 - `category` vem em português (`quando`, `onde`, `quem`, `oque`, `como`...); na
   Ficha, `filterCategoryOverrides` usa `when`, `where`, `who`, `what`, `how`.
 - **Não monte os visuais pelos slots `suggested`: use a `freeArea` inteira** [regra do autor]. Eles ficam 16 px

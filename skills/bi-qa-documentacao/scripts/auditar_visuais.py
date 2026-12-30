@@ -772,6 +772,19 @@ def main():
             # o tema liga fundo e borda em tudo: no menu eles cobrem o cabeçalho desenhado
             if t == "pageNavigator" and any(L(obj(c, k).get("show", {})) != "false" for k in ("background", "border")):
                 achados["menu de páginas com fundo ou borda (desligue os dois)"].append(tag)
+            # sem isto o menu conta as páginas ocultas (Detalhe e Dica) e o clique cai na página errada
+            if t == "pageNavigator" and L(obj(o, "pages").get("showHiddenPages", {})) != "false":
+                achados["menu de páginas sem showHiddenPages false (conta as ocultas e abre a página errada)"].append(tag)
+            # orientação é número (0D, 1D, 2D); texto como 'Horizontal' abre sem erro e deixa o menu sem botões
+            orientacao = L(obj(o, "layout").get("orientation", {})) if t == "pageNavigator" else None
+            if orientacao is not None and not re.fullmatch(r"[0-2]D", str(orientacao)):
+                achados["menu de páginas com orientação inválida (não responde ao clique)"].append(f"{tag} {orientacao}")
+            # a dica e o texto alternativo são o que o leitor de tela diz: Aplicar não pode se chamar Limpar
+            acao = L(obj(c, "visualLink").get("type", {})) if t == "actionButton" else None
+            if acao in ("'ApplyAllSlicers'", "'ClearAllSlicers'"):
+                ditos = " ".join(str(L(x)) for x in (obj(c, "visualLink").get("tooltip", {}), obj(c, "general").get("altText", {})))
+                if re.search(r"\b(limpar|clear|borrar)\b" if acao == "'ApplyAllSlicers'" else r"\b(aplicar|apply)\b", ditos, re.I):
+                    achados["botão Aplicar ou Limpar com a dica do outro"].append(tag)
             # caixa menor que o texto ganha barra de rolagem; 12% de folga, e a Dica fica de fora (a estimativa acusa o rodapé padrão, que cabe)
             if t == "textbox" and not dica:
                 linhas, altura = altura_texto(vv)(pos["width"])

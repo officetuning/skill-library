@@ -73,6 +73,9 @@ jobs:
       - name: Autoteste da entrega (relações, fontes e folha sem a IA)
         run: python skills/bi-qa-documentacao/scripts/autoteste_entrega.py
 
+      - name: Autoteste do relatório publicado (página falsa local)
+        run: python skills/bi-qa-documentacao/scripts/autoteste_publicado.py
+
       - name: Autoteste dos manuais
         run: python skills/bi-qa-documentacao/scripts/autoteste_manual.py
 

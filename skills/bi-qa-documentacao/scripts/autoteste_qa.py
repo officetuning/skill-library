@@ -94,6 +94,7 @@ def visual(tipo="textbox", papeis=None, largura=400, alt=True, sem_consulta=Fals
          "visualContainerObjects": {"general": [{"properties": {"altText": lit("'texto'")}}]} if alt else {}}
     if tipo == "pageNavigator":
         v["visualContainerObjects"].update({k: [{"properties": {"show": lit("false")}}] for k in ("background", "border")})
+        v["objects"]["pages"] = [{"properties": {"showHiddenPages": lit("false")}}]
     if tipo in ("tableEx", "pivotTable"):
         v["visualContainerObjects"].update({k: [{"properties": {"show": lit("false")}}] for k in ("actionButtonSection", "visualHeader")})
     if not sem_consulta:
@@ -1881,6 +1882,26 @@ def testar_licoes_2640(T):
         conferir(f"2.64: data em {tam}", ("letra fora do tamanho 12" in saida) == ruim and "Traceback" not in saida, saida)
 
 
+def testar_licoes_2660(T):
+    """Defeitos que só apareceram com o relatório no ar (29/12): menu e dica do Aplicar."""
+    for k, (nome, objetos, trecho) in enumerate((
+            ("menu certo", {"pages": {"showHiddenPages": "false"}}, None),
+            ("menu em grade com número", {"pages": {"showHiddenPages": "false"}, "layout": {"orientation": "2D"}}, None),
+            ("menu que conta as ocultas", {}, "sem showHiddenPages false"),
+            ("menu com orientação em texto", {"pages": {"showHiddenPages": "false"}, "layout": {"orientation": "'Horizontal'"}}, "orientação inválida"))):
+        v = visual("pageNavigator", sem_consulta=True)
+        v["visual"]["objects"] = {o: [{"properties": {p: lit(x) for p, x in ps.items()}}] for o, ps in objetos.items()}
+        _, saida = rodar("auditar_visuais.py", relatorio(T / f"menu266{k}", [v]))
+        achou = [x for x in ("sem showHiddenPages false", "orientação inválida") if x in saida]
+        conferir(f"2.66: {nome}", achou == ([trecho] if trecho else []) and "Traceback" not in saida, saida)
+    for k, (acao, dica, ruim) in enumerate((("ApplyAllSlicers", "Aplicar os filtros", False), ("ApplyAllSlicers", "Limpar todos os filtros", True),
+                                            ("ClearAllSlicers", "Limpar todos os filtros", False), ("ClearAllSlicers", "Aplicar os filtros", True))):
+        v = visual("actionButton", sem_consulta=True)
+        v["visual"]["visualContainerObjects"]["visualLink"] = [{"properties": {"show": lit("true"), "type": lit(f"'{acao}'"), "tooltip": lit(f"'{dica}'")}}]
+        _, saida = rodar("auditar_visuais.py", relatorio(T / f"dica266{k}", [v]))
+        conferir(f"2.66: {acao} com a dica '{dica}'", ("com a dica do outro" in saida) == ruim and "Traceback" not in saida, saida)
+
+
 def testar_catalogo(T):
     """O catálogo de regras por fase cobre toda mensagem do auditor, e só cita mensagem que existe."""
     arquivo = SCRIPTS.parent / "references/regras-por-fase.json"
@@ -2091,6 +2112,7 @@ def main():
         testar_licoes_da_devolutiva(T)
         testar_checagens_2310(T)
         testar_licoes_2640(T)
+        testar_licoes_2660(T)
         testar_catalogo(T)
         testar_cabecalhos(T)
         testar_console_sem_utf8(T)

@@ -156,8 +156,11 @@ da série ao valor e `fill` em `ThemeDataColor`.
 Sem `displayName` o cabeçalho mostra o nome técnico (ex.: "Categoria (Clássica)"), diferente das outras
 telas. Correção: `displayName` e `nativeQueryRef` na projeção, como nos cartões (`powerbi-visuais`,
 `references/cartoes-e-titulos.md`). **[verificado: dez/2026]**
+| 58 | Menu de páginas sem `showHiddenPages false` ou com `layout.orientation` em texto (`auditar_visuais.py`) | O menu abre a página errada ou não responde ao clique |
+| 59 | Botão Aplicar com a dica de Limpar, ou o contrário (`auditar_visuais.py`) | O leitor, e o leitor de tela, recebem a instrução trocada |
 
 ## O que a auditoria por arquivo não vê
 Corte de texto, rolagem dentro do visual, nível escondido de uma árvore estreita e
 sobreposição de cor passam com **0 pendências**. Capture as páginas com
 `scripts/capturar_relatorio.ps1` (Dica e Detalhe inclusive) e olhe cada uma antes de dar por pronta.
+Menu, filtros, Limpar, passeio e Detalhe só se provam clicando: `scripts/testar_publicado.py`, depois de publicar.

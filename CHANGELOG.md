@@ -2,6 +2,16 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.66.0 (30/12/2026)
+
+O relatório no ar é usado como um leitor usaria: o que só aparecia depois de publicar passa a ser testado.
+
+- **Teste do relatório publicado** (`testar_publicado.py`, regra FE10): clica no menu, abre a lista de cada filtro, aplica e limpa uma escolha, percorre o passeio e vai ao Detalhe pelo botão direito. Só aceita link de Publicar na Web; relatório da empresa continua sendo clicado pela pessoa.
+- **"(Em branco)" nos filtros** (`conferir_relacoes.py --filtros`, regra MO13): uma consulta por campo de filtro conta os itens vazios, `--ler` traduz a resposta do motor, e a conferência avisa quando o corte em hoje vale para a dimensão e não para a tabela ligada a ela.
+- **Menu e botões** (regras PA4 e PA7): o auditor acusa menu sem `showHiddenPages false`, orientação gravada em texto e botão Aplicar com a dica de Limpar.
+- **Simulador e calculadora** (regra MO15): ao menos cinco casos refeitos por fora, com os extremos e uma escolha sem resposta. `conferir_relacoes.py --filtros` aponta as escolhas que mudam contas.
+- **Armadilhas** (`references/armadilhas.md`): sintoma, causa e correção de erros do serviço, da edição por arquivo, da DAX e do mapa do Azure.
+
 ## 2.65.1 (29/12/2026)
 
 Temas novos do Background Builder 1.045 na lista consultada sem conexão.

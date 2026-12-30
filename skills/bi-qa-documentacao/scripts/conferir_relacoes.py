@@ -2,11 +2,16 @@
 """Confere as relações do modelo antes de criar medidas: relação errada contamina todos os números, sem dar erro.
 
 Uso:
-    python conferir_relacoes.py <Projeto>.SemanticModel/definition [--consultas relacoes.dax]
+    python conferir_relacoes.py <Projeto>.SemanticModel/definition [--consultas relacoes.dax] [--filtros <Projeto>.Report/definition]
+    python conferir_relacoes.py --ler resposta.json
 
 Lê só os arquivos. [corrigir]: tabela ou coluna que não existe, tipos diferentes nos dois lados.
 [decidir]: filtro nos dois sentidos, muitos para muitos, relação inativa que nenhuma medida ativa, tabela com
-medidas ou de fatos sem relação, e tabela presente que também está marcada como removida (PBI_RemovedChildren).
+medidas ou de fatos sem relação, tabela presente que também está marcada como removida (PBI_RemovedChildren) e
+corte em "hoje" que vale para a dimensão e não para a tabela ligada a ela (cria "(Em branco)" nos filtros).
+--filtros lê as segmentações do relatório: põe em --consultas uma consulta por campo, que conta itens vazios na
+lista, e aponta a segmentação solta que alimenta medida (simulador: exige casos refeitos por fora).
+--ler lê a resposta de consulta_motor.ps1 e diz o que cada contagem significa.
 --consultas grava uma consulta DAX por relação, para rodar com consulta_motor.ps1 e ler com ler_xml.py: conta
 chaves sem par, linhas com chave vazia e chaves repetidas no lado "um". Isso os arquivos não mostram.
 
@@ -19,6 +24,8 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from conferir_fontes import FUSO, RELOGIO, sem_comentario  # noqa: E402
+from ler_xml import carregar  # noqa: E402
 from tmdl_parser import _tabela_da_coluna, _unquote, caminho_longo, parse_model  # noqa: E402
 
 AUTOMATICA = re.compile(r"^(LocalDateTable|DateTableTemplate)_")
@@ -75,8 +82,64 @@ def marcadas_como_removidas(definicao):
     return achadas
 
 
-def conferir(modelo, definicao):
+def cortadas_em_hoje(modelo):
+    """{tabela: código M} das que descartam linhas depois de hoje. "Até hoje mais 90 dias" não é corte."""
+    def relogio(codigo):
+        return RELOGIO.search(codigo) or FUSO.search(codigo)
+    nomes = [re.escape(e["nome"]) for e in modelo["expressoes"]
+             if relogio(e["codigo"]) and "Table." not in e["codigo"] and "=>" not in e["codigo"]]
+    hoje = r'(?:#"(?:%s)"|\b(?:%s)\b)' % (("|".join(nomes),) * 2) if nomes else r"(?!)"
+    corta = {}
+    for t in modelo["tabelas"]:
+        codigo = sem_comentario("\n".join(t["fontes"]))
+        if re.search(r"Table\.SelectRows\([^\n]*?<=?\s*(?:%s|Date\.From\(\s*DateTime)" % hoje, codigo):
+            corta[t["nome"]] = codigo
+    return corta
+
+
+def consulta_a(codigo, tabela):
+    """O código M lê a consulta `tabela` (ou o arquivo com o nome dela)? Nome dentro de outro texto não conta."""
+    nome = re.escape(tabela)
+    sem_textos = re.sub(r'(?<!#)"(?:[^"]|"")*"', '""', sem_comentario(codigo))
+    return bool(re.search(r'#"%s"|(?<![\w\[#"])%s(?![\w\]"])' % (nome, nome), sem_textos)
+                or re.search(r'[/\\]%s\.\w+"' % nome, codigo))
+
+
+def campos_dos_filtros(relatorio):
+    """{(tabela, coluna)} das segmentações do relatório."""
+    achados = set()
+    for v in sorted((caminho_longo(relatorio) / "pages").glob("*/visuals/*/visual.json")):
+        visual = json.loads(v.read_text(encoding="utf-8-sig")).get("visual") or {}
+        if visual.get("visualType") not in ("slicer", "advancedSlicerVisual", "listSlicer", "textSlicer"):
+            continue
+        for papel in ((visual.get("query") or {}).get("queryState") or {}).values():
+            for p in papel.get("projections", []):
+                c = (p.get("field") or {}).get("Column")
+                if c:
+                    achados.add((c["Expression"]["SourceRef"].get("Entity"), c["Property"]))
+    return achados
+
+
+def simuladores(modelo, filtros):
+    """Tabelas sem relação, escolhidas numa segmentação e lidas por alguma medida."""
+    ligadas = {t for _, de, para in relacoes(modelo) for t in (de[0], para[0])}
+    formulas = "\n".join(str(m["expressao"]) for t in modelo["tabelas"] for m in t["medidas"] if m["expressao"])
+    return sorted({t for t, _ in filtros if t and t not in ligadas
+                   and re.search(r"(?:'%s'|(?<!\w)%s)\s*\[" % (re.escape(t.replace("'", "''")), re.escape(t)), formulas)})
+
+
+def conferir(modelo, definicao, filtros=()):
     corrigir, decidir = [], []
+    corta = cortadas_em_hoje(modelo)
+    codigo = {t["nome"]: "\n".join(t["fontes"]) for t in modelo["tabelas"]}
+    for _, de, para in relacoes(modelo):
+        # quem consulta a dimensão no próprio código já se limita a quem está nela
+        if para[0] in corta and de[0] not in corta and not consulta_a(codigo.get(de[0], ""), para[0]):
+            decidir.append(f"{para[0]} descarta o que vem depois de hoje e {de[0]}, ligada a ela, não: linha de {de[0]} que aponta "
+                           f"para item descartado vira \"(Em branco)\" nos filtros. Corte as duas ou confirme que não há caso")
+    for t in simuladores(modelo, filtros):
+        decidir.append(f"{t}: escolha solta que muda o resultado de medida (simulador ou calculadora). Refaça casos por fora "
+                       "antes de entregar (references/conferir-numeros-na-fonte.md, \"Simulador e calculadora\")")
     colunas = {(t["nome"], c["nome"]): (c.get("props") or {}).get("dataType") for t in modelo["tabelas"] for c in t["colunas"]}
     tabelas = {t["nome"] for t in modelo["tabelas"]}
     formulas = "\n".join(str(m["expressao"]) for t in modelo["tabelas"] for m in t["medidas"] if m["expressao"])
@@ -132,19 +195,72 @@ RETURN
     )"""
 
 
+def consulta_filtro(tabela, coluna):
+    c = nome_dax(tabela, coluna)
+    rotulo = f"{tabela}[{coluna}]".replace('"', '""')
+    return f"""EVALUATE
+ROW (
+    "Filtro", "{rotulo}",
+    "Itens", COUNTROWS ( VALUES ( {c} ) ) + 0,
+    "Itens vazios", COUNTROWS ( FILTER ( VALUES ( {c} ), TRIM ( {c} & "" ) = "" ) ) + 0
+)"""
+
+
+def ler(resposta):
+    """Traduz a resposta do motor. Devolve (corrigir, decidir, linhas lidas)."""
+    corrigir, decidir, lidas = [], [], 0
+    for linhas in carregar(resposta).values():
+        for r in linhas:
+            n = {k: int(float(v)) for k, v in r.items() if re.fullmatch(r"-?\d+(\.\d+)?([eE][+-]?\d+)?", v or "")}
+            if "Filtro" in r and "Itens vazios" in n:
+                lidas += 1
+                if n["Itens vazios"]:
+                    corrigir.append(f"filtro {r['Filtro']}: a lista mostra (Em branco) para o leitor")
+                elif not n.get("Itens"):
+                    corrigir.append(f"filtro {r['Filtro']}: a lista está vazia")
+            elif "Relação" in r and "Chaves sem par" in n:
+                lidas += 1
+                if n["Chaves sem par"]:
+                    decidir.append(f"{r['Relação']}: {n['Chaves sem par']} chave(s) sem par em {n.get('Linhas sem par', 0)} linha(s): cadastro faltando ou erro de carga?")
+                if n.get("Linhas com chave vazia"):
+                    decidir.append(f"{r['Relação']}: {n['Linhas com chave vazia']} linha(s) com a chave vazia; é esperado?")
+                if n.get("Chaves repetidas no lado um"):
+                    decidir.append(f"{r['Relação']}: {n['Chaves repetidas no lado um']} chave(s) repetida(s) no lado um")
+    return corrigir, decidir, lidas
+
+
 def main():
     for fluxo in (sys.stdout, sys.stderr):
         fluxo.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("definicao")
+    ap.add_argument("definicao", nargs="?")
     ap.add_argument("--consultas")
+    ap.add_argument("--filtros", metavar="RELATORIO", help="pasta <Projeto>.Report/definition")
+    ap.add_argument("--ler", metavar="RESPOSTA", help="resposta de consulta_motor.ps1")
     a = ap.parse_args()
+    if a.ler:
+        try:
+            corrigir, decidir, lidas = ler(a.ler)
+        except (OSError, ValueError, SyntaxError) as erro:
+            print(f"Resposta não lida: {erro}")
+            return 2
+        for marca, itens in (("corrigir", corrigir), ("decidir", decidir)):
+            for i in itens:
+                print(f"[{marca}] {i}")
+        print(f"{lidas} contagem(ns) lida(s): {len(corrigir)} a corrigir, {len(decidir)} a decidir.")
+        if not lidas:
+            print("Nenhuma contagem na resposta: nada foi conferido (veja se as consultas deram erro).")
+            return 2
+        return 1 if corrigir else 0
+    if not a.definicao:
+        ap.error("diga a pasta definition do modelo, ou use --ler")
     try:
         modelo = parse_model(a.definicao)
-    except (SystemExit, OSError, UnicodeDecodeError) as erro:
+        filtros = campos_dos_filtros(a.filtros) if a.filtros else set()
+    except (SystemExit, OSError, ValueError) as erro:
         print(f"Relações não conferidas: {erro}")
         return 2
-    corrigir, decidir = conferir(modelo, caminho_longo(a.definicao))
+    corrigir, decidir = conferir(modelo, caminho_longo(a.definicao), filtros)
     for marca, itens in (("corrigir", corrigir), ("decidir", decidir)):
         for i in itens:
             print(f"[{marca}] {i}")
@@ -153,11 +269,12 @@ def main():
     if a.consultas:
         existe = {(t["nome"], c["nome"]) for t in modelo["tabelas"] for c in t["colunas"]}
         blocos = [consulta(de, para) for _, de, para in relacoes(modelo) if de in existe and para in existe]
+        blocos += [consulta_filtro(*f) for f in sorted(filtros & existe)]
         if blocos:
             pathlib.Path(a.consultas).write_text("\n---\n".join(blocos) + "\n", encoding="utf-8")
-            print(f"{len(blocos)} consulta(s) em {a.consultas}: rode com consulta_motor.ps1; sem isso, as chaves não foram conferidas.")
+            print(f"{len(blocos)} consulta(s) em {a.consultas}: rode com consulta_motor.ps1; sem isso, nada foi contado. Depois, --ler na resposta.")
         else:
-            print("Nenhuma relação para consultar: nada foi gravado.")
+            print("Nenhuma relação nem filtro para consultar: nada foi gravado.")
     elif total:
         print("Chaves sem par não aparecem nos arquivos: gere as consultas com --consultas.")
     return 1 if corrigir else 0
