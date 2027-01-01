@@ -114,6 +114,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.67.0 (01/01/2027)
+
+O roteiro de montagem foi reordenado para acertar de primeira: cada etapa só começa quando a anterior está conferida, e mudanças são feitas juntas, numa passada só. O plano já sugere o que o assunto pede: bandeiras ao lado dos lugares, pirâmide etária e uma página de curiosidades. A IA confere dados públicos item por item, acha cidade fora do lugar no mapa e avisa, antes de publicar, quando a atualização agendada não vai funcionar. O teste do relatório no ar agora percorre o passeio de todas as páginas.
+
 ### 2.66.0 (30/12/2026)
 
 Depois de publicado, o relatório passa por um teste de leitor: a IA clica no menu, nos filtros, no botão Limpar, no passeio e no Detalhe, e avisa o que não funciona. Antes de publicar, ela procura o "(Em branco)" que aparece na lista dos filtros e refaz por fora as contas de simuladores e calculadoras.
@@ -129,10 +133,6 @@ Os ícones dos indicadores ficam coloridos, no mesmo desenho das cenas e nas cor
 ### 2.64.0 (28/12/2026)
 
 O relatório publicado à noite deixa de mostrar dados de amanhã, a página abre no último ano até hoje em vez de quase vazia em janeiro, a IA avisa quando um gráfico por mês soma o mesmo mês de dois anos, e pizza e rosca já nascem com o nome e o percentual em cada fatia, sem legenda.
-
-### 2.63.0 (28/12/2026)
-
-A tabela do dicionário entra sozinha no lugar certo da página Sobre; relatório histórico deixa de mostrar a data da última atualização; países e continentes ganham as cores que o leitor já associa a eles.
 
 ## Aviso de uso
 

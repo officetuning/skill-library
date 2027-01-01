@@ -8,6 +8,7 @@ Tudo aqui foi visto em relatórios de verdade em dez/2026, salvo quando a linha 
 | Sintoma | Causa | Correção |
 |---|---|---|
 | Atualizar no Desktop funciona; no serviço, pede gateway | Caminho deste computador ou `Web.BrowserContents` (abre um navegador, que o serviço não tem) | Fonte na nuvem; página da web lida antes e gravada em arquivo. `conferir_fontes.py` acusa o caminho local |
+| A atualização agendada falha, e no Desktop tudo funciona | Nenhuma consulta lê de fora: os dados estão dentro do próprio arquivo | Dados no SharePoint ou OneDrive da empresa, ou não agendar; `conferir_fontes.py` acusa |
 | Serviço recusa a atualização por "fonte de dados dinâmica" | O endereço de `Web.Contents` é montado em tempo de execução (argumento de função, coluna) | Endereço base fixo no primeiro argumento e o resto em `RelativePath` e `Query` ([documentação](https://learn.microsoft.com/power-bi/connect-data/refresh-data#refresh-and-dynamic-data-sources)) |
 | Filtro por `"TRUE"` para de achar linhas depois da atualização | Coluna de verdadeiro ou falso sem tipo: o serviço a converte em -1 e 0 ([documentação](https://learn.microsoft.com/power-bi/connect-data/refresh-troubleshooting-refresh-scenarios)) | Declare o tipo no Power Query (`type logical` ou texto) antes de usar |
 | Logo após publicar, visual diz que não reconhece um campo novo | O serviço ainda usa o modelo anterior por alguns minutos | Espere e recarregue antes de mexer no arquivo |
@@ -23,6 +24,15 @@ Tudo aqui foi visto em relatórios de verdade em dez/2026, salvo quando a linha 
 | O projeto não abre depois de uma edição em lote | Um erro de TMDL em qualquer arquivo derruba todos | Valide com `validar_tmdl.ps1` antes de abrir o Desktop |
 | O menu de páginas aparece e não responde | `layout.orientation` gravada em texto (`'Horizontal'`) | Número (`0D`, `1D`, `2D`) ou nenhuma; a auditoria acusa |
 | O menu abre a página errada | Falta `showHiddenPages false`: as ocultas contam | Grave em toda página; a auditoria acusa |
+
+## Na tela
+
+| Sintoma | Causa | Correção |
+|---|---|---|
+| A linha de total quebra em duas | A largura da coluna foi medida pelas linhas; o total é mais comprido e ainda sai em negrito | Meça `columnWidth` pelo **total**, com o sinal e os pontos ("+12.324.957"), e confira na captura |
+| Números pequenos difíceis de ler, com um desenho por trás | Fundo do quadro transparente sobre a arte do Background Builder | Fundo branco com `transparency 0D` em gráfico ou tabela de muitos números |
+| O subtítulo termina em "…" | Os botões de ação do quadro ocupam o canto direito dele | Subtítulo curto; confira na largura real |
+| O passeio diz que os cartões mudam com o clique, e eles não mudam | As medidas do cartão ignoram o campo clicado (`REMOVEFILTERS`, ano fixo) | Ajuste o texto daquele passo na ficha (`passeio-guiado.md`) |
 
 ## Números e DAX
 

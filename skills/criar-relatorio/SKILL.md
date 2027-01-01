@@ -1,6 +1,6 @@
 ---
 name: criar-relatorio
-description: "Criar um relatório Power BI do zero a partir dos dados da pessoa (pasta com planilhas ou CSV, banco de dados, SharePoint ou outra fonte, mais as instruções dela), já aderente ao que a revisão final cobra. Lê e examina os dados, propõe um plano e ESPERA o ok, e só então monta por fases (modelo, fundos do Background Builder, páginas, visuais, Detalhe e Dica), lendo as regras de cada fase antes e rodando a auditoria e a captura depois. Funciona sem nenhum relatório existente. Use quando a pessoa pedir 'estude os dados desta pasta e crie um relatório', 'monte um dashboard com estes dados', 'aproveite o máximo dos dados' ou 'criar relatório do zero'. Para só conferir um relatório pronto use bi-qa-documentacao; para entender uma planilha de quem é leigo use guiado."
+description: "Criar um relatório Power BI do zero a partir dos dados da pessoa (pasta com planilhas ou CSV, banco de dados, SharePoint ou outra fonte, mais as instruções dela), já aderente ao que a revisão final cobra. Lê e examina os dados, propõe um plano e ESPERA o ok, e só então monta por fases (fundos do Background Builder, modelo, páginas, visuais, Detalhe e Dica), lendo as regras de cada fase antes e rodando a auditoria e a captura depois. Funciona sem nenhum relatório existente. Use quando a pessoa pedir 'estude os dados desta pasta e crie um relatório', 'monte um dashboard com estes dados', 'aproveite o máximo dos dados' ou 'criar relatório do zero'. Para só conferir um relatório pronto use bi-qa-documentacao; para entender uma planilha de quem é leigo use guiado."
 ---
 
 # Criar o relatório certo desde o começo
@@ -78,6 +78,11 @@ na sequência.
    **Perfil que muda com o período** (RFM, curva ABC, coorte) em tabela calculada: decida no plano se ele acompanha a
    segmentação de data (foto por período) ou fica na data da última atualização, e escreva isso no plano
    (`powerbi-boas-praticas/references/tabela-calculada-e-periodo.md`).
+6. **O que falta para o que você vai propor.** Leia `references/o-que-o-assunto-pede.md` e veja, antes do plano, se os dados
+   sustentam cada peça. Dado que falta entra no plano como pergunta, não como surpresa no meio da montagem.
+7. **Confira a fonte antes de construir em cima dela:** totais e, em dado público ou cadastro, **item por item** e as
+   coordenadas (`bi-qa-documentacao`, `conferir-numeros-na-fonte.md`). Erro achado aqui custa uma linha; depois das
+   páginas, custa imagens, textos e uma nova publicação.
 
 ### 1. Plano. PARE e espere o ok
 
@@ -92,13 +97,14 @@ não duas) e monte o plano em **uma tabela curta**, em português:
 | Filtros | campo, 5W2H e encaixe (1/1, 1/2, 1/3) |
 | Detalhe e Dica | o campo mais usado como eixo (conte os eixos) e de onde a pessoa chega |
 | Ícones | um ícone **próprio** para cada indicador, dizendo o que desenha |
+| O que o assunto pede | bandeiras, pirâmide etária, página de Curiosidades: proponha sem esperar o pedido (`references/o-que-o-assunto-pede.md`) |
 | Cena por página | uma cena SVG por medida em cada página de análise e no Detalhe: o que ela mostra e por que acrescenta ao gráfico (Início, Sobre e Dica não levam). Mostre uma folha de prévia com todas, com valores reais, antes de aplicar |
 | Identidade | H1, H2, tagline, tema, logotipo, cor e crédito lateral do Builder (proponha o padrão de cada um) |
 | Créditos | quem assina idealização, especificação do negócio e realização (nunca preencha com texto genérico) |
 | Passeio guiado | **Padrão em relatório com barra de filtros:** um passeio em cada página de análise, que ensina a um leigo todos os gestos que valem nela, com botão "Como usar" (`tutorial-do-relatorio`). Liste os passos propostos; a pessoa pode recusar, e a recusa fica no plano. Sem filtros, escreva "não se aplica" |
 | Aviso Legal | o da Sobre é o padrão do idioma (fala de pagamentos e remunerações) ou um texto próprio. **Proponha o texto próprio** quando os dados forem fictícios, públicos ou de cliente, ou quando o padrão não combinar; o texto é da pessoa (ou do jurídico do cliente), nunca seu. Sempre em **três parágrafos** como o padrão (finalidade e confiabilidade dos dados; valores não oficiais, com a primeira frase em negrito; validação e responsabilidade do usuário): `ficha-json.md` ensina a escrever e a adaptar à natureza dos dados. Até 1200 caracteres e 6 linhas na Sobre, linha em branco separa parágrafos e `**negrito**` |
 | Pontos de retorno | "ao fim de cada fase conferida, guardo uma versão neste computador, para poder voltar". O sim ao plano vale para todas as fases; a pessoa pode recusar, e a recusa fica no plano |
-| Atualização | **os dados mudam depois de publicado?** Se são fixos (históricos, ou trocados uma vez por ano), o relatório sai sem a data da última atualização: `dadosFixos` na Ficha do Builder e o período escrito na Sobre. Se mudam: quem vai atualizar os dados depois de pronto: sozinho no serviço ou à mão, e onde o arquivo vai morar (`bi-qa-documentacao`, `depois-de-publicar.md`) |
+| Atualização | **os dados mudam depois de publicado?** Se são fixos (históricos, ou trocados uma vez por ano), o relatório sai sem a data da última atualização: `dadosFixos` na Ficha do Builder e o período escrito na Sobre. Se mudam: quem vai atualizar os dados depois de pronto: sozinho no serviço ou à mão, e **onde o arquivo vai morar**: decida agora, porque a consulta já nasce lendo de lá (`bi-qa-documentacao`, `depois-de-publicar.md`) |
 | Preciso instalar | o que falta nesta máquina (`checar-ambiente`), por exemplo o módulo `SqlServer` para atualizar os dados; antes de instalar, registre o que já existe (`desinstalar`, `-Registrar`) |
 | Fica sem conferir | o que não tem fonte para conferir, dito sem rodeio |
 
@@ -132,36 +138,64 @@ Com o recibo da fase completo e o **Power BI Desktop fechado**, guarde a versão
 - **Antes de mudança grande fora de fase** (trocar a fonte, mover medidas, trazer tabela de outro modelo), guarde também.
 Para voltar, mostre à pessoa o que se perde e espere o sim.
 
-### 2. Fundação (modelo)
+### A ordem, e por que é esta
 
-Régua antes: `regua.py modelo`. Depois:
-1. **Pasta do projeto.** Sem `.pbip`, **crie o esqueleto com o script, nunca escrevendo os arquivos de memória**
+| Passo | Vem antes de | Porque, ao contrário, se refaz |
+|---|---|---|
+| Fonte conferida e no lugar definitivo | modelo | consultas, totais e textos |
+| Fundos | modelo | o calendário e as medidas do cabeçalho vêm na coleção do Builder |
+| Todas as medidas, **inclusive as das cenas** | dicionário | o dicionário, que lista todas elas |
+| Uma página completa e aprovada no portão | as outras | o mesmo defeito em todas as páginas |
+| Todas as páginas prontas | passeio | as imagens do passeio, desenhadas sobre a posição dos quadros |
+| Passeio | capturas finais, folha e registro | as telas e os textos |
+| Tudo acima, guardado | publicar | a publicação e o teste no ar |
+
+Mudança pedida no meio do caminho: `references/ordem-sem-retrabalho.md` diz o que refazer, e em que ordem. **Junte os pedidos
+e faça uma passada só**, do começo da tabela para o fim.
+
+### 2. Fundos do Background Builder e esqueleto
+
+Régua antes: `regua.py fundos`. Os fundos dependem só do plano, e o modelo depende deles.
+1. Exporte com `background-builder-automacao`, na ficha que veio do plano aprovado. Se o plano aprovou **Aviso Legal próprio**,
+   grave `avisoLegal` na ficha (Builder 1.036 ou mais novo: confira `versaoBuilder`) e, depois de exportar, **abra o PNG da
+   Sobre** para ver que o texto coube nas 6 linhas. Confira aqui H1, menu, filtros e créditos: depois, mudar qualquer um refaz os fundos.
+2. **Crie o esqueleto com o script, já com os fundos e o tema, nunca escrevendo os arquivos de memória**
    (o Desktop recusa abrir por um arquivo faltando ou fora do padrão, e foi assim que montagens falharam quatro vezes):
-   `python criar_esqueleto.py --pasta <pasta> --nome "<Nome>" --detalhe "Tabela[Coluna]" --paginas "<páginas de corpo>" --parametro "Caminho=<pasta dos dados>"`
-   (`--fundos` e `--tema` quando o Builder já exportou). Ele grava `.pbip`, modelo (`definition.pbism`, parâmetro, cultura),
-   relatório (`version.json`, `report.json`, `pages.json` com abertura) e as páginas Início, Sobre, Detalhe e Dica no formato
-   que o Desktop 2.161 salvou. **Abra no Desktop em seguida** (`capturar_relatorio.ps1`) para ver que abre. Depois, tabelas e
-   medidas. Não escreva estilo que o tema já dá (veja `tmdl-pbir/references/edicao-por-script-e-desktop.md`).
-2. Consultas em camadas, modelo, relações, calendário (`power-query-m`, `calendario-inteligencia-tempo`), medidas
-   com `///` (`bi-nomenclatura`, `powerbi-boas-praticas`), e a tabela `Dicionário`.
-   **Relações antes das medidas:** `conferir_relacoes.py --consultas` e as consultas no motor (`bi-qa-documentacao`).
-3. Abra no Power BI Desktop, atualize e **salve**: ele regrava os arquivos do jeito que espera. Se uma janela pedir
+   `python criar_esqueleto.py --pasta <pasta> --nome "<Nome>" --detalhe "Tabela[Coluna]" --paginas "<páginas de corpo>" --parametro "Caminho=<endereço dos dados>" --fundos <pasta dos PNGs> --tema "<Tema.json>"`
+   Ele grava `.pbip`, modelo (`definition.pbism`, parâmetro, cultura), relatório (`version.json`, `report.json`, `pages.json`
+   com abertura) e as páginas Início, Sobre, Detalhe e Dica no formato que o Desktop 2.161 salvou. Projeto que já existia:
+   `--aplicar-fundos --fundos <pasta dos PNGs>` (registra no `report.json` e liga em cada página; fundo não registrado abre
+   em branco e nada avisa). Não escreva estilo que o tema já dá (veja `tmdl-pbir/references/edicao-por-script-e-desktop.md`).
+3. **Abra o projeto no Power BI Desktop logo agora** (`capturar_relatorio.ps1`): se o `.pbip`, o `version.json` ou o
+   `reportVersionAtImport` estiverem fora do padrão, é aqui que o Desktop recusa. Sem tabelas, o Desktop mostra "Adicionar dados ao seu relatório" por cima
+   das páginas: é normal nesta fase; olhe se o fundo de cada uma está atrás.
+4. **Portão:** `auditar_visuais.py` sem pendência de tema, de recursos nem de metadados; PNG de todas as páginas registrado;
+   recibo da fase `fundos`.
+
+### 3. Modelo, com todas as medidas
+
+Régua antes: `regua.py modelo svg`. Nesta ordem:
+1. **Fonte no lugar definitivo** (SharePoint, OneDrive da empresa ou banco, conforme o plano) antes da primeira consulta.
+2. Calendário e tabela de atualização do `Script.TMDL` do Builder; consultas em camadas e dimensões (`power-query-m`,
+   `calendario-inteligencia-tempo`). **Bandeiras** entram agora, como coluna da dimensão do lugar, e não na hora de
+   montar a tela: baixar as de municípios pode levar mais de uma rodada.
+   No modo clássico, `dataCategory: Time` e uma coluna de data com `isKey`; só ter datas não basta.
+3. **Relações antes das medidas:** `conferir_relacoes.py --consultas --filtros` e as consultas no motor (`bi-qa-documentacao`).
+4. Medidas com `///` (`bi-nomenclatura`, `powerbi-boas-praticas`): indicadores, comparativos, seleção do Detalhe e da Dica.
+   **Portão dos números:** cada total conferido contra a fonte (a pessoa informa o total; você nunca o sugere). Sem total
+   conhecido: "não conferido". Só siga com os números certos: cenas, textos e imagens são feitos sobre eles.
+5. **Ícones e cenas**, com as cores do tema e o tamanho do espaço de cada página (`layout.json` e a grade): `icones_cena.py` e `cena.py`
+   (`powerbi-visuais`, `references/cena-composta.md`), `previa.png` olhada inteira, e as medidas levadas ao modelo de uma vez.
+6. Abra no Power BI Desktop, atualize e **salve**: ele regrava os arquivos do jeito que espera. Se uma janela pedir
    credencial, diga qual e peça à pessoa.
-4. **Calendário:** no modo clássico, `dataCategory: Time` e uma coluna de data com `isKey`; só ter datas não basta.
-5. **Portão:** `checar_medidas.py`, `conferir_dicionario.py`, BPA e **cada total conferido contra a fonte** (a
-   pessoa informa o total; você nunca o sugere). Sem total conhecido: "não conferido". Recibo da fase `modelo`.
-
-### 3. Fundos do Background Builder
-
-Régua antes: `regua.py fundos`. Use `background-builder-automacao` com a ficha que veio do plano aprovado e aplique
-com `dashboard-layout`. Se o plano aprovou **Aviso Legal próprio**, grave `avisoLegal` na ficha (Builder 1.036 ou mais novo: confira `versaoBuilder`) e, depois de exportar, **abra o PNG da Sobre** para ver que o texto coube nas 6 linhas. **Os fundos entram por script**, nunca ligados à mão:
-`python criar_esqueleto.py --pasta <pasta> --aplicar-fundos --fundos <pasta dos PNGs>` (registra no `report.json` e liga
-em cada página; fundo não registrado abre em branco e nada avisa). **Abra o projeto no Power BI Desktop logo agora**, antes de montar páginas: se o `.pbip`,
-o `version.json` ou o `reportVersionAtImport` estiverem fora do padrão, é aqui que o Desktop recusa. **Portão:**
-`auditar_visuais.py` sem pendência de tema, de recursos nem de metadados; PNG de todas as páginas registrado;
-recibo da fase `fundos`.
+7. **Dicionário por último**, com o modelo completo. Medida que aparecer depois disso obriga a gerá-lo de novo.
+8. **Portão:** `checar_medidas.py`, `checar_svg.py`, `conferir_dicionario.py`, `conferir_fontes.py` e BPA. Recibo da fase `modelo`.
 
 ### 4. Páginas e visuais
+
+**Uma página primeiro.** Monte a página de análise mais completa, passe-a no portão inteiro e só então leve o mesmo molde às
+outras: defeito achado na primeira é corrigido uma vez, e não em cada uma. Detalhe e Dica vêm logo depois dela, porque os
+quadros das outras páginas apontam para os dois.
 
 Régua antes, **para cada página**: `regua.py paginas visuais` (e `detalhe-dica`, `svg` se a página usar). Posições
 vêm do `layout.json` do Builder, nunca dos "suggested". **Exceção: a tabela do dicionário na Sobre** entra com
@@ -169,8 +203,8 @@ vêm do `layout.json` do Builder, nunca dos "suggested". **Exceção: a tabela d
 `powerbi-visuais/references/modelos`. Início e Sobre ficam no padrão, sem arte nem elementos extras. Detalhe e Dica:
 `powerbi-detalhe-dica`; cena SVG: `svg-html-dax.md`.
 
-**Arte pelo kit, não desenho do zero** (`powerbi-visuais`, `references/cena-composta.md`): `scripts/icones_cena.py`
-para os cartões (coloridos, na técnica das cenas) e `scripts/cena.py` para as cenas, com as cores do tema e a `previa.png` olhada antes de aplicar.
+**A arte já está pronta**, feita pelo kit na fase do modelo (ícones coloridos, na técnica das cenas, e medidas das cenas): aqui ela só
+é ligada aos visuais. Não desenhe do zero nesta hora.
 
 **Cada indicador leva um ícone próprio** (`powerbi-visuais`, `imagens-e-icones.md`: ícones por código para um assunto
 novo) e **cada página de análise e o Detalhe levam ao menos uma cena SVG por medida** (`svg-html-dax.md`) que reage
@@ -195,27 +229,35 @@ próxima.
 
 ### 4b. Passeio guiado (padrão quando há filtros)
 
-Depois que as páginas passam no portão, e se o plano aprovado não o recusou: abra `tutorial-do-relatorio` e monte **um** passeio em cada
+Depois que **todas** as páginas passam no portão e param de mudar, e se o plano aprovado não o recusou: abra `tutorial-do-relatorio` e monte **um** passeio em cada
 página de análise (nunca na Início nem na Sobre), com `passeio.py propor` e `montar`; olhe cada passo com `passeio.py ver` e a
-captura. A auditoria final pergunta ("relatório com filtros e sem passeio guiado") e, em relatório novo, o padrão é montar. Sem Pillow ou
+captura. **Faça o clique que o passo ensina** antes de aceitar o texto. A auditoria final pergunta ("relatório com filtros e sem passeio guiado") e, em relatório novo, o padrão é montar. Sem Pillow ou
 sem a fonte Poppins, peça o ok antes de instalar.
 
 ### 5. Fechamento
 
-Régua: `regua.py fechamento`. Abra `bi-qa-documentacao`: auditoria final, captura de **todas** as páginas depois da
-última mudança, números conferidos. **Se o modelo mudou depois do recibo de Modelo** (medidas das cenas, colunas
-novas), rode de novo `checar_medidas.py` e `conferir_dicionario.py` e regere o dicionário: o recibo de Modelo
-envelhece, e a régua de fechamento tem uma linha para isso (FE4). Entregue à pessoa o que foi conferido, o que não foi, e o caminho dos arquivos.
+Régua: `regua.py fechamento`. Abra `bi-qa-documentacao` e siga **esta ordem**: cada passo usa o resultado do anterior, e voltar
+a um deles obriga a repetir os de baixo.
+1. **Modelo mudou depois do recibo de Modelo?** Rode de novo `checar_medidas.py`, regere o dicionário e rode
+   `conferir_dicionario.py` (FE4).
+2. `auditar_visuais.py` sem pendência, `check_visual_bindings.py` e números conferidos no motor.
+3. Captura de **todas** as páginas, olhadas uma a uma. Achou defeito? Liste os de todas as telas, corrija **todos juntos** e
+   capture de novo, em vez de um por vez.
+4. `conferir_fontes.py`: diz se o relatório vai se atualizar depois de publicado (`depois-de-publicar.md`).
+5. `folha_sem_ia.py` gera a folha "Como mexer sem a IA". Abra e leia a folha antes de entregar.
+6. `registro_projeto.py "<Projeto>.pbip"`; releia o que houver escrito à mão.
+7. Recibo da fase `fechamento`; em FE7, escreva como a versão será guardada (commit, cópia ou recusa da pessoa).
+8. **Guarde a versão** (relatório pronto já foi publicado sem nenhum commit): proponha o commit em palavras comuns ("guardar esta
+   versão para poder voltar a ela") e faça só com o sim (o dos pontos de retorno, no plano, já vale). Sem Git, proponha uma
+   cópia da pasta com a data no nome. `conferir_guardado.py "<pasta do projeto>"`: 0 está guardado, 1 falta algo, 2 não deu para conferir.
 
-**O que fica com a pessoa** (`bi-qa-documentacao/references/depois-de-publicar.md`): `conferir_fontes.py` diz se o relatório vai se
-atualizar depois de publicado, e `folha_sem_ia.py` gera a folha "Como mexer sem a IA". Abra e leia a folha antes de entregar.
+Entregue à pessoa o que foi conferido, o que não foi, e o caminho dos arquivos.
 
-**Antes de encerrar, guarde a versão** (relatório pronto já foi publicado sem nenhum commit), nesta ordem:
-1. `registro_projeto.py "<Projeto>.pbip"` (`--link` se já foi publicado); releia o que houver escrito à mão.
-2. Recibo da fase `fechamento`; em FE7, escreva como a versão será guardada (commit, cópia ou recusa da pessoa).
-3. Proponha o commit em palavras comuns ("guardar esta versão para poder voltar a ela") e faça só com o sim (o dos pontos de retorno, no plano, já vale). Sem Git, proponha
-   uma cópia da pasta com a data no nome.
-4. `conferir_guardado.py "<pasta do projeto>"`: 0 está guardado, 1 falta algo, 2 não deu para conferir.
+### 6. Publicar, só com o pedido da pessoa
+
+Siga `depois-de-publicar.md`: publicar, atualizar uma vez no serviço, testar o link público (`testar_publicado.py`), agendar e
+só então gravar o link no registro (`registro_projeto.py --link`) e divulgar. Manual do usuário e vídeo vêm **por último**,
+quando a pessoa aprovou o que está no ar: cada mudança de tela os envelhece.
 
 Ofereça a `devolutiva` para o autor do plugin e, nela, o **primeiro resultado** (pendências da primeira auditoria,
 se o projeto abriu de primeira, rodadas de correção) e o rastro da sessão (`resumo_sessao.py`): é assim que o plugin

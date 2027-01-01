@@ -30,7 +30,8 @@ só por cena, grande e reconhecível; boneco de palito e ícone ampliado não se
 
 ## Como fazer
 Os scripts ficam em `scripts/`, na pasta desta skill (a pasta acima deste arquivo). Chame pelo caminho completo;
-não copie para o projeto da pessoa. Não é preciso escrever Python:
+não copie para o projeto da pessoa. Não é preciso escrever Python. **Faça todas de uma vez, com os números já conferidos e
+antes de montar as páginas e o dicionário** (`criar-relatorio`, "A ordem"):
 
 1. Grave um `cenas.json` no projeto:
    ```json

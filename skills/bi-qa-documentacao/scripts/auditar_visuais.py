@@ -61,7 +61,8 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   na primeira frase do 2º · eixo de tempo que ignora a segmentação de data sem dica de ajuda no cabeçalho ·
   título automático com nome técnico (Cód., Latitude, Longitude) [decidir] · projeto com dados fictícios
   sem Aviso Legal próprio [decidir] · calendário sem as colunas do mapa do Builder, num modelo
-  com a tabela `Atualização` do Builder [decidir].
+  com a tabela `Atualização` do Builder [decidir] · país, estado ou município em tabela, matriz, Dica ou Detalhe
+  sem a bandeira ao lado [decidir].
 
 Texto alternativo aceita texto fixo ou medida (formatação condicional).
 """
@@ -127,6 +128,32 @@ def calendario_so_por_ano(texto_tabela):
     fina = re.compile(r"data|date|fecha|m[eê]s|month|dia\b|day|semana|week|trimestre|quarter|semestre|bimestre", re.I)
     return (any(re.fullmatch(r"ano|year|año", n, re.I) for n in nomes) and not any(fina.search(n) for n in nomes)
             and not re.search(r"(?m)^\s*dataType:\s*dateTime\b", texto_tabela))
+
+
+# país, estado ou município pelo nome do campo ("Estado do Pedido" e "Estado Civil" não são lugar)
+LUGAR = re.compile(r"(?i)^(?:(?:nome|sigla) d[oae] )?(?:(?:pa[ií]s|uf|munic[ií]pio|cidade)(?: d[oae] .+)?"
+                   r"|estado(?: d[oae] (?:cliente|loja|filial|fornecedor|vendedor|im[oó]vel))?|country|state|city|ciudad)$")
+BANDEIRA = re.compile(r"(?i)bandeira|bandera|\bflag")
+
+
+def lugares_sem_bandeira(pagina, visuais):
+    """[(visual ou "página", campo)]: tabela ou matriz com o nome de um lugar, e Dica ou Detalhe de um lugar, sem bandeira."""
+    saida, visiveis = [], [v for v in visuais if v.get("visual") and not v.get("isHidden")]
+    for v in visiveis:
+        cs = campos(v["visual"]) if v["visual"].get("visualType") in ("tableEx", "pivotTable") else []
+        achou = next((c[3] for c in cs if c[1] in ("Column", "HierarchyLevel") and LUGAR.search(str(c[3]))), None)
+        if achou and not any(BANDEIRA.search(str(c[3])) for c in cs):
+            saida.append((v.get("name", "?"), achou))
+    # a entidade da página: a chave do Detalhe ou, na Dica, a medida de seleção que é o título do cartão
+    nomes = [str(_campo(p["fieldExpr"])[2]) for p in (pagina.get("pageBinding") or {}).get("parameters") or [] if p.get("fieldExpr")]
+    if pagina.get("type") == "Tooltip":
+        titulos = [((obj(v["visual"].get("visualContainerObjects", {}), "title").get("text") or {}).get("expr") or {}).get("Measure") or {} for v in visiveis]
+        nomes += [re.sub(r"(?i) selecionad[oa]$", "", str(m["Property"])) for m in titulos if m.get("Property")]
+    achou = next((n for n in nomes if LUGAR.search(n)), None)
+    if achou and not any(BANDEIRA.search(json.dumps(v["visual"].get("objects", {}).get("image", []), ensure_ascii=False))
+                         or any(BANDEIRA.search(str(c[3])) for c in campos(v["visual"])) for v in visiveis):
+        saida.append(("página", achou))
+    return saida
 
 
 # visuais em que vale o título automático do Power BI
@@ -461,6 +488,9 @@ def main():
         pn = pj.get("displayName", pid)
         dica = pj.get("type") == "Tooltip"
         vs = [ler_json(vf) for vf in sorted((pages / pid).glob("visuals/*/visual.json"))]
+        for onde_, campo_ in lugares_sem_bandeira(pj, vs) if pn != "Sobre" else ():
+            decidir["[decidir] país, estado ou município sem a bandeira ao lado (powerbi-visuais, bandeiras.md; lugar sem bandeira livre fica em branco)"].append(
+                f"{pn}: {campo_}" + ("" if onde_ == "página" else f" ({onde_})"))
         slic_data = [j["name"] for j in vs if j.get("visual", {}).get("visualType") == "slicer"
                      and any(c[3] in col_data for c in campos(j["visual"]))]
         nofilter = {(i["source"], i["target"]) for i in pj.get("visualInteractions", []) if i.get("type") == "NoFilter"}
@@ -1281,7 +1311,7 @@ def main():
     if a.novo:  # num relatório que o assistente está criando, o padrão do plugin não é pergunta
         for chave in [k for k in decidir if k.startswith(("[decidir] topo do dicionário", "[decidir] Dica sem gráfico",
                                                           "[decidir] página sem cena SVG", "[decidir] indicadores divididos",
-                                                          "[decidir] farol (Δi)"))]:
+                                                          "[decidir] farol (Δi)", "[decidir] país, estado ou município sem a bandeira"))]:
             achados[chave.replace("[decidir] ", "relatório novo: ")].extend(decidir.pop(chave))
     fixos = 0
     for k, v in achados.items():

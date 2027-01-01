@@ -1902,6 +1902,31 @@ def testar_licoes_2660(T):
         conferir(f"2.66: {acao} com a dica '{dica}'", ("com a dica do outro" in saida) == ruim and "Traceback" not in saida, saida)
 
 
+def testar_licoes_2670(T):
+    """Lugar sem bandeira (01/01/2027): a regra existia só no texto, e ninguém a cobrava."""
+    msg = "sem a bandeira ao lado"
+    tab = lambda *cs: [visual("tableEx", {"Values": {"projections": [campo("G", c) for c in cs]}})]
+    titulo = visual("cardVisual")
+    titulo["visual"]["visualContainerObjects"]["title"] = [{"properties": {"text": {"expr": {"Measure": {
+        "Expression": {"SourceRef": {"Entity": "G"}}, "Property": "Estado Selecionado"}}}}}]
+    foto = visual("image")
+    foto["visual"]["objects"] = {"image": [{"properties": {"sourceField": {"expr": {"Measure": {
+        "Expression": {"SourceRef": {"Entity": "G"}}, "Property": "Bandeira do Estado"}}}}}]}
+    dica = {"displayName": "Dica X", "type": "Tooltip"}
+    detalhe = {"displayName": "Detalhe", "visibility": "HiddenInViewMode", "pageBinding": {"name": "b", "type": "Drillthrough", "parameters": [
+        {"name": "p", "boundFilter": "f", "fieldExpr": campo("G", "Município")["field"]}]}, "filterConfig": {"filters": [{"name": "f"}]}}
+    for k, (nome, vs, pagina, ruim) in enumerate((
+            ("tabela com UF", tab("Nome da UF", "Valor"), None, True), ("tabela com UF e bandeira", tab("Bandeira", "Nome da UF"), None, False),
+            ("país da loja", tab("País da Loja"), None, True), ("situação do pedido não é lugar", tab("Estado do Pedido", "Estado Civil"), None, False),
+            ("dicionário da Sobre", tab("Município"), {"displayName": "Sobre"}, False),
+            ("Dica de estado", [titulo], dica, True), ("Dica de estado com bandeira", [titulo, foto], dica, False),
+            ("Detalhe de município", [visual("cardVisual")], detalhe, True), ("Detalhe de município com bandeira", [foto], detalhe, False))):
+        _, saida = rodar("auditar_visuais.py", relatorio(T / f"lugar267{k}", vs, pagina_json=pagina))
+        conferir(f"2.67: {nome}", (msg in saida) == ruim and "Traceback" not in saida, saida)
+    _, saida = rodar("auditar_visuais.py", relatorio(T / "lugar267n", tab("Nome da UF")), "--novo")
+    conferir("2.67: no relatório novo, lugar sem bandeira é pendência", "relatório novo: país, estado ou município" in saida, saida)
+
+
 def testar_catalogo(T):
     """O catálogo de regras por fase cobre toda mensagem do auditor, e só cita mensagem que existe."""
     arquivo = SCRIPTS.parent / "references/regras-por-fase.json"
@@ -2113,6 +2138,7 @@ def main():
         testar_checagens_2310(T)
         testar_licoes_2640(T)
         testar_licoes_2660(T)
+        testar_licoes_2670(T)
         testar_catalogo(T)
         testar_cabecalhos(T)
         testar_console_sem_utf8(T)

@@ -163,4 +163,4 @@ telas. Correção: `displayName` e `nativeQueryRef` na projeção, como nos cart
 Corte de texto, rolagem dentro do visual, nível escondido de uma árvore estreita e
 sobreposição de cor passam com **0 pendências**. Capture as páginas com
 `scripts/capturar_relatorio.ps1` (Dica e Detalhe inclusive) e olhe cada uma antes de dar por pronta.
-Menu, filtros, Limpar, passeio e Detalhe só se provam clicando: `scripts/testar_publicado.py`, depois de publicar.
+Menu, filtros, Limpar, passeio, Dica e Detalhe só se provam com o mouse: `scripts/testar_publicado.py`, depois de publicar.

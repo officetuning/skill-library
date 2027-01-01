@@ -2,7 +2,7 @@
 """Mostra as regras que a revisão final cobra, por fase de montagem do relatório.
 
 Uso:
-  regua.py <fase> [<fase> ...]   regras das fases (plano, modelo, fundos, paginas, visuais, detalhe-dica, svg, fechamento)
+  regua.py <fase> [<fase> ...]   regras das fases (plano, fundos, modelo, paginas, visuais, detalhe-dica, svg, fechamento)
   regua.py --plano               seção "o que será cobrado" para o plano que a pessoa aprova (todas as fases de construção)
   regua.py --fases               lista as fases
   regua.py --recibo <fase> <arquivo>   confere se o recibo da fase tem uma linha por regra (veja abaixo)
@@ -21,7 +21,7 @@ import re
 import sys
 
 CATALOGO = pathlib.Path(__file__).resolve().parents[2] / "bi-qa-documentacao/references/regras-por-fase.json"
-CONSTRUCAO = ["modelo", "fundos", "paginas", "visuais", "detalhe-dica", "svg"]
+CONSTRUCAO = ["fundos", "modelo", "paginas", "visuais", "detalhe-dica", "svg"]
 LINHA_DO_RECIBO = re.compile(r"^\s*[-*]?\s*([A-Z]{2}\d+)\s*:\s*(conferido|n[ãa]o se aplica)\s*:\s*(\S.*)$", re.I)
 
 

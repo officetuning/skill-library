@@ -2,6 +2,19 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.67.0 (01/01/2027)
+
+Um relatório de população passou em todas as checagens e, mesmo assim, faltava o que a pessoa esperava ver. A versão propõe essas peças no plano e cobra o que só estava escrito.
+
+- **Roteiro na ordem que não volta atrás** (`criar-relatorio`): fonte conferida, fundos, modelo com todas as medidas e cenas, dicionário, uma página aprovada antes das outras, passeio, fechamento e publicação. `references/ordem-sem-retrabalho.md` diz o que refazer quando algo muda (regras MO3, MO17 e PA15).
+- **O que o assunto pede** (`criar-relatorio/references/o-que-o-assunto-pede.md`, regra PL7): o plano já propõe bandeiras, pirâmide etária e página de Curiosidades.
+- **Bandeiras cobradas** (regra VI22): `auditar_visuais.py` acusa país, estado ou município sem bandeira em tabela, matriz, Dica e Detalhe; em relatório novo, é pendência.
+- **Pirâmide etária** (`powerbi-visuais/references/piramide-etaria.md`): receita com gráfico nativo, mesma escala nos dois lados e percentual sem sinal.
+- **Item por item** (regra MO16): dado público conferido linha a linha com a fonte oficial, porque troca entre dois itens não muda o total. `conferir_coordenadas.py` acha ponto fora do município, pela malha do IBGE.
+- **Sem fonte externa** (regra FE8): `conferir_fontes.py` avisa que o modelo com todos os dados dentro do arquivo não aceita atualização agendada.
+- **Teste do publicado** (regra FE10): passeio de todas as páginas, Dica com o mouse e Detalhe a partir de qualquer coluna da tabela (antes, só da primeira célula, e antes de ela carregar). Link com foto de capa é aberto sem ela.
+- **Armadilhas de tela**: total que quebra em duas linhas, desenho atrás de números pequenos, subtítulo cortado e passeio que promete uma mudança que não acontece.
+
 ## 2.66.0 (30/12/2026)
 
 O relatório no ar é usado como um leitor usaria: o que só aparecia depois de publicar passa a ser testado.

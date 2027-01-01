@@ -54,6 +54,7 @@ dimensões:
 - **Tabela e matriz** (largura, cabeçalho, `rowHeaders`) e **cor fixa por valor**
   (ex.: Sexo): `references/tabelas-matrizes-e-cores-fixas.md`.
 - **Bandeira ao lado de país, estado e município** (prontas ou baixadas por script): `references/bandeiras.md`.
+- **Pirâmide etária** com gráfico nativo, para população por sexo e idade: `references/piramide-etaria.md`.
 - **Comparativo com o ano anterior** (família `(AV)`, `(AA)`, `(Δ)`, `(Δ%)`,
   `(Δi)`, `(Δ Cor)`, `(Δi Cor)` e cartão único de 240): `references/comparativo-ano-anterior.md`.
 - **Ícones por medida**, nativos ou imagem em URL/base64 (só tabela e matriz; nomes e JSON):

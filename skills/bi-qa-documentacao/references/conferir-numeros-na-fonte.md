@@ -32,6 +32,19 @@ Um percentual arredondado para 0% ou 100% esconde poucos casos.
    de concluir erro: filtro de data (`<= hoje`), transformação do Power Query, relacionamento, moeda
    (4 casas) e linhas duplicadas.
 
+## Dado público ou cadastro: item por item, não só o total
+Total certo não prova as linhas certas. Numa planilha de população, o total do país, do estado e de cada coluna batia, e dois
+municípios vizinhos estavam com milhares de moradores trocados entre si [jan/2027]. Obrigatório (regra MO16):
+1. Compare **cada item** com a fonte oficial, pelo código (nunca pelo nome), e liste só as diferenças.
+2. Achou diferença? Confirme em **outra tabela da mesma fonte** antes de dizer qual está errada.
+3. Corrija no preparo dos dados, com a origem e a data no comentário, sem mudar o arquivo da pessoa. Mudar número
+   de relatório publicado pede o sim dela.
+4. Sem como baixar a fonte, compare o que puder: soma das partes de cada linha e variação fora do comum entre dois períodos.
+
+**Latitude e longitude** de município: `scripts/conferir_coordenadas.py` diz quais pontos caem fora do município da linha
+(nomes parecidos trocados, sinal invertido). Num arquivo com os 5.570 municípios levou 4 segundos, depois de baixar a malha do IBGE, e
+achou 12 das 15 cidades trocadas; as outras 3 estavam a menos de 5 km da divisa, a folga padrão.
+
 ## Simulador e calculadora
 Quando a escolha do leitor muda uma conta (tempo da prova, reajuste, número de contratações), não há total na fonte para
 comparar: o relatório pode errar com dados certos. **Obrigatório antes de entregar** (regra MO15):

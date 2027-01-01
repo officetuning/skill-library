@@ -41,6 +41,8 @@ substitui** a documentação: ensina a usar, não explica as medidas.
 
 ## Caminho
 
+**Só com as páginas prontas.** O passo é uma imagem desenhada sobre a posição dos quadros: se um deles andar, o passeio da página é refeito.
+
 1. **Ler a página** (nada é gravado): `python scripts/passeio.py propor <projeto>.pbip --pagina "<página>" -o ficha.json`
    (acrescente `--idioma en-US` ou `es-ES` quando o relatório não for em português). O script lê o `visual.json`
    e sugere: boas-vindas; **filtros** (a barra lateral do Builder, ou o conjunto de segmentações); **menu**
