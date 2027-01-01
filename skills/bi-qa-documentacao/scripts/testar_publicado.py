@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Usa o relatório publicado como um leitor: menu, filtros, Limpar, passeio e Detalhe, clicando de verdade.
+"""Usa o relatório publicado como um leitor: menu, filtros, Limpar, passeio, Dica e Detalhe, usando o mouse de verdade.
 
 Uso:
     python testar_publicado.py "<link de Publicar na Web>" --saida <pasta das telas> [--projeto <Projeto>.pbip]
@@ -11,7 +11,8 @@ Com --projeto, confere também se cada botão do menu abriu a página certa (pel
 botões bate com o de páginas visíveis.
 
 [corrigir]: menu que não responde ou abre outra página, "(Em branco)" ou item vazio num filtro, filtro que não aplica,
-Limpar que não limpa, visual com erro, passeio que não abre, não anda ou não fecha, Detalhe sem item ou sem volta.
+Limpar que não limpa, visual com erro, passeio que não abre, não anda ou não fecha
+(em todas as páginas que têm), Dica ou Detalhe sem item, Detalhe sem volta.
 [não testado]: o que o script não achou na tela (por exemplo, nenhum gráfico com Detalhe). Não é aprovação.
 
 Precisa do playwright (python -m pip install playwright) e usa o Microsoft Edge já instalado.
@@ -35,12 +36,14 @@ PASSEIO = re.compile(r"como usar|passeio|how to use|guided tour|cómo usar|recor
 AVANCAR = re.compile(r"\b(começar|próximo|start|next|empezar|comenzar|siguiente)\b", re.I)
 CONCLUIR = re.compile(r"\b(concluir|finish|done|finalizar|terminar)\b", re.I)
 VOLTAR = re.compile(r"\b(voltar|back|volver|atrás)\b", re.I)
+IMAGEM_DE_CAPA = re.compile(r"&embedImagePlaceholder=true", re.I)  # com isto o link abre uma foto e espera um clique
 DETALHE = re.compile(r"drill[ -]?through|detalhamento|obtener detalles", re.I)
 MENU = "[role=button].pageNavigator"
 LISTA = ".slicer-dropdown-menu"
 ITEM = ".slicerItemContainer:visible"  # a lista fechada continua na página, escondida
 VISUAL = ".visualContainer[aria-label]"
 MARCAS = "rect.bar, rect.column, path.slice, rect.treemapNode, .pivotTableCellWrap[role=gridcell], [role=gridcell].pivotTableCellWrap"
+DICA = ".visual-tooltip-container .visualContainer"  # página de Dica; a dica simples do Power BI não tem visual dentro
 
 
 def paginas_do_projeto(pbip):
@@ -74,7 +77,8 @@ class Teste:
         self.g.screenshot(path=str(self.saida / f"{self.prefixo} {self.fotos:02d} {re.sub(r'[^\w -]+', '', nome)[:50].strip()}.png"))
 
     def visiveis(self, seletor):
-        return [e for e in self.g.locator(seletor).all() if e.is_visible()]
+        # elementos fixos, e não locators: um que saiu da tela entre duas leituras não pode prender o teste por 15 s
+        return [e for e in self.g.query_selector_all(seletor) if e.is_visible()]
 
     def rotulos(self):
         return self.g.evaluate("s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length)"
@@ -191,7 +195,8 @@ class Teste:
 
     def filtros(self, onde):
         """Lista de cada filtro, uma escolha e o Limpar. Devolve False se a página não tem filtro em lista."""
-        listas = self.visiveis(LISTA)
+        # aqui, locators: a tela redesenha o filtro a cada clique, e o da vez precisa ser achado de novo
+        listas = [e for e in self.g.locator(LISTA).all() if e.is_visible()]
         if not listas:
             return False
         inicio = [e.inner_text().strip() for e in listas]
@@ -244,6 +249,58 @@ class Teste:
         self.ok.append(f"{onde}: {len(listas)} filtros abertos")
         return True
 
+    def marcas(self, por_quadro=3):
+        """Alguns dados de cada quadro: a primeira célula pode ser uma imagem ou um total, que não abre nada."""
+        self.esperar(lambda: self.visiveis(MARCAS), 8)
+        lidas = self.g.evaluate("""s=>[...document.querySelectorAll(s)].map(e=>{const c=e.getBoundingClientRect(),
+            d=e.closest('.visualContainer'),g=e.getAttribute('role')==='gridcell';
+            return {x:c.x+c.width/2,y:c.y+c.height/2,w:c.width,h:c.height,dono:(d&&d.getAttribute('aria-label'))||'',
+            coluna:g?Math.round(c.x):null,vazia:g&&!(e.innerText||'').trim()}}).filter(m=>m.w>=4&&m.h>=4&&!m.vazia)""", MARCAS)
+        escolhidas, usadas = [], {}
+        for m in lidas:
+            ja = usadas.setdefault(m["dono"], [])
+            lugar = m["coluna"] if m["coluna"] is not None else len(ja)
+            if len(ja) < por_quadro and lugar not in ja:
+                ja.append(lugar)
+                escolhidas.append(m)
+        return sorted(escolhidas, key=lambda m: usadas[m["dono"]].index(m["coluna"]) if m["coluna"] is not None else 0)
+
+    def dica(self, onde):
+        """Para o mouse sobre os dados até uma página de Dica aparecer."""
+        for m in self.marcas(2):
+            for d in (24, 8, 0):  # o Power BI só responde a movimento, não a um salto
+                self.g.mouse.move(m["x"] + d, m["y"] + d)
+                self.g.wait_for_timeout(120)
+            if not self.esperar(lambda: self.visiveis(DICA), 2.5):
+                continue
+            self.g.wait_for_timeout(2500)
+            self.foto("dica")
+            textos = [(e.inner_text() or "").strip() for e in self.visiveis(DICA)]
+            if any(t == "-" or t.startswith("-\n") for t in textos):
+                self.corrigir.append("Dica: o nome do item saiu \"-\" (o filtro não chegou à página)")
+            elif any(ERRO.search(t) for t in textos):
+                self.corrigir.append("Dica: visual com mensagem de erro")
+            else:
+                self.ok.append(f"Dica: apareceu em {onde}")
+            return True
+        return False
+
+    def passeios(self, resto=0, partes=1):
+        """O passeio de cada página: o leitor pode começar por qualquer uma. Em partes, para dois navegadores dividirem."""
+        com = []
+        for i in range(resto, len(self.visiveis(MENU)) or 1, partes):
+            if i:
+                self.ir(i)
+            antes = len(self.corrigir)
+            if self.passeio(self.nome(i)):
+                com.append(self.nome(i))
+            if len(self.corrigir) > antes:  # parado por cima da página, ele cobre o menu: recomeça do zero
+                self.g.reload(wait_until="domcontentloaded")
+                self.g.locator(VISUAL).first.wait_for(state="visible", timeout=60000)
+                self.quieto(limite=30, minimo=2)
+        if not com and partes == 1:
+            self.nao_testado.append("passeio: não achei em nenhuma página")
+
     def passeio(self, onde):
         entrada = self.botao(PASSEIO)
         if entrada is None:
@@ -252,7 +309,7 @@ class Teste:
         if not self.esperar(lambda: self.botao(AVANCAR) or self.botao(CONCLUIR)):
             self.corrigir.append(f"{onde}: o botão do passeio não abriu nada")
             return True
-        self.foto("passeio abriu")
+        self.foto(f"passeio abriu {onde}")
         passos = 1
         while (seguinte := self.botao(AVANCAR)) is not None and passos < 15:
             antes = "\n".join(self.rotulos())
@@ -269,22 +326,14 @@ class Teste:
         if fim is None or not self.esperar(lambda: self.botao(CONCLUIR) is None):
             self.corrigir.append(f"{onde}: o passeio não fecha no fim")
         else:
-            self.ok.append(f"passeio: {passos} passos, abriu e fechou")
+            self.ok.append(f"passeio de {onde}: {passos} passos, abriu e fechou")
         return True
 
     def detalhe(self, onde):
         """Botão direito num dado, menu de detalhamento, página de Detalhe e volta."""
-        vistos = set()
-        for m in self.visiveis(MARCAS):
-            c = m.bounding_box()
-            if not c or c["width"] < 4 or c["height"] < 4:
-                continue
-            dono = m.evaluate("e=>(e.closest('.visualContainer')||{getAttribute:()=>''}).getAttribute('aria-label')")
-            if dono in vistos:
-                continue
-            vistos.add(dono)
-            self.g.mouse.click(c["x"] + c["width"] / 2, c["y"] + c["height"] / 2, button="right")
-            self.esperar(lambda: self.visiveis("[role=menuitem]"), 3)
+        for m in self.marcas():
+            self.g.mouse.click(m["x"], m["y"], button="right")
+            self.esperar(lambda: self.visiveis("[role=menuitem]"), 2)
             opcao = next((e for e in self.visiveis("[role=menuitem]") if DETALHE.search(e.inner_text() or "")), None)
             if opcao is None:
                 self.g.keyboard.press("Escape")
@@ -325,7 +374,7 @@ class Teste:
         self.nao_testado.append(f"{teste}: não achei em nenhuma página")
 
 
-TESTES = ("menu", "filtros", "passeio", "detalhe")
+TESTES = ("passeio 1", "passeio 2", "menu", "filtros", "dica", "detalhe")  # o mais demorado primeiro, em duas partes
 
 
 def abrir(jogo, endereco, visivel=False):
@@ -346,7 +395,8 @@ def rodar(teste, endereco, saida, paginas=None, visivel=False):
         try:
             navegador, t.g = abrir(jogo, endereco, visivel)
             t.quieto(limite=30, minimo=2)
-            t.menu() if teste == "menu" else t.procurar(teste)
+            {"menu": t.menu, "passeio": t.passeios, "passeio 1": lambda: t.passeios(0, 2), "passeio 2": lambda: t.passeios(1, 2)}.get(
+                teste, lambda: t.procurar(teste))()
         except Exception as erro:  # um teste que tropeça não esconde o resultado dos outros
             t.nao_testado.append(f"{teste}: parou no meio ({str(erro).splitlines()[0][:140]})")
         finally:
@@ -364,6 +414,7 @@ def main():
     ap.add_argument("--projeto")
     ap.add_argument("--visivel", action="store_true", help="abre a janela para acompanhar")
     a = ap.parse_args()
+    a.link = IMAGEM_DE_CAPA.sub("", a.link)
     if not LINK.match(a.link):
         print("Não testado: use o link de Publicar na Web (https://app.powerbi.com/view?r=...). Relatório que pede entrar na conta é a pessoa quem testa.")
         return 2
@@ -382,6 +433,8 @@ def main():
     with ThreadPoolExecutor(2) as fila:
         feitos = list(fila.map(lambda x: rodar(x, a.link, a.saida, paginas, a.visivel), TESTES))
     corrigir, nao_testado, ok = ([i for t in feitos for i in getattr(t, campo)] for campo in ("corrigir", "nao_testado", "ok"))
+    if not any("passeio" in x for x in corrigir + nao_testado + ok):
+        nao_testado.append("passeio: não achei em nenhuma página")
     for marca, itens in (("corrigir", corrigir), ("não testado", nao_testado), ("ok", ok)):
         for i in itens:
             print(f"[{marca}] {i}")

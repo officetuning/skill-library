@@ -1,7 +1,7 @@
 # Bandeiras de países, estados e municípios
 
 Bandeira ao lado do nome faz o leitor achar o lugar antes de ler. Use sempre que país, estado ou município aparece em
-tabela, matriz, Dica, Detalhe ou cena [regra do autor, dez/2026]. Não use uma cor por lugar: ninguém decora 27 cores.
+tabela, matriz, Dica, Detalhe ou cena [regra do autor, dez/2026]. Não use uma cor por lugar: ninguém decora 27 cores. `auditar_visuais.py` acusa o lugar sem bandeira (regra VI22): a regra escrita, sozinha, já foi esquecida.
 
 | O que | Onde está |
 |---|---|

@@ -4,6 +4,7 @@
 Uso:
     python conferir_fontes.py <Projeto>.pbip | <Projeto>.SemanticModel/definition
 
+Acusa o modelo sem nenhuma fonte externa (tudo digitado dentro do arquivo): o serviço não atualiza nem aceita agendar.
 Também acusa "hoje" calculado pelo relógio da máquina: no serviço (UTC), das 21h à meia-noite de Brasília já é amanhã.
 Só lê. Procura, no código M, texto entre aspas que seja caminho deste computador, pasta de rede, servidor local ou
 da empresa e OneDrive de uma pessoa. Não segue caminho montado por partes nem prova que a atualização funciona.
@@ -22,6 +23,10 @@ SERVIDOR = re.compile(r'\b(Sql|Oracle|MySQL|PostgreSQL|Teradata|DB2|Sybase|Infor
                       r'("(?:[^"]|"")*"|#"[^"]+"|[\w.]+)')
 NUVEM = re.compile(r"\.(windows\.net|fabric\.microsoft\.com|azure\.com|amazonaws\.com|snowflakecomputing\.com)\b", re.I)
 EMBUTIDA = re.compile(r"Binary\.Decompress|#table\s*\(|Table\.FromR(?:ows|ecords)\s*\(\s*\{")
+# toda função M que lê de fora tem ponto no nome e termina assim: Web.Contents, Sql.Database, Lakehouse.Contents, OData.Feed...
+LE_DE_FORA = re.compile(r"\b(?:Web\.\w+|Folder\.\w+|OData\.\w+|\w+\.(?:Contents|Databases?|Files|Feed|DataSource|Query|Tables|Catalogs?|Cubes?"
+                        r"|Workspaces|Dataflows|Warehouses?|Data|Document))\s*\(")
+LE_DE_DENTRO = re.compile(r"\b(?:Xml|Json|Csv|Html)\.(?:Document|Tables)\s*\(")
 O_QUE_FAZER = {
     "computador": "só existe neste computador: leve o arquivo para o OneDrive da empresa ou SharePoint, ou use um gateway (este computador ligado)",
     "rede": "pasta da rede da empresa: precisa de gateway",
@@ -100,6 +105,12 @@ def embutidas(modelo):
     return sorted({t["nome"] for t in modelo["tabelas"] if not t.get("calculada") and any(EMBUTIDA.search(sem_comentario(f)) for f in t["fontes"])})
 
 
+def sem_fonte_externa(modelo):
+    """Há dados digitados no arquivo e nenhuma consulta lê de fora: no serviço, a atualização agendada falha ou nem aparece."""
+    tudo = " ".join(PEDACO.sub(lambda m: '""' if m[1] is not None else " ", c) for _, c in codigos(modelo))
+    return bool(embutidas(modelo)) and not LE_DE_FORA.search(LE_DE_DENTRO.sub(" ", tudo)) and all(t.get("modo") in (None, "import") for t in modelo["tabelas"])
+
+
 def achar(alvo):
     """(pasta definition do modelo, pasta definition do relatório ou None)."""
     p = caminho_longo(alvo)
@@ -146,6 +157,12 @@ def main():
         print(f"- {texto}\n  em: {', '.join(onde[:6])}{' e mais ' + str(len(onde) - 6) if len(onde) > 6 else ''}\n  {O_QUE_FAZER[tipo]}")
     if not lista:
         print("Nenhum caminho deste computador, da rede ou servidor local. Isso não prova que a atualização funciona: teste no serviço.")
+    parado = sem_fonte_externa(modelo)
+    if parado:
+        print("\n## Não agende a atualização: nenhum dado vem de fora")
+        print(f"- todos os dados estão dentro do próprio arquivo ({', '.join(embutidas(modelo))})")
+        print("  O serviço não tem o que ler: a atualização agendada falha. Se os dados mudam, leve-os para o SharePoint ou OneDrive da")
+        print("  empresa e troque a fonte ANTES de publicar. Se são fixos, não agende e escreva o período na Sobre (dadosFixos no Builder).")
     relogio = relogio_da_maquina(modelo)
     if relogio:
         print("\n## A data de hoje depende de onde a consulta roda")
@@ -160,7 +177,7 @@ def main():
     if salvos:
         print(f"- valores escolhidos em filtros ou segmentações, em {salvos} arquivo(s) do relatório")
     print("Leia antes de mandar a alguém de fora: nome de cliente, servidor ou pessoa pode estar aí.")
-    return 1 if lista or relogio else 0
+    return 1 if lista or relogio or parado else 0
 
 
 if __name__ == "__main__":

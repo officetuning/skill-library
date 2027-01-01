@@ -1,6 +1,7 @@
 # Depois de publicar: atualizar sozinho, entregar cópia e deixar a folha de manutenção
 
-Leia no fechamento, antes de dizer que está pronto. Um relatório que não se atualiza envelhece no dia seguinte.
+Leia a seção 1 **antes de montar o modelo** (trocar a fonte depois refaz a conferência) e o resto no fechamento.
+A ordem é: fonte na nuvem → publicar → atualizar uma vez no serviço → testar o link → agendar → divulgar. Um relatório que não se atualiza envelhece no dia seguinte.
 
 ## 1. Os dados chegam ao serviço?
 
@@ -16,7 +17,7 @@ pessoa, não erro: relatório de estudo ou atualizado à mão pode continuar com
 | Arquivo neste computador ou na rede | Gateway instalado e ligado, e o computador do arquivo ligado na hora ([fontes de dados](https://learn.microsoft.com/power-bi/connect-data/service-get-data#data-refresh)); ou levar o arquivo para a nuvem |
 | OneDrive da empresa ou SharePoint | Endereço da web do arquivo, sem gateway; prefira o site da equipe ao OneDrive de uma pessoa |
 | Banco dentro da empresa | Gateway, em geral com a TI |
-| Tabela digitada no próprio modelo | Não atualiza: muda só quando alguém edita e publica de novo |
+| Tabela digitada no próprio modelo | Não atualiza: muda só quando alguém edita e publica de novo. **Sem nenhuma fonte de fora, a atualização agendada falha**: o script acusa "Não agende". Decida antes de publicar: levar os dados para a nuvem, ou não agendar |
 
 Trocar o caminho local pelo da nuvem é mudança de fonte: faça num ponto de retorno guardado e confira os totais de novo.
 
@@ -52,12 +53,12 @@ pessoa para usar o link:
 python scripts/testar_publicado.py "<link de Publicar na Web>" --saida <pasta das telas> --projeto "<Projeto>.pbip"
 ```
 
-Clica em cada página do menu, abre a lista de cada filtro, aplica e limpa uma escolha, percorre o passeio e vai ao Detalhe
-pelo botão direito. Depois, **olhe as telas**: número errado e texto cortado ele não vê.
+Clica em cada página do menu, abre a lista de cada filtro, aplica e limpa uma escolha, percorre o passeio de **cada página**,
+para o mouse até a Dica aparecer e vai ao Detalhe pelo botão direito. Leva uns dois ou três minutos. Depois, **olhe as telas**: número errado e texto cortado ele não vê.
 
 - Só serve para link de **Publicar na Web**, que é público: qualquer pessoa com o link vê os dados. Nunca publique um
   relatório assim só para testar. Relatório da empresa: a pessoa clica com a própria conta, no roteiro acima.
-- Filtros, passeio e Detalhe são testados na **primeira página** em que aparecem, e a lista mostra só os primeiros itens.
+- Filtros, Dica e Detalhe são testados na **primeira página** em que aparecem, e a lista mostra só os primeiros itens.
   `[não testado]` não é aprovação.
 - Acabou de publicar com coluna nova? Espere uns minutos: o serviço pode mostrar por um tempo campo não reconhecido.
 

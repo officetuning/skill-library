@@ -217,6 +217,7 @@ lá; não apague a marca por conta própria. [há relatos na comunidade; aqui te
 ## Conferir os números na fonte
 Número que o relatório mostra se confere contra o banco por `SELECT` de leitura, feito por você, sem pedir
 instalação nem conferência à pessoa: `references/conferir-numeros-na-fonte.md`.
+Dado público ou cadastro: item por item, não só o total, e coordenadas na malha (mesma referência).
 
 Relatório com RLS: `references/conferir-rls.md` (a captura não mostra o que cada pessoa vê).
 
@@ -241,11 +242,12 @@ Para quem usa o relatório e não é de BI (como clicar, filtrar e navegar; font
 | `scripts/conferir_dicionario.py` | Decodifica a tabela `Dicionário` e confere linhas, descrições (`///`) e fórmulas DAX contra o modelo; exit 1 se divergir, 2 se não achar ou não ler a tabela | Python 3.9+ |
 | `scripts/auditar_visuais.py` | Audita segmentações, tabelas, cartões, eixo de tempo, grade de 8 px, tema registrado e formatação com seletor órfão; exit 1 se houver pendência fixa, 2 se o relatório não puder ser lido | Python 3.9+ |
 | `scripts/conferir_relacoes.py` | Confere as relações nos arquivos, grava as consultas que contam chaves sem par e itens vazios nos filtros e lê a resposta (`--ler`); exit 1 se houver erro fixo | Python 3.9+ |
-| `scripts/testar_publicado.py` | Clica no relatório publicado na Web: menu, filtros, Limpar, passeio e Detalhe; exit 1 se algo falhar, 2 se não deu para testar | Python 3.9+, `playwright`, Edge |
+| `scripts/testar_publicado.py` | Clica no relatório publicado na Web: menu, filtros, Limpar, passeio de cada página, Dica e Detalhe; exit 1 se algo falhar, 2 se não deu para testar | Python 3.9+, `playwright`, Edge |
 | `scripts/autoteste_publicado.py` | Confere o script acima com uma página falsa local | Python 3.9+, `playwright`, Edge |
-| `scripts/conferir_fontes.py` | Acha caminho local, rede e servidor da empresa no código M, e o que uma cópia sem dados ainda leva; exit 1 se houver algo a resolver | Python 3.9+ |
+| `scripts/conferir_fontes.py` | Acha caminho local, rede e servidor da empresa no código M, modelo sem nenhuma fonte externa (não aceita agendar), e o que uma cópia sem dados ainda leva; exit 1 se houver algo a resolver | Python 3.9+ |
+| `scripts/conferir_coordenadas.py` | Diz quais latitudes e longitudes caem fora do município da linha, pela malha do IBGE (baixa um arquivo por estado); exit 1 se houver ponto fora | Python 3.9+, internet na primeira vez |
 | `scripts/folha_sem_ia.py` | Gera "Como mexer sem a IA.docx" com os nomes do relatório | Python 3.9+ |
-| `scripts/autoteste_entrega.py` | Confere os três scripts acima com um projeto mínimo inventado | Python 3.9+ |
+| `scripts/autoteste_entrega.py` | Confere relações, fontes, coordenadas e a folha com um projeto mínimo inventado | Python 3.9+ |
 | `scripts/registro_projeto.py` | Escreve ou confere (`--conferir`) o `Registro do projeto.md` a partir dos arquivos: tabelas, medidas, páginas e link | Python 3.9+ |
 | `scripts/conferir_guardado.py` | Diz se a versão atual está no Git; só lê; exit 1 se não estiver, 2 se não deu para conferir | Python 3.9+; Git |
 | `scripts/gerar_manual.py` | Manual do usuário ou técnico `.docx` a partir do PBIP, de um texto Markdown e das capturas; reprova seção vazia, página sem imagem e, no do usuário, termo técnico, recurso sem exemplo e botão sem explicação | Python 3.9+; `pillow` no do usuário |

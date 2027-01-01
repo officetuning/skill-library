@@ -153,6 +153,31 @@ with tempfile.TemporaryDirectory() as tmp:
     comentada = '\n\t\t\tlet\n\t\t\t\t// antes: "C:\\Velho\\a.xlsx"\n\t\t\t\tF = Web.Contents("https://loja.sharepoint.com/a//b.xlsx") /* "C:\\B" */\n\t\t\tin\n\t\t\t\tF'
     caso("comentário não conta", rodar(F, novo(fonte=comentada)[1]), 0, [], ["Velho", "C:\\B"])
     caso("tabela com dados dentro", rodar(F, novo(fonte='Table.FromRows({{1, 2}}, {"Loja", "Valor"})')[1]), 0, ["dentro do próprio arquivo: Vendas"])
+    dentro_, _ = novo(fonte='Table.FromRows({{1, 2}}, {"Loja", "Valor"})')
+    gravar(dentro_ / "P.SemanticModel/definition/tables/Minha Loja.tmdl", tabela("Minha Loja", [("Loja", "int64")], '#table({"Loja"}, {{1}})', "Dimensões"))
+    caso("nenhuma fonte de fora: não agendar", rodar(F, dentro_ / "P.pbip"), 1, ["Não agende a atualização", "Minha Loja, Vendas"])
+    for nome, m in (("SharePoint", 'SharePoint.Files("https://loja.sharepoint.com/sites/bi")'), ("OData", 'OData.Feed("https://loja.com/odata")'),
+                    ("Lakehouse", "Lakehouse.Contents(null)"), ("JSON da web", 'Json.Document(Web.Contents("https://loja.com/a.json"))')):
+        gravar(dentro_ / "P.SemanticModel/definition/tables/Vendas.tmdl", tabela("Vendas", [("Loja", "int64")], m))
+        caso(f"uma fonte de fora basta: {nome}", rodar(F, dentro_ / "P.pbip"), 0, [], ["Não agende"])
+    gravar(dentro_ / "P.SemanticModel/definition/tables/Vendas.tmdl", tabela("Vendas", [("Loja", "int64")], 'Json.Document("[1]") // Web.Contents("x")'))
+    caso("JSON escrito no arquivo não é fonte de fora", rodar(F, dentro_ / "P.pbip"), 1, ["Não agende"])
+
+    C = "conferir_coordenadas.py"  # dois municípios quadrados de 1 grau, lado a lado, e um furo no segundo
+    quadrado = lambda x, l=1, y=-10: [[x, y], [x + l, y], [x + l, y + l], [x, y + l], [x, y]]
+    gravar(raiz / "malha/malha-29.json", {"features": [
+        {"properties": {"codarea": "2900001"}, "geometry": {"type": "Polygon", "coordinates": [quadrado(-40)]}},
+        {"properties": {"codarea": "2900002"}, "geometry": {"type": "MultiPolygon", "coordinates": [[quadrado(-39), quadrado(-38.7, 0.4, -9.7)]]}}]})
+    def pontos(nome, *linhas):
+        gravar(raiz / nome, "\n".join(("Código;Lat;Lon", *linhas)))
+        return rodar(C, raiz / nome, "--codigo", "Código", "--lat", "Lat", "--lon", "Lon", "--malha", raiz / "malha")
+    caso("pontos no lugar", pontos("a.csv", "2900001;-9,5;-39,5", "2900002;-9.1;-38.1"), 0, ["2 de 2 pontos"])
+    caso("nomes trocados", pontos("b.csv", "2900001;-9.5;-38.1"), 1, ["cai em 2900002", "0 de 1"])
+    caso("perto da divisa passa", pontos("c.csv", "2900001;-9.9;-38.98"), 0, ["1 de 1"])
+    caso("dentro do furo é fora", pontos("d.csv", "2900002;-9.5;-38.5"), 1, ["fora do estado"])
+    caso("sinal trocado, vazio e código ruim", pontos("e.csv", "2900001;9.5;39.5", "2900001;;", "123;-9;-39", "2999999;-9;-39"), 1,
+         ["sinal ou ordem", "vazia", "não é código", "não existe na malha", "4 a corrigir"])
+    caso("coluna que não existe", rodar(C, raiz / "a.csv", "--codigo", "X", "--lat", "Lat", "--lon", "Lon", "--malha", raiz / "malha"), 2, ["não achei a coluna X"])
     com_filtro, _ = novo()
     gravar(com_filtro / "P.Report/definition/pages/p1/visuals/v3/visual.json", {"visual": {}, "filterConfig": {"filters": [{"filter": {"Where": []}}]}})
     caso("valor escolhido em filtro", rodar(F, com_filtro / "P.pbip"), 0, ["valores escolhidos em filtros", "em 1 arquivo"])
