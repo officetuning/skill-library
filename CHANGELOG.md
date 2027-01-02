@@ -2,6 +2,16 @@
 
 Histórico de versões do pacote `data-analyst-advisor`. A versão mais recente também aparece em "Novidades", no [README](README.md).
 
+## 2.68.0 (01/01/2027)
+
+O relatório passa a mostrar onde as coisas estão, e quatro defeitos de tela viram checagem automática.
+
+- **Lugares em 3D** (`powerbi-visuais/references/lugares-em-3d.md`, regra VI24): `lugar_3d.py` desenha armazém, hotel ou estacionamento a partir de uma planilha de endereços; o visual gratuito Open IFC Viewer mostra cada caixa na cor da situação. O guia diz quando vale, a espera e os limites de licença e de rede. Gráfico em 3D continua proibido.
+- **Checagens do modelo** (`checar_medidas.py`, regra MO18): vírgula no lugar do ponto decimal, que mostra o zero como "000", e medida com o nome de uma coluna da mesma tabela, que impede o projeto de abrir.
+- **Checagens da tela** (`auditar_visuais.py`, regras VI23 e MO18): título ligado a uma medida de número e dia da semana ou mês em ordem alfabética.
+- **Dados fictícios** (`criar-relatorio/references/dados-ficticios.md`, regra MO19): contar os casos de cada situação antes de desenhar a página.
+- **Nova versão no ar** (`depois-de-publicar.md`, regra FE11): dados e relatório juntos, credencial da fonte nova, agenda religada e capa em dia.
+
 ## 2.67.0 (01/01/2027)
 
 Um relatório de população passou em todas as checagens e, mesmo assim, faltava o que a pessoa esperava ver. A versão propõe essas peças no plano e cobra o que só estava escrito.

@@ -55,6 +55,7 @@ dimensões:
   (ex.: Sexo): `references/tabelas-matrizes-e-cores-fixas.md`.
 - **Bandeira ao lado de país, estado e município** (prontas ou baixadas por script): `references/bandeiras.md`.
 - **Pirâmide etária** com gráfico nativo, para população por sexo e idade: `references/piramide-etaria.md`.
+- **Lugar em 3D** (armazém, hotel), só quando a pergunta é *onde está*: `references/lugares-em-3d.md` e `scripts/lugar_3d.py`.
 - **Comparativo com o ano anterior** (família `(AV)`, `(AA)`, `(Δ)`, `(Δ%)`,
   `(Δi)`, `(Δ Cor)`, `(Δi Cor)` e cartão único de 240): `references/comparativo-ano-anterior.md`.
 - **Ícones por medida**, nativos ou imagem em URL/base64 (só tabela e matriz; nomes e JSON):
@@ -77,7 +78,7 @@ dimensões:
 - Árvore de Decomposição para causa raiz; Principais Influenciadores para "o que explica?".
 
 **Evitar**
-- Eixo truncado em barras, 3D, arco-íris em dado ordenado, empilhado com mais
+- Eixo truncado em barras, gráfico em 3D, arco-íris em dado ordenado, empilhado com mais
   de 3 séries, mais de uma linha sobre colunas em combo.
 - Mapa só porque existe campo geográfico. Use mapa quando a geografia **é** o insight.
 - Visual Q&A: as experiências de Q&A saem em **fevereiro de 2027** (adiado de

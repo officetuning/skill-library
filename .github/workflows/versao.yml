@@ -94,6 +94,9 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           python skills/data-storytelling/scripts/autoteste_analogias.py
 
+      - name: Lugar em 3D (sem rede)
+        run: python skills/powerbi-visuais/scripts/autoteste_lugar_3d.py
+
       - name: Autoteste da avaliação
         run: python evals/autoteste_evals.py
 

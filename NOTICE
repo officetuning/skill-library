@@ -53,6 +53,8 @@ dos titulares citados.
 
    - Tabular Editor 2 (MIT). O Tabular Editor 3 e o CLI `te`, quando citados, têm licença própria da
      Tabular Editor ApS.
+   - Open IFC Viewer (Flinker), visual da loja do Power BI citado no guia de lugares em 3D: tem licença e
+     condições próprias e carrega o programa do site do fornecedor.
    - DAX Studio (Microsoft Reciprocal License, Ms-RL).
    - PBI-Inspector (MIT).
    - Playwright para Python (Apache-2.0) e o pacote npm "docx".

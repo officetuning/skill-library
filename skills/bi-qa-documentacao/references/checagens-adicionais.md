@@ -70,6 +70,10 @@ pasta do relatório.
 | 67 | Margem interna do cartão no nicho da data, com qualquer nome de medida (`auditar_visuais.py`, [decidir]) | A data publicada terminou em "…" |
 | 69 | Tamanho da letra e centralização do cartão da data, com qualquer nome de medida (`auditar_visuais.py`) | A data mudava de tamanho de um relatório para o outro |
 | 68 | "Hoje" por `DateTime.LocalNow` ou `Date.From` sem `RemoveZone` (`conferir_fontes.py`) | Dados de amanhã no relatório publicado à noite |
+| 70 | Vírgula entre zeros no `formatString` ou no `FORMAT`, como `0,00` (`checar_medidas.py`) | O zero aparece como "000" |
+| 71 | Medida com o nome de uma coluna da mesma tabela (`checar_medidas.py`) | O Desktop não abre o projeto |
+| 72 | Título ou subtítulo ligado a uma medida de número (`auditar_visuais.py`; na Dica, a pergunta própria continua) | Um número solto no lugar do nome |
+| 73 | Dia da semana ou mês em texto, sem `sortByColumn`, em eixo, matriz ou segmentação (`auditar_visuais.py`; passa se o visual é ordenado por outro campo) | Abril aparece antes de janeiro |
 
 ## Ordem sugerida
 Bindings (camada 3) → Tabular Editor 2 carregando a pasta TMDL → checagens 1 a 33
