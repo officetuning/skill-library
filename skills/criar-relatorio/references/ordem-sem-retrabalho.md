@@ -16,6 +16,7 @@ Leia quando a pessoa pedir uma mudança depois do plano aprovado, ou quando voc�
 | Posição ou tamanho de um quadro | cena no tamanho novo → passeio da página → tela da página |
 | Só um texto de cartão ou de quadro | largura na captura → tela da página |
 | Qualquer coisa num relatório já publicado | os passos da linha dela → registro e versão guardada → publicar → teste no ar |
+| Uma fonte a mais num relatório já publicado | o mesmo, com a pessoa por perto: credencial e agenda são dela (`depois-de-publicar.md`, seção 4) |
 
 Manual do usuário, vídeo e imagens de divulgação ficam fora da conta até a pessoa aprovar o que está no ar.
 

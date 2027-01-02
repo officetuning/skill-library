@@ -62,7 +62,8 @@ ou pasta de visual sem `visual.json`). Regras cobertas:
   título automático com nome técnico (Cód., Latitude, Longitude) [decidir] · projeto com dados fictícios
   sem Aviso Legal próprio [decidir] · calendário sem as colunas do mapa do Builder, num modelo
   com a tabela `Atualização` do Builder [decidir] · país, estado ou município em tabela, matriz, Dica ou Detalhe
-  sem a bandeira ao lado [decidir].
+  sem a bandeira ao lado [decidir] · título ou subtítulo ligado a uma medida de número · dia da semana ou mês em
+  texto, sem `sortByColumn`, em eixo, matriz ou segmentação (sai em ordem alfabética).
 
 Texto alternativo aceita texto fixo ou medida (formatação condicional).
 """
@@ -209,6 +210,41 @@ def medidas_do_modelo(definicao_relatorio):
             continue
         return {(t["nome"], m["nome"]): m.get("expressao") or "" for t in modelo["tabelas"] for m in t["medidas"]}
     return {}
+
+
+MEDIDA_DE_SELECAO = re.compile(r"SELECTEDVALUE|LOOKUPVALUE|SELECTEDMEASURE|HASONEVALUE|VALUES\s*\(|SELECTCOLUMNS|ISFILTERED", re.I)
+NOME_DE_PERIODO = re.compile(r"(?i)^(?:nome d[oa] )?(?:dia da semana|m[eê]s)(?: do calend[aá]rio)?(?: \(?abreviad[oa]\)?)?$"
+                             r"|^(?:week ?day|day of (?:the )?week|month)(?: name)?$|^(?:d[ií]a de la semana|mes)$")
+
+
+def numericas_e_sem_ordem(definicao_relatorio):
+    """(medidas com formato de número, colunas de dia da semana ou mês em texto e sem ordem) do modelo ao lado do relatório."""
+    for pasta in definicao_relatorio.parent.parent.glob("*.SemanticModel"):
+        try:
+            modelo = parse_model(pasta / "definition")
+        except (SystemExit, OSError):
+            continue
+        numericas, sem_ordem = set(), set()
+        for t in modelo["tabelas"]:
+            for m in t["medidas"]:
+                if re.search(r"[#0]", re.sub(r'"[^"]*"|\\.', "", m["props"].get("formatString", ""))) and not MEDIDA_DE_SELECAO.search(m.get("expressao") or ""):
+                    numericas.add((t["nome"], m["nome"]))
+            # a coluna que ordena outra (2026-01) já está na ordem certa
+            ordenam = {c["props"]["sortByColumn"].strip("'") for c in t["colunas"] if c["props"].get("sortByColumn")}
+            sem_ordem |= {(t["nome"], c["nome"]) for c in t["colunas"] if c["props"].get("dataType") == "string"
+                          and NOME_DE_PERIODO.search(c["nome"]) and not c["props"].get("sortByColumn") and c["nome"] not in ordenam}
+        return numericas, sem_ordem
+    return set(), set()
+
+
+def periodo_fora_de_ordem(vv, sem_ordem):
+    """Coluna de dia da semana ou mês que este visual mostra em ordem alfabética; None se outro campo o ordena."""
+    papeis = ("Category", "Axis", "Rows", "Columns", "Series") + (("Values",) if vv.get("visualType") == "slicer" else ())
+    ordem = [_campo(s["field"])[1:] for s in (vv.get("query", {}).get("sortDefinition") or {}).get("sort", []) if s.get("field")]
+    for papel, tipo, ent, prop in campos(vv):
+        if papel in papeis and tipo == "Column" and (ent, prop) in sem_ordem and (not ordem or ordem[0] == (ent, prop) or papel == "Series"):
+            return prop
+    return None
 
 
 def svg_do_modelo(definicao_relatorio):
@@ -471,6 +507,7 @@ def main():
             pass
     medidas = medidas_do_modelo(R)
     sem_caminho = calculadas_sem_caminho_do_calendario(R, a.entidade_calendario)
+    numericas, sem_ordem = numericas_e_sem_ordem(R)
     do_tema = estilos_de_cartao_do_tema(R)
     # nome de cabeçalho que outras tabelas ou matrizes dão a cada coluna do modelo
     nomes_nas_tabelas = collections.defaultdict(set)
@@ -491,6 +528,16 @@ def main():
         for onde_, campo_ in lugares_sem_bandeira(pj, vs) if pn != "Sobre" else ():
             decidir["[decidir] país, estado ou município sem a bandeira ao lado (powerbi-visuais, bandeiras.md; lugar sem bandeira livre fica em branco)"].append(
                 f"{pn}: {campo_}" + ("" if onde_ == "página" else f" ({onde_})"))
+        for j in vs:
+            vv_ = j.get("visual") or {}
+            for grupo_ in ("title", "subTitle"):
+                texto_ = obj(vv_.get("visualContainerObjects", {}), grupo_).get("text")
+                if not dica and por_medida(texto_) and _campo(texto_["expr"])[1:] in numericas:
+                    achados["título ligado a uma medida de número (o leitor vê um número solto no lugar do nome)"].append(
+                        f"{pn}: {_campo(texto_['expr'])[2]} ({j.get('name', '?')})")
+            solta = periodo_fora_de_ordem(vv_, sem_ordem)
+            if solta:
+                achados["dia da semana ou mês em ordem alfabética (texto sem sortByColumn no modelo)"].append(f"{pn}: {solta} ({j.get('name', '?')})")
         slic_data = [j["name"] for j in vs if j.get("visual", {}).get("visualType") == "slicer"
                      and any(c[3] in col_data for c in campos(j["visual"]))]
         nofilter = {(i["source"], i["target"]) for i in pj.get("visualInteractions", []) if i.get("type") == "NoFilter"}
@@ -909,7 +956,7 @@ def main():
             for j in com_titulo:
                 m = obj(j["visual"].get("visualContainerObjects", {}), "title")["text"]["expr"]["Measure"]
                 dax = medidas.get((m["Expression"]["SourceRef"]["Entity"], m["Property"]))
-                if dax is not None and not re.search(r"SELECTEDVALUE|LOOKUPVALUE|SELECTEDMEASURE|HASONEVALUE|VALUES\s*\(|SELECTCOLUMNS|ISFILTERED", dax, re.I):
+                if dax is not None and not MEDIDA_DE_SELECAO.search(dax):
                     decidir["[decidir] título da Dica vem de medida de valor, não de seleção (esperado SELECTEDVALUE ou LOOKUPVALUE)"].append(
                         f"{pn} [{m['Property']}]")
             if not any(j.get("visual", {}).get("visualType") in GRAFICOS for j in vs):

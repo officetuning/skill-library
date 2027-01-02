@@ -9,6 +9,7 @@ página de curiosidades [jan/2027]. **Proponha no plano, com o motivo, em vez de
 | País, estado ou município, em qualquer assunto | Bandeira ao lado do nome em tabela, matriz, Dica e Detalhe | `powerbi-visuais/references/bandeiras.md`; a auditoria cobra |
 | População por sexo e idade (censo, funcionários, alunos, pacientes, associados) | Pirâmide etária, com dois períodos lado a lado quando houver | `powerbi-visuais/references/piramide-etaria.md` |
 | Dado público que muita gente conhece de ouvir falar (população, esporte, cidade) | Página de Curiosidades: poucos fatos surpreendentes | abaixo |
+| O endereço de cada item, em fileira, posição e altura (armazém, hotel, estacionamento), e a pergunta é **onde** | Lugar em 3D, com a tabela ao lado; diga a espera e os limites | `powerbi-visuais/references/lugares-em-3d.md` |
 
 A lista só tem o que já foi pedido e testado. Para outro assunto, faça a pergunta: *o que alguém da área procuraria
 primeiro e não acharia aqui?* Leve a resposta ao plano como proposta, dizendo que é sugestão sua.

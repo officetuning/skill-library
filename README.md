@@ -114,6 +114,10 @@ Conferidas na documentação oficial em 2026-09-23:
 
 ## Novidades
 
+### 2.68.0 (01/01/2027)
+
+Quando a pergunta é "onde está?", a IA pode desenhar o lugar em 3D: um armazém ou um hotel em que cada caixa é um endereço e leva a cor da situação dele, montado a partir de uma planilha simples. Ela também passa a avisar sozinha quando o zero aparece como "000", os dias da semana saem em ordem alfabética ou um número ocupa o lugar do título. E, ao publicar uma versão nova, lembra o que depende de você: a credencial da fonte nova e a atualização agendada, que o serviço desliga.
+
 ### 2.67.0 (01/01/2027)
 
 O roteiro de montagem foi reordenado para acertar de primeira: cada etapa só começa quando a anterior está conferida, e mudanças são feitas juntas, numa passada só. O plano já sugere o que o assunto pede: bandeiras ao lado dos lugares, pirâmide etária e uma página de curiosidades. A IA confere dados públicos item por item, acha cidade fora do lugar no mapa e avisa, antes de publicar, quando a atualização agendada não vai funcionar. O teste do relatório no ar agora percorre o passeio de todas as páginas.
@@ -129,10 +133,6 @@ Relatórios de esporte e do Rio de Janeiro ganham fundos próprios: futebol masc
 ### 2.65.0 (29/12/2026)
 
 Os ícones dos indicadores ficam coloridos, no mesmo desenho das cenas e nas cores do tema do relatório: cerca de 180 para escolher, um diferente para cada indicador. Número comprido ganha o ícone em cima, para nunca aparecer cortado.
-
-### 2.64.0 (28/12/2026)
-
-O relatório publicado à noite deixa de mostrar dados de amanhã, a página abre no último ano até hoje em vez de quase vazia em janeiro, a IA avisa quando um gráfico por mês soma o mesmo mês de dois anos, e pizza e rosca já nascem com o nome e o percentual em cada fatia, sem legenda.
 
 ## Aviso de uso
 

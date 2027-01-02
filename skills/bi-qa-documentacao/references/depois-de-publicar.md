@@ -62,7 +62,21 @@ para o mouse até a Dica aparecer e vai ao Detalhe pelo botão direito. Leva uns
   `[não testado]` não é aprovação.
 - Acabou de publicar com coluna nova? Espere uns minutos: o serviço pode mostrar por um tempo campo não reconhecido.
 
-## 4. Cópia sem dados
+## 4. Nova versão de um relatório que já está no ar
+
+Cada passo abaixo já falhou numa publicação de verdade [jan/2027]. Combine antes com a pessoa: dois deles são dela.
+
+1. **Dados e relatório sobem juntos.** Arquivo trocado na nuvem muda o relatório antigo na próxima atualização, e o leitor vê
+   número novo em tela que não o explica. Troque os arquivos e publique em seguida, com tempo antes do horário agendado.
+2. **Fonte nova entra sem credencial.** Um arquivo ou endereço a mais no modelo faz a primeira atualização falhar, e o serviço
+   **desliga a atualização agendada**. Avise antes de publicar: a pessoa abre as configurações do modelo no serviço, entra com a
+   credencial de cada fonte e **liga a agenda de novo**. Compare as fontes da versão no ar com as da nova (`conferir_fontes.py`).
+3. **Atualize uma vez pelo serviço** e veja terminar. Depois confira que a agenda está ligada e qual é a próxima hora marcada.
+4. Teste o link (seção 3) e, no dia seguinte, a data que o relatório mostra.
+5. **Capa e imagens de divulgação.** Mudou o menu, o nome ou a página que aparece na foto? A capa ficou velha: refaça e troque em
+   todo lugar onde ela está (link público, site, planilha). Não mudou? Não mexa.
+
+## 5. Cópia sem dados
 
 No Desktop: **Arquivo, Exportar, Modelo do Power BI** (`.pbit`). Serve para entregar o relatório sem as linhas carregadas.
 **Não é uma cópia anônima.** Ela ainda leva:
@@ -75,7 +89,7 @@ No Desktop: **Arquivo, Exportar, Modelo do Power BI** (`.pbit`). Serve para entr
 O `conferir_fontes.py` lista esses pontos. Mostre à pessoa antes de ela enviar. A pasta do projeto (`.pbip`) sem o
 `.pbi\cache.abf` tem o mesmo cuidado.
 
-## 5. A folha "Como mexer sem a IA"
+## 6. A folha "Como mexer sem a IA"
 
 ```
 python scripts/folha_sem_ia.py "<Projeto>.pbip" --cor <cor do tema>

@@ -19,6 +19,9 @@ medidas e colunas e o `FORMAT` com formato literal. Coordenada de SVG (`"en-US"`
 "conferir". Não olha formato dinâmico nem funções do usuário.
 Acusa letra fora de aspas em formato numérico, no `formatString` e no `FORMAT`: `US$ #,0` aparece
 quebrado no cartão; o certo é `"US$" #,0`.
+Acusa a vírgula usada como decimal: `R$ 0,00` no formato lê a vírgula como separador de milhar e mostra "000" no zero; o certo
+é `0.00`, e o Power BI troca pelo sinal do idioma.
+Acusa medida e coluna com o mesmo nome **na mesma tabela** (sem diferenciar maiúsculas): o Desktop não abre o projeto.
 Acusa a medida visível (em tabela visível) sem `formatString` nem formato dinâmico: texto leva `@`
 (`powerbi-boas-praticas/references/regras-bpa.md`, 6.1).
 Acusa a tabela calculada com `CALENDAR` ou `GENERATESERIES` que usa `MIN`/`MAX` da fato sem `COALESCE`: o Desktop
@@ -99,6 +102,37 @@ def formato_ambiguo(formato):
     if not re.search(r"[#0]", limpo):
         return []  # formato de data, texto (@) ou nomeado
     return sorted(set(re.findall(r"[dmyhsqwn]", limpo, re.I)))
+
+
+def virgula_decimal(formato):
+    """Trechos do formato com vírgula entre zeros ("0,00"): para o motor ela é separador de milhar, e o zero sai "000"."""
+    return [t for t in re.sub(r'"[^"]*"|\\.', "", formato).split(";") if re.search(r"0,0", t)]
+
+
+def zeros_a_mais(modelo):
+    """'Tabela[nome]: formato' de cada formatString ou FORMAT com vírgula no lugar do ponto decimal."""
+    saida = []
+    for t in modelo["tabelas"]:
+        for objeto in t["medidas"] + t["colunas"]:
+            onde = f"{t['nome']}[{objeto['nome']}]"
+            formato = objeto["props"].get("formatString", "")
+            if virgula_decimal(formato):
+                saida.append(f"{onde}: {formato}")
+            codigo, cadeias = separar(objeto["expressao"] or "")
+            for _, args in chamadas(codigo, "FORMAT"):
+                no_dax = literal(args[1], cadeias) if len(args) > 1 else None
+                if no_dax and virgula_decimal(no_dax):
+                    saida.append(f'{onde}: FORMAT "{no_dax}"')
+    return saida
+
+
+def nomes_repetidos(modelo):
+    """'Tabela[nome]' de cada medida com o nome de uma coluna da mesma tabela (o Desktop recusa abrir)."""
+    saida = []
+    for t in modelo["tabelas"]:
+        colunas = {c["nome"].casefold() for c in t["colunas"]}
+        saida += [f"{t['nome']}[{m['nome']}]" for m in t["medidas"] if m["nome"].casefold() in colunas]
+    return saida
 
 
 def letras_soltas(modelo):
@@ -275,6 +309,16 @@ def main():
         if len(soltas) > 12:
             print("    ...")
     print(f"{len(soltas)} formato(s) com letra solta.")
+    zeros, repetidos = zeros_a_mais(modelo), nomes_repetidos(modelo)
+    for titulo, itens in (('vírgula no lugar do ponto decimal (o zero aparece como "000"; use 0.00)', zeros),
+                          ("medida com o nome de uma coluna da mesma tabela (o Desktop não abre o projeto)", repetidos)):
+        if itens:
+            print(f"## {titulo} ({len(itens)})")
+            for item in itens[:12]:
+                print("   ", item)
+            if len(itens) > 12:
+                print("    ...")
+    print(f"{len(zeros)} formato(s) com vírgula decimal; {len(repetidos)} nome(s) repetido(s) em medida e coluna.")
     sem = sem_formato(modelo)
     if sem:
         print(f"## medida sem formatString (texto leva @) ({len(sem)})")
@@ -296,7 +340,7 @@ def main():
         for item in circ:
             print("   ", item)
     print(f"{len(circ)} dependência(s) circular(es) em tabela calculada.")
-    sys.exit(1 if achadas or sem_nada or n_desvios or reprovados or soltas or sem or sem_coal or circ else 0)
+    sys.exit(1 if achadas or sem_nada or n_desvios or reprovados or soltas or zeros or repetidos or sem or sem_coal or circ else 0)
 
 
 if __name__ == "__main__":

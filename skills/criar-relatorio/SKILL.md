@@ -39,7 +39,8 @@ volta como retoque. A cada fase, abra as skills da fase e leia a régua; não co
 
 - Montar antes de a pessoa aprovar o plano.
 - Dar um número como certo sem conferi-lo contra a fonte.
-- Inventar dados para "enfeitar" um relatório. Sem dados, entregue só o plano e uma planilha-modelo vazia.
+- Inventar dados para "enfeitar" um relatório. Sem dados, entregue só o plano e uma planilha-modelo vazia. Se a pessoa **pedir** dados
+  fictícios: `references/dados-ficticios.md`, com a contagem que prova que eles sustentam cada página, antes de desenhá-la (MO19).
 - Guardar senha, token ou cadeia de conexão com segredo em arquivo do projeto, no plano ou em serviço externo.
 - Enviar o conteúdo dos dados da pessoa a serviço externo.
 - Afrouxar uma checagem para o relatório passar.
@@ -255,7 +256,7 @@ Entregue à pessoa o que foi conferido, o que não foi, e o caminho dos arquivos
 
 ### 6. Publicar, só com o pedido da pessoa
 
-Siga `depois-de-publicar.md`: publicar, atualizar uma vez no serviço, testar o link público (`testar_publicado.py`), agendar e
+Siga `depois-de-publicar.md` (versão nova de um relatório no ar: seção 4, que tem passos da pessoa): publicar, atualizar uma vez no serviço, testar o link público (`testar_publicado.py`), agendar e
 só então gravar o link no registro (`registro_projeto.py --link`) e divulgar. Manual do usuário e vídeo vêm **por último**,
 quando a pessoa aprovou o que está no ar: cada mudança de tela os envelhece.
 

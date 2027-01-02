@@ -1902,6 +1902,55 @@ def testar_licoes_2660(T):
         conferir(f"2.66: {acao} com a dica '{dica}'", ("com a dica do outro" in saida) == ruim and "Traceback" not in saida, saida)
 
 
+def testar_licoes_2680(T):
+    """Vírgula decimal, nome repetido, título por medida de número e dia da semana em ordem alfabética (01/01/2027)."""
+    def tabela(formato="#,0", nome="Faturado", dax="1", coluna="Valor"):
+        return f"table Vendas\n\n\tcolumn {coluna}\n\t\tsourceColumn: Valor\n\n\tmeasure {nome} = {dax}\n\t\tformatString: {formato}\n"
+    virgula, repetido = "## vírgula no lugar do ponto decimal", "## medida com o nome de uma coluna"
+    for k, (nome, tmdl, saida, tem, nao) in enumerate((
+            ("zero com vírgula reprova", tabela("+R$ #,0.00;-R$ #,0.00;R$ 0,00"), 1, [virgula], [repetido]),
+            ("FORMAT com vírgula reprova", tabela("@", dax='FORMAT ( 1, "0,00" )'), 1, [virgula, "FORMAT"], []),
+            ("milhar com ponto decimal passa", tabela("#,##0.00;(#,##0.00);0.00"), 0, [], [virgula]),
+            ("vírgula dentro das aspas passa", tabela('#,0" de 10,00"'), 0, [], [virgula]),
+            ("valor abreviado em milhões passa", tabela('#,0,,.0" mi"'), 0, [], [virgula]),
+            ("medida com nome da coluna reprova", tabela(nome="valor"), 1, [repetido, "Vendas[valor]"], [virgula]),
+            ("nomes diferentes passam", tabela(), 0, ["0 nome(s) repetido(s)"], [repetido]))):
+        caso(f"2.68: {nome}", "checar_medidas.py", [modelo(T / f"m268{k}", {"Vendas": tmdl})], saida, tem, nao)
+    outra = {"Vendas": tabela(), "Meta": "table Meta\n\n\tcolumn Faturado\n\t\tsourceColumn: F\n"}
+    caso("2.68: coluna de mesmo nome em outra tabela passa", "checar_medidas.py", [modelo(T / "m268z", outra)], 0, [], [repetido])
+
+    titulo, ordem = "título ligado a uma medida de número", "dia da semana ou mês em ordem alfabética"
+    medidas = ("\tmeasure Faturado = 1\n\t\tformatString: #,0\n\n\tmeasure 'Loja Selecionada' = \"-\"\n\t\tformatString: @\n")
+    coluna = lambda n, extra="": f"\tcolumn '{n}'\n\t\tdataType: string\n\t\tsourceColumn: {n}\n{extra}\n"
+    def projeto(nome, v, colunas=""):
+        base = T / nome
+        escrever(base / "P.SemanticModel/definition/tables/Cal.tmdl", "table Cal\n\n" + colunas + medidas)
+        escrever(base / "P.SemanticModel/definition.pbism", "{}")
+        return relatorio(base, [v], pasta="P.Report")
+    def cartao(medida, grupo="title"):
+        v = visual("cardVisual", {"Data": {"projections": [campo("Cal", "Faturado", "Measure")]}})
+        v["visual"]["visualContainerObjects"][grupo] = [{"properties": {"show": lit("true"), "text": {"expr": campo("Cal", medida, "Measure")["field"]}}}]
+        return v
+    def quadro(tipo="columnChart", papel="Category", nome="Dia da Semana", por=None):
+        v = visual(tipo, {papel: {"projections": [campo("Cal", nome)]}})
+        if por:
+            v["visual"]["query"]["sortDefinition"] = {"sort": [{"field": campo("Cal", por, "Measure")["field"], "direction": "Descending"}]}
+        return v
+    solta, certa = coluna("Dia da Semana"), coluna("Dia da Semana", "\t\tsortByColumn: Ordem\n")
+    chave = coluna("Mês") + coluna("Mês Abreviado", "\t\tsortByColumn: Mês\n")
+    for k, (nome, v, colunas, msg, ruim) in enumerate((
+            ("título por medida de número reprova", cartao("Faturado"), "", titulo, True),
+            ("subtítulo por medida de número reprova", cartao("Faturado", "subTitle"), "", titulo, True),
+            ("título por medida de seleção passa", cartao("Loja Selecionada"), "", titulo, False),
+            ("dia da semana sem ordem reprova", quadro(), solta, ordem, True),
+            ("segmentação de dia da semana sem ordem reprova", quadro("slicer", "Values"), solta, ordem, True),
+            ("dia da semana com ordem passa", quadro(), certa, ordem, False),
+            ("dia da semana ordenado pela medida passa", quadro(por="Faturado"), solta, ordem, False),
+            ("mês que ordena outra coluna passa", quadro(nome="Mês"), chave, ordem, False))):
+        _, saida = rodar("auditar_visuais.py", projeto(f"v268{k}", v, colunas))
+        conferir(f"2.68: {nome}", (msg in saida) == ruim and "Traceback" not in saida and "auditada" in saida, saida)
+
+
 def testar_licoes_2670(T):
     """Lugar sem bandeira (01/01/2027): a regra existia só no texto, e ninguém a cobrava."""
     msg = "sem a bandeira ao lado"
@@ -2139,6 +2188,7 @@ def main():
         testar_licoes_2640(T)
         testar_licoes_2660(T)
         testar_licoes_2670(T)
+        testar_licoes_2680(T)
         testar_catalogo(T)
         testar_cabecalhos(T)
         testar_console_sem_utf8(T)
